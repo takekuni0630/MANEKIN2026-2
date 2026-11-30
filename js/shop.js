@@ -3053,7 +3053,7 @@ async function handlePlaceOrder() {
 }
 
 
-// 再代入可能な変数 _ordersMutationSeq を宣言し、値（0）をセットします
+// 注文が新しく追加・削除された回数を数えるカウンター（通信のズレで古いデータに上書きされるのを防ぐための連番）
 let _ordersMutationSeq = 0;
 
 // ==========================================================================
@@ -3189,8 +3189,9 @@ async function syncOrdersFromBackend() {
             // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
             return;
         }
-        // _ordersMutationSeq は、注文の追加やクリアが行われた時に増える「データの更新番号札（バージョン連番）」です
-        // 通信を開始する今の番号札を変数 fetchStartSeq に控えておきます（通信中にデータが変わった場合の追い越し事故を防ぐため）
+        // _ordersMutationSeq は「注文データが更新された回数（バージョン番号）」を数える数字です
+        // 注文履歴をサーバーに取りに行く直前の回数（例: 3回目）を変数 fetchStartSeq にメモしておきます
+        // （※通信している間に別の服を買って4回目に進んだ場合、遅れて届いた古いデータで画面が上書きされるのを防ぐため）
         const fetchStartSeq = _ordersMutationSeq;
         // PythonバックエンドAPI（/api/orders）へ「この会員（userId）の注文履歴データをちょうだい！」とリクエストを送信します
         const response = await fetch(`${apiBase}/api/orders?user_id=${userId}`, {
@@ -3205,7 +3206,7 @@ async function syncOrdersFromBackend() {
             const data = await response.json();
             // まだログインしていない（またはサーバー発行会員IDでない）状態かを安全チェックします
             if (!AppState.currentUser || String(AppState.currentUser.id) !== String(userId)) return;
-            // 条件（fetchStartSeq !== _ordersMutationSeq）が成り立つか判定し、該当する場合の処理を実行します
+            // 通信している間に新しい注文が入って回数が進んでいた場合、遅れて届いたこの古いデータは画面に出さずに捨てます
             if (fetchStartSeq !== _ordersMutationSeq) return;
             // 専用ヘルパー関数 setConnectedPill() を実行して状態や表示ラベルを更新します
             setConnectedPill();
