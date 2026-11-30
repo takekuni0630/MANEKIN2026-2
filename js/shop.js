@@ -3099,6 +3099,20 @@ async function syncOrdersFromBackend() {
         statusPill.title = 'Pythonサーバー(app.py)とXAMPPのMySQLが起動しているか確認してください';
     };
 
+    // 1. PC版の未ログイン時は「🔴 MySQL未接続 (Pythonサーバー/MySQLを確認してください)」を表示します
+    if (!isMobileDevice() && !AppState.currentUser) {
+        // ステータス表示バッジを赤色（MySQL未接続）に設定します
+        setDisconnectedPill();
+        // 注文履歴を空（[]）にします
+        AppState.orderHistory = [];
+        // マイページ画面を更新します
+        renderMyPage();
+        // お会計画面の計算を更新します
+        updateCheckoutCalculations();
+        // 処理を終了します
+        return;
+    }
+
     // スマホ版の場合は localStorage から注文履歴を取得して画面を更新します
     if (isMobileLocalStorageMode()) {
         // ステータス表示バッジを「スマホ＆デモ版 (localStorage)」の緑色表示に切り替えます
@@ -3540,6 +3554,15 @@ function renderMyPage() {
             // バッジを非表示にします
             ordersAccountBadge.style.display = 'none';
         }
+    }
+
+    // PC版の未ログイン時はステータスバッジを「🔴 MySQL未接続 (Pythonサーバー/MySQLを確認してください)」に設定します
+    const statusPill = document.getElementById('mysql-status-pill');
+    if (statusPill && !isMobileDevice() && !AppState.currentUser) {
+        statusPill.textContent = '🔴 MySQL未接続 (Pythonサーバー/MySQLを確認してください)';
+        statusPill.style.background = '#fee2e2';
+        statusPill.style.color = '#b91c1c';
+        statusPill.title = 'Pythonサーバー(app.py)とXAMPPのMySQLが起動しているか確認してください';
     }
 
     // 条件（mypageFavCount）が成り立つか判定し、該当する場合の処理を実行します

@@ -1350,9 +1350,10 @@ index.html
                                 <!-- 現在ログイン中の購入者アカウント表示バッジ（誰の注文履歴か明示） -->
                                 <span id="orders-account-badge"
                                     style="font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 12px; background: #e0f2fe; color: #0284c7;">ログイン中ユーザー</span>
-                                <!-- JavaScript で値や文言を動的に書き換えるインライン表示枠（#mysql-status-pill: 初期値 '<span id="mysql-status-pill"'）です -->
+                                <!-- JavaScript で値や文言を動的に書き換えるインライン表示枠（#mysql-status-pill: PC未ログイン初期値は未接続）です -->
                                 <span id="mysql-status-pill"
-                                    style="font-size: 0.72rem; font-weight: 600; padding: 3px 10px; border-radius: 12px; background: #f3f4f6; color: #4b5563;">DB接続確認中...</span>
+                                    style="font-size: 0.72rem; font-weight: 600; padding: 3px 10px; border-radius: 12px; background: #fee2e2; color: #b91c1c;"
+                                    title="Pythonサーバー(app.py)とXAMPPのMySQLが起動しているか確認してください">🔴 MySQL未接続 (Pythonサーバー/MySQLを確認してください)</span>
                             </h3>
                             <!-- 段落テキスト（.orders-info-text: 購入手続きが完了した注文が即座に反映されます（MySQLデータベ…）を表示します -->
                             <p class="orders-info-text">購入手続きが完了した注文が即座に反映されます（購入者名・明細・クーポン・合計金額を保存）。</p>
