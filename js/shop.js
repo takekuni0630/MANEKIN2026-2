@@ -3151,7 +3151,10 @@ async function syncOrdersFromBackend() {
     try {
         // まだログインしていない（ゲスト状態の）ときの後始末・接続チェックを行います
         if (!AppState.currentUser) {
-            // サーバー（/api/health）に「PythonとMySQLは動いてる？」と確認リクエストを送信します（古いキャッシュは使わず最新状態を取得）
+            // /api/healthは「今この瞬間のサーバーやMySQLの接続状態」を調べるAPIです
+            // 古いキャッシュが使われてしまうと、さっきまでMySQLがつながっていた(または切れていた)古い結果が返ってきてしまい、
+            // 実際の状態と画面表示がズレてしまいます。
+            // そのため、　{cache: "no-store"} をつけて「常に最新の状態をサーバーに取りに行く」指定をしています
             const hRes = await fetch(`${apiBase}/api/health`, { cache: 'no-store' });
             // サーバーから返ってきた返事のJSONデータを読み取ります（通信失敗時は安全のため空データにします）
             const hData = hRes.ok ? await hRes.json().catch(() => ({})) : {};
@@ -3159,7 +3162,7 @@ async function syncOrdersFromBackend() {
             if (hRes.ok && hData && hData.mysql === 'connected') {
                 // サーバーもMySQLも正常に動いているので、緑色の「🟢 MySQL 接続中」バッジを表示します
                 setConnectedPill();
-            // 通信が届かなかったり、MySQLが起動していなかった場合の処理です
+                // 通信が届かなかったり、MySQLが起動していなかった場合の処理です
             } else {
                 // 繋がっていないので、赤色の「🔴 MySQL未接続 (Pythonサーバー/MySQLを確認してください)」バッジを表示します
                 setDisconnectedPill();
@@ -3174,6 +3177,7 @@ async function syncOrdersFromBackend() {
 
         // 定数 userId を宣言し、値（AppState.currentUser.id）をセットします
         const userId = AppState.currentUser.id;
+        // 新規ログインした人だったら
         // 条件（!isServerUserId(userId)）が成り立つか判定し、該当する場合の処理を実行します
         if (!isServerUserId(userId)) {
             // アプリ全体状態 AppState.orderHistory を最新値（[]）に更新します
@@ -3185,13 +3189,14 @@ async function syncOrdersFromBackend() {
             // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
             return;
         }
-        // 定数 fetchStartSeq を宣言し、値（_ordersMutationSeq）をセットします
+        // _ordersMutationSeq は、注文の追加やクリアが行われた時に増える「データの更新番号札（バージョン連番）」です
+        // 通信を開始する今の番号札を変数 fetchStartSeq に控えておきます（通信中にデータが変わった場合の追い越し事故を防ぐため）
         const fetchStartSeq = _ordersMutationSeq;
-        // Flask バックエンド API（/api/orders）へ非同期リクエストを送信し、応答を待ち受けます
+        // PythonバックエンドAPI（/api/orders）へ「この会員（userId）の注文履歴データをちょうだい！」とリクエストを送信します
         const response = await fetch(`${apiBase}/api/orders?user_id=${userId}`, {
-            // Cookie（HttpOnly の manekin_session）を API リクエストに同梱送信する必須指定です
+            // ログイン認証用の Cookie（セッション情報 manekin_session）をリクエストに一緒に含めて送信します
             credentials: 'include',
-            // ブラウザが昔の通信結果をキャッシュ再利用しないよう 'no-store' を指定します
+            // ブラウザが昔の通信結果（古い履歴）をキャッシュ再利用しないよう 'no-store' で常に最新データを要求します
             cache: 'no-store'
         });
         // 条件（response.ok）が成り立つか判定し、該当する場合の処理を実行します
