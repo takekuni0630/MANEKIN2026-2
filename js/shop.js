@@ -3135,6 +3135,7 @@ async function syncOrdersFromBackend() {
         // 過去の注文履歴から実質ポイント残高（獲得−利用）を正確に計算します
         const netPts = calculateNetPointsFromOrders(AppState.orderHistory);
         // 計算したポイント残高をお客さんの保有ポイントに反映します
+        // 現在のポイントから計算した後のポイントの内大きい方のポイントを保有ポイントとする
         setUserPoints(Math.max(Number(AppState.currentUser.points || 0), netPts));
         // マイページ画面を最新データで描き直します
         renderMyPage();
@@ -3146,28 +3147,28 @@ async function syncOrdersFromBackend() {
 
     // 定数 apiBase を宣言し、値（getApiBaseUrl()）をセットします
     const apiBase = getApiBaseUrl();
-    // 通信失敗や処理エラーで画面が止まらないよう try ブロックで監視開始します
+    // サーバー通信でエラーが起きても画面が止まらないよう try で安全に見守ります
     try {
-        // まだログインしていない（またはサーバー発行会員IDでない）状態かを安全チェックします
+        // まだログインしていない（ゲスト状態の）ときの後始末・接続チェックを行います
         if (!AppState.currentUser) {
-            // Flask バックエンド API（/api/health）へ非同期リクエストを送信し、応答を待ち受けます
+            // サーバー（/api/health）に「PythonとMySQLは動いてる？」と確認リクエストを送信します（古いキャッシュは使わず最新状態を取得）
             const hRes = await fetch(`${apiBase}/api/health`, { cache: 'no-store' });
-            // 定数 hData を宣言し、値（hRes.ok ? await hRes.json().catch(() =…）をセットします
+            // サーバーから返ってきた返事のJSONデータを読み取ります（通信失敗時は安全のため空データにします）
             const hData = hRes.ok ? await hRes.json().catch(() => ({})) : {};
-            // 条件（hRes.ok && hData && hData.mysql === 'connected'）が成り立つか判定し、該当する場合の処理を実行します
+            // 通信が成功し、かつ返事の中に「mysql: connected（接続OK）」と書かれていたか判定します
             if (hRes.ok && hData && hData.mysql === 'connected') {
-                // 専用ヘルパー関数 setConnectedPill() を実行して状態や表示ラベルを更新します
+                // サーバーもMySQLも正常に動いているので、緑色の「🟢 MySQL 接続中」バッジを表示します
                 setConnectedPill();
-                // 上記の if 条件に当てはまらなかった場合の分岐処理です
+            // 通信が届かなかったり、MySQLが起動していなかった場合の処理です
             } else {
-                // 専用ヘルパー関数 setDisconnectedPill() を実行して状態や表示ラベルを更新します
+                // 繋がっていないので、赤色の「🔴 MySQL未接続 (Pythonサーバー/MySQLを確認してください)」バッジを表示します
                 setDisconnectedPill();
             }
-            // アプリ全体状態 AppState.orderHistory を最新値（[]）に更新します
+            // 未ログイン状態なので、注文履歴データを空っぽ（0件）にします
             AppState.orderHistory = [];
-            // 関連処理 renderMyPage() を呼び出して処理・画面を更新します
+            // 「ログインしていません」の案内メッセージが出るようにマイページ画面を描き直します
             renderMyPage();
-            // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
+            // 未ログイン時はこれ以上注文を読み込む必要がないため、ここで処理を終了して戻ります
             return;
         }
 
