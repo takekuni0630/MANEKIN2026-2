@@ -3214,6 +3214,8 @@ async function syncOrdersFromBackend() {
             // サーバーから届いた注文データ（orders）が正しい配列かどうかを確認します
             if (data.orders && Array.isArray(data.orders)) {
                 // 届いた注文データの中から、画面に表示してもよい正常な注文だけを絞り込み（filter）します
+                // サーバーから届いた注文の中から「開発初期のテスト用Tシャツ」や「過去の不要なテスト注文番号(0982/0851)」を画面に表示させないように、
+                // 合格した注文だけを絞り込んでいます
                 const validOrders = data.orders.filter(o => {
                     // 注文データの中身が空っぽ（nullなど）なら除外（false）します
                     if (!o) return false;
@@ -3225,13 +3227,20 @@ async function syncOrdersFromBackend() {
                     return !isLegacyTshirt && o.order_no !== "ORD-2026-0982" && o.order_no !== "ORD-2026-0851";
                 });
                 // アプリ全体状態 AppState.orderHistory を最新値（validOrders）に更新します
+                // 現在の注文履歴をテスト商品やテスト注文番号を除いたものだけ表示させるように上で絞り込んでいる
+                // 絞り込んだ正常な注文一覧を、アプリ全体の注文履歴データ（AppState.orderHistory）に保存します
                 AppState.orderHistory = validOrders;
-                // 購入した注文履歴から加算されたポイント合計（−利用分）を算出し、保有ポイントとして反映します
+                // 過去の注文履歴から「獲得した全ポイント － 使った全ポイント」を再計算して正しい実質ポイント残高（netPts）を算出します
                 const netPts = calculateNetPointsFromOrders(validOrders);
+                // 画面（ユーザー情報）に現在記録されている元のポイント数を数値として取得します（未設定時は0pt）
                 const prevPts = Number(AppState.currentUser.points || 0);
+                // 注文が1件以上あり、かつ注文履歴から計算したポイントと現在のポイントにズレがあるか判定します
                 if (validOrders.length > 0 && netPts !== prevPts) {
+                    // 計算した正しいポイント数で画面の表示を更新し、バックエンド（MySQL）側にも同期保存します
                     setUserPoints(netPts, { syncToBackend: true });
+                // ポイントのズレがない場合や、注文が0件のときの処理です
                 } else {
+                    // 元のポイントと計算後のポイントのうち、大きい方の数値（0以上）を採用して画面にセットします
                     setUserPoints(Math.max(prevPts, netPts));
                 }
                 // 関連処理 renderMyPage() を呼び出して処理・画面を更新します
