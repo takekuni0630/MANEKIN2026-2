@@ -3192,6 +3192,7 @@ async function syncOrdersFromBackend() {
         // _ordersMutationSeq は「注文データが更新された回数（バージョン番号）」を数える数字です
         // 注文履歴をサーバーに取りに行く直前の回数（例: 3回目）を変数 fetchStartSeq にメモしておきます
         // （※通信している間に別の服を買って4回目に進んだ場合、遅れて届いた古いデータで画面が上書きされるのを防ぐため）
+        // 更新される前に直前のデータのバージョン(更新回数)をメモっておく
         const fetchStartSeq = _ordersMutationSeq;
         // PythonバックエンドAPI（/api/orders）へ「この会員（userId）の注文履歴データをちょうだい！」とリクエストを送信します
         const response = await fetch(`${apiBase}/api/orders?user_id=${userId}`, {
@@ -3210,17 +3211,17 @@ async function syncOrdersFromBackend() {
             if (fetchStartSeq !== _ordersMutationSeq) return;
             // 専用ヘルパー関数 setConnectedPill() を実行して状態や表示ラベルを更新します
             setConnectedPill();
-            // 条件（data.orders && Array.isArray(data.orders)）が成り立つか判定し、該当する場合の処理を実行します
+            // サーバーから届いた注文データ（orders）が正しい配列かどうかを確認します
             if (data.orders && Array.isArray(data.orders)) {
-                // 定数 validOrders を宣言し、値（data.orders.filter(o => {）をセットします
+                // 届いた注文データの中から、画面に表示してもよい正常な注文だけを絞り込み（filter）します
                 const validOrders = data.orders.filter(o => {
-                    // 条件（!o）が成り立つか判定し、該当する場合の処理を実行します
+                    // 注文データの中身が空っぽ（nullなど）なら除外（false）します
                     if (!o) return false;
-                    // 定数 summary を宣言し、値（(o.items_summary || "")）をセットします
+                    // 注文明細（商品名・サイズ・数量のまとめ文字）を取り出します
                     const summary = (o.items_summary || "");
-                    // 定数 isLegacyTshirt を宣言し、値（summary.includes("プレミアム コットン リラックス Tシャ…）をセットします
+                    // 明細の中に開発初期の古いTシャツ（旧データ）が含まれているかチェックします
                     const isLegacyTshirt = summary.includes("プレミアム コットン リラックス Tシャツ") || summary.includes("リラックス Tシャツ") || summary.includes("item_tshirt");
-                    // 結果（!isLegacyTshirt && o.order_no !== "ORD-2026-0982…）を呼び出し元へ返却します
+                    // 古いTシャツではなく、かつテスト用注文番号（0982 / 0851）でもない正常な注文だけを画面表示用として残します
                     return !isLegacyTshirt && o.order_no !== "ORD-2026-0982" && o.order_no !== "ORD-2026-0851";
                 });
                 // アプリ全体状態 AppState.orderHistory を最新値（validOrders）に更新します
