@@ -3753,7 +3753,7 @@ async function openZipperCutoutEditor(overrideUrl) {
         try {
             setCutoutTool(currentCutoutTool || 'eraser');
             panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        } catch (_) {}
+        } catch (_) { }
         return;
     }
 
@@ -3812,7 +3812,7 @@ async function openZipperCutoutEditor(overrideUrl) {
 
         try {
             panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        } catch (_) {}
+        } catch (_) { }
     } catch (err) {
         console.error('くり抜きエディタの画像読み込みエラー:', err);
         // キャンバスへの描画がすでに成功している場合はエラー案内を出さない
@@ -5482,10 +5482,9 @@ function showToastNotification(message) {
     // 条件（typeof showToast === 'function'）が成り立つか判定し、該当する場合の処理を実行します
     if (typeof showToast === 'function') {
         // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
-        showToast(message);
+        showToast
     }
 }
-
 
 // 変数・配列項目 window.syncClosetFromBackend の値を更新・計算します
 window.syncClosetFromBackend = syncClosetFromBackend;
