@@ -27,19 +27,40 @@
 //   ・このユーザーは MySQL データベースや Python サーバーに接続せず、
 //     ブラウザ内（localStorage / メモリ）だけで安全・高速に全機能が動作します。
 // ==========================================================================
-function isOfflineDemoUser(user = (typeof AppState !== 'undefined' ? AppState.currentUser : null)) {
-    if (user) {
-        return !!(user.isDemo || user.isLocalStorage || user.email === 'demo@manekin.jp');
-    }
+// 【関数】isMobileDevice()
+// 【役割】現在アクセスしている端末が「本物のスマートフォン（実機・タッチ端末）」かどうかを正確に判定する係
+// 【処理内容】
+//   ・iPhone、Android、iPad、タッチ専用画面（幅768px以下かつ粗ポインタ）の場合に true を返します
+//   ・パソコン（デスクトップ・ノートPC）のブラウザでは常に false を返します
+// ==========================================================================
+function isMobileDevice() {
     try {
-        const raw = window.localStorage.getItem('manekin_ls_current_user');
-        if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && (parsed.isDemo || parsed.isLocalStorage || parsed.email === 'demo@manekin.jp')) {
-                return true;
-            }
+        const ua = navigator.userAgent || '';
+        // 1. 実機スマートフォン（iPhone / Android / Mobile UA）判定
+        if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua)) {
+            return true;
+        }
+        // 2. タッチ専用端末（hover不可・coarseポインタ）かつ画面幅768px以下の場合のみ true
+        if (window.matchMedia && window.matchMedia('(max-width: 768px) and (pointer: coarse) and (hover: none)').matches) {
+            return true;
         }
     } catch (e) { }
+    return false;
+}
+
+// ==========================================================================
+// 【関数】isOfflineDemoUser(user)
+// 【役割】テストアカウント（簡単ログイン）かどうかを判定する係
+// 【処理内容】
+//   ・「テストアカウントで簡単ログイン」で利用している時は true を返します。
+//   ・未ログイン時や、通常会員でログインしている時は確実に false を返します。
+// ==========================================================================
+function isOfflineDemoUser(user = (typeof AppState !== 'undefined' ? AppState.currentUser : null)) {
+    // ログイン中のユーザーオブジェクトが存在する場合のみデモ判定を行います
+    if (user) {
+        return !!(user.isDemo || user.email === 'demo@manekin.jp');
+    }
+    // 未ログイン時はデモユーザーではありません（未ログイン時のPC誤判定を防止）
     return false;
 }
 
@@ -64,28 +85,24 @@ function lsSetJsonDirect(key, val) {
 
 // ==========================================================================
 // 【関数】isMobileLocalStorageMode()
-// 【役割】今使っているのが「パソコン版」か「スマホ版」かをサッと見分ける環境調べ係
+// 【役割】今使っているのが「パソコン版（MySQL）」か「スマホ版（localStorage）」かをサッと見分ける環境調べ係
 // 【具体的な処理内容】
-//   ・テストアカウント（簡単ログイン）時、またはスマホ版環境のときは true（localStorageモード）を返します
-//   ・通常ログインしたPCユーザーのみ false（MySQLデータベース接続モード）を返します
+//   ・テストアカウント（簡単ログイン）時、またはスマホ実機環境のときは true（localStorageモード）を返します
+//   ・PCブラウザで通常会員を利用しているときは false（MySQLデータベース接続モード）を返します
 // ==========================================================================
 function isMobileLocalStorageMode() {
     // 0. テストアカウント（簡単ログイン）時は、PCでもスマホでも常にデータベース接続不要（localStorage完結モード）！
     if (isOfflineDemoUser()) {
         return true;
     }
-    try {
-        const ua = navigator.userAgent || '';
-        // 1. 実機スマートフォン（iPhone / Android / Mobile UA）または DevTools スマホ端末エミュレーション時のみ true
-        if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua)) {
-            return true;
-        }
-        // 2. タッチ専用端末（hover不可・coarseポインタ）かつ画面幅768px以下の場合のみ true
-        // ※PCのデスクトップブラウザでウィンドウ幅を狭めただけや、F12開発者ツールを横に開いただけでは false（MySQL）を維持します
-        if (window.matchMedia && window.matchMedia('(max-width: 768px) and (pointer: coarse) and (hover: none)').matches) {
-            return true;
-        }
-    } catch (e) { }
+    // 1. 実機スマートフォン環境の場合は true
+    if (isMobileDevice()) {
+        return true;
+    }
+    // 2. スマホ版として過去に端末に保存されたlocalStorage会員でログイン中の場合は true
+    if (typeof AppState !== 'undefined' && AppState.currentUser && AppState.currentUser.isLocalStorage) {
+        return true;
+    }
     return false;
 }
 
@@ -4425,8 +4442,8 @@ async function handleLogin(e) {
     // 再代入可能な変数 loggedInUser を宣言し、値（null）をセットします
     let loggedInUser = null;
 
-    // スマホ版の場合は localStorage で認証・ログインします
-    if (isMobileLocalStorageMode()) {
+    // 実機スマートフォン等の場合のみ localStorage で認証・ログイン（PCブラウザでは必ず MySQL バックエンドを使用）
+    if (isMobileDevice()) {
         // localStorageから登録済み会員一覧配列を取得します
         const users = lsGetJson('manekin_ls_users', []);
         // 大文字小文字の違いでログイン失敗しないよう入力メールアドレスを小文字化します
@@ -4613,8 +4630,8 @@ async function handleRegister(e) {
     // 再代入可能な変数 newUser を宣言し、値（null）をセットします
     let newUser = null;
 
-    // スマホ版の場合は localStorage に新規会員を登録・保存します
-    if (isMobileLocalStorageMode()) {
+    // 実機スマートフォン等の場合のみ localStorage に新規会員を登録・保存（PCブラウザでは必ず MySQL バックエンドを使用）
+    if (isMobileDevice()) {
         // localStorageから登録済み会員一覧配列を取得します
         const users = lsGetJson('manekin_ls_users', []);
         // 大文字小文字の違いをなくすためメールアドレスを小文字化します
@@ -5001,6 +5018,7 @@ function closeMobileDrawer() {
 
 
 // スマホ版 localStorage 判定・操作ヘルパーをグローバルに公開します
+window.isMobileDevice = isMobileDevice;
 window.isOfflineDemoUser = isOfflineDemoUser;
 window.isMobileLocalStorageMode = isMobileLocalStorageMode;
 window.lsGetJson = lsGetJson;
