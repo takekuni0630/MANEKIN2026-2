@@ -3886,6 +3886,7 @@ async function syncFavoritesFromBackend() {
             // まだログインしていない（またはサーバー発行会員IDでない）状態かを安全チェックします
             if (!AppState.currentUser || String(AppState.currentUser.id) !== String(targetUserId)) return;
             // 読み込み中にハートが押されていたら、古いデータは無視して終わる
+            // 例：読み込み前(0) → 待ち中にハートを押す(1) → 0と1が違うので、届いた0の時のデータは無視！
             if (fetchStartSeq !== _favoritesMutationSeq) return;
             // 条件（Array.isArray(data.favorites)）が成り立つか判定し、該当する場合の処理を実行します
             if (Array.isArray(data.favorites)) {
