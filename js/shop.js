@@ -3342,7 +3342,7 @@ function renderMyPage() {
     const mypageCouponCount = document.getElementById('mypage-coupon-count');
     // クーポン枚数表示枠がある場合
     if (mypageCouponCount) {
-        // 未使用のクーポン（!c.is_used）だけを絞り込んで数えます
+        // 現在持っているクーポンの中から未使用のクーポン（!c.is_used）だけを絞り込んで数えます
         const activeCoupons = (AppState.userCoupons || []).filter(c => !c.is_used);
         // マイページ画面に「○ 枚」と書き込みます
         mypageCouponCount.innerHTML = `${activeCoupons.length} <span class="stat-unit">枚</span>`;
@@ -3383,6 +3383,7 @@ function renderMyPage() {
     }
 
     // 条件（ordersTbody）が成り立つか判定し、該当する場合の処理を実行します
+    // 注文履歴の配列(table body)が表示されるところ
     if (ordersTbody) {
         // 未ログイン時の専用メッセージ（ログイン案内）
         if (!AppState.currentUser) {
@@ -3396,6 +3397,7 @@ function renderMyPage() {
                 </tr>
             `;
             // 対象データが 0 件（空）だった場合の専用メッセージ／空表示ルートを判定します
+            // ログインしていて注文履歴が無いとき
         } else if (!AppState.orderHistory || AppState.orderHistory.length === 0) {
             // テンプレートリテラルで組み立てた HTML を要素 ordersTbody 内に書き込んで画面を更新します
             ordersTbody.innerHTML = `
@@ -3406,10 +3408,15 @@ function renderMyPage() {
                 </tr>
             `;
             // 上記の if 条件に当てはまらなかった場合の分岐処理です
+            // ログインしているかつ注文回数が1個でもあるなら
         } else {
             // 生成・変換した HTML 文字列を要素 ordersTbody の中身として描画します（購入者列・クーポン割引を追加）
-            ordersTbody.innerHTML = AppState.orderHistory.map((order, idx) => `
-                <tr>
+            // mapはorderHistoryの中身を一つずつ取り出す　　
+            // ある特定の人物が何かしら商品を1つ以上購入したときの　order(注文明細)　と　
+            // 注文履歴(配列)として表示される中でその購入時に何回目(何番目)の購入なのか　idx
+            ordersTbody.innerHTML = AppState.orderHistory.map((order, idx) =>
+                // table row （注文明細の横一行分のまとまり）table data(データが入るヒトマス)
+                ` <tr>
                     <td><strong>${order.order_no}</strong></td>
                     <td>
                         <div style="font-weight: 700; color: #111;">${order.customer_name || AppState.currentUser?.name || "会員様"}</div>
@@ -3435,7 +3442,7 @@ function renderMyPage() {
 }
 
 
-// 再代入可能な変数 _favoritesMutationSeq を宣言し、値（0）をセットします
+// _favoritesMutationSeq は「お気に入り（ハート）が追加・解除された回数（バージョン番号）」を数えるカウンターです（通信のズレで古いデータに上書きされるのを防ぐため）
 let _favoritesMutationSeq = 0;
 
 // ==========================================================================
@@ -3611,7 +3618,9 @@ async function syncFavoritesFromBackend() {
         return;
     }
 
-    // 定数 fetchStartSeq を宣言し、値（_favoritesMutationSeq）をセットします
+    // _favoritesMutationSeq は「お気に入りデータが更新された回数（バージョン番号）」を数える数字です
+    // お気に入り一覧をサーバーに取りに行く直前の回数（例: 3回目）を変数 fetchStartSeq にメモしておきます
+    // （※通信している間にハートを押して4回目に進んだ場合、遅れて届いた古いデータで画面が元に戻るのを防ぐため）
     const fetchStartSeq = _favoritesMutationSeq;
     // 通信失敗や処理エラーで画面が止まらないよう try ブロックで監視開始します
     try {
@@ -3628,7 +3637,7 @@ async function syncFavoritesFromBackend() {
             const data = await res.json();
             // まだログインしていない（またはサーバー発行会員IDでない）状態かを安全チェックします
             if (!AppState.currentUser || String(AppState.currentUser.id) !== String(targetUserId)) return;
-            // 条件（fetchStartSeq !== _favoritesMutationSeq）が成り立つか判定し、該当する場合の処理を実行します
+            // 通信前のバージョン番号(fetchStartSeq)と最新のお気に入り更新回数(_favoritesMutationSeq)を比べ、違っていたら通信中にハートが押されているため、遅れて届いた古いデータは画面に出さずに捨てます
             if (fetchStartSeq !== _favoritesMutationSeq) return;
             // 条件（Array.isArray(data.favorites)）が成り立つか判定し、該当する場合の処理を実行します
             if (Array.isArray(data.favorites)) {
@@ -3681,7 +3690,7 @@ async function handleToggleFavorite(productId) {
         AppState.favorites = [];
     }
 
-    // 変数・配列項目 _favoritesMutationSeq の値を更新・計算します
+    // _favoritesMutationSeq（お気に入りデータが追加・解除された回数のバージョン番号）を +1 して、操作前の古いお気に入り取得通信の結果でハート状態が元に戻されるのを防ぎます
     _favoritesMutationSeq++;
 
     // 1. 即座にUIを楽観的更新（色を即座に反転、バッジ更新）
