@@ -177,16 +177,6 @@
     color: var(--color-black);
 }
 
-/* セレクタ「.user-chip-rank」に対するスタイル定義を開始します（対象: .user-chip-rank） */
-.user-chip-rank {
-    /* 文字の大きさ（フォントサイズ）を 0.7rem に設定します */
-    font-size: 0.7rem;
-    /* 文字色（テキストカラー）を var(--color-gray-medium) に設定します */
-    color: var(--color-gray-medium);
-    /* 文字どうしの横間隔（トラッキング）を 0.04em に調整します */
-    letter-spacing: 0.04em;
-}
-
 /* ナビゲーションメニュー・MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-nav-tabs） */
 .studio-nav-tabs {
     /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */

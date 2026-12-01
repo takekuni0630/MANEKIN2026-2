@@ -1819,14 +1819,6 @@
         text-align: right !important;
     }
 
-    /* セレクタ「.membership-badge」に対するスタイル定義を開始します（対象: .membership-badge） */
-    .membership-badge {
-        /* 文字の大きさ（フォントサイズ）を 0.62rem に設定します（!important で優先上書き） */
-        font-size: 0.62rem !important;
-        /* 枠の内側余白（padding）を「上下 2px・左右 7px」に設定します（!important で優先上書き）（!important で優先上書き） */
-        padding: 2px 7px !important;
-    }
-
     /* セレクタ「.pane-title」に対するスタイル定義を開始します（対象: .pane-title） */
     .pane-title {
         /* 文字の大きさ（フォントサイズ）を 1.2rem に設定します（!important で優先上書き） */

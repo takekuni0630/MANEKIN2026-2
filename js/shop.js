@@ -5,7 +5,7 @@
 //  ・ショッピングカート機能（追加、数量変更、削除、バッジ数字の更新）
 //  ・お会計・注文決済（配送先入力、クーポン割引、ポイント利用計算、注文確定）
 //  ・会員認証機能（ログイン、新規会員登録、デモログイン、ログアウト）
-//  ・マイページ機能（会員ランク、ポイント残高、過去の注文履歴、保有クーポン確認）
+//  ・マイページ機能（ポイント残高、過去の注文履歴、保有クーポン確認）
 //  ・お気に入り機能（ハートボタンの登録/解除、お気に入り一覧画面）
 //  ・Python(Flask)バックエンド＆MySQLデータベースとの全通信・自動データ同期
 // ==========================================================================
@@ -3254,9 +3254,9 @@ async function syncOrdersFromBackend() {
 
 // ==========================================================================
 // 【関数】renderMyPage()
-// 【役割】マイページ画面（会員ランク、ポイント、過去の買い物、お気に入りの服など）を綺麗に並べるマイページ案内係
+// 【役割】マイページ画面（ポイント、過去の買い物、お気に入りの服など）を綺麗に並べるマイページ案内係
 // 【具体的な処理内容】
-//   ・現在の会員ランクや保有ポイント数、過去に買った注文履歴の一覧表、
+//   ・保有ポイント数、過去に買った注文履歴の一覧表、
 //     お気に入り商品などを綺麗に整えて画面に表示します
 // ==========================================================================
 function renderMyPage() {
@@ -3266,20 +3266,21 @@ function renderMyPage() {
     const userEmailEl = document.getElementById('mypage-user-email');
     // HTML 要素 #mypage-avatar-initial を取得して変数 avatarEl に格納します
     const avatarEl = document.getElementById('mypage-avatar-initial');
-    // HTML 要素 #mypage-user-rank を取得して変数 rankEl に格納します
-    const rankEl = document.getElementById('mypage-user-rank');
     // HTML 要素 #mypage-actions-wrapper を取得して変数 actionsWrapper に格納します
     //　ログインボタン
     const actionsWrapper = document.getElementById('mypage-actions-wrapper');
     // HTML 要素 #mypage-points を取得して変数 pointsEl に格納します
     // 保有ポイント
     const pointsEl = document.getElementById('mypage-points');
-    // HTML 要素 #orders-table-body を取得して変数 ordersTbody に格納します
-    const ordersTbody = document.getElementById('orders-table-body');
     // HTML 要素 #mypage-order-count を取得して変数 orderCountEl に格納します
+    // 注文回数
     const orderCountEl = document.getElementById('mypage-order-count');
     // HTML 要素 #mypage-fav-count を取得して変数 mypageFavCount に格納します
+    // お気に入り商品の個数
     const mypageFavCount = document.getElementById('mypage-fav-count');
+    // HTML 要素 #orders-table-body を取得して変数 ordersTbody に格納します
+    // 注文履歴の中の注文データが配列として表示される部分の骨組み
+    const ordersTbody = document.getElementById('orders-table-body');
 
     // 条件（AppState.currentUser）が成り立つか判定し、該当する場合の処理を実行します
     if (AppState.currentUser) {
@@ -3288,9 +3289,8 @@ function renderMyPage() {
         // 条件（userEmailEl）が成り立つか判定し、該当する場合の処理を実行します
         if (userEmailEl) userEmailEl.textContent = AppState.currentUser.email || '';
         // 条件（avatarEl）が成り立つか判定し、該当する場合の処理を実行します
+        //　charAt(0)番は、入力された名前の内1文字目(配列としては0番地)を持ってきている
         if (avatarEl) avatarEl.textContent = (AppState.currentUser.name || 'M').charAt(0);
-        // 条件（rankEl）が成り立つか判定し、該当する場合の処理を実行します
-        if (rankEl) rankEl.textContent = AppState.currentUser.rank || 'REGULAR MEMBER';
         // 条件（pointsEl）が成り立つか判定し、該当する場合の処理を実行します
         if (pointsEl) pointsEl.innerHTML = `${getUserPoints().toLocaleString()} <span class="stat-unit">pt</span>`;
         // 条件（actionsWrapper）が成り立つか判定し、該当する場合の処理を実行します
@@ -3308,6 +3308,7 @@ function renderMyPage() {
             `;
         }
         // 上記の if 条件に当てはまらなかった場合の分岐処理です
+        // 未ログイン時
     } else {
         // 条件（userNameEl）が成り立つか判定し、該当する場合の処理を実行します
         if (userNameEl) userNameEl.textContent = 'ゲスト 様';
@@ -3315,8 +3316,6 @@ function renderMyPage() {
         if (userEmailEl) userEmailEl.textContent = 'ログインしていません';
         // 条件（avatarEl）が成り立つか判定し、該当する場合の処理を実行します
         if (avatarEl) avatarEl.textContent = 'G';
-        // 条件（rankEl）が成り立つか判定し、該当する場合の処理を実行します
-        if (rankEl) rankEl.textContent = 'GUEST';
         // 条件（pointsEl）が成り立つか判定し、該当する場合の処理を実行します
         if (pointsEl) pointsEl.innerHTML = `0 <span class="stat-unit">pt</span>`;
         // 条件（actionsWrapper）が成り立つか判定し、該当する場合の処理を実行します
@@ -3332,12 +3331,14 @@ function renderMyPage() {
     // 定数 orderCount を宣言し、値（Array.isArray(AppState.orderHistory) ?…）をセットします
     const orderCount = Array.isArray(AppState.orderHistory) ? AppState.orderHistory.length : 0;
     // 条件（orderCountEl）が成り立つか判定し、該当する場合の処理を実行します
+    // 注文履歴の中身があるなら　表示された注文の詳細がログインしたユーザーによって何回注文されたのか数えてmypageに表示される
     if (orderCountEl) {
         // テンプレートリテラルで組み立てた HTML を要素 orderCountEl 内に書き込んで画面を更新します
         orderCountEl.innerHTML = `${orderCount} <span class="stat-unit">回</span>`;
     }
 
     // 保有クーポン枚数の更新（初期配布クーポンなど）
+    // クーポンの骨組み
     const mypageCouponCount = document.getElementById('mypage-coupon-count');
     // クーポン枚数表示枠がある場合
     if (mypageCouponCount) {
@@ -3445,7 +3446,7 @@ let _favoritesMutationSeq = 0;
 //  【このセクションの役割】
 //  ・商品のハートボタンを押したときの登録／解除トグル処理
 //  ・画面上のすべてのハートボタンの見た目同期と、ヘッダー件数バッジの更新
-//  ・マイページ（会員ランク、ポイント残高、注文履歴、お気に入り服）の描画
+//  ・マイページ（ポイント残高、注文履歴、お気に入り服）の描画
 // ==========================================================================
 // 【関数】getOwnedProductIds()
 // 【役割】自分のクローゼットに入っている服の番号一覧をサッと調べる手持ち服チェック係
@@ -4170,8 +4171,6 @@ async function handleDemoLogin(e) {
             email: 'demo@manekin.jp',
             // ログイン用のパスワードです
             password: 'password123',
-            // 会員ランク（ゴールド会員）です
-            rank: 'GOLD MEMBER',
             // 初期所持ポイント（500pt）です
             points: 500,
             // localStorage管理フラグです
@@ -4292,8 +4291,6 @@ async function handleLogin(e) {
                 email: email,
                 // 入力されたパスワードを保存します
                 password: password,
-                // 会員ランクを設定します
-                rank: isDemo ? 'GOLD MEMBER' : 'REGULAR MEMBER',
                 // 初期保有ポイント（0ポイント）を設定します
                 points: 0,
                 // localStorage会員フラグをONにします
@@ -4474,8 +4471,6 @@ async function handleRegister(e) {
                 email: email,
                 // 登録されたパスワードを保存します
                 password: password,
-                // レギュラー会員ランクを付与します
-                rank: 'REGULAR MEMBER',
                 // 初期ポイント（0ポイント）を設定します
                 points: 0,
                 // localStorage会員フラグをONにします

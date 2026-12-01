@@ -2179,22 +2179,6 @@
     font-weight: 700;
 }
 
-/* セレクタ「.membership-badge」に対するスタイル定義を開始します（対象: .membership-badge） */
-.membership-badge {
-    /* 文字の大きさ（フォントサイズ）を 0.65rem に設定します */
-    font-size: 0.65rem;
-    /* 文字の太さ（700＝太字、500〜600＝中太、400＝標準）を 700 に設定します */
-    font-weight: 700;
-    /* 文字どうしの横間隔（トラッキング）を 0.1em に調整します */
-    letter-spacing: 0.1em;
-    /* 枠の内側余白（padding）を「上下 3px・左右 8px」に設定します */
-    padding: 3px 8px;
-    /* 背景の塗りつぶし色を var(--color-black) に設定します */
-    background-color: var(--color-black);
-    /* 文字色（テキストカラー）を var(--color-white) に設定します */
-    color: var(--color-white);
-}
-
 /* セレクタ「.user-display-email」に対するスタイル定義を開始します（対象: .user-display-email） */
 .user-display-email {
     /* 文字の大きさ（フォントサイズ）を 0.85rem に設定します */
@@ -3403,12 +3387,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-}
-.drawer-user-rank {
-    font-size: 0.72rem;
-    color: #6b7280;
-    font-weight: 600;
-    text-transform: uppercase;
 }
 .drawer-user-desc {
     font-size: 0.78rem;

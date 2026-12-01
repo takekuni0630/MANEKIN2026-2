@@ -159,24 +159,18 @@ function renderManekinStudio(activeTab = 'create') {
     const userNameElem = document.getElementById('studio-user-name');
     // HTML 要素 #studio-avatar-char を取得して変数 avatarCharElem に格納します
     const avatarCharElem = document.getElementById('studio-avatar-char');
-    // HTML 要素 #studio-user-rank を取得して変数 userRankElem に格納します
-    const userRankElem = document.getElementById('studio-user-rank');
     // 条件（AppState.currentUser）が成り立つか判定し、該当する場合の処理を実行します
     if (AppState.currentUser) {
         // 条件（userNameElem）が成り立つか判定し、該当する場合の処理を実行します
         if (userNameElem) userNameElem.textContent = AppState.currentUser.name || '会員 様';
         // 条件（avatarCharElem）が成り立つか判定し、該当する場合の処理を実行します
         if (avatarCharElem) avatarCharElem.textContent = (AppState.currentUser.name || 'M').charAt(0);
-        // 条件（userRankElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (userRankElem) userRankElem.textContent = AppState.currentUser.rank || 'MEMBER';
         // 上記の if 条件に当てはまらなかった場合の分岐処理です
     } else {
         // 条件（userNameElem）が成り立つか判定し、該当する場合の処理を実行します
         if (userNameElem) userNameElem.textContent = 'ゲスト 様';
         // 条件（avatarCharElem）が成り立つか判定し、該当する場合の処理を実行します
         if (avatarCharElem) avatarCharElem.textContent = 'G';
-        // 条件（userRankElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (userRankElem) userRankElem.textContent = 'GUEST';
     }
 
     // HTML 要素 #studio-closet-badge を取得して変数 closetBadge に格納します
@@ -223,24 +217,18 @@ function renderManekinStudio(activeTab = 'create') {
     const profName = document.getElementById('prof-display-name');
     // HTML 要素 #prof-display-email を取得して変数 profEmail に格納します
     const profEmail = document.getElementById('prof-display-email');
-    // HTML 要素 #prof-display-rank を取得して変数 profRank に格納します
-    const profRank = document.getElementById('prof-display-rank');
     // 条件（AppState.currentUser）が成り立つか判定し、該当する場合の処理を実行します
     if (AppState.currentUser) {
         // 条件（profName）が成り立つか判定し、該当する場合の処理を実行します
         if (profName) profName.textContent = AppState.currentUser.name || '会員 様';
         // 条件（profEmail）が成り立つか判定し、該当する場合の処理を実行します
         if (profEmail) profEmail.textContent = AppState.currentUser.email || '';
-        // 条件（profRank）が成り立つか判定し、該当する場合の処理を実行します
-        if (profRank) profRank.textContent = AppState.currentUser.rank || 'REGULAR MEMBER';
         // 上記の if 条件に当てはまらなかった場合の分岐処理です
     } else {
         // 条件（profName）が成り立つか判定し、該当する場合の処理を実行します
         if (profName) profName.textContent = 'ゲスト 様';
         // 条件（profEmail）が成り立つか判定し、該当する場合の処理を実行します
         if (profEmail) profEmail.textContent = '未ログイン（ログインが必要です）';
-        // 条件（profRank）が成り立つか判定し、該当する場合の処理を実行します
-        if (profRank) profRank.textContent = 'GUEST';
     }
 
     // 関連処理 syncGenderToggleUI() を呼び出して処理・画面を更新します

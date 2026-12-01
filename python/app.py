@@ -931,7 +931,7 @@ def register_user():
             # 新しい会員レコード（ポイントは0から！）を MySQL users テーブルへ登録します
             cursor.execute(
                 # 上のカーソルで実行する INSERT 新規登録 SQL 文です（%s に下の値が埋め込まれます）
-                "INSERT INTO `users` (`name`, `email`, `password_hash`, `rank`, `points`, `created_at`) VALUES (%s, %s, %s, 'REGULAR MEMBER', 0, NOW());",
+                "INSERT INTO `users` (`name`, `email`, `password_hash`, `points`, `created_at`) VALUES (%s, %s, %s, 0, NOW());",
                 # 直前の SQL クエリの %s に安全に埋め込むパラメータタプル (name, email, password) です
                 (name, email, password)
             )
@@ -959,8 +959,6 @@ def register_user():
                 "name": name,
                 # メールアドレス
                 "email": email,
-                # 会員ランク名称（REGULAR MEMBER / VIP MEMBER）
-                "rank": "REGULAR MEMBER",
                 # 現在保有している利用可能ポイント残高（0からスタート）
                 "points": 0
             }
@@ -1003,7 +1001,7 @@ def login_user():
         # MySQL に SQL 命令を送るためのカーソルを取得します（with ブロック終了時に自動解放されます）
         with conn.cursor() as cursor:
             # 入力されたメールアドレスとパスワードに一致する会員を users テーブルから検索します
-            cursor.execute("SELECT `id`, `name`, `email`, `rank`, `points` FROM `users` WHERE `email` = %s AND `password_hash` = %s;", (email, password))
+            cursor.execute("SELECT `id`, `name`, `email`, `points` FROM `users` WHERE `email` = %s AND `password_hash` = %s;", (email, password))
             # SQL で検索した会員 1 名分のユーザー情報辞書（または未存在時 None）を取得します
             user = cursor.fetchone()
             # データベース上に該当レコードが見つからなかった場合のチェックです
@@ -1063,7 +1061,7 @@ def demo_login_user():
             # デモログイン用アカウント（demo@manekin.com）が既に users テーブルに登録済みか調べます
             cursor.execute(
                 # 上のカーソルで実行する SELECT 検索 SQL 文です（%s に下のパラメータが安全に埋め込まれます）
-                "SELECT `id`, `name`, `email`, `rank`, `points` FROM `users` WHERE `email` = %s;",
+                "SELECT `id`, `name`, `email`, `points` FROM `users` WHERE `email` = %s;",
                 # 配列要素または直前の SQL プレースホルダへ渡す値（('demo@manekin.com',)）です
                 ('demo@manekin.com',)
             )
@@ -1074,9 +1072,9 @@ def demo_login_user():
                 # 新しい会員レコード（ポイントは0から！）を MySQL users テーブルへ登録します
                 cursor.execute(
                     # 上のカーソルで実行する INSERT 新規登録 SQL 文です（%s に下の値が埋め込まれます）
-                    "INSERT INTO `users` (`name`, `email`, `password_hash`, `rank`, `points`, `created_at`) VALUES (%s, %s, %s, %s, 0, NOW());",
-                    # 直前の SQL クエリの %s に安全に埋め込むパラメータタプル ('テストユーザー（デモ）', 'demo@manekin.com', 'demo1234 です
-                    ('テストユーザー（デモ）', 'demo@manekin.com', 'demo1234', 'VIP MEMBER')
+                    "INSERT INTO `users` (`name`, `email`, `password_hash`, `points`, `created_at`) VALUES (%s, %s, %s, 0, NOW());",
+                    # 直前の SQL クエリの %s に安全に埋め込むパラメータタプル ('テストユーザー（デモ）', 'demo@manekin.com', 'demo1234') です
+                    ('テストユーザー（デモ）', 'demo@manekin.com', 'demo1234')
                 )
                 # 受信データから取り出したユーザーIDを取得します
                 demo_uid = cursor.lastrowid
@@ -1086,7 +1084,7 @@ def demo_login_user():
                 # デモログイン用アカウント（demo@manekin.com）が既に users テーブルに登録済みか調べます
                 cursor.execute(
                     # 上のカーソルで実行する SELECT 検索 SQL 文です（%s に下のパラメータが安全に埋め込まれます）
-                    "SELECT `id`, `name`, `email`, `rank`, `points` FROM `users` WHERE `email` = %s;",
+                    "SELECT `id`, `name`, `email`, `points` FROM `users` WHERE `email` = %s;",
                     # 配列要素または直前の SQL プレースホルダへ渡す値（('demo@manekin.com',)）です
                     ('demo@manekin.com',)
                 )
@@ -1152,7 +1150,7 @@ def get_current_auth_user():
             # user_sessions と users を結合(JOIN)し、有効期限切れ前のセッションに紐づく会員を取得します
             cursor.execute(
                 """
-                SELECT u.`id`, u.`name`, u.`email`, u.`rank`, u.`points`
+                SELECT u.`id`, u.`name`, u.`email`, u.`points`
                 FROM `user_sessions` s
                 INNER JOIN `users` u ON u.`id` = s.`user_id`
                 WHERE s.`session_token` = %s AND s.`expires_at` > NOW()
