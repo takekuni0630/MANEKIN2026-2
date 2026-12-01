@@ -3220,14 +3220,16 @@ async function syncOrdersFromBackend() {
                 // 過去の注文履歴から「獲得した全ポイント － 使った全ポイント」を再計算して正しい実質ポイント残高（netPts）を算出します
                 const netPts = calculateNetPointsFromOrders(validOrders);
                 // 画面（ユーザー情報）に現在記録されている元のポイント数を数値として取得します（未設定時は0pt）
+                // 計算前のポイントをバックアップ
                 const prevPts = Number(AppState.currentUser.points || 0);
                 // 注文が1件以上あり、かつ注文履歴から計算したポイントと現在のポイントにズレがあるか判定します
                 if (validOrders.length > 0 && netPts !== prevPts) {
                     // 計算した正しいポイント数で画面の表示を更新し、バックエンド（MySQL）側にも同期保存します
                     setUserPoints(netPts, { syncToBackend: true });
-                    // ポイントのズレがない場合や、注文が0件のときの処理です
+                    // ポイントのズレがない(prevPtsとnetPtsの数値が等しいとき)場合や、注文が0件のときの処理です
                 } else {
                     // 元のポイントと計算後のポイントのうち、大きい方の数値（0以上）を採用して画面にセットします
+                    // どっちを保有ポイントとしても変わらない
                     setUserPoints(Math.max(prevPts, netPts));
                 }
                 // 関連処理 renderMyPage() を呼び出して処理・画面を更新します
