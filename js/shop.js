@@ -3885,11 +3885,7 @@ async function syncFavoritesFromBackend() {
             const data = await res.json();
             // まだログインしていない（またはサーバー発行会員IDでない）状態かを安全チェックします
             if (!AppState.currentUser || String(AppState.currentUser.id) !== String(targetUserId)) return;
-            // 【古いデータで画面が元に戻ってしまうのを防ぐチェック】
-            // ・fetchStartSeq         = サーバーにデータを頼んだときの番号（例：3番）
-            // ・_favoritesMutationSeq = いま最新の番号（待っている間にハートを押すと 4番 に増える）
-            // もし2つの番号が違っていたら（!==）、頼んでいた古いデータが届いたときには
-            // すでに新しい操作が済んでいるので、画面を書き換えずにここで処理を中止（return）する
+            // 読み込み中にハートが押されていたら、古いデータは無視して終わる
             if (fetchStartSeq !== _favoritesMutationSeq) return;
             // 条件（Array.isArray(data.favorites)）が成り立つか判定し、該当する場合の処理を実行します
             if (Array.isArray(data.favorites)) {
