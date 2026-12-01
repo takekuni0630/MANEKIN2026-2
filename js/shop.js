@@ -1690,7 +1690,7 @@ function setUserPoints(points, options = {}) {
             lsSetJson('manekin_ls_users', users);
         }
         // MySQLとPythonサーバーが接続されているかつデータベースに現在のログインユーザーのIDが保存されていれば、
-    // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
+        // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     } else if (options.syncToBackend && isServerUserId(AppState.currentUser.id)) {
         // デスクトップ版では MySQL の users.points にも最新残高を同期保存します
         // APIサーバーのベースURLを取得し、対象のユーザーのURLを作っています。
@@ -3745,11 +3745,14 @@ function cleanPurchasedFavorites(purchasedIds) {
             return false;
         }
         // 残す商品はtrueを返します
+        // 購入した商品の中にお気に入り商品が無かった時
         // お気に入り商品から削除しない　つまり　購入した商品のIDとお気にIDが同じじゃない(お気に入り一覧から購入していない商品)の場合
         return true;
     });
 
-    // 1件以上お気に入りから削除された場合
+    // 1件以上お気に入りから削除された場合の処理
+    // 購入した商品IDとお気にIDが一つでも一致しているものがあれば
+    // if(removedAny)は削除するお気に入り商品の対象が一つでもあれば条件一致で中の処理
     if (removedAny) {
         // スマホ版の場合はlocalStorageのお気に入りデータを更新保存します
         // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
@@ -3757,17 +3760,21 @@ function cleanPurchasedFavorites(purchasedIds) {
             // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
             lsSetJson(`manekin_ls_favorites_${AppState.currentUser.id}`, AppState.favorites);
             // PC版（MySQL）の場合はサーバーのお気に入りテーブルからも削除します
-        // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
+            // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
         } else if (AppState.currentUser && isServerUserId(AppState.currentUser.id)) {
             // 削除された商品IDを1件ずつサーバーへ削除リクエスト送信します
+            // 削除するアイテムだけを入れた配列(removedIds)
             removedIds.forEach(pId => {
                 try {
                     // APIへ削除リクエストを送ります
                     // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
+                    // manekin_dbのfavoritesテーブルから削除をJSON形式で、POST送信でリクエスト
                     fetch(`${getApiBaseUrl()}/api/favorites/remove`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
+                        // ログインセッションもひとまとめで送信
                         credentials: 'include',
+                        // お気に入り商品から削除する商品のIDと現在のログインユーザーのIDです
                         body: JSON.stringify({ product_id: pId, user_id: AppState.currentUser.id })
                     }).catch(() => { });
                 } catch (_) { }
@@ -3823,16 +3830,21 @@ async function syncFavoritesFromBackend() {
         // お気に入り件数バッジを更新します
         // 【関数呼出】updateFavoriteBadges()：ヘッダーやマイページのお気に入り件数バッジの数字を最新に更新する
         updateFavoriteBadges();
+        // 商品詳細画面からお気に入り商品を追加するとき
         // 商品詳細モーダルが開いていれば詳細のハートボタン表示を同期します
         if (AppState.currentDetailId && typeof syncAllFavoriteButtons === 'function') {
             // 【関数呼出】syncAllFavoriteButtons()：画面内にある同じ商品のハートボタン（赤／白抜き）を一斉に揃える
+            // 現在のお気に入り商品の詳細からお気に入り登録したときに　
+            // お気に入り一覧に詳細がちゃんと保存されていたら(trueだったら)ハートの色を赤に変える
             syncAllFavoriteButtons(AppState.currentDetailId, AppState.favorites.includes(AppState.currentDetailId));
         }
         // スタジオのブランド一覧を再描画します
         // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
+        // コーデ作成の右側の配列
         if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
         // スタジオのお気に入りグリッドを再描画します
         // 【関数呼出】renderStudioFavoritesGrid()：スタジオ「お気に入り商品」タブの商品カード一覧を描き直す
+        // お気に入り商品タブの中身
         if (typeof renderStudioFavoritesGrid === 'function') renderStudioFavoritesGrid();
         // お気に入り一覧画面を再描画します
         // 【関数呼出】renderFavoriteProducts()：お気に入り一覧画面（#favorites）にハート登録済みの服を並べて描き直す
@@ -3873,7 +3885,7 @@ async function syncFavoritesFromBackend() {
             const data = await res.json();
             // まだログインしていない（またはサーバー発行会員IDでない）状態かを安全チェックします
             if (!AppState.currentUser || String(AppState.currentUser.id) !== String(targetUserId)) return;
-            // 通信前のバージョン番号(fetchStartSeq)と最新のお気に入り更新回数(_favoritesMutationSeq)を比べ、違っていたら通信中にハートが押されているため、遅れて届いた古いデータは画面に出さずに捨てます
+            // 通信している間にハートが押されて回数（番号）が変わっていたら、届いた古いデータは無視してここで終了する
             if (fetchStartSeq !== _favoritesMutationSeq) return;
             // 条件（Array.isArray(data.favorites)）が成り立つか判定し、該当する場合の処理を実行します
             if (Array.isArray(data.favorites)) {
