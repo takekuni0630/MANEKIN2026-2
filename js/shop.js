@@ -3268,18 +3268,18 @@ function renderMyPage() {
     const avatarEl = document.getElementById('mypage-avatar-initial');
     // HTML 要素 #mypage-user-rank を取得して変数 rankEl に格納します
     const rankEl = document.getElementById('mypage-user-rank');
-    // HTML 要素 #mypage-points を取得して変数 pointsEl に格納します
-    const pointsEl = document.getElementById('mypage-points');
     // HTML 要素 #mypage-actions-wrapper を取得して変数 actionsWrapper に格納します
+    //　ログインボタン
     const actionsWrapper = document.getElementById('mypage-actions-wrapper');
+    // HTML 要素 #mypage-points を取得して変数 pointsEl に格納します
+    // 保有ポイント
+    const pointsEl = document.getElementById('mypage-points');
     // HTML 要素 #orders-table-body を取得して変数 ordersTbody に格納します
     const ordersTbody = document.getElementById('orders-table-body');
     // HTML 要素 #mypage-order-count を取得して変数 orderCountEl に格納します
     const orderCountEl = document.getElementById('mypage-order-count');
     // HTML 要素 #mypage-fav-count を取得して変数 mypageFavCount に格納します
     const mypageFavCount = document.getElementById('mypage-fav-count');
-    // HTML 要素 #mypage-fav-grid を取得して変数 mypageFavGrid に格納します
-    const mypageFavGrid = document.getElementById('mypage-fav-grid');
 
     // 条件（AppState.currentUser）が成り立つか判定し、該当する場合の処理を実行します
     if (AppState.currentUser) {
@@ -3429,23 +3429,6 @@ function renderMyPage() {
                     <td><span class="status-badge">${order.status || "発送準備中"}</span></td>
                 </tr>
             `).join('');
-        }
-    }
-
-    // 条件（mypageFavGrid）が成り立つか判定し、該当する場合の処理を実行します
-    if (mypageFavGrid) {
-        // 定数 favList を宣言し、値（Array.isArray(AppState.favorites) ? Ap…）をセットします
-        const favList = Array.isArray(AppState.favorites) ? AppState.favorites : [];
-        // 全商品マスター SAMPLE_PRODUCTS から条件に合う商品を検索・抽出して favoriteItems に入れます
-        const favoriteItems = SAMPLE_PRODUCTS.filter(p => favList.includes(p.id));
-        // 対象データが 0 件（空）だった場合の専用メッセージ／空表示ルートを判定します
-        if (favoriteItems.length === 0) {
-            // 生成・変換した HTML 文字列を要素 mypageFavGrid の中身として描画します
-            mypageFavGrid.innerHTML = '<p style="grid-column: 1/-1; padding: 24px; color: #777;">お気に入り登録された商品はありません。</p>';
-            // 上記の if 条件に当てはまらなかった場合の分岐処理です
-        } else {
-            // 生成・変換した HTML 文字列を要素 mypageFavGrid の中身として描画します
-            mypageFavGrid.innerHTML = favoriteItems.slice(0, 4).map(p => createProductCardHTML(p)).join('');
         }
     }
 }
