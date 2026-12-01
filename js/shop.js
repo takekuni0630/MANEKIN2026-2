@@ -3885,7 +3885,8 @@ async function syncFavoritesFromBackend() {
             const data = await res.json();
             // まだログインしていない（またはサーバー発行会員IDでない）状態かを安全チェックします
             if (!AppState.currentUser || String(AppState.currentUser.id) !== String(targetUserId)) return;
-            // 通信している間にハートが押されて回数（番号）が変わっていたら、届いた古いデータは無視してここで終了する
+            // fetchStartSeq（通信前の回数：例3）と _favoritesMutationSeq（今の回数：例4）が違う（!==）なら、
+            // 通信中にユーザーが新しくハートを押したということなので、遅れて届いた古いデータは使わずに終了（return）する
             if (fetchStartSeq !== _favoritesMutationSeq) return;
             // 条件（Array.isArray(data.favorites)）が成り立つか判定し、該当する場合の処理を実行します
             if (Array.isArray(data.favorites)) {
