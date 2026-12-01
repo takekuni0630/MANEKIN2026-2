@@ -787,7 +787,3 @@ window.syncOutfitsFromBackend = syncOutfitsFromBackend;
 window.syncStudioStateToBackend = syncStudioStateToBackend;
 // MySQL user_studio_states から試着状態を復元する関数を公開します
 window.syncStudioStateFromBackend = syncStudioStateFromBackend;
-// 画面内の最新MySQL再取得ボタン用リフレッシュ関数を公開します
-window.handleRefreshFromMySQL = handleRefreshFromMySQL;
-// 旧互換エイリアス（handleSyncAllToMySQL）として同期リフレッシュ関数を公開します
-window.handleSyncAllToMySQL = handleRefreshFromMySQL;

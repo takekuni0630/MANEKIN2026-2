@@ -1358,21 +1358,6 @@ index.html
                             <!-- 段落テキスト（.orders-info-text: 購入手続きが完了した注文が即座に反映されます（MySQLデータベ…）を表示します -->
                             <p class="orders-info-text">購入手続きが完了した注文が即座に反映されます（購入者名・明細・クーポン・合計金額を保存）。</p>
                         </div>
-                        <!-- レイアウト用のブロックグループ <div> を開始します -->
-                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                            <!-- 押すと関数 handleRefreshFromMySQL() を実行する操作ボタン「<button type="button" class="btn…」です -->
-                            <button type="button" class="btn btn-outline-xs" onclick="handleRefreshFromMySQL()"
-                                style="font-size: 0.75rem; padding: 5px 12px; color: #111; border-color: #111; font-weight: 600;"
-                                title="MySQLデータベースから最新の注文履歴・カート・手持ち服等を再読み込みします">
-                                🔄 MySQL 最新データ再読込
-                            </button>
-                            <!-- 押すと関数 handleClearOrderHistory() を実行する操作ボタン「<button type="button" class="btn…」です -->
-                            <button type="button" class="btn btn-outline-xs" onclick="handleClearOrderHistory()"
-                                style="font-size: 0.75rem; padding: 5px 12px; color: #111; border-color: #111;"
-                                title="テスト注文履歴をリセットして0件にします">
-                                履歴をすべて初期化 (0件にする)
-                            </button>
-                        </div>
                     </div>
                     <!-- 【orders-table-wrapper】画面のレイアウトや配置を整えるブロック要素（<div class="orders-table-wrapper">）を開始します -->
                     <div class="orders-table-wrapper">

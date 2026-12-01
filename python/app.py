@@ -844,62 +844,6 @@ def get_orders():
         # 使い終わった MySQL データベース接続を閉じ、サーバーの接続リソースを解放します
         conn.close()
 
-# URL パス「/api/orders」（HTTP メソッド: DELETE）へのリクエストを下の関数へ割り当てます
-@app.route('/api/orders', methods=['DELETE'])
-# 指定 user_id の注文明細と注文レコードを MySQL から全削除する DELETE API 関数です
-def clear_orders():
-    # クエリパラメータ（?user_id=...）やリクエスト本体から未検証のままID文字列を取り出します
-    raw_uid = request.args.get('user_id', None)
-    # 条件式（if not raw_uid）が成り立つかチェックして処理を分岐します
-    if not raw_uid:
-        # フロントエンドから送られた JSON リクエストボディを辞書で受け取ります（空なら空辞書 {}）
-        req = request.get_json(silent=True) or {}
-        # クエリパラメータ（?user_id=...）やリクエスト本体から未検証のままID文字列を取り出します
-        raw_uid = req.get('user_id')
-    # 受信データから取り出したユーザーIDを「1以上の整数」に検証・変換します
-    user_id = parse_user_id(raw_uid)
-
-    # 有効な数値ユーザーIDが指定されていない場合のチェックです
-    if not user_id:
-        # 入力パラメータ不足・不正を示すエラー応答（HTTP 400 Bad Request）を JSON で返します
-        return jsonify({"status": "error", "message": "有効なuser_idが必要です。"}), 400
-
-    # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
-    conn = get_db_connection()
-    # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
-    if not conn:
-        # サーバー内部エラーまたは DB エラー（HTTP 500 Internal Server Error）を JSON で返します
-        return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
-
-    # データベースエラーや想定外例外でサーバーが落ちないよう try ブロックで監視を開始します
-    try:
-        # MySQL に SQL 命令を送るためのカーソルを取得します（with ブロック終了時に自動解放されます）
-        with conn.cursor() as cursor:
-            # 外部キー制約に違反しないよう先に子テーブル order_items の明細行を削除します
-            cursor.execute("DELETE FROM `order_items` WHERE `order_id` IN (SELECT `id` FROM `orders` WHERE `user_id` = %s);", (user_id,))
-            # 続いて親テーブル orders の該当ユーザー注文レコードを削除します
-            cursor.execute("DELETE FROM `orders` WHERE `user_id` = %s;", (user_id,))
-            # 注文履歴リセット時は保有ポイントも 0 にリセットします
-            cursor.execute("UPDATE `users` SET `points` = 0 WHERE `id` = %s;", (user_id,))
-        # ここまでの INSERT / UPDATE / DELETE 変更を MySQL へ正式に確定保存（コミット）します
-        conn.commit()
-        # サーバーを起動しているコンソール（黒い画面）へ実行ログや案内メッセージを出力します
-        print(f"[i] ユーザーID {user_id} の注文履歴をMySQLからリセットしました。")
-        # 処理成功を示す HTTP ステータス 200 (OK) と共に JSON データをクライアントへ返却します
-        return jsonify({"status": "success", "message": "アカウントの注文履歴を初期化しました。"}), 200
-    # try ブロック内で例外エラーが発生したときに安全にエラー応答へ切り替える受け皿です
-    except Exception as e:
-        # 途中でエラーが起きたため途中の変更をすべて取り消し（ロールバック）、データ不整合を防ぎます
-        conn.rollback()
-        # サーバーを起動しているコンソール（黒い画面）へ実行ログや案内メッセージを出力します
-        print(f"[!] 注文履歴リセットエラー: {e}")
-        # サーバー内部エラーまたは DB エラー（HTTP 500 Internal Server Error）を JSON で返します
-        return jsonify({"status": "error", "message": str(e)}), 500
-    # 成功しても途中で return・エラーが起きても最後に必ず実行される後始末ブロックです
-    finally:
-        # 使い終わった MySQL データベース接続を閉じ、サーバーの接続リソースを解放します
-        conn.close()
-
 # ==============================================================================
 #  5. 会員認証 & HttpOnly Cookie セッション管理 API (/api/auth/*)
 # ==============================================================================
