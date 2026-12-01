@@ -4000,6 +4000,7 @@ async function handleToggleFavorite(productId) {
     if (!AppState.currentUser || !isServerUserId(AppState.currentUser.id)) {
         try {
             // ゲスト用のlocalStorageにお気に入り配列をJSON文字列として保存します
+            // ゲスト用のお気に入りをlocalStorageに保存する
             localStorage.setItem('manekin_guest_favorites', JSON.stringify(AppState.favorites));
         } catch (_) { }
         // 画面に「お気に入りに追加/解除しました」とトースト通知を表示します
