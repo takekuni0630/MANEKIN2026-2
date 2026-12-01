@@ -145,4 +145,5 @@ def setup_database():
 # コマンドプロンプト等から「python setup_db.py」で直接起動された場合だけ実行します
 if __name__ == '__main__':
     # setup_database() を呼び出して更新を実行します
+    # 【関数呼出】setup_database()：manekin_dbの作成確認・代表画像パス更新・必要テーブルとカラムを整備する
     setup_database()

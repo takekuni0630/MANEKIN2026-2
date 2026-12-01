@@ -92,10 +92,12 @@ function lsSetJsonDirect(key, val) {
 // ==========================================================================
 function isMobileLocalStorageMode() {
     // 0. テストアカウント（簡単ログイン）時は、PCでもスマホでも常にデータベース接続不要（localStorage完結モード）！
+    // 【関数呼出】isOfflineDemoUser()：テストアカウント（簡単お試しログイン）でログイン中かどうかを判定する
     if (isOfflineDemoUser()) {
         return true;
     }
     // 1. 実機スマートフォン環境の場合は true
+    // 【関数呼出】isMobileDevice()：アクセス中の端末がスマホ実機（iPhone/Android等）かどうかを判定する
     if (isMobileDevice()) {
         return true;
     }
@@ -114,6 +116,7 @@ function isMobileLocalStorageMode() {
 //   ・データが無い場合や壊れている場合は初期値（fallback）を返します
 // ==========================================================================
 function lsGetJson(key, fallback) {
+    // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (!isMobileLocalStorageMode()) return fallback;
     try {
         const raw = window.localStorage.getItem(key);
@@ -131,6 +134,7 @@ function lsGetJson(key, fallback) {
 //   ・配列やオブジェクトをJSON文字列に変換してlocalStorageに書き込みます
 // ==========================================================================
 function lsSetJson(key, val) {
+    // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (!isMobileLocalStorageMode()) return false;
     try {
         window.localStorage.setItem(key, JSON.stringify(val));
@@ -181,21 +185,33 @@ function getDefaultMobileClosetItems() {
 //   ※ クーポンは新規会員登録したユーザーにのみ付与されます
 // ==========================================================================
 function ensureMobileUserInitialized(user) {
+    // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (!isMobileLocalStorageMode() || !user || !user.id) return;
     const uid = String(user.id);
+    // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
     if (lsGetJson(`manekin_ls_closet_${uid}`, null) === null) {
+        // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
+        // 【関数呼出】getDefaultMobileClosetItems()：スマホ版の初回起動時に入れるサンプル手持ち服3点セットを返す
         lsSetJson(`manekin_ls_closet_${uid}`, getDefaultMobileClosetItems());
     }
+    // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
     if (lsGetJson(`manekin_ls_cart_${uid}`, null) === null) {
+        // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
         lsSetJson(`manekin_ls_cart_${uid}`, []);
     }
+    // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
     if (lsGetJson(`manekin_ls_orders_${uid}`, null) === null) {
+        // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
         lsSetJson(`manekin_ls_orders_${uid}`, []);
     }
+    // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
     if (lsGetJson(`manekin_ls_favorites_${uid}`, null) === null) {
+        // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
         lsSetJson(`manekin_ls_favorites_${uid}`, []);
     }
+    // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
     if (lsGetJson(`manekin_ls_outfits_${uid}`, null) === null) {
+        // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
         lsSetJson(`manekin_ls_outfits_${uid}`, []);
     }
 }
@@ -208,6 +224,7 @@ function ensureMobileUserInitialized(user) {
 //     混ざって誤作動しないように削除します
 // ==========================================================================
 function purgeAllManekinLocalStorage() {
+    // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     const isMobile = isMobileLocalStorageMode();
     [window.localStorage, window.sessionStorage].forEach(storage => {
         if (!storage) return;
@@ -227,13 +244,18 @@ function purgeAllManekinLocalStorage() {
 }
 
 // 開発者ツール等でスマホ表示 ⇔ デスクトップ表示を切り替えた際、デスクトップ版では即座にlocalStorageを破棄してMySQLへ切り替えます
+// 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
 let _lastMobileStorageModeState = isMobileLocalStorageMode();
 window.addEventListener('resize', () => {
+    // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     const currentMode = isMobileLocalStorageMode();
     if (currentMode !== _lastMobileStorageModeState) {
         _lastMobileStorageModeState = currentMode;
+        // 【関数呼出】purgeAllManekinLocalStorage()：PC版利用時に不要な古いスマホ用localStorageデータを掃除する
         purgeAllManekinLocalStorage();
         if (typeof restoreAuthSessionFromBackend === 'function' && typeof applyAccountSession === 'function') {
+            // 【関数呼出】restoreAuthSessionFromBackend()：ブラウザのCookieや保存箱からログイン中の会員情報を復元する
+            // 【関数呼出】applyAccountSession()：ログイン・ログアウトに合わせて会員のカート・お気に入り・注文等を丸ごと入れ替える
             restoreAuthSessionFromBackend().then(u => applyAccountSession(u, { fromSessionRestore: true }));
         }
     }
@@ -284,16 +306,21 @@ function isServerUserId(uid) {
 // ==========================================================================
 async function restoreAuthSessionFromBackend() {
     // テストアカウントまたはスマホ版の場合は localStorage からログインセッションを復元します
+    // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (isMobileLocalStorageMode()) {
+        // 【関数呼出】lsGetJsonDirect()：ブラウザの保存箱（localStorage）からJSONデータをそのまま取り出す
         const savedUser = lsGetJsonDirect('manekin_ls_current_user', null);
+        // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
         if (savedUser && isServerUserId(savedUser.id)) {
             savedUser.isLocalStorage = true;
             if (savedUser.email === 'demo@manekin.jp') savedUser.isDemo = true;
+            // 【関数呼出】ensureMobileUserInitialized()：スマホ版ユーザー用の初期データ（クローゼットや試着状態）を準備する
             ensureMobileUserInitialized(savedUser);
             return savedUser;
         }
         // テストアカウントとして保存されている場合はバックエンドに問い合わせず即座に復元
         if (savedUser && (savedUser.isDemo || savedUser.email === 'demo@manekin.jp')) {
+            // 【関数呼出】ensureMobileUserInitialized()：スマホ版ユーザー用の初期データ（クローゼットや試着状態）を準備する
             ensureMobileUserInitialized(savedUser);
             return savedUser;
         }
@@ -303,6 +330,7 @@ async function restoreAuthSessionFromBackend() {
     // PC版：通信失敗や処理エラーで画面が止まらないよう try ブロックで監視開始します
     try {
         // Flask バックエンド API（/api/auth/me）へ非同期リクエストを送信し、応答を待ち受けます
+        // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
         const res = await fetch(`${getApiBaseUrl()}/api/auth/me`, {
             // HTTP 通信メソッド（GET=取得 / POST=送信作成 / DELETE=削除）を指定します
             method: 'GET',
@@ -316,6 +344,7 @@ async function restoreAuthSessionFromBackend() {
         // サーバーから届いた HTTP レスポンスボディを JSON オブジェクトとして読み取り data に入れます
         const data = await res.json();
         // 条件（data && data.authenticated && data.user && isServerU…）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
         if (data && data.authenticated && data.user && isServerUserId(data.user.id)) {
             // 結果（data.user）を呼び出し元へ返却します
             return data.user;
@@ -412,11 +441,13 @@ function getDefaultFittingOffsets() {
 async function applyAccountSession(user, options = {}) {
     // ブラウザ旧ストレージに残っていた manekin* データを完全消去して MySQL 単一運用を保ちます
     // 前の人の情報(古いやつ)だけ消す
+    // 【関数呼出】purgeAllManekinLocalStorage()：PC版利用時に不要な古いスマホ用localStorageデータを掃除する
     purgeAllManekinLocalStorage();
 
     // デバウンス待ち中の試着変更があれば先に MySQL へ確定送信してから後続処理へ進みます
     if (typeof flushPendingStudioStateSync === 'function') {
         // デバウンス待ち中の試着変更があれば先に MySQL へ確定送信してから後続処理へ進みます
+        // 【関数呼出】flushPendingStudioStateSync()：自動保存タイマー待ちの試着変更があれば即座にMySQLへ送信完了させる
         await flushPendingStudioStateSync();
     }
 
@@ -428,7 +459,7 @@ async function applyAccountSession(user, options = {}) {
         ? JSON.parse(JSON.stringify(AppState.cart))
         // 三項演算子・偽(False)の場合の選択値（[];）
         : [];
-    // 関連処理 resetAccountScopedDomInputs() を呼び出して処理・画面を更新します
+    // 【関数呼出】resetAccountScopedDomInputs()：ログイン・ログアウト時に住所やポイント入力欄の文字を空にリセットする
     resetAccountScopedDomInputs(user || null);
 
     // アプリ全体状態 AppState.orderHistory を最新値（[]）に更新します
@@ -444,6 +475,7 @@ async function applyAccountSession(user, options = {}) {
     // アプリ全体状態 AppState.currentOutfit を最新値（{ hat: null, outer: null, tops: null, …）に更新します
     AppState.currentOutfit = { hat: null, outer: null, tops: null, bottoms: null, shoes: null };
     // アプリ全体状態 AppState.fittingOffsets を最新値（getDefaultFittingOffsets()）に更新します
+    // 【関数呼出】getDefaultFittingOffsets()：マネキン試着時の服の初期位置・サイズ倍率のデフォルト値を返す
     AppState.fittingOffsets = getDefaultFittingOffsets();
     // アプリ全体状態 AppState.userCoupons を最新値（[]）に更新します
     AppState.userCoupons = [];
@@ -455,22 +487,31 @@ async function applyAccountSession(user, options = {}) {
         // アプリ全体状態 AppState.currentUser を最新値（null）に更新します
         AppState.currentUser = null;
         // 条件（typeof renderMannequinStage === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】renderMannequinStage()：中央のマネキン試着室（5部位の服レイヤー・着用バー・合計金額）を描き直す
         if (typeof renderMannequinStage === 'function') renderMannequinStage();
         // 条件（typeof updateCartBadge === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】updateCartBadge()：画面右上のカートアイコンにある購入点数の数字バッジを更新する
         if (typeof updateCartBadge === 'function') updateCartBadge();
         // 条件（typeof updateFavoriteBadges === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】updateFavoriteBadges()：ヘッダーやマイページのお気に入り件数バッジの数字を最新に更新する
         if (typeof updateFavoriteBadges === 'function') updateFavoriteBadges();
         // 条件（typeof updateAuthNavUI === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】updateAuthNavUI()：ログイン状態に応じてヘッダーのLOGIN／LOGOUTボタンや緑ランプを切り替える
         if (typeof updateAuthNavUI === 'function') updateAuthNavUI();
         // 条件（typeof renderMyPage === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】renderMyPage()：マイページ画面（会員情報・ポイント・注文履歴・クーポン枚数等）を描き直す
         if (typeof renderMyPage === 'function') renderMyPage();
         // 条件（typeof renderHomeProducts === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】renderHomeProducts()：トップ画面（HOME）のおすすめ商品・新着商品一覧を描き直す
         if (typeof renderHomeProducts === 'function') renderHomeProducts();
         // 条件（typeof renderCatalogProducts === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】renderCatalogProducts()：商品一覧画面（CATALOG）をカテゴリ・並び替え条件で描き直す
         if (typeof renderCatalogProducts === 'function') renderCatalogProducts();
         // 条件（typeof renderNewItems === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】renderNewItems()：新作一覧画面にNEWタグ付きの服だけを並べて描き直す
         if (typeof renderNewItems === 'function') renderNewItems();
         // 条件（typeof renderFavoriteProducts === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】renderFavoriteProducts()：お気に入り一覧画面（#favorites）にハート登録済みの服を並べて描き直す
         if (typeof renderFavoriteProducts === 'function') renderFavoriteProducts();
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
         return;
@@ -481,24 +522,34 @@ async function applyAccountSession(user, options = {}) {
 
     try {
         // 条件（typeof renderMannequinStage === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】renderMannequinStage()：中央のマネキン試着室（5部位の服レイヤー・着用バー・合計金額）を描き直す
         if (typeof renderMannequinStage === 'function') renderMannequinStage();
         // 条件（typeof updateCartBadge === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】updateCartBadge()：画面右上のカートアイコンにある購入点数の数字バッジを更新する
         if (typeof updateCartBadge === 'function') updateCartBadge();
         // 条件（typeof updateFavoriteBadges === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】updateFavoriteBadges()：ヘッダーやマイページのお気に入り件数バッジの数字を最新に更新する
         if (typeof updateFavoriteBadges === 'function') updateFavoriteBadges();
         // 条件（typeof updateAuthNavUI === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】updateAuthNavUI()：ログイン状態に応じてヘッダーのLOGIN／LOGOUTボタンや緑ランプを切り替える
         if (typeof updateAuthNavUI === 'function') updateAuthNavUI();
         // 条件（typeof renderMyPage === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】renderMyPage()：マイページ画面（会員情報・ポイント・注文履歴・クーポン枚数等）を描き直す
         if (typeof renderMyPage === 'function') renderMyPage();
         // 条件（typeof renderHomeProducts === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】renderHomeProducts()：トップ画面（HOME）のおすすめ商品・新着商品一覧を描き直す
         if (typeof renderHomeProducts === 'function') renderHomeProducts();
         // 条件（typeof renderCatalogProducts === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】renderCatalogProducts()：商品一覧画面（CATALOG）をカテゴリ・並び替え条件で描き直す
         if (typeof renderCatalogProducts === 'function') renderCatalogProducts();
         // 条件（typeof renderNewItems === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】renderNewItems()：新作一覧画面にNEWタグ付きの服だけを並べて描き直す
         if (typeof renderNewItems === 'function') renderNewItems();
         // 条件（typeof renderFavoriteProducts === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】renderFavoriteProducts()：お気に入り一覧画面（#favorites）にハート登録済みの服を並べて描き直す
         if (typeof renderFavoriteProducts === 'function') renderFavoriteProducts();
         // 条件（typeof renderManekinStudio === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】renderManekinStudio()：試着スタジオ全体の会員表示・件数バッジ・各タブの描画を最新化する
         if (typeof renderManekinStudio === 'function') renderManekinStudio(AppState.studioActiveTab || 'create');
     } catch (uiErr) {
         console.warn('UI初期描画中の軽微なエラー:', uiErr);
@@ -511,19 +562,22 @@ async function applyAccountSession(user, options = {}) {
         await Promise.all([
             // 関連処理 syncCartFromBackend() を呼び出して処理・画面を更新します
             // さっき退避しておいたGEST時代(未ログイン時)のカートの中身を渡して、ログイン後のカートに合体させている
+            // 【関数呼出】syncCartFromBackend()：サーバー（MySQL）またはlocalStorageから最新のカート内容を読み込む
             syncCartFromBackend({ mergeItems: guestCartSnapshot }),
-            // 関連処理 syncOrdersFromBackend() を呼び出して処理・画面を更新します
+            // 【関数呼出】syncOrdersFromBackend()：ログイン会員の過去の注文履歴をMySQLまたは保存箱から読み込んで反映する
             syncOrdersFromBackend(),
-            // 関連処理 syncFavoritesFromBackend() を呼び出して処理・画面を更新します
+            // 【関数呼出】syncFavoritesFromBackend()：お気に入り（ハート登録）商品一覧をMySQLまたは保存箱から読み込む
             syncFavoritesFromBackend(),
             // 関連モジュール側に関数が定義されている場合のみ、その同期・補助処理を呼び出します
             // 関数がまだ読み込まれていない場合でも、エラーにならないように何もしない完了状態(Promise.resolve)を返す
+            // 【関数呼出】syncClosetFromBackend()：手持ち服一覧（登録服＋購入済み服）をMySQLまたは保存箱から読み込む
             (typeof syncClosetFromBackend === 'function') ? syncClosetFromBackend() : Promise.resolve(),
-            // 関連モジュール側に関数が定義されている場合のみ、その同期・補助処理を呼び出します
+            // 【関数呼出】syncOutfitsFromBackend()：保存済みコーデ一覧をMySQLまたは保存箱から読み込んで反映する
             (typeof syncOutfitsFromBackend === 'function') ? syncOutfitsFromBackend() : Promise.resolve(),
-            // 関連モジュール側に関数が定義されている場合のみ、その同期・補助処理を呼び出します
+            // 【関数呼出】syncStudioStateFromBackend()：前回保存したマネキン試着状態・微調整値・性別をMySQLまたは保存箱から復元する
             (typeof syncStudioStateFromBackend === 'function') ? syncStudioStateFromBackend() : Promise.resolve(),
             // ユーザーが所持するクーポン一覧を取得して画面に反映します
+            // 【関数呼出】fetchUserCoupons()：ログイン中の会員が持っているクーポン一覧をサーバーまたは保存箱から取得する
             fetchUserCoupons()
         ]);
         // どれかの通信や同期でエラーが出ても警告文だけで済ませる
@@ -597,6 +651,7 @@ function renderHomeProducts() {
         // 全商品マスター SAMPLE_PRODUCTS から条件に合う商品を検索・抽出して featuredItems に入れます
         const featuredItems = SAMPLE_PRODUCTS.filter(p => p.isFeatured).slice(0, 4);
         // 生成・変換した HTML 文字列を要素 featuredContainer の中身として描画します
+        // 【関数呼出】createProductCardHTML()：写真・商品名・価格・ハートボタン付きの商品カードHTMLを1枚作成する
         featuredContainer.innerHTML = featuredItems.map(p => createProductCardHTML(p)).join('');
     }
     // 条件（newContainer）が成り立つか判定し、該当する場合の処理を実行します
@@ -604,6 +659,7 @@ function renderHomeProducts() {
         // 全商品マスター SAMPLE_PRODUCTS から条件に合う商品を検索・抽出して newItems に入れます
         const newItems = SAMPLE_PRODUCTS.filter(p => p.isNew).slice(0, 4);
         // 生成・変換した HTML 文字列を要素 newContainer の中身として描画します
+        // 【関数呼出】createProductCardHTML()：写真・商品名・価格・ハートボタン付きの商品カードHTMLを1枚作成する
         newContainer.innerHTML = newItems.map(p => createProductCardHTML(p)).join('');
     }
 }
@@ -697,6 +753,7 @@ function renderCatalogProducts() {
             break;
     }
     // 生成・変換した HTML 文字列を要素 gridContainer の中身として描画します
+    // 【関数呼出】createProductCardHTML()：写真・商品名・価格・ハートボタン付きの商品カードHTMLを1枚作成する
     gridContainer.innerHTML = items.map(p => createProductCardHTML(p)).join('');
 }
 
@@ -714,6 +771,7 @@ function renderNewItems() {
     // 全商品マスター SAMPLE_PRODUCTS から条件に合う商品を検索・抽出して newItems に入れます
     const newItems = SAMPLE_PRODUCTS.filter(p => p.isNew);
     // 生成・変換した HTML 文字列を要素 gridContainer の中身として描画します
+    // 【関数呼出】createProductCardHTML()：写真・商品名・価格・ハートボタン付きの商品カードHTMLを1枚作成する
     gridContainer.innerHTML = newItems.map(p => createProductCardHTML(p)).join('');
 }
 
@@ -865,6 +923,7 @@ function bumpCartUserSeq(uid) {
 // ==========================================================================
 async function syncCartToBackend() {
     // まだログインしていない（またはサーバー発行会員IDでない）状態かを安全チェックします
+    // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (!AppState.currentUser || !isServerUserId(AppState.currentUser.id)) {
         // 処理結果の基準値として false を呼び出し元へ返して関数を終了します
         return false;
@@ -875,17 +934,22 @@ async function syncCartToBackend() {
     const snapshot = JSON.parse(JSON.stringify(AppState.cart || []));
 
     // スマホ版の場合は localStorage にカート内容を保存します
+    // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (isMobileLocalStorageMode()) {
+        // 【関数呼出】bumpCartUserSeq()：カート操作時にバージョン番号を+1して古い通信結果での上書きを防ぐ
         bumpCartUserSeq(targetUserId);
+        // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
         return lsSetJson(`manekin_ls_cart_${targetUserId}`, snapshot);
     }
 
     // 定数 seq を宣言し、値（bumpCartUserSeq(targetUserId)）をセットします
+    // 【関数呼出】bumpCartUserSeq()：カート操作時にバージョン番号を+1して古い通信結果での上書きを防ぐ
     const seq = bumpCartUserSeq(targetUserId);
 
     // 定数 runSync を宣言し、値（async () => {）をセットします
     const runSync = async () => {
         // 条件（seq !== getCartUserSeq(targetUserId)）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】getCartUserSeq()：カートの通信順番が前後しないよう現在のバージョン番号を取得する
         if (seq !== getCartUserSeq(targetUserId)) {
             // 処理結果の基準値として true を呼び出し元へ返して関数を終了します
             return true;
@@ -893,6 +957,7 @@ async function syncCartToBackend() {
         // 通信失敗や処理エラーで画面が止まらないよう try ブロックで監視開始します
         try {
             // Flask バックエンド API（/api/cart/sync）へ非同期リクエストを送信し、応答を待ち受けます
+            // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
             const res = await fetch(`${getApiBaseUrl()}/api/cart/sync`, {
                 // HTTP 通信メソッド（GET=取得 / POST=送信作成 / DELETE=削除）を指定します
                 method: 'POST',
@@ -936,8 +1001,9 @@ async function syncCartToBackend() {
 // ==========================================================================
 async function syncCartFromBackend(options = {}) {
     // まだログインしていない（またはサーバー発行会員IDでない）状態かを安全チェックします
+    // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (!AppState.currentUser || !isServerUserId(AppState.currentUser.id)) {
-        // 関連処理 updateCartBadge() を呼び出して処理・画面を更新します
+        // 【関数呼出】updateCartBadge()：画面右上のカートアイコンにある購入点数の数字バッジを更新する
         updateCartBadge();
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
         return;
@@ -948,7 +1014,9 @@ async function syncCartFromBackend(options = {}) {
     const mergeItems = Array.isArray(options.mergeItems) ? options.mergeItems : [];
 
     // スマホ版の場合は localStorage からカート内容を取得・マージします
+    // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (isMobileLocalStorageMode()) {
+        // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
         const savedItems = lsGetJson(`manekin_ls_cart_${targetUserId}`, []);
         const finalCart = Array.isArray(savedItems) ? [...savedItems] : [];
         if (mergeItems.length > 0) {
@@ -960,22 +1028,27 @@ async function syncCartFromBackend(options = {}) {
                     finalCart.push({ ...item });
                 }
             });
+            // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
             lsSetJson(`manekin_ls_cart_${targetUserId}`, finalCart);
         }
         AppState.cart = finalCart;
+        // 【関数呼出】updateCartBadge()：画面右上のカートアイコンにある購入点数の数字バッジを更新する
         updateCartBadge();
         if (window.location.hash === '#checkout' && typeof renderCheckoutPage === 'function') {
+            // 【関数呼出】renderCheckoutPage()：お会計画面（カート一覧・配送先・クーポン・合計金額）全体を描き直す
             renderCheckoutPage();
         }
         return;
     }
 
     // 定数 fetchStartSeq を宣言し、値（getCartUserSeq(targetUserId)）をセットします
+    // 【関数呼出】getCartUserSeq()：カートの通信順番が前後しないよう現在のバージョン番号を取得する
     const fetchStartSeq = getCartUserSeq(targetUserId);
 
     // 通信失敗や処理エラーで画面が止まらないよう try ブロックで監視開始します
     try {
         // Flask バックエンド API（/api/cart/${targetUserId}）へ非同期リクエストを送信し、応答を待ち受けます
+        // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
         const res = await fetch(`${getApiBaseUrl()}/api/cart/${targetUserId}`, {
             // Cookie（HttpOnly の manekin_session）を API リクエストに同梱送信する必須指定です
             credentials: 'include',
@@ -992,6 +1065,7 @@ async function syncCartFromBackend(options = {}) {
         // 定数 serverItems を宣言し、値（Array.isArray(data.items) ? data.items…）をセットします
         const serverItems = Array.isArray(data.items) ? data.items : [];
         // 条件（fetchStartSeq !== getCartUserSeq(targetUserId)）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】getCartUserSeq()：カートの通信順番が前後しないよう現在のバージョン番号を取得する
         if (fetchStartSeq !== getCartUserSeq(targetUserId)) {
             // 対象データが 0 件（空）だった場合の専用メッセージ／空表示ルートを判定します
             if (mergeItems.length === 0) return;
@@ -1013,14 +1087,15 @@ async function syncCartFromBackend(options = {}) {
             });
             // アプリ全体状態 AppState.cart を最新値（mergedCurrent）に更新します
             AppState.cart = mergedCurrent;
-            // 関連処理 updateCartBadge() を呼び出して処理・画面を更新します
+            // 【関数呼出】updateCartBadge()：画面右上のカートアイコンにある購入点数の数字バッジを更新する
             updateCartBadge();
             // 条件（window.location.hash === '#checkout' && typeof rende…）が成り立つか判定し、該当する場合の処理を実行します
             if (window.location.hash === '#checkout' && typeof renderCheckoutPage === 'function') {
-                // 関連処理 renderCheckoutPage() を呼び出して処理・画面を更新します
+                // 【関数呼出】renderCheckoutPage()：お会計画面（カート一覧・配送先・クーポン・合計金額）全体を描き直す
                 renderCheckoutPage();
             }
             // メモリ上の最新変更をバックエンド API 経由で MySQL へ同期保存します
+            // 【関数呼出】syncCartToBackend()：現在のカートの中身をサーバー（MySQL）またはlocalStorageへ保存する
             await syncCartToBackend();
             // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
             return;
@@ -1059,17 +1134,18 @@ async function syncCartFromBackend(options = {}) {
 
         // アプリ全体状態 AppState.cart を最新値（finalCart）に更新します
         AppState.cart = finalCart;
-        // 関連処理 updateCartBadge() を呼び出して処理・画面を更新します
+        // 【関数呼出】updateCartBadge()：画面右上のカートアイコンにある購入点数の数字バッジを更新する
         updateCartBadge();
         // 条件（window.location.hash === '#checkout' && typeof rende…）が成り立つか判定し、該当する場合の処理を実行します
         if (window.location.hash === '#checkout' && typeof renderCheckoutPage === 'function') {
-            // 関連処理 renderCheckoutPage() を呼び出して処理・画面を更新します
+            // 【関数呼出】renderCheckoutPage()：お会計画面（カート一覧・配送先・クーポン・合計金額）全体を描き直す
             renderCheckoutPage();
         }
 
         // 条件（needPushToServer）が成り立つか判定し、該当する場合の処理を実行します
         if (needPushToServer) {
             // メモリ上の最新変更をバックエンド API 経由で MySQL へ同期保存します
+            // 【関数呼出】syncCartToBackend()：現在のカートの中身をサーバー（MySQL）またはlocalStorageへ保存する
             await syncCartToBackend();
         }
         // try ブロック内で通信エラーや例外が発生したときに受け止めて安全に処理する catch ブロックです
@@ -1159,13 +1235,15 @@ async function handleAddToCartFromDetail(productId) {
         });
     }
 
-    // 関連処理 updateCartBadge() を呼び出して処理・画面を更新します
+    // 【関数呼出】updateCartBadge()：画面右上のカートアイコンにある購入点数の数字バッジを更新する
     updateCartBadge();
 
     // 条件（AppState.currentUser && isServerUserId(AppState.curr…）が成り立つか判定し、該当する場合の処理を実行します
+    // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (AppState.currentUser && isServerUserId(AppState.currentUser.id)) {
         // 定数 ok を宣言し、値（await syncCartToBackend()）をセットします
         // その人のアカウント情報(マイクローゼット、保有ポイントなど)を復元する
+        // 【関数呼出】syncCartToBackend()：現在のカートの中身をサーバー（MySQL）またはlocalStorageへ保存する
         const ok = await syncCartToBackend();
         // 条件（!ok）が成り立つか判定し、該当する場合の処理を実行します
         // もし、アカウント情報が復元できなかったら
@@ -1173,20 +1251,20 @@ async function handleAddToCartFromDetail(productId) {
             // アプリ全体状態 AppState.cart を最新値（prevCart）に更新します
             // 現在のカートの中にバックアップしたカートの情報を入れる
             AppState.cart = prevCart;
-            // 関連処理 updateCartBadge() を呼び出して処理・画面を更新します
+            // 【関数呼出】updateCartBadge()：画面右上のカートアイコンにある購入点数の数字バッジを更新する
             updateCartBadge();
-            // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+            // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
             showToast('⚠️ MySQLへのカート保存に失敗しました（サーバー接続を確認してください）');
             // 処理結果の基準値として false を呼び出し元へ返して関数を終了します
             return false;
         }
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast(`「${product.name}」をバッグに追加しMySQLに保存しました`);
         // 処理結果の基準値として true を呼び出し元へ返して関数を終了します
         return true;
     }
 
-    // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+    // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
     showToast(`「${product.name}」をバッグに追加しました（ログインでMySQLに保存）`);
     // 処理結果の基準値として true を呼び出し元へ返して関数を終了します
     return true;
@@ -1201,6 +1279,7 @@ async function handleAddToCartFromDetail(productId) {
 // ==========================================================================
 async function handleBuyNow(productId) {
     // 定数 added を宣言し、値（await handleAddToCartFromDetail(produc…）をセットします
+    // 【関数呼出】handleAddToCartFromDetail()：商品詳細画面の「ショッピングバッグに追加」ボタン押下時のカート追加処理
     const added = await handleAddToCartFromDetail(productId);
     // 条件（!added）が成り立つか判定し、該当する場合の処理を実行します
     if (!added) return;
@@ -1209,7 +1288,7 @@ async function handleBuyNow(productId) {
         // アプリ全体状態 AppState.pendingAuthTarget を最新値（'checkout'）に更新します
         AppState.pendingAuthTarget = 'checkout';
         sessionStorage.setItem('manekin_pending_auth_target', 'checkout');
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast('⚠️ ご購入には会員登録またはログインが必要です');
         // 変数・配列項目 window.location.hash の値を更新・計算します
         window.location.hash = '#login';
@@ -1242,24 +1321,26 @@ async function updateCartItemQty(index, delta) {
         // index番目にある商品をAppState.cart配列から一つ削除
         AppState.cart.splice(index, 1);
     }
-    // 関連処理 updateCartBadge() を呼び出して処理・画面を更新します
+    // 【関数呼出】updateCartBadge()：画面右上のカートアイコンにある購入点数の数字バッジを更新する
     updateCartBadge();
-    // 関連処理 renderCheckoutPage() を呼び出して処理・画面を更新します
+    // 【関数呼出】renderCheckoutPage()：お会計画面（カート一覧・配送先・クーポン・合計金額）全体を描き直す
     renderCheckoutPage();
 
     // 条件（AppState.currentUser && isServerUserId(AppState.curr…）が成り立つか判定し、該当する場合の処理を実行します
+    // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (AppState.currentUser && isServerUserId(AppState.currentUser.id)) {
         // 定数 ok を宣言し、値（await syncCartToBackend()）をセットします
+        // 【関数呼出】syncCartToBackend()：現在のカートの中身をサーバー（MySQL）またはlocalStorageへ保存する
         const ok = await syncCartToBackend();
         // 条件（!ok）が成り立つか判定し、該当する場合の処理を実行します
         if (!ok) {
             // アプリ全体状態 AppState.cart を最新値（prevCart）に更新します
             AppState.cart = prevCart;
-            // 関連処理 updateCartBadge() を呼び出して処理・画面を更新します
+            // 【関数呼出】updateCartBadge()：画面右上のカートアイコンにある購入点数の数字バッジを更新する
             updateCartBadge();
-            // 関連処理 renderCheckoutPage() を呼び出して処理・画面を更新します
+            // 【関数呼出】renderCheckoutPage()：お会計画面（カート一覧・配送先・クーポン・合計金額）全体を描き直す
             renderCheckoutPage();
-            // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+            // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
             showToast('⚠️ MySQLへのカート更新に失敗しました（サーバー接続を確認してください）');
         }
     }
@@ -1279,30 +1360,32 @@ async function removeCartItem(index) {
     // 配列の指定位置から要素を取り除いて削除します（AppState.cart.splice(index, 1);）
     // カートの中身からindex番目を1つ削除する
     AppState.cart.splice(index, 1);
-    // 関連処理 updateCartBadge() を呼び出して処理・画面を更新します
+    // 【関数呼出】updateCartBadge()：画面右上のカートアイコンにある購入点数の数字バッジを更新する
     updateCartBadge();
-    // 関連処理 renderCheckoutPage() を呼び出して処理・画面を更新します
+    // 【関数呼出】renderCheckoutPage()：お会計画面（カート一覧・配送先・クーポン・合計金額）全体を描き直す
     renderCheckoutPage();
 
     // 条件（AppState.currentUser && isServerUserId(AppState.curr…）が成り立つか判定し、該当する場合の処理を実行します
+    // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (AppState.currentUser && isServerUserId(AppState.currentUser.id)) {
         // 定数 ok を宣言し、値（await syncCartToBackend()）をセットします
+        // 【関数呼出】syncCartToBackend()：現在のカートの中身をサーバー（MySQL）またはlocalStorageへ保存する
         const ok = await syncCartToBackend();
         // 条件（!ok）が成り立つか判定し、該当する場合の処理を実行します
         if (!ok) {
             // アプリ全体状態 AppState.cart を最新値（prevCart）に更新します
             AppState.cart = prevCart;
-            // 関連処理 updateCartBadge() を呼び出して処理・画面を更新します
+            // 【関数呼出】updateCartBadge()：画面右上のカートアイコンにある購入点数の数字バッジを更新する
             updateCartBadge();
-            // 関連処理 renderCheckoutPage() を呼び出して処理・画面を更新します
+            // 【関数呼出】renderCheckoutPage()：お会計画面（カート一覧・配送先・クーポン・合計金額）全体を描き直す
             renderCheckoutPage();
-            // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+            // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
             showToast('⚠️ MySQLからの商品削除に失敗しました（サーバー接続を確認してください）');
             // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
             return;
         }
     }
-    // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+    // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
     showToast('バッグから商品を削除しました');
 }
 
@@ -1368,6 +1451,7 @@ function updateCheckoutStepper(step = 2) {
 // ==========================================================================
 function renderCheckoutPage() {
     // ステップバーをお届け先・決済入力中（ステップ2）に設定します
+    // 【関数呼出】updateCheckoutStepper()：お会計の進行ステップバー（1:カート → 2:お届け先 → 3:完了）の表示を更新する
     updateCheckoutStepper(2);
 
     // HTML 要素 #checkout-cart-list を取得して変数 cartListEl に格納します
@@ -1489,10 +1573,12 @@ function renderCheckoutPage() {
     }
     // ユーザー所持クーポン一覧の取得と再描画（初期配布クーポンなど）
     if (typeof fetchUserCoupons === 'function') {
+        // 【関数呼出】fetchUserCoupons()：ログイン中の会員が持っているクーポン一覧をサーバーまたは保存箱から取得する
         fetchUserCoupons();
     }
     // 関連処理 updateCheckoutCalculations() を呼び出して処理・画面を更新します
     // ご請求内容(商品合計、配送料、消費税、お支払合計、獲得予定ポイントなどを計算して更新する)
+    // 【関数呼出】updateCheckoutCalculations()：小計・送料無料・クーポン割引・ポイント利用・最終お支払い額を再計算して画面表示する
     updateCheckoutCalculations();
 }
 
@@ -1557,6 +1643,7 @@ function getUserPoints() {
     if (Array.isArray(AppState.orderHistory) && AppState.orderHistory.length > 0) {
         // 獲得ポイント合計と使用ポイント合計の差を注文履歴(Appstate.orderHistory)から計算して出して、netFromOrdersに入れる
         // 現在使用することができる残りのポイント
+        // 【関数呼出】calculateNetPointsFromOrders()：過去の注文履歴から「獲得ポイント合計 − 利用ポイント合計」で正しい残高を計算する
         const netFromOrders = calculateNetPointsFromOrders(AppState.orderHistory);
         // 現在使用可な残りのポイントが0より大きいかつログインユーザーのポイントが数値で扱われていてその数値が現在使用可な残りポイントより小さいときに
         if (netFromOrders > 0 && Number(AppState.currentUser.points) < netFromOrders) {
@@ -1584,10 +1671,13 @@ function setUserPoints(points, options = {}) {
     AppState.currentUser.points = normalizedPts;
 
     // スマホ版の場合は localStorage のユーザー情報にもポイント残高を反映します
+    // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (isMobileLocalStorageMode()) {
         // isSetJsonで現在のログインユーザーを画面に表示
+        // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
         lsSetJson('manekin_ls_current_user', AppState.currentUser);
         // usersにログインユーザーか未ログイン(ゲスト)の情報を入れる
+        // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
         const users = lsGetJson('manekin_ls_users', []);
         // uIdxにlocalStorageに保存されているユーザーのIDと現在のログイン(未ログイン)ユーザーのIDが一致するものを格納
         const uIdx = users.findIndex(u => String(u.id) === String(AppState.currentUser.id));
@@ -1596,14 +1686,17 @@ function setUserPoints(points, options = {}) {
             // その人のポイントを小数点を切り捨てしたポイントに更新する
             users[uIdx].points = normalizedPts;
             // ポイントが更新されたユーザーを画面表示
+            // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
             lsSetJson('manekin_ls_users', users);
         }
         // MySQLとPythonサーバーが接続されているかつデータベースに現在のログインユーザーのIDが保存されていれば、
+    // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     } else if (options.syncToBackend && isServerUserId(AppState.currentUser.id)) {
         // デスクトップ版では MySQL の users.points にも最新残高を同期保存します
         // APIサーバーのベースURLを取得し、対象のユーザーのURLを作っています。
         // `{getApiBaseUrl()}/api/users/${AppState.currentUser.id}`
         // で、MySQLのリンクを取得(fetch)してその中のusersテーブルから現在のユーザーを取得(fetch)
+        // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
         fetch(`${getApiBaseUrl()}/api/users/${AppState.currentUser.id}`, {
             // POST送信
             method: 'POST',
@@ -1658,12 +1751,14 @@ let currentAppliedCoupon = null;
 // ==========================================================================
 async function fetchUserCoupons() {
     // ログイン中のユーザー(AppState.currentUser)が存在しない、または会員IDがサーバーの正規IDでない場合
+    // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (!AppState.currentUser || !isServerUserId(AppState.currentUser.id)) {
         // ユーザーが持っているクーポン配列(AppState.userCoupons)を空の配列[]にして所持ゼロにする
         AppState.userCoupons = [];
         // 今レジ・注文画面で選択されているクーポン(currentAppliedCoupon)を解除してnull(未選択)にする
         currentAppliedCoupon = null;
         // renderCheckoutCoupons関数を実行して、注文画面に「ログイン・新規登録はこちら」の案内メッセージを表示する
+        // 【関数呼出】renderCheckoutCoupons()：お会計画面に今使えるクーポン一覧と適用ボタンを描き直す
         renderCheckoutCoupons();
         // HTMLの中からマイページのクーポン枚数を表示する要素（id="mypage-coupon-count"）を探して取得する
         const mypageCouponCount = document.getElementById('mypage-coupon-count');
@@ -1679,12 +1774,15 @@ async function fetchUserCoupons() {
     const uid = AppState.currentUser.id;
 
     // スマホ表示モード（画面幅が狭くlocalStorageで動いている状態）かどうかを判定する
+    // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (isMobileLocalStorageMode()) {
         // ブラウザのlocalStorageから「manekin_ls_coupons_ユーザーID」というキーで保存されたクーポン配列を取り出す（保存されていなければ空配列[]）
+        // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
         const savedCoupons = lsGetJson(`manekin_ls_coupons_${uid}`, []);
         // 取り出したデータが配列であればそのまま、配列でなければ安全のために空配列[]をAppState.userCouponsに代入する
         AppState.userCoupons = Array.isArray(savedCoupons) ? savedCoupons : [];
         // 注文画面のクーポン一覧表示(renderCheckoutCoupons)を呼び出して、取り出したクーポンを画面に並べる
+        // 【関数呼出】renderCheckoutCoupons()：お会計画面に今使えるクーポン一覧と適用ボタンを描き直す
         renderCheckoutCoupons();
         // マイページのクーポン枚数表示要素（id="mypage-coupon-count"）を取得する
         const mypageCouponCount = document.getElementById('mypage-coupon-count');
@@ -1700,6 +1798,7 @@ async function fetchUserCoupons() {
     }
 
     // PC・MySQL版：Python(Flask)サーバーのURL（例: http://127.0.0.1:8080）を取得して変数 apiBase に入れる
+    // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
     const apiBase = getApiBaseUrl();
     // サーバーとの通信が失敗したりネットが切れたりしても画面が止まらないよう、try〜catchで通信エラーをキャッチする
     try {
@@ -1732,6 +1831,7 @@ async function fetchUserCoupons() {
         }
     }
     // 注文手続き画面のクーポン表示関数(renderCheckoutCoupons)を呼んで、取得した最新のクーポンを画面に再描画する
+    // 【関数呼出】renderCheckoutCoupons()：お会計画面に今使えるクーポン一覧と適用ボタンを描き直す
     renderCheckoutCoupons();
     // マイページのクーポン枚数を表示するHTML要素（id="mypage-coupon-count"）を取得する
     const mypageCouponCount = document.getElementById('mypage-coupon-count');
@@ -1762,6 +1862,7 @@ function renderCheckoutCoupons() {
     if (!listEl) return;
 
     // 未ログイン時：クーポン利用にはログインが必要であることを明示し、勝手な配布・利用を防止します
+    // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (!AppState.currentUser || !isServerUserId(AppState.currentUser.id)) {
         // 適用中のクーポンを解除して未選択（null）にする
         currentAppliedCoupon = null;
@@ -1851,8 +1952,10 @@ function renderCheckoutCoupons() {
 // ==========================================================================
 function handleApplyCouponCode(code) {
     // ログインしていない場合はクーポンを使えないようにチェックする
+    // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (!AppState.currentUser || !isServerUserId(AppState.currentUser.id)) {
         // トースト通知で「ログインしてください」と画面にメッセージを出す
+        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast('⚠️ クーポンのご利用には新規会員登録またはログインが必要です');
         // 処理をここで中断して終了する
         return;
@@ -1869,6 +1972,7 @@ function handleApplyCouponCode(code) {
     // 使えるクーポンが見つからなかった場合
     if (!coupon) {
         // トースト通知で「利用可能なクーポンがありません」と知らせる
+        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast('⚠️ ご利用可能なクーポンがありません（使用済み）');
         // 処理をここで中断して終了する
         return;
@@ -1877,10 +1981,13 @@ function handleApplyCouponCode(code) {
     // 見つかったクーポンを現在適用中のクーポン変数（currentAppliedCoupon）に代入する
     currentAppliedCoupon = coupon;
     // お会計画面のクーポン選択ボタンの見た目を「選択中」に更新する
+    // 【関数呼出】renderCheckoutCoupons()：お会計画面に今使えるクーポン一覧と適用ボタンを描き直す
     renderCheckoutCoupons();
     // 割引額（10%OFFなど）やお支払い合計金額を自動再計算して画面を更新する
+    // 【関数呼出】updateCheckoutCalculations()：小計・送料無料・クーポン割引・ポイント利用・最終お支払い額を再計算して画面表示する
     updateCheckoutCalculations();
     // 画面に「クーポンを適用しました」と割引内容をトースト通知でお知らせする
+    // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
     showToast(`🎉 クーポン「${coupon.name}」を適用しました！（商品代金から ${coupon.discount_label} 引き）`);
 }
 
@@ -1896,12 +2003,15 @@ function handleCancelCoupon() {
     // 適用中のクーポンを未選択（null）にリセットして解除する
     currentAppliedCoupon = null;
     // お会計画面のクーポン選択ボタンの見た目を「利用しない」選択中に描き直す
+    // 【関数呼出】renderCheckoutCoupons()：お会計画面に今使えるクーポン一覧と適用ボタンを描き直す
     renderCheckoutCoupons();
     // クーポン割引を0円に戻してお支払い合計金額を再計算する
+    // 【関数呼出】updateCheckoutCalculations()：小計・送料無料・クーポン割引・ポイント利用・最終お支払い額を再計算して画面表示する
     updateCheckoutCalculations();
     // もともとクーポンを使っていた場合のみ通知を出す
     if (hadCoupon) {
         // 画面に「利用しないに変更しました」とトースト通知を表示する
+        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast('クーポンを「利用しない」に変更しました');
     }
 }
@@ -1962,6 +2072,7 @@ function updateCheckoutCalculations() {
     const discountedSubtotal = Math.max(0, subtotal - couponDiscount);
 
     // ログイン中の会員が持っている利用可能ポイント残高を取得する
+    // 【関数呼出】getUserPoints()：現在ログイン中の会員が持っている保有ポイント数を取得する
     const availablePoints = getUserPoints();
     // 画面の保有ポイント表示要素(HTMLの骨組み)があれば、3桁区切りの数字（例: 1,000）で表示を更新する
     if (userPointsEl) userPointsEl.textContent = availablePoints.toLocaleString();
@@ -2079,7 +2190,7 @@ function handlePointsInputChange() {
     // 変数・配列項目 checkoutUsedPoints の値を更新・計算します
     // 使用できるポイントは0から入力されたポイント数まで使用可能
     checkoutUsedPoints = Math.max(0, val);
-    // 関連処理 updateCheckoutCalculations() を呼び出して処理・画面を更新します
+    // 【関数呼出】updateCheckoutCalculations()：小計・送料無料・クーポン割引・ポイント利用・最終お支払い額を再計算して画面表示する
     updateCheckoutCalculations();
 }
 
@@ -2102,9 +2213,11 @@ function handleUseAllPoints() {
     // 割引後の商品合計金額は　0から商品合計－クーポンの割引額
     const discountedSubtotal = Math.max(0, subtotal - couponDiscount);
     // 現在使用できる保有ポイントを持ってくる
+    // 【関数呼出】getUserPoints()：現在ログイン中の会員が持っている保有ポイント数を取得する
     const available = getUserPoints();
     // 保有できるポイントが0以下だったら
     if (available <= 0) {
+        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast('現在ご利用可能な保有ポイントはありません（保有ポイント: 0 pt）');
         return;
     }
@@ -2117,7 +2230,9 @@ function handleUseAllPoints() {
     // HTMLの入力欄の骨組みが存在するなら　入力される値をポイントの上限までなら何でもInputできます。
     if (pointInput) pointInput.value = checkoutUsedPoints;
     // 使用したらポイント減るし、クーポン使えなくなるからそういった画面の更新
+    // 【関数呼出】updateCheckoutCalculations()：小計・送料無料・クーポン割引・ポイント利用・最終お支払い額を再計算して画面表示する
     updateCheckoutCalculations();
+    // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
     showToast(`✨ 保有ポイントから ${checkoutUsedPoints.toLocaleString()} pt（${checkoutUsedPoints.toLocaleString()}円分）を商品代金に適用しました（※配送料はポイント対象外です）`);
 }
 
@@ -2134,9 +2249,9 @@ function handleResetPoints() {
     const pointInput = document.getElementById('checkout-use-points');
     // 条件（pointInput）が成り立つか判定し、該当する場合の処理を実行します
     if (pointInput) pointInput.value = '';
-    // 関連処理 updateCheckoutCalculations() を呼び出して処理・画面を更新します
+    // 【関数呼出】updateCheckoutCalculations()：小計・送料無料・クーポン割引・ポイント利用・最終お支払い額を再計算して画面表示する
     updateCheckoutCalculations();
-    // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+    // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
     showToast('ポイント利用を取り消しました');
 }
 
@@ -2158,8 +2273,9 @@ function handleResetPoints() {
 // 引数のidxは購入された商品が購入履歴の配列に入る時の番地
 async function importOrderToCloset(idx) {
     // まだログインしていない（またはサーバー発行会員IDでない）状態かを安全チェックします
+    // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (!AppState.currentUser || !isServerUserId(AppState.currentUser.id)) {
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast('⚠️ ログインが必要です');
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
         return;
@@ -2172,6 +2288,7 @@ async function importOrderToCloset(idx) {
     if (!order || itemsList.length === 0) return;
 
     // 定数 apiBase を宣言し、値（getApiBaseUrl()）をセットします
+    // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
     const apiBase = getApiBaseUrl();
     // 定数 userId を宣言し、値（AppState.currentUser.id）をセットします
     const userId = AppState.currentUser.id;
@@ -2181,9 +2298,11 @@ async function importOrderToCloset(idx) {
     let failed = 0;
     // 条件（typeof bumpClosetMutationSeq === 'function'）が成り立つか判定し、該当する場合の処理を実行します
     // この関数は、マイクローゼットの登録・削除時に最新操作を保証する連番
+    // 【関数呼出】bumpClosetMutationSeq()：クローゼット変更のバージョン番号を+1して古い通信結果での上書きを防ぐ
     if (typeof bumpClosetMutationSeq === 'function') bumpClosetMutationSeq();
 
     // スマホ版の場合は localStorage のクローゼットに直接追加します
+    // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (isMobileLocalStorageMode()) {
         // 注文に含まれる商品を1件ずつループ処理します
         for (let i = 0; i < itemsList.length; i++) {
@@ -2234,6 +2353,7 @@ async function importOrderToCloset(idx) {
                     // お気に入り配列から削除します
                     AppState.favorites.splice(fIdx, 1);
                     // 画面上のハートマークボタンを解除状態（OFF）に同期します
+                    // 【関数呼出】syncAllFavoriteButtons()：画面内にある同じ商品のハートボタン（赤／白抜き）を一斉に揃える
                     syncAllFavoriteButtons(itId, false);
                 }
             }
@@ -2241,26 +2361,35 @@ async function importOrderToCloset(idx) {
         // 1点以上クローゼットに追加された場合
         if (added > 0) {
             // localStorageのクローゼットデータを最新状態に保存します
+            // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
             lsSetJson(`manekin_ls_closet_${userId}`, AppState.myCloset);
             // localStorageのお気に入りデータも最新状態に保存します
+            // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
             lsSetJson(`manekin_ls_favorites_${userId}`, AppState.favorites);
             // ナビバーやヘッダーのお気に入りバッジ数を更新します
+            // 【関数呼出】updateFavoriteBadges()：ヘッダーやマイページのお気に入り件数バッジの数字を最新に更新する
             updateFavoriteBadges();
             // スタジオのブランド一覧画面を再描画します
+            // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
             if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
             // スタジオのアイテム一覧画面を再描画します
             if (typeof renderStudioItems === 'function') renderStudioItems();
             // スタジオのクローゼット一覧画面を再描画します
+            // 【関数呼出】renderStudioClosetList()：3列試着画面の左カラム「手持ちの服」一覧カードを描き直す
             if (typeof renderStudioClosetList === 'function') renderStudioClosetList();
             // 右サイドパネルのクローゼットグリッドを再描画します
+            // 【関数呼出】renderPaneClosetGrid()：スタジオ「マイクローゼット」タブの手持ち服カード一覧を描き直す
             if (typeof renderPaneClosetGrid === 'function') renderPaneClosetGrid();
             // 現在お気に入り画面を開いている場合はお気に入り一覧を再描画します
+            // 【関数呼出】renderFavoriteProducts()：お気に入り一覧画面（#favorites）にハート登録済みの服を並べて描き直す
             if (window.location.hash === '#favorites') renderFavoriteProducts();
             // 画面に「マイクローゼットに登録しました」とトースト通知を表示します
+            // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
             showToast(`👗 注文商品をマイクローゼットに登録しました（${added}点）`);
             // すべてすでにクローゼットに登録済みだった場合
         } else {
             // 画面に「すでに登録済みです」と案内トーストを表示します
+            // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
             showToast('この注文の商品はすでにマイクローゼットに登録済みです');
         }
         // スマホ版の処理をここで終了します
@@ -2379,6 +2508,7 @@ async function importOrderToCloset(idx) {
                             // お気に入り一覧で表示するときは、赤色のハートでそろえるよ
                             // 画面上にある同じ服のハートボタンの見た目（赤色／白抜き）をぜんぶ一斉に揃えるハート合わせ係
                             // お気に入り一覧から削除したいからハートの色を白に戻すつまり(false)
+                            // 【関数呼出】syncAllFavoriteButtons()：画面内にある同じ商品のハートボタン（赤／白抜き）を一斉に揃える
                             syncAllFavoriteButtons(itId, false);
                             try {
                                 // データベースのfavoritesテーブルのハートの赤白切替についてのデータをくださいよってPOST送信でリクエスト
@@ -2413,30 +2543,35 @@ async function importOrderToCloset(idx) {
     // 追加が成功したアイテムの数が0より大きいとき
     if (added > 0) {
         // お気に入り商品のハートのバッジの数を更新します
+        // 【関数呼出】updateFavoriteBadges()：ヘッダーやマイページのお気に入り件数バッジの数字を最新に更新する
         updateFavoriteBadges();
         // スタジオのコーデ作成の右側で確認できるお気に入り一覧に保存できるかチェック
+        // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
         if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
         // 試着スタジオの試着室やアイテム全般の更新ができるかチェック
         // 例：来ている服をステージに反映など
         if (typeof renderStudioItems === 'function') renderStudioItems();
         // お気に入り商品一覧の更新ができるかチェック　
+        // 【関数呼出】renderFavoriteProducts()：お気に入り一覧画面（#favorites）にハート登録済みの服を並べて描き直す
         if (window.location.hash === '#favorites') renderFavoriteProducts();
         // 条件（typeof renderStudioClosetList === 'function'）が成り立つか判定し、該当する場合の処理を実行します
         // PC版スタジオのコーデ作成の左側で確認できる手持ちの服一覧に保存できるかチェック
+        // 【関数呼出】renderStudioClosetList()：3列試着画面の左カラム「手持ちの服」一覧カードを描き直す
         if (typeof renderStudioClosetList === 'function') renderStudioClosetList();
         // 条件（typeof renderPaneClosetGrid === 'function'）が成り立つか判定し、該当する場合の処理を実行します
         // スマホ版のクローゼットは表示のされ方が違うのでそれぞれ表示できるかチェック
+        // 【関数呼出】renderPaneClosetGrid()：スタジオ「マイクローゼット」タブの手持ち服カード一覧を描き直す
         if (typeof renderPaneClosetGrid === 'function') renderPaneClosetGrid();
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast(`👗 注文商品をMySQLのマイクローゼットに登録しました（${added}点）`);
         // 前の if が偽で、かつ（failed > 0）を満たす場合の別条件分岐です
         // 失敗した数が1つでもあればこれが出る
     } else if (failed > 0) {
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast('⚠️ MySQLへのマイクローゼット登録に失敗しました（サーバー接続を確認してください）');
         // 上記の if 条件に当てはまらなかった場合の分岐処理です
     } else {
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast('この注文の商品はすでにマイクローゼットに登録済みです');
     }
 }
@@ -2452,20 +2587,21 @@ async function importOrderToCloset(idx) {
 async function handlePlaceOrder() {
     // 対象データが 0 件（空）だった場合の専用メッセージ／空表示ルートを判定します
     if (AppState.cart.length === 0) {
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast('バッグに商品が入っていません');
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
         return;
     }
 
     // まだログインしていない（またはサーバー発行会員IDでない）状態かを安全チェックします
+    // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (!AppState.currentUser || !isServerUserId(AppState.currentUser.id)) {
         // アプリ全体状態 AppState.pendingAuthTarget を最新値（'checkout'）に更新します
         //pendingAuthTarget ログインが終わったら購入手続きにとぶようにしている
         AppState.pendingAuthTarget = 'checkout';
         // ログイン後の処理として購入手続き画面に飛ぶよって言ってます
         sessionStorage.setItem('manekin_pending_auth_target', 'checkout');
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast('⚠️ ご購入には会員登録またはログインが必要です');
         // 変数・配列項目 window.location.hash の値を更新・計算します
         // ログイン画面に飛ぶ
@@ -2514,7 +2650,7 @@ async function handlePlaceOrder() {
 
     // 条件（!customerName || !address || !email）が成り立つか判定し、該当する場合の処理を実行します
     if (!customerName || !address || !email) {
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast('お名前、ご住所、メールアドレスを入力してください');
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
         return;
@@ -2538,6 +2674,7 @@ async function handlePlaceOrder() {
 
     // 定数 calc を宣言し、値（updateCheckoutCalculations()）をセットします
     // 購入手続き画面の数値をすべて計算する関数
+    // 【関数呼出】updateCheckoutCalculations()：小計・送料無料・クーポン割引・ポイント利用・最終お支払い額を再計算して画面表示する
     const calc = updateCheckoutCalculations();
 
     // 定数 targetUserId を宣言し、値（AppState.currentUser.id）をセットします
@@ -2580,6 +2717,7 @@ async function handlePlaceOrder() {
     };
 
     // 定数 apiBase を宣言し、値（getApiBaseUrl()）をセットします
+    // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
     const apiBase = getApiBaseUrl();
     // 再代入可能な変数 confirmedOrder を宣言し、値（null）をセットします
     let confirmedOrder = null;
@@ -2588,6 +2726,7 @@ async function handlePlaceOrder() {
 
     // 専用ヘルパー関数 bumpCartUserSeq() を実行して状態や表示ラベルを更新します
     // 買い物カゴの通信番号をカチッと +1 進めて最新の通信合図を出すカウント係
+    // 【関数呼出】bumpCartUserSeq()：カート操作時にバージョン番号を+1して古い通信結果での上書きを防ぐ
     bumpCartUserSeq(targetUserId);
     // _ordersMutationSeq（注文データが更新・削除された回数のバージョン番号）を +1 して、過去の通信結果で最新注文が上書きされるのを防ぎます
     // 注文データを更新、変更した回数を数える変数を＋1
@@ -2597,6 +2736,7 @@ async function handlePlaceOrder() {
     try { await _cartSyncPromise; } catch (e) { }
 
     // スマホ版の場合は localStorage 上で注文データを生成・保存します
+    // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (isMobileLocalStorageMode()) {
         // 現在の日時オブジェクトを作成します
         const now = new Date();
@@ -2663,9 +2803,9 @@ async function handlePlaceOrder() {
             const data = await response.json().catch(() => ({}));
             // サーバーから返ってきた JSON のステータス結果が成功かエラーかを検証します
             if (!response.ok || !data.order) {
-                // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+                // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
                 showToast(data.message || '⚠️ MySQLへの注文保存に失敗しました（データベース接続を確認してください）');
-                // 専用ヘルパー関数 restorePlaceBtn() を実行して状態や表示ラベルを更新します
+                // 【関数呼出】restorePlaceBtn()：注文確定ボタンの「処理中...」表示を元の押せる状態に戻す
                 restorePlaceBtn();
                 // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
                 return;
@@ -2679,10 +2819,11 @@ async function handlePlaceOrder() {
             }
             // try ブロック内で通信エラーや例外が発生したときに受け止めて安全に処理する catch ブロックです
         } catch (err) {
-            // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+            // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
             showToast('⚠️ PythonサーバーまたはMySQLに接続できないため注文を確定できませんでした（app.pyとMySQLの起動を確認してください）');
             // 専用ヘルパー関数 restorePlaceBtn() を実行して状態や表示ラベルを更新します
             // ｴﾗｰは起きるけど　別に注文確定ボタンは押せます
+            // 【関数呼出】restorePlaceBtn()：注文確定ボタンの「処理中...」表示を元の押せる状態に戻す
             restorePlaceBtn();
             // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
             return;
@@ -2693,6 +2834,7 @@ async function handlePlaceOrder() {
     if (!AppState.currentUser || String(AppState.currentUser.id) !== String(targetUserId)) {
         // 専用ヘルパー関数 restorePlaceBtn() を実行して状態や表示ラベルを更新します
         // ログインして無くてもボタンは押せるよ　押したらログイン画面に飛ぶよ
+        // 【関数呼出】restorePlaceBtn()：注文確定ボタンの「処理中...」表示を元の押せる状態に戻す
         restorePlaceBtn();
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
         return;
@@ -2709,6 +2851,7 @@ async function handlePlaceOrder() {
 
     // 定数 currentPts を宣言し、値（getUserPoints()）をセットします
     // 今の所持ポイントをまずは取得
+    // 【関数呼出】getUserPoints()：現在ログイン中の会員が持っている保有ポイント数を取得する
     const currentPts = getUserPoints();
     // サーバーから帰ってきた獲得ポイント(backendUpdatedPoints)があるかどうかをチェック
     // 定数 updatedPts を宣言し、値（backendUpdatedPoints !== null ? backen…）をセットします
@@ -2716,10 +2859,12 @@ async function handlePlaceOrder() {
     const updatedPts = backendUpdatedPoints !== null ? backendUpdatedPoints : (Math.max(0, currentPts - calc.usedPoints) + calc.earnedPoints);
     // 専用ヘルパー関数 setUserPoints() を実行して状態や表示ラベルを更新します
     // 最終的なポイント数をsetUserPointsに渡して、ポイント表示を更新している
+    // 【関数呼出】setUserPoints()：会員の保有ポイント数を更新し、画面表示（マイページ等）と保存先へ反映する
     setUserPoints(updatedPts);
 
     // 条件（typeof bumpClosetMutationSeq === 'function'）が成り立つか判定し、該当する場合の処理を実行します
     // クローゼットの登録・削除時に最新操作を保証する連番を進めます
+    // 【関数呼出】bumpClosetMutationSeq()：クローゼット変更のバージョン番号を+1して古い通信結果での上書きを防ぐ
     if (typeof bumpClosetMutationSeq === 'function') bumpClosetMutationSeq();
     // 定数 purchasedItems を宣言し、値（[...confirmedOrder.items]）をセットします
     const purchasedItems = [...confirmedOrder.items];
@@ -2786,9 +2931,11 @@ async function handlePlaceOrder() {
             if (typeof syncAllFavoriteButtons === 'function') {
                 // 画面上にある該当商品のハートマークボタンをすべて解除（OFF / 白抜き）に同期します
                 // お気に入り一覧から購入された商品のIDを見てその商品のハートを白に変える
+                // 【関数呼出】syncAllFavoriteButtons()：画面内にある同じ商品のハートボタン（赤／白抜き）を一斉に揃える
                 syncAllFavoriteButtons(pId, false);
             }
             // MySQL データベースを利用しているログイン会員かどうかを判定します
+            // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
             if (AppState.currentUser && isServerUserId(AppState.currentUser.id)) {
                 // 通信エラーで注文処理が中断しないよう try ブロックで安全に実行します
                 try {
@@ -2796,6 +2943,7 @@ async function handlePlaceOrder() {
                     // データベースのfavoritesの何かしらを消したい(remove)したいですってPOST送信でリクエスト送信している
                     // 削除したい具体的な中身(body)として、
                     // pIdとして扱っているproduct_idとAppState.currentUser.idとして扱っているuser_idを消したいよって言ってます
+                    // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
                     fetch(`${getApiBaseUrl()}/api/favorites/remove`, {
                         // POSTメソッドで送信します
                         method: 'POST',
@@ -2814,27 +2962,34 @@ async function handlePlaceOrder() {
 
         // ナビバッジ・スタジオ表示・お気に入り画面をすべて即時同期します
         // お気に入り削除するから数が減る更新がされるハートマークのバッジから
+        // 【関数呼出】updateFavoriteBadges()：ヘッダーやマイページのお気に入り件数バッジの数字を最新に更新する
         updateFavoriteBadges();
         // スタジオのバッジ表示を更新します
         // MANEKIN AIのお気に入り商品のバッジ
         if (typeof updateStudioBadges === 'function') updateStudioBadges();
         // スタジオのお気に入りグリッドを再描画します
         // MANEKIN AIのお気に入り商品のタブを開いた時の画面の一覧表示の個数を更新
+        // 【関数呼出】renderStudioFavoritesGrid()：スタジオ「お気に入り商品」タブの商品カード一覧を描き直す
         if (typeof renderStudioFavoritesGrid === 'function') renderStudioFavoritesGrid();
         // スタジオのブランド一覧画面を再描画します
         // コーデ作成の右側のお気に入りブランドリスト
+        // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
         if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
         // スタジオのアイテム一覧画面を再描画します
         // MANEKINで見る事が出来るすべてのITEMを更新
         if (typeof renderStudioItems === 'function') renderStudioItems();
         // お気に入り一覧画面を再描画します
         // MANEKIN関係なく開けるお気に入り一覧の更新
+        // 【関数呼出】renderFavoriteProducts()：お気に入り一覧画面（#favorites）にハート登録済みの服を並べて描き直す
         if (typeof renderFavoriteProducts === 'function') renderFavoriteProducts();
         // マイページ画面を再描画します
+        // 【関数呼出】renderMyPage()：マイページ画面（会員情報・ポイント・注文履歴・クーポン枚数等）を描き直す
         if (typeof renderMyPage === 'function') renderMyPage();
         // スマホ版の場合はlocalStorageのお気に入りデータも最新状態に保存します
         // スマホ版の時、アカウントのIDごとに最新のお気に入り一覧データをlocalStorageに保存する
+        // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
         if (isMobileLocalStorageMode()) {
+            // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
             lsSetJson(`manekin_ls_favorites_${targetUserId}`, AppState.favorites);
         }
     }
@@ -2869,7 +3024,9 @@ async function handlePlaceOrder() {
             }
         }
         // スマホ版の場合は更新されたクーポン一覧をlocalStorageに保存します
+        // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
         if (isMobileLocalStorageMode()) {
+            // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
             lsSetJson(`manekin_ls_coupons_${targetUserId}`, AppState.userCoupons || []);
         }
         // 適用中クーポンを解除（null）にします
@@ -2879,6 +3036,7 @@ async function handlePlaceOrder() {
         // お会計画面のクーポン選択欄を描き直します
         // クーポンを適用して購入画面に進むともうクーポンの適用状態から利用しないなどを選べなくなるから
         // 上の文でクーポンの効力を無くして、もう既に使用されましたよの表示に変更する
+        // 【関数呼出】renderCheckoutCoupons()：お会計画面に今使えるクーポン一覧と適用ボタンを描き直す
         renderCheckoutCoupons();
     }
 
@@ -2891,22 +3049,27 @@ async function handlePlaceOrder() {
     AppState.cart = [];
     // 関連処理 updateCartBadge() を呼び出して処理・画面を更新します
     // カートのバッジも最新の状態(0)にする
+    // 【関数呼出】updateCartBadge()：画面右上のカートアイコンにある購入点数の数字バッジを更新する
     updateCartBadge();
     // 変数・配列項目 checkoutUsedPoints の値を更新・計算します
     // 使用するポイントは会計時に使用し終わっているので、デフォルト表示の0に戻す
     checkoutUsedPoints = 0;
 
     // スマホ版の場合は注文履歴・クローゼット・空になったカートを localStorage に保存します
+    // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (isMobileLocalStorageMode()) {
         // その人の最新の購入履歴を再読み込みする(履歴の追加)
         // その人の最新のクローゼットの中身を再読み込みする(購入した商品をクローゼットに追加)
         // その人の最新のカートの中身を再読み込みする(カートの中身を0に戻す)
+        // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
         lsSetJson(`manekin_ls_orders_${targetUserId}`, AppState.orderHistory);
+        // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
         lsSetJson(`manekin_ls_closet_${targetUserId}`, AppState.myCloset);
+        // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
         lsSetJson(`manekin_ls_cart_${targetUserId}`, []);
     }
 
-    // 専用ヘルパー関数 restorePlaceBtn() を実行して状態や表示ラベルを更新します
+    // 【関数呼出】restorePlaceBtn()：注文確定ボタンの「処理中...」表示を元の押せる状態に戻す
     restorePlaceBtn();
 
     // HTML 要素 #checkout-layout-main を取得して変数 mainLayout に格納します
@@ -2945,6 +3108,7 @@ async function handlePlaceOrder() {
     if (completedView) completedView.style.display = 'block';
 
     // 注文完了に合わせてステップバーを「3: 注文確定（黒丸・黒線）」へ更新します
+    // 【関数呼出】updateCheckoutStepper()：お会計の進行ステップバー（1:カート → 2:お届け先 → 3:完了）の表示を更新する
     updateCheckoutStepper(3);
     // 注文画面全体の一番上(top: 0)まで滑らかな(smooth)動き(behavior)でスクロール(scrollTo)する
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3034,6 +3198,7 @@ async function handlePlaceOrder() {
     // 条件（compDbStatus）が成り立つか判定し、該当する場合の処理を実行します
     if (compDbStatus) {
         // 文字要素 compDbStatus の表示テキストを新しい値へ書き換えます（HTML解釈なし・XSS安全）
+        // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
         compDbStatus.textContent = isMobileLocalStorageMode() ? '🟢 スマホ＆デモ版 (localStorage) 保存完了' : '🟢 MySQL (manekin_db) 保存完了';
         // JavaScript から直接 CSS インラインスタイルを変更して見た目を更新します（compDbStatus.style.background = '#dcfce7';）
         compDbStatus.style.background = '#dcfce7';
@@ -3049,6 +3214,7 @@ async function handlePlaceOrder() {
 
     // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
     const buyerName = confirmedOrder.customer_name || AppState.currentUser?.name || 'お客様';
+    // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
     showToast(`🎉【${buyerName} 様】ご注文完了！注文番号「${confirmedOrder.order_no}」をご注文履歴に保存しました`);
 }
 
@@ -3100,52 +3266,67 @@ async function syncOrdersFromBackend() {
     };
 
     // 1. PC版の未ログイン時は「🔴 MySQL未接続 (Pythonサーバー/MySQLを確認してください)」を表示します
+    // 【関数呼出】isMobileDevice()：アクセス中の端末がスマホ実機（iPhone/Android等）かどうかを判定する
     if (!isMobileDevice() && !AppState.currentUser) {
         // ステータス表示バッジを赤色（MySQL未接続）に設定します
+        // 【関数呼出】setDisconnectedPill()：注文履歴のDB状態バッジを赤色の「MySQL未接続」表示に切り替える
         setDisconnectedPill();
         // 注文履歴を空（[]）にします
         AppState.orderHistory = [];
         // マイページ画面を更新します
+        // 【関数呼出】renderMyPage()：マイページ画面（会員情報・ポイント・注文履歴・クーポン枚数等）を描き直す
         renderMyPage();
         // お会計画面の計算を更新します
+        // 【関数呼出】updateCheckoutCalculations()：小計・送料無料・クーポン割引・ポイント利用・最終お支払い額を再計算して画面表示する
         updateCheckoutCalculations();
         // 処理を終了します
         return;
     }
 
     // スマホ版の場合は localStorage から注文履歴を取得して画面を更新します
+    // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (isMobileLocalStorageMode()) {
         // ステータス表示バッジを「スマホ＆デモ版 (localStorage)」の緑色表示に切り替えます
+        // 【関数呼出】setMobileLocalStoragePill()：注文履歴のDB状態バッジを緑色の「スマホ＆デモ版」表示に切り替える
         setMobileLocalStoragePill();
         // ログインしていない（または正規会員でない）場合は注文履歴を空にしてマイページを描画し終了します
+        // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
         if (!AppState.currentUser || !isServerUserId(AppState.currentUser.id)) {
             // 注文履歴を空（[]）にします
             AppState.orderHistory = [];
             // マイページ画面を更新します
+            // 【関数呼出】renderMyPage()：マイページ画面（会員情報・ポイント・注文履歴・クーポン枚数等）を描き直す
             renderMyPage();
             // お会計画面の計算を更新します
+            // 【関数呼出】updateCheckoutCalculations()：小計・送料無料・クーポン割引・ポイント利用・最終お支払い額を再計算して画面表示する
             updateCheckoutCalculations();
             // 処理を終了します
             return;
         }
         // localStorageからこの会員専用の注文履歴配列を取り出します
+        // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
         const savedOrders = lsGetJson(`manekin_ls_orders_${AppState.currentUser.id}`, []);
         // 正しい配列なら注文履歴にセットし、配列でなければ空配列（[]）にします
         AppState.orderHistory = Array.isArray(savedOrders) ? savedOrders : [];
         // 過去の注文履歴から実質ポイント残高（獲得−利用）を正確に計算します
+        // 【関数呼出】calculateNetPointsFromOrders()：過去の注文履歴から「獲得ポイント合計 − 利用ポイント合計」で正しい残高を計算する
         const netPts = calculateNetPointsFromOrders(AppState.orderHistory);
         // 計算したポイント残高をお客さんの保有ポイントに反映します
         // 現在のポイントから計算した後のポイントの内大きい方のポイントを保有ポイントとする
+        // 【関数呼出】setUserPoints()：会員の保有ポイント数を更新し、画面表示（マイページ等）と保存先へ反映する
         setUserPoints(Math.max(Number(AppState.currentUser.points || 0), netPts));
         // マイページ画面を最新データで描き直します
+        // 【関数呼出】renderMyPage()：マイページ画面（会員情報・ポイント・注文履歴・クーポン枚数等）を描き直す
         renderMyPage();
         // お会計画面の計算を更新します
+        // 【関数呼出】updateCheckoutCalculations()：小計・送料無料・クーポン割引・ポイント利用・最終お支払い額を再計算して画面表示する
         updateCheckoutCalculations();
         // スマホ版の処理をここで終了します
         return;
     }
 
     // 定数 apiBase を宣言し、値（getApiBaseUrl()）をセットします
+    // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
     const apiBase = getApiBaseUrl();
     // サーバー通信でエラーが起きても画面が止まらないよう try で安全に見守ります
     try {
@@ -3161,15 +3342,18 @@ async function syncOrdersFromBackend() {
             // 通信が成功し、かつ返事の中に「mysql: connected（接続OK）」と書かれていたか判定します
             if (hRes.ok && hData && hData.mysql === 'connected') {
                 // サーバーもMySQLも正常に動いているので、緑色の「🟢 MySQL 接続中」バッジを表示します
+                // 【関数呼出】setConnectedPill()：注文履歴のDB状態バッジを緑色の「MySQL接続中」表示に切り替える
                 setConnectedPill();
                 // 通信が届かなかったり、MySQLが起動していなかった場合の処理です
             } else {
                 // 繋がっていないので、赤色の「🔴 MySQL未接続 (Pythonサーバー/MySQLを確認してください)」バッジを表示します
+                // 【関数呼出】setDisconnectedPill()：注文履歴のDB状態バッジを赤色の「MySQL未接続」表示に切り替える
                 setDisconnectedPill();
             }
             // 未ログイン状態なので、注文履歴データを空っぽ（0件）にします
             AppState.orderHistory = [];
             // 「ログインしていません」の案内メッセージが出るようにマイページ画面を描き直します
+            // 【関数呼出】renderMyPage()：マイページ画面（会員情報・ポイント・注文履歴・クーポン枚数等）を描き直す
             renderMyPage();
             // 未ログイン時はこれ以上注文を読み込む必要がないため、ここで処理を終了して戻ります
             return;
@@ -3179,12 +3363,13 @@ async function syncOrdersFromBackend() {
         const userId = AppState.currentUser.id;
         // 新規ログインした人だったら
         // 条件（!isServerUserId(userId)）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
         if (!isServerUserId(userId)) {
             // アプリ全体状態 AppState.orderHistory を最新値（[]）に更新します
             AppState.orderHistory = [];
-            // 専用ヘルパー関数 setDisconnectedPill() を実行して状態や表示ラベルを更新します
+            // 【関数呼出】setDisconnectedPill()：注文履歴のDB状態バッジを赤色の「MySQL未接続」表示に切り替える
             setDisconnectedPill();
-            // 関連処理 renderMyPage() を呼び出して処理・画面を更新します
+            // 【関数呼出】renderMyPage()：マイページ画面（会員情報・ポイント・注文履歴・クーポン枚数等）を描き直す
             renderMyPage();
             // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
             return;
@@ -3209,7 +3394,7 @@ async function syncOrdersFromBackend() {
             if (!AppState.currentUser || String(AppState.currentUser.id) !== String(userId)) return;
             // 通信前のバージョン番号(fetchStartSeq)と最新の注文更新回数(_ordersMutationSeq)を比べ、違っていたら通信中に注文の追加・削除が起きているため、遅れて届いた古いデータは画面に出さずに捨てます
             if (fetchStartSeq !== _ordersMutationSeq) return;
-            // 専用ヘルパー関数 setConnectedPill() を実行して状態や表示ラベルを更新します
+            // 【関数呼出】setConnectedPill()：注文履歴のDB状態バッジを緑色の「MySQL接続中」表示に切り替える
             setConnectedPill();
             // サーバーから届いた注文データ（orders）が正しい配列かどうかを確認します
             if (data.orders && Array.isArray(data.orders)) {
@@ -3218,6 +3403,7 @@ async function syncOrdersFromBackend() {
                 // 取り出した正常な注文一覧を、アプリ全体の注文履歴データ（AppState.orderHistory）に保存します
                 AppState.orderHistory = validOrders;
                 // 過去の注文履歴から「獲得した全ポイント － 使った全ポイント」を再計算して正しい実質ポイント残高（netPts）を算出します
+                // 【関数呼出】calculateNetPointsFromOrders()：過去の注文履歴から「獲得ポイント合計 − 利用ポイント合計」で正しい残高を計算する
                 const netPts = calculateNetPointsFromOrders(validOrders);
                 // 画面（ユーザー情報）に現在記録されている元のポイント数を数値として取得します（未設定時は0pt）
                 // 計算前のポイントをバックアップ
@@ -3225,16 +3411,19 @@ async function syncOrdersFromBackend() {
                 // 注文が1件以上あり、かつ注文履歴から計算したポイントと現在のポイントにズレがあるか判定します
                 if (validOrders.length > 0 && netPts !== prevPts) {
                     // 計算した正しいポイント数で画面の表示を更新し、バックエンド（MySQL）側にも同期保存します
+                    // 【関数呼出】setUserPoints()：会員の保有ポイント数を更新し、画面表示（マイページ等）と保存先へ反映する
                     setUserPoints(netPts, { syncToBackend: true });
                     // ポイントのズレがない(prevPtsとnetPtsの数値が等しいとき)場合や、注文が0件のときの処理です
                 } else {
                     // 元のポイントと計算後のポイントのうち、大きい方の数値（0以上）を採用して画面にセットします
                     // どっちを保有ポイントとしても変わらない
+                    // 【関数呼出】setUserPoints()：会員の保有ポイント数を更新し、画面表示（マイページ等）と保存先へ反映する
                     setUserPoints(Math.max(prevPts, netPts));
                 }
-                // 関連処理 renderMyPage() を呼び出して処理・画面を更新します
+                // 【関数呼出】renderMyPage()：マイページ画面（会員情報・ポイント・注文履歴・クーポン枚数等）を描き直す
                 renderMyPage();
                 // チェックアウト画面の保有ポイント表示も最新値へ更新します
+                // 【関数呼出】updateCheckoutCalculations()：小計・送料無料・クーポン割引・ポイント利用・最終お支払い額を再計算して画面表示する
                 updateCheckoutCalculations();
             }
             // 上記の if 条件に当てはまらなかった場合の分岐処理です
@@ -3248,6 +3437,7 @@ async function syncOrdersFromBackend() {
         console.warn("MySQL注文履歴の取得に失敗しました:", e);
         // 専用ヘルパー関数 setDisconnectedPill() を実行して状態や表示ラベルを更新します
         // 赤ボール　赤文字　赤背景で　MySQL未接続(Pythonサーバー/MySQLを接続してください)
+        // 【関数呼出】setDisconnectedPill()：注文履歴のDB状態バッジを赤色の「MySQL未接続」表示に切り替える
         setDisconnectedPill();
     }
 }
@@ -3292,6 +3482,7 @@ function renderMyPage() {
         //　charAt(0)番は、入力された名前の内1文字目(配列としては0番地)を持ってきている
         if (avatarEl) avatarEl.textContent = (AppState.currentUser.name || 'M').charAt(0);
         // 条件（pointsEl）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】getUserPoints()：現在ログイン中の会員が持っている保有ポイント数を取得する
         if (pointsEl) pointsEl.innerHTML = `${getUserPoints().toLocaleString()} <span class="stat-unit">pt</span>`;
         // 条件（actionsWrapper）が成り立つか判定し、該当する場合の処理を実行します
         if (actionsWrapper) {
@@ -3367,6 +3558,7 @@ function renderMyPage() {
 
     // PC版の未ログイン時はステータスバッジを「🔴 MySQL未接続 (Pythonサーバー/MySQLを確認してください)」に設定します
     const statusPill = document.getElementById('mysql-status-pill');
+    // 【関数呼出】isMobileDevice()：アクセス中の端末がスマホ実機（iPhone/Android等）かどうかを判定する
     if (statusPill && !isMobileDevice() && !AppState.currentUser) {
         statusPill.textContent = '🔴 MySQL未接続 (Pythonサーバー/MySQLを確認してください)';
         statusPill.style.background = '#fee2e2';
@@ -3468,15 +3660,18 @@ function getOwnedProductIds() {
         // クローゼット内の服を1着ずつループ処理します
         AppState.myCloset.forEach(c => {
             // 服に元のブランド商品ID（productId）が記録されている場合
+            // マイクローゼットに入っているアイテムが購入した商品だった時に元のブランドの商品IDが記録されているか見ている
             if (c.productId) {
                 // その商品IDを数値としてSetに追加します
                 ownedIds.add(Number(c.productId));
             }
-            // 商品マスターが存在し、服の名前がある場合
+            // 商品マスターが存在し、クローゼットの中身のアイテムの服に名前がある場合
             if (typeof SAMPLE_PRODUCTS !== 'undefined' && c.name) {
                 // 商品マスターの中から同じ名前の商品を探します
+                // 商品一覧と同じ名前のものを見つけてmatchedに入れる
                 const matched = SAMPLE_PRODUCTS.find(p => p.name === c.name);
                 // 見つかった場合はその商品IDもSetに追加します
+                // マイクローゼットに入っている服が商品として売られているものと一致したら
                 if (matched) {
                     ownedIds.add(matched.id);
                 }
@@ -3494,55 +3689,81 @@ window.getOwnedProductIds = getOwnedProductIds;
 // 【具体的な処理内容】
 //   ・「もう買った服」はお気に入りに入れておく必要がないため、自動で整理します
 // ==========================================================================
+// purchasedIds は　購入した商品のIDの一覧
 function cleanPurchasedFavorites(purchasedIds) {
     // お気に入り一覧が配列でない場合は処理を行わず終了します
     if (!Array.isArray(AppState.favorites)) return false;
     // 今回削除対象とする商品IDの配列を用意します
     let targetIds = [];
     // 買った商品のID一覧が配列で渡された場合
+    // 購入された商品のIDが一つでもあるなら
     if (Array.isArray(purchasedIds) && purchasedIds.length > 0) {
         // 有効な正の数値IDだけを抽出して配列にします
+        // 購入された商品IDの一覧から一つずつ要素を取り出して(map)
+        // filter(id => !isNaN(id)はidが数値として扱えるか  &&  idが0より大きい)かを判定してtargetIdsに配列として格納
+        // ほんとに商品一覧から購入した商品なのかをIDの番号指定(商品のidは1番から始まるので(id > 0))
+        // !isNaN =　数値じゃないのnot(!)だから　数値である
+        // 条件に合う購入した商品の情報をIDから取得してtargetIdsに入れました。
         targetIds = purchasedIds.map(id => Number(id)).filter(id => !isNaN(id) && id > 0);
     }
     // 削除対象の商品IDが1つもなければ何もせず終了します
+    // 購入した商品のID一覧の中で　IDが数値として扱える　かつ　IDが0より小さい
     if (targetIds.length === 0) return false;
 
-    // 高速検索用に対象ID一覧をSetオブジェクトにします
+    // 高速検索用に購入された商品の対象ID一覧をSetオブジェクトにします
     const targetSet = new Set(targetIds);
     // 1件でもお気に入りから削除されたかを記録するフラグです
     let removedAny = false;
     // 実際に削除された商品IDを記録する配列です
     const removedIds = [];
     // お気に入り配列から買った商品を除外（filter）します
+    // 現在お気に入り登録されている商品IDの一覧を一つずつ取り出して条件合うものだけを残して、新しいリスト(removedIds)を作る
     AppState.favorites = AppState.favorites.filter(id => {
         // 数値IDに変換します
         const numId = Number(id);
         // 今回買った商品IDに含まれている場合
+        // お気に入り商品を購入した場合
+        // targetSetが購入した商品の一覧です
+        /// has(numId)お気に入り登録されている商品のIDです
+        // has　は　指定した値を持っているか？　を確認するメソッドです
+        // 購入した商品の中にお気に入り登録されている商品のIDがありますか？
         if (targetSet.has(numId)) {
             // 削除フラグをtrueにします
+            // お気に入り商品は購入した時点でお気に入り解除したいから
             removedAny = true;
             // 削除リストに追加します
+            // 今回お気に入り一覧から購入した商品のIDをremovedIdsにpushして追加
+            // removedIdsっていう実際に削除を行う配列の中に　購入した商品のIDとお気に入り登録された商品のIDが一致するものを
+            // pushで格納しています
             removedIds.push(numId);
             // 画面上のハートボタンをOFF（未選択）状態に同期します
+            // 購入されたお気に入り商品のIDを見て、お気に入り一覧から削除(❤を白に戻す)
+            // 【関数呼出】syncAllFavoriteButtons()：画面内にある同じ商品のハートボタン（赤／白抜き）を一斉に揃える
             syncAllFavoriteButtons(numId, false);
+            // if文で条件に合う(削除する商品のIDだったら)
             // filterで除外するためfalseを返します
             return false;
         }
         // 残す商品はtrueを返します
+        // お気に入り商品から削除しない　つまり　購入した商品のIDとお気にIDが同じじゃない(お気に入り一覧から購入していない商品)の場合
         return true;
     });
 
     // 1件以上お気に入りから削除された場合
     if (removedAny) {
         // スマホ版の場合はlocalStorageのお気に入りデータを更新保存します
+        // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
         if (AppState.currentUser && isMobileLocalStorageMode()) {
+            // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
             lsSetJson(`manekin_ls_favorites_${AppState.currentUser.id}`, AppState.favorites);
             // PC版（MySQL）の場合はサーバーのお気に入りテーブルからも削除します
+        // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
         } else if (AppState.currentUser && isServerUserId(AppState.currentUser.id)) {
             // 削除された商品IDを1件ずつサーバーへ削除リクエスト送信します
             removedIds.forEach(pId => {
                 try {
                     // APIへ削除リクエストを送ります
+                    // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
                     fetch(`${getApiBaseUrl()}/api/favorites/remove`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
@@ -3553,6 +3774,7 @@ function cleanPurchasedFavorites(purchasedIds) {
             });
         }
         // ナビバーやヘッダーのお気に入りバッジ数を最新化します
+        // 【関数呼出】updateFavoriteBadges()：ヘッダーやマイページのお気に入り件数バッジの数字を最新に更新する
         updateFavoriteBadges();
         // スタジオのお気に入りバッジも更新します
         if (typeof updateStudioBadges === 'function') updateStudioBadges();
@@ -3571,6 +3793,7 @@ window.cleanPurchasedFavorites = cleanPurchasedFavorites;
 // ==========================================================================
 async function syncFavoritesFromBackend() {
     // 未ログイン時はゲスト用ストレージから復元します
+    // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (!AppState.currentUser || !isServerUserId(AppState.currentUser.id)) {
         try {
             // 端末のlocalStorageからゲスト用のお気に入りJSON文字列を取り出します
@@ -3581,6 +3804,7 @@ async function syncFavoritesFromBackend() {
             }
         } catch (_) { }
         // ヘッダーやナビのお気に入りバッジ件数を更新します
+        // 【関数呼出】updateFavoriteBadges()：ヘッダーやマイページのお気に入り件数バッジの数字を最新に更新する
         updateFavoriteBadges();
         // ここで処理を終了します
         return;
@@ -3589,30 +3813,41 @@ async function syncFavoritesFromBackend() {
     const targetUserId = AppState.currentUser.id;
 
     // スマホ版の場合は localStorage からお気に入り一覧を取得します
+    // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (isMobileLocalStorageMode()) {
         // localStorageからこの会員専用のお気に入り配列を取り出します
+        // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
         const savedFavs = lsGetJson(`manekin_ls_favorites_${targetUserId}`, []);
         // 数値型に変換してお気に入り一覧にセットします
         AppState.favorites = Array.isArray(savedFavs) ? savedFavs.map(id => Number(id)) : [];
         // お気に入り件数バッジを更新します
+        // 【関数呼出】updateFavoriteBadges()：ヘッダーやマイページのお気に入り件数バッジの数字を最新に更新する
         updateFavoriteBadges();
         // 商品詳細モーダルが開いていれば詳細のハートボタン表示を同期します
         if (AppState.currentDetailId && typeof syncAllFavoriteButtons === 'function') {
+            // 【関数呼出】syncAllFavoriteButtons()：画面内にある同じ商品のハートボタン（赤／白抜き）を一斉に揃える
             syncAllFavoriteButtons(AppState.currentDetailId, AppState.favorites.includes(AppState.currentDetailId));
         }
         // スタジオのブランド一覧を再描画します
+        // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
         if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
         // スタジオのお気に入りグリッドを再描画します
+        // 【関数呼出】renderStudioFavoritesGrid()：スタジオ「お気に入り商品」タブの商品カード一覧を描き直す
         if (typeof renderStudioFavoritesGrid === 'function') renderStudioFavoritesGrid();
         // お気に入り一覧画面を再描画します
+        // 【関数呼出】renderFavoriteProducts()：お気に入り一覧画面（#favorites）にハート登録済みの服を並べて描き直す
         if (typeof renderFavoriteProducts === 'function') renderFavoriteProducts();
         // ホーム画面の商品一覧を再描画します
+        // 【関数呼出】renderHomeProducts()：トップ画面（HOME）のおすすめ商品・新着商品一覧を描き直す
         if (typeof renderHomeProducts === 'function') renderHomeProducts();
         // カタログ画面の商品一覧を再描画します
+        // 【関数呼出】renderCatalogProducts()：商品一覧画面（CATALOG）をカテゴリ・並び替え条件で描き直す
         if (typeof renderCatalogProducts === 'function') renderCatalogProducts();
         // 新着商品一覧を再描画します
+        // 【関数呼出】renderNewItems()：新作一覧画面にNEWタグ付きの服だけを並べて描き直す
         if (typeof renderNewItems === 'function') renderNewItems();
         // マイページ画面を再描画します
+        // 【関数呼出】renderMyPage()：マイページ画面（会員情報・ポイント・注文履歴・クーポン枚数等）を描き直す
         if (typeof renderMyPage === 'function') renderMyPage();
         // スマホ版の処理をここで終了します
         return;
@@ -3625,6 +3860,7 @@ async function syncFavoritesFromBackend() {
     // 通信失敗や処理エラーで画面が止まらないよう try ブロックで監視開始します
     try {
         // Flask バックエンド API（/api/favorites）へ非同期リクエストを送信し、応答を待ち受けます
+        // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
         const res = await fetch(`${getApiBaseUrl()}/api/favorites?user_id=${targetUserId}`, {
             // Cookie（HttpOnly の manekin_session）を API リクエストに同梱送信する必須指定です
             credentials: 'include',
@@ -3643,25 +3879,32 @@ async function syncFavoritesFromBackend() {
             if (Array.isArray(data.favorites)) {
                 // アプリ全体状態 AppState.favorites を最新値（data.favorites）に更新します
                 AppState.favorites = data.favorites.map(id => Number(id));
-                // 関連処理 updateFavoriteBadges() を呼び出して処理・画面を更新します
+                // 【関数呼出】updateFavoriteBadges()：ヘッダーやマイページのお気に入り件数バッジの数字を最新に更新する
                 updateFavoriteBadges();
                 // 条件（AppState.currentDetailId && typeof syncAllFavoriteBu…）が成り立つか判定し、該当する場合の処理を実行します
                 if (AppState.currentDetailId && typeof syncAllFavoriteButtons === 'function') {
-                    // 関連処理 syncAllFavoriteButtons() を呼び出して処理・画面を更新します
+                    // 【関数呼出】syncAllFavoriteButtons()：画面内にある同じ商品のハートボタン（赤／白抜き）を一斉に揃える
                     syncAllFavoriteButtons(AppState.currentDetailId, AppState.favorites.includes(AppState.currentDetailId));
                 }
                 // 条件（typeof renderStudioBrandList === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+                // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
                 if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
+                // 【関数呼出】renderStudioFavoritesGrid()：スタジオ「お気に入り商品」タブの商品カード一覧を描き直す
                 if (typeof renderStudioFavoritesGrid === 'function') renderStudioFavoritesGrid();
                 // 条件（typeof renderFavoriteProducts === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+                // 【関数呼出】renderFavoriteProducts()：お気に入り一覧画面（#favorites）にハート登録済みの服を並べて描き直す
                 if (typeof renderFavoriteProducts === 'function') renderFavoriteProducts();
                 // 条件（typeof renderHomeProducts === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+                // 【関数呼出】renderHomeProducts()：トップ画面（HOME）のおすすめ商品・新着商品一覧を描き直す
                 if (typeof renderHomeProducts === 'function') renderHomeProducts();
                 // 条件（typeof renderCatalogProducts === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+                // 【関数呼出】renderCatalogProducts()：商品一覧画面（CATALOG）をカテゴリ・並び替え条件で描き直す
                 if (typeof renderCatalogProducts === 'function') renderCatalogProducts();
                 // 条件（typeof renderNewItems === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+                // 【関数呼出】renderNewItems()：新作一覧画面にNEWタグ付きの服だけを並べて描き直す
                 if (typeof renderNewItems === 'function') renderNewItems();
                 // 条件（typeof renderMyPage === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+                // 【関数呼出】renderMyPage()：マイページ画面（会員情報・ポイント・注文履歴・クーポン枚数等）を描き直す
                 if (typeof renderMyPage === 'function') renderMyPage();
             }
         }
@@ -3714,26 +3957,33 @@ async function handleToggleFavorite(productId) {
     console.log(`❤️ [Favorite] トグル実行: productId=${numId}, isAdded=${isAdded}, 現在のお気に入り一覧=`, AppState.favorites);
 
     // ボタンの見た目（赤ハート・解除）とバッジを即座に同期します
+    // 【関数呼出】syncAllFavoriteButtons()：画面内にある同じ商品のハートボタン（赤／白抜き）を一斉に揃える
     syncAllFavoriteButtons(numId, isAdded);
     // ヘッダーやナビのお気に入りバッジ数を更新します
+    // 【関数呼出】updateFavoriteBadges()：ヘッダーやマイページのお気に入り件数バッジの数字を最新に更新する
     updateFavoriteBadges();
     // スタジオのお気に入りバッジを更新します
     if (typeof updateStudioBadges === 'function') updateStudioBadges();
     // スタジオのブランド一覧画面を更新します
+    // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
     if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
     // お気に入り一覧画面を開いている場合は一覧を再描画します
+    // 【関数呼出】renderFavoriteProducts()：お気に入り一覧画面（#favorites）にハート登録済みの服を並べて描き直す
     if (window.location.hash === '#favorites') renderFavoriteProducts();
     // マイページ画面を再描画します
+    // 【関数呼出】renderMyPage()：マイページ画面（会員情報・ポイント・注文履歴・クーポン枚数等）を描き直す
     if (typeof renderMyPage === 'function') renderMyPage();
 
     // 2. ログイン状態に応じた永続化処理
     // 未ログインの場合の処理
+    // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (!AppState.currentUser || !isServerUserId(AppState.currentUser.id)) {
         try {
             // ゲスト用のlocalStorageにお気に入り配列をJSON文字列として保存します
             localStorage.setItem('manekin_guest_favorites', JSON.stringify(AppState.favorites));
         } catch (_) { }
         // 画面に「お気に入りに追加/解除しました」とトースト通知を表示します
+        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast(isAdded ? 'お気に入りに追加しました（ログインすると会員データに保存されます）' : 'お気に入りから解除しました');
         // 未ログイン時はここで終了します
         return;
@@ -3743,10 +3993,13 @@ async function handleToggleFavorite(productId) {
     const targetUserId = AppState.currentUser.id;
 
     // スマホ版 localStorage モードの場合
+    // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (isMobileLocalStorageMode()) {
         // localStorageのこの会員のお気に入りデータを保存します
+        // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
         lsSetJson(`manekin_ls_favorites_${targetUserId}`, AppState.favorites);
         // 画面にトースト通知を表示します
+        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast(isAdded ? 'お気に入りに追加しました' : 'お気に入りから解除しました');
         // スマホ版の処理をここで終了します
         return;
@@ -3755,6 +4008,7 @@ async function handleToggleFavorite(productId) {
     // PC版 MySQL モード（Pythonサーバーへリクエスト送信）
     try {
         // バックエンドAPI（/api/favorites/toggle）へPOST送信してお気に入りをMySQLに保存します
+        // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
         const res = await fetch(`${getApiBaseUrl()}/api/favorites/toggle`, {
             // POSTメソッドを指定します
             method: 'POST',
@@ -3774,6 +4028,7 @@ async function handleToggleFavorite(productId) {
         // レスポンスのJSONデータを受け取ります
         const data = await res.json().catch(() => ({}));
         // 画面にトースト通知を表示します
+        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast(isAdded ? 'お気に入りに追加しました' : 'お気に入りから解除しました');
         // 通信エラー時のフォールバック処理
     } catch (e) {
@@ -3781,9 +4036,11 @@ async function handleToggleFavorite(productId) {
         console.warn('MySQLお気に入り更新エラー (フォールバック保存):', e);
         try {
             // サーバーエラー時でも端末のlocalStorageに保存して保護します
+            // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
             lsSetJson(`manekin_ls_favorites_${targetUserId}`, AppState.favorites);
         } catch (_) { }
         // 画面にトースト通知を表示します
+        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast(isAdded ? 'お気に入りに追加しました' : 'お気に入りから解除しました');
     }
 }
@@ -3935,6 +4192,7 @@ function renderFavoriteProducts() {
         // 上記の if 条件に当てはまらなかった場合の分岐処理です
     } else {
         // 抜き出した商品を1つずつカードHTMLに変換し、まとめてお気に入りグリッドに並べて描画します
+        // 【関数呼出】createProductCardHTML()：写真・商品名・価格・ハートボタン付きの商品カードHTMLを1枚作成する
         favGrid.innerHTML = favoriteItems.map(p => createProductCardHTML(p)).join('');
     }
 }
@@ -4040,9 +4298,11 @@ async function handleLogout(e) {
     } catch (e) { }
 
     // PC版の場合はバックエンド API（/api/auth/logout）へリクエストを送信します
+    // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (!isMobileLocalStorageMode()) {
         try {
             // サーバーのログアウトAPIを呼び出してセッションCookieを無効化します
+            // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
             await fetch(`${getApiBaseUrl()}/api/auth/logout`, {
                 // POSTメソッドで送信します
                 method: 'POST',
@@ -4055,15 +4315,17 @@ async function handleLogout(e) {
         }
     }
 
-    // 関連処理 applyAccountSession() を呼び出して処理・画面を更新します
+    // 【関数呼出】applyAccountSession()：ログイン・ログアウトに合わせて会員のカート・お気に入り・注文等を丸ごと入れ替える
     await applyAccountSession(null);
     // モバイルメニューが開いていれば閉じます
+    // 【関数呼出】closeMobileDrawer()：開いているスマホ用スライドメニューを閉じる
     if (typeof closeMobileDrawer === 'function') closeMobileDrawer();
     // ログアウト完了後は確実にHOME画面へ戻る
+    // 【関数呼出】redirectToHome()：ログイン・ログアウト後に確実にHOME画面（#home）の最上部へ安全に戻す
     await redirectToHome(null);
     // ログアウト完了アラートを表示します
     alert('ログアウトしました');
-    // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+    // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
     showToast('ログアウトしました');
 }
 
@@ -4113,6 +4375,7 @@ async function redirectToHome(user, options = {}) {
     // 4. HOME画面のおすすめ商品カードを最新データで再描画します
     if (typeof renderHomeProducts === 'function') {
         // 商品描画関数を実行します（エラー時も安全に握りつぶします）
+        // 【関数呼出】renderHomeProducts()：トップ画面（HOME）のおすすめ商品・新着商品一覧を描き直す
         try { renderHomeProducts(); } catch (err) { console.error(err); }
     }
 
@@ -4122,12 +4385,14 @@ async function redirectToHome(user, options = {}) {
     // 6. ログインした会員へのウェルカムトースト通知を表示します
     if (user && !options.silentToast && typeof showToast === 'function') {
         // ようこそメッセージを画面右下に通知します
+        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast(`🎉 ログインしました！ようこそ、${user.name || '会員'} 様`);
     }
 
     // 7. ルーティング関数を呼び出して全体の状態を #home と完全に同期させます
     if (typeof handleRouting === 'function') {
         // #home のルート処理を実行します
+        // 【関数呼出】handleRouting()：URLのハッシュ（#homeや#mypage等）に合わせて表示する画面を切り替える
         try { await handleRouting('#home'); } catch (e) { }
     }
 
@@ -4165,6 +4430,7 @@ async function handleDemoLogin(e) {
     const preserveGuestCart = (target === 'checkout');
 
     // データベース接続を行わず、端末のlocalStorageから会員一覧を取得します
+    // 【関数呼出】lsGetJsonDirect()：ブラウザの保存箱（localStorage）からJSONデータをそのまま取り出す
     const users = lsGetJsonDirect('manekin_ls_users', []);
     // 会員一覧の中からデモ用テストアカウントを探します
     let demoUser = users.find(u => u && (u.email === 'demo@manekin.jp' || u.isDemo));
@@ -4190,6 +4456,7 @@ async function handleDemoLogin(e) {
         // 会員一覧配列にテストアカウントを追加します
         users.push(demoUser);
         // localStorageに会員一覧を保存します
+        // 【関数呼出】lsSetJsonDirect()：ブラウザの保存箱（localStorage）へJSONデータをそのまま保存する
         lsSetJsonDirect('manekin_ls_users', users);
         // すでにテストアカウントが存在していた場合です
     } else {
@@ -4200,24 +4467,30 @@ async function handleDemoLogin(e) {
     }
 
     // スマホ版用の初期データ（マイクローゼット等）を準備します
+    // 【関数呼出】ensureMobileUserInitialized()：スマホ版ユーザー用の初期データ（クローゼットや試着状態）を準備する
     ensureMobileUserInitialized(demoUser);
     // localStorageに現在ログイン中のユーザーとして保存します
+    // 【関数呼出】lsSetJsonDirect()：ブラウザの保存箱（localStorage）へJSONデータをそのまま保存する
     lsSetJsonDirect('manekin_ls_current_user', demoUser);
 
     // ログイン中のユーザーとしてAppStateにセットします
     AppState.currentUser = demoUser;
     // ログインした瞬間に即座にHOME画面へ切り替えます
+    // 【関数呼出】redirectToHome()：ログイン・ログアウト後に確実にHOME画面（#home）の最上部へ安全に戻す
     await redirectToHome(demoUser);
 
     // ログイン成功アラートを表示します
     alert('ログインされました（テストアカウント）\n※データベース接続なしで全機能をご利用いただけます');
 
     // アラートOK直後にも確実にHOME画面表示を維持します
+    // 【関数呼出】redirectToHome()：ログイン・ログアウト後に確実にHOME画面（#home）の最上部へ安全に戻す
     await redirectToHome(demoUser, { silentToast: true });
 
     // 関連処理 applyAccountSession() を呼び出してデータを復元し、再度HOME画面を保証します
+    // 【関数呼出】applyAccountSession()：ログイン・ログアウトに合わせて会員のカート・お気に入り・注文等を丸ごと入れ替える
     await applyAccountSession(demoUser, { preserveGuestCart });
     // 確実にHOME画面を表示した状態にします
+    // 【関数呼出】redirectToHome()：ログイン・ログアウト後に確実にHOME画面（#home）の最上部へ安全に戻す
     await redirectToHome(demoUser, { silentToast: true });
 }
 
@@ -4242,7 +4515,7 @@ async function handleLogin(e) {
 
     // 条件（!email）が成り立つか判定し、該当する場合の処理を実行します
     if (!email) {
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast('メールアドレスを入力してください');
         // 条件（emailEl）が成り立つか判定し、該当する場合の処理を実行します
         if (emailEl) emailEl.focus();
@@ -4251,7 +4524,7 @@ async function handleLogin(e) {
     }
     // 条件（!password）が成り立つか判定し、該当する場合の処理を実行します
     if (!password) {
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast('パスワードを入力してください');
         // 条件（passEl）が成り立つか判定し、該当する場合の処理を実行します
         if (passEl) passEl.focus();
@@ -4260,13 +4533,16 @@ async function handleLogin(e) {
     }
 
     // 定数 apiBase を宣言し、値（getApiBaseUrl()）をセットします
+    // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
     const apiBase = getApiBaseUrl();
     // 再代入可能な変数 loggedInUser を宣言し、値（null）をセットします
     let loggedInUser = null;
 
     // 実機スマートフォン等の場合のみ localStorage で認証・ログイン（PCブラウザでは必ず MySQL バックエンドを使用）
+    // 【関数呼出】isMobileDevice()：アクセス中の端末がスマホ実機（iPhone/Android等）かどうかを判定する
     if (isMobileDevice()) {
         // localStorageから登録済み会員一覧配列を取得します
+        // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
         const users = lsGetJson('manekin_ls_users', []);
         // 大文字小文字の違いでログイン失敗しないよう入力メールアドレスを小文字化します
         const lowerEmail = email.toLowerCase();
@@ -4278,6 +4554,7 @@ async function handleLogin(e) {
             // パスワードが一致しているか判定し、不一致ならエラーにします
             if (matched.password && matched.password !== password) {
                 // パスワード不一致の警告メッセージを画面に表示します
+                // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
                 showToast('メールアドレスまたはパスワードが正しくありません');
                 // ログイン失敗のため処理をここで終了します
                 return;
@@ -4308,13 +4585,16 @@ async function handleLogin(e) {
             // 作成した新規会員を一覧配列に追加します
             users.push(newMobileUser);
             // localStorageに最新の会員一覧を保存します
+            // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
             lsSetJson('manekin_ls_users', users);
             // ログイン成功ユーザーとして変数にセットします
             loggedInUser = newMobileUser;
         }
         // スマホ版用の初期データ（マイクローゼット等）を初期化・準備します
+        // 【関数呼出】ensureMobileUserInitialized()：スマホ版ユーザー用の初期データ（クローゼットや試着状態）を準備する
         ensureMobileUserInitialized(loggedInUser);
         // localStorageに現在ログイン中のユーザーとして保存します
+        // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
         lsSetJson('manekin_ls_current_user', loggedInUser);
     } else {
         // PC版：通信失敗や処理エラーで画面が止まらないよう try ブロックで監視開始します
@@ -4334,19 +4614,20 @@ async function handleLogin(e) {
             const data = await response.json().catch(() => ({}));
 
             // 条件（response.ok && data.user && isServerUserId(data.user…）が成り立つか判定し、該当する場合の処理を実行します
+            // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
             if (response.ok && data.user && isServerUserId(data.user.id)) {
                 // 変数・配列項目 loggedInUser の値を更新・計算します
                 loggedInUser = data.user;
                 // 上記の if 条件に当てはまらなかった場合の分岐処理です
             } else {
-                // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+                // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
                 showToast(data.message || 'メールアドレスまたはパスワードが正しくありません');
                 // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
                 return;
             }
             // try ブロック内で通信エラーや例外が発生したときに受け止めて安全に処理する catch ブロックです
         } catch (err) {
-            // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+            // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
             showToast('⚠️ Pythonサーバー(ポート8080)に接続できないためログインできません（app.pyとMySQLの起動を確認してください）');
             // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
             return;
@@ -4368,16 +4649,20 @@ async function handleLogin(e) {
 
         // ログインした瞬間に即座にHOMEへ切り替える
         AppState.currentUser = loggedInUser;
+        // 【関数呼出】redirectToHome()：ログイン・ログアウト後に確実にHOME画面（#home）の最上部へ安全に戻す
         await redirectToHome(loggedInUser);
 
         // ログイン成功アラートを表示
         alert('ログインされました');
 
         // アラートOK直後にも確実にHOME画面表示を維持
+        // 【関数呼出】redirectToHome()：ログイン・ログアウト後に確実にHOME画面（#home）の最上部へ安全に戻す
         await redirectToHome(loggedInUser, { silentToast: true });
 
         // 関連処理 applyAccountSession() を呼び出してデータを復元し、再度HOME画面を保証します
+        // 【関数呼出】applyAccountSession()：ログイン・ログアウトに合わせて会員のカート・お気に入り・注文等を丸ごと入れ替える
         await applyAccountSession(loggedInUser, { preserveGuestCart });
+        // 【関数呼出】redirectToHome()：ログイン・ログアウト後に確実にHOME画面（#home）の最上部へ安全に戻す
         await redirectToHome(loggedInUser, { silentToast: true });
     }
 }
@@ -4412,7 +4697,7 @@ async function handleRegister(e) {
 
     // 条件（!name）が成り立つか判定し、該当する場合の処理を実行します
     if (!name) {
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast('氏名を入力してください');
         // 条件（nameEl）が成り立つか判定し、該当する場合の処理を実行します
         if (nameEl) nameEl.focus();
@@ -4421,7 +4706,7 @@ async function handleRegister(e) {
     }
     // 条件（!email）が成り立つか判定し、該当する場合の処理を実行します
     if (!email) {
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast('メールアドレスを入力してください');
         // 条件（emailEl）が成り立つか判定し、該当する場合の処理を実行します
         if (emailEl) emailEl.focus();
@@ -4430,7 +4715,7 @@ async function handleRegister(e) {
     }
     // 条件（!password || password.length < 4）が成り立つか判定し、該当する場合の処理を実行します
     if (!password || password.length < 4) {
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast('パスワードは4文字以上で入力してください');
         // 条件（passEl）が成り立つか判定し、該当する場合の処理を実行します
         if (passEl) passEl.focus();
@@ -4439,20 +4724,23 @@ async function handleRegister(e) {
     }
     // 条件（!isAgree）が成り立つか判定し、該当する場合の処理を実行します
     if (!isAgree) {
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast('利用規約およびプライバシーポリシーに同意してください');
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
         return;
     }
 
     // 定数 apiBase を宣言し、値（getApiBaseUrl()）をセットします
+    // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
     const apiBase = getApiBaseUrl();
     // 再代入可能な変数 newUser を宣言し、値（null）をセットします
     let newUser = null;
 
     // 実機スマートフォン等の場合のみ localStorage に新規会員を登録・保存（PCブラウザでは必ず MySQL バックエンドを使用）
+    // 【関数呼出】isMobileDevice()：アクセス中の端末がスマホ実機（iPhone/Android等）かどうかを判定する
     if (isMobileDevice()) {
         // localStorageから登録済み会員一覧配列を取得します
+        // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
         const users = lsGetJson('manekin_ls_users', []);
         // 大文字小文字の違いをなくすためメールアドレスを小文字化します
         const lowerEmail = email.toLowerCase();
@@ -4488,6 +4776,7 @@ async function handleRegister(e) {
             // 会員一覧配列に新しい会員を追加します
             users.push(newUser);
             // 新規会員登録したユーザーにのみ初回限定1割引クーポンを付与します
+            // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
             lsSetJson(`manekin_ls_coupons_${newUser.id}`, [
                 {
                     // クーポンの一意なIDです
@@ -4506,10 +4795,13 @@ async function handleRegister(e) {
             ]);
         }
         // 最新の会員一覧配列をlocalStorageに保存します
+        // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
         lsSetJson('manekin_ls_users', users);
         // スマホ版用の初期データ（マイクローゼット等）を初期化・準備します
+        // 【関数呼出】ensureMobileUserInitialized()：スマホ版ユーザー用の初期データ（クローゼットや試着状態）を準備する
         ensureMobileUserInitialized(newUser);
         // localStorageに現在ログイン中のユーザーとして保存します
+        // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
         lsSetJson('manekin_ls_current_user', newUser);
     } else {
         // PC版：通信失敗や処理エラーで画面が止まらないよう try ブロックで監視開始します
@@ -4529,19 +4821,20 @@ async function handleRegister(e) {
             const data = await response.json().catch(() => ({}));
 
             // 条件（response.ok && data.user && isServerUserId(data.user…）が成り立つか判定し、該当する場合の処理を実行します
+            // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
             if (response.ok && data.user && isServerUserId(data.user.id)) {
                 // 変数・配列項目 newUser の値を更新・計算します
                 newUser = data.user;
                 // 上記の if 条件に当てはまらなかった場合の分岐処理です
             } else {
-                // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+                // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
                 showToast(data.message || '会員登録に失敗しました');
                 // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
                 return;
             }
             // try ブロック内で通信エラーや例外が発生したときに受け止めて安全に処理する catch ブロックです
         } catch (err) {
-            // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+            // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
             showToast('⚠️ Pythonサーバー(ポート8080)に接続できないため会員登録できません（app.pyとMySQLの起動を確認してください）');
             // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
             return;
@@ -4565,16 +4858,20 @@ async function handleRegister(e) {
 
         // 登録・ログインした瞬間に即座にHOMEへ切り替える
         AppState.currentUser = newUser;
+        // 【関数呼出】redirectToHome()：ログイン・ログアウト後に確実にHOME画面（#home）の最上部へ安全に戻す
         await redirectToHome(newUser);
 
         // 会員登録・ログイン成功アラートを表示
         alert('ログインされました');
 
         // アラートOK直後にも確実にHOME画面表示を維持
+        // 【関数呼出】redirectToHome()：ログイン・ログアウト後に確実にHOME画面（#home）の最上部へ安全に戻す
         await redirectToHome(newUser, { silentToast: true });
 
         // 関連処理 applyAccountSession() を呼び出してデータを復元し、再度HOME画面を保証します
+        // 【関数呼出】applyAccountSession()：ログイン・ログアウトに合わせて会員のカート・お気に入り・注文等を丸ごと入れ替える
         await applyAccountSession(newUser, { preserveGuestCart });
+        // 【関数呼出】redirectToHome()：ログイン・ログアウト後に確実にHOME画面（#home）の最上部へ安全に戻す
         await redirectToHome(newUser, { silentToast: true });
     }
 }
@@ -4601,7 +4898,7 @@ function openManekinModal() {
     if (modal) {
         // 要素に CSS クラスを付与して見た目・表示状態を変更します（modal.classList.add('open');）
         modal.classList.add('open');
-        // 関連処理 closeMobileDrawer() を呼び出して処理・画面を更新します
+        // 【関数呼出】closeMobileDrawer()：開いているスマホ用スライドメニューを閉じる
         closeMobileDrawer();
     }
 }
@@ -4650,6 +4947,7 @@ function escapeHtml(str) {
 // ==========================================================================
 async function openMyPageCouponsModal() {
     // 最新の保有クーポン配列をサーバーまたはlocalStorageから取得して同期します
+    // 【関数呼出】fetchUserCoupons()：ログイン中の会員が持っているクーポン一覧をサーバーまたは保存箱から取得する
     await fetchUserCoupons();
 
     // クーポン表示モーダルウィンドウ要素を取得します
@@ -4738,6 +5036,7 @@ async function openMyPageCouponsModal() {
     // モーダル要素に active クラスを追加してフェードインさせます
     modal.classList.add('active');
     // モバイルメニューが開いている場合は邪魔にならないよう閉じます
+    // 【関数呼出】closeMobileDrawer()：開いているスマホ用スライドメニューを閉じる
     if (typeof closeMobileDrawer === 'function') closeMobileDrawer();
 }
 

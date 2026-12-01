@@ -62,6 +62,7 @@ const AppState = {
     // 服の位置・サイズ微調整パネルで、いま動かしている服の部位（初期値 'outer'）
     activeAdjustSlot: 'outer',
     // 各部位の服の位置ズレ（上下・左右）や拡大率の微調整データ
+    // 【関数呼出】getDefaultFittingOffsets()：マネキン試着時の服の初期位置・サイズ倍率のデフォルト値を返す
     fittingOffsets: getDefaultFittingOffsets()
 };
 
@@ -85,20 +86,28 @@ let _authBootstrapPromise = null;
 // ==========================================================================
 document.addEventListener('DOMContentLoaded', async () => {
     // 過去バージョン等のブラウザ側キャッシュ（manekin* キー）が残っていれば最初に完全削除します
+    // 【関数呼出】purgeAllManekinLocalStorage()：PC版利用時に不要な古いスマホ用localStorageデータを掃除する
     if (typeof purgeAllManekinLocalStorage === 'function') purgeAllManekinLocalStorage();
     // ヘッダー等のお気に入り件数バッジを初期値(0)で描画します
+    // 【関数呼出】updateFavoriteBadges()：ヘッダーやマイページのお気に入り件数バッジの数字を最新に更新する
     updateFavoriteBadges();
     // ヘッダーのカート点数バッジを初期値(0)で描画します
+    // 【関数呼出】updateCartBadge()：画面右上のカートアイコンにある購入点数の数字バッジを更新する
     updateCartBadge();
     // ヘッダー右のログイン／マイページ表示を未ログイン状態で初期更新します
+    // 【関数呼出】updateAuthNavUI()：ログイン状態に応じてヘッダーのLOGIN／LOGOUTボタンや緑ランプを切り替える
     updateAuthNavUI();
     // URL変更・クリック・フォーム送信などの各種イベントリスナーをまとめて登録します
+    // 【関数呼出】setupEventListeners()：ボタン押下や画面遷移などのイベント（操作の受付）を一括登録する
     setupEventListeners();
     // トップページのおすすめ・PICK UP商品カードを描画します
+    // 【関数呼出】renderHomeProducts()：トップ画面（HOME）のおすすめ商品・新着商品一覧を描き直す
     renderHomeProducts();
     // 全商品カタログ画面の商品カードを描画します
+    // 【関数呼出】renderCatalogProducts()：商品一覧画面（CATALOG）をカテゴリ・並び替え条件で描き直す
     renderCatalogProducts();
     // 新作一覧画面（NEW ITEM）の商品カードを描画します
+    // 【関数呼出】renderNewItems()：新作一覧画面にNEWタグ付きの服だけを並べて描き直す
     renderNewItems();
 
     // サーバー側の HttpOnly セッション Cookie を検証し、ログイン中アカウントを復元する非同期処理を開始します
@@ -108,16 +117,19 @@ document.addEventListener('DOMContentLoaded', async () => {
             // shop.js のセッション復元関数が読込済みなら実行し、ログインユーザー情報を取得します
             const restoredUser = (typeof restoreAuthSessionFromBackend === 'function')
                 // バックエンド API（/api/auth/me）へ問い合わせて認証済みユーザーを受け取ります
+                // 【関数呼出】restoreAuthSessionFromBackend()：ブラウザのCookieや保存箱からログイン中の会員情報を復元する
                 ? await restoreAuthSessionFromBackend()
                 // 関数未定義時や未ログイン時は null として扱います
                 : null;
             // 有効な会員情報が返ってきて、セッション適用関数が利用可能かチェックします
             if (restoredUser && typeof applyAccountSession === 'function') {
                 // そのアカウント専用のカート・注文・お気に入り・スタジオ状態を MySQL から一括復元します
+                // 【関数呼出】applyAccountSession()：ログイン・ログアウトに合わせて会員のカート・お気に入り・注文等を丸ごと入れ替える
                 await applyAccountSession(restoredUser, { fromSessionRestore: true });
                 // 未ログイン（ゲスト状態）だった場合の分岐です
             } else {
                 // 未ログイン状態の注文リストは空として安全に同期終了します
+                // 【関数呼出】syncOrdersFromBackend()：ログイン会員の過去の注文履歴をMySQLまたは保存箱から読み込んで反映する
                 await syncOrdersFromBackend();
             }
             // 成功・失敗に関わらず最後に必ず実行される後処理ブロックです
@@ -130,11 +142,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     await _authBootstrapPromise;
 
     // 復元データ内に古い画像ファイル名があれば現在の正しい画像パスへメモリ上で補正します
+    // 【関数呼出】migrateOldBrokenAssets()：古いファイル名の服画像パスを現行フォルダの実在画像パスへ自動補正する
     migrateOldBrokenAssets();
     // 現在のブラウザURLのハッシュ（例: #home, #mypage）に応じた最初の画面を表示します
+    // 【関数呼出】handleRouting()：URLのハッシュ（#homeや#mypage等）に合わせて表示する画面を切り替える
     await handleRouting();
     // 起動時に現在の気温・季節に応じた AIコーデ提案（TODAY'S AI STYLING）を初期反映します
     if (typeof updateTodaySeasonalStyling === 'function') {
+        // 【関数呼出】updateTodaySeasonalStyling()：気象庁の気温を取得して本日のAIスタイリング提案バナーを最新化する
         updateTodaySeasonalStyling();
     }
 });
@@ -188,8 +203,10 @@ async function handleRouting(forcedRoute) {
         // '#home'（トップページ）の場合の処理
         case '#home':
             // トップ画面要素（#view-home）に active を付けて表示します
+            // 【関数呼出】showView()：指定されたページだけを表示し、それ以外のページを隠す
             showView('view-home');
             // ナビゲーションの HOME ボタンを選択状態にします
+            // 【関数呼出】highlightNavLink()：メニューバーで今開いているページのリンクを強調表示する
             highlightNavLink('home');
             // switch 分岐を抜けます
             break;
@@ -199,10 +216,13 @@ async function handleRouting(forcedRoute) {
             // 性別フィルタを 'ALL'（メンズ・ウィメンズ両方）に戻します
             AppState.selectedGender = 'ALL';
             // 商品一覧画面（#view-items）を表示します
+            // 【関数呼出】showView()：指定されたページだけを表示し、それ以外のページを隠す
             showView('view-items');
             // 対応するメニュー項目を選択状態にします
+            // 【関数呼出】highlightNavLink()：メニューバーで今開いているページのリンクを強調表示する
             highlightNavLink('items');
             // 現在のフィルタ・並び順設定で商品カード一覧を再描画します
+            // 【関数呼出】renderCatalogProducts()：商品一覧画面（CATALOG）をカテゴリ・並び替え条件で描き直す
             renderCatalogProducts();
             // switch 分岐を抜けます
             break;
@@ -212,10 +232,13 @@ async function handleRouting(forcedRoute) {
             // 性別フィルタを 'MEN' に切り替えます
             AppState.selectedGender = 'MEN';
             // 共通の商品一覧画面（#view-items）を表示します
+            // 【関数呼出】showView()：指定されたページだけを表示し、それ以外のページを隠す
             showView('view-items');
             // ナビゲーションの MEN ボタンを選択状態にします
+            // 【関数呼出】highlightNavLink()：メニューバーで今開いているページのリンクを強調表示する
             highlightNavLink('men');
             // メンズ商品だけに絞ってカタログを再描画します
+            // 【関数呼出】renderCatalogProducts()：商品一覧画面（CATALOG）をカテゴリ・並び替え条件で描き直す
             renderCatalogProducts();
             // switch 分岐を抜けます
             break;
@@ -225,10 +248,13 @@ async function handleRouting(forcedRoute) {
             // 性別フィルタを 'WOMEN' に切り替えます
             AppState.selectedGender = 'WOMEN';
             // 共通の商品一覧画面（#view-items）を表示します
+            // 【関数呼出】showView()：指定されたページだけを表示し、それ以外のページを隠す
             showView('view-items');
             // ナビゲーションの WOMEN ボタンを選択状態にします
+            // 【関数呼出】highlightNavLink()：メニューバーで今開いているページのリンクを強調表示する
             highlightNavLink('women');
             // ウィメンズ商品だけに絞ってカタログを再描画します
+            // 【関数呼出】renderCatalogProducts()：商品一覧画面（CATALOG）をカテゴリ・並び替え条件で描き直す
             renderCatalogProducts();
             // switch 分岐を抜けます
             break;
@@ -236,10 +262,13 @@ async function handleRouting(forcedRoute) {
         // '#new-items'（新作一覧）の場合の処理
         case '#new-items':
             // 新作商品画面（#view-new-items）を表示します
+            // 【関数呼出】showView()：指定されたページだけを表示し、それ以外のページを隠す
             showView('view-new-items');
             // 新作ナビゲーションを選択状態にします
+            // 【関数呼出】highlightNavLink()：メニューバーで今開いているページのリンクを強調表示する
             highlightNavLink('new-items');
             // isNew が true の新作商品カードを抽出して描画します
+            // 【関数呼出】renderNewItems()：新作一覧画面にNEWタグ付きの服だけを並べて描き直す
             renderNewItems();
             // switch 分岐を抜けます
             break;
@@ -247,10 +276,13 @@ async function handleRouting(forcedRoute) {
         // '#favorites'（お気に入り一覧）の場合の処理
         case '#favorites':
             // お気に入り一覧画面（#view-favorites）を表示します
+            // 【関数呼出】showView()：指定されたページだけを表示し、それ以外のページを隠す
             showView('view-favorites');
             // お気に入りナビを選択状態にします
+            // 【関数呼出】highlightNavLink()：メニューバーで今開いているページのリンクを強調表示する
             highlightNavLink('favorites');
             // 現在のお気に入り配列に応じた商品カードを描画します
+            // 【関数呼出】renderFavoriteProducts()：お気に入り一覧画面（#favorites）にハート登録済みの服を並べて描き直す
             renderFavoriteProducts();
             // switch 分岐を抜けます
             break;
@@ -258,12 +290,14 @@ async function handleRouting(forcedRoute) {
         // '#item-detail'（商品詳細画面）の場合の処理
         case '#item-detail':
             // 商品詳細画面（#view-item-detail）を表示します
+            // 【関数呼出】showView()：指定されたページだけを表示し、それ以外のページを隠す
             showView('view-item-detail');
             // URLに有効な商品ID（paramId）が指定されているか確認します
             if (paramId) {
                 // 現在開いている商品IDとして AppState.currentDetailId を更新します
                 AppState.currentDetailId = paramId;
                 // 該当商品の写真・カラー・サイズボタン・在庫説明を描画します
+                // 【関数呼出】renderItemDetail()：商品詳細画面（写真・説明・サイズ選択・カートボタン等）を描き直す
                 renderItemDetail(paramId);
                 // ID指定が無かった場合のフォールバック処理です
             } else {
@@ -276,12 +310,16 @@ async function handleRouting(forcedRoute) {
         // '#checkout'（ショッピングカート・購入手続き）の場合の処理
         case '#checkout':
             // 購入手続き画面（#view-checkout）を表示します
+            // 【関数呼出】showView()：指定されたページだけを表示し、それ以外のページを隠す
             showView('view-checkout');
             // カート／チェックアウトナビを選択状態にします
+            // 【関数呼出】highlightNavLink()：メニューバーで今開いているページのリンクを強調表示する
             highlightNavLink('checkout');
             // 現在 AppState.cart に入っている商品明細と小計・送料・ポイント割引を描画します
+            // 【関数呼出】renderCheckoutPage()：お会計画面（カート一覧・配送先・クーポン・合計金額）全体を描き直す
             renderCheckoutPage();
             // ログイン中なら MySQL cart_items とも最新同期してズレを防ぎます
+            // 【関数呼出】syncCartFromBackend()：サーバー（MySQL）またはlocalStorageから最新のカート内容を読み込む
             if (typeof syncCartFromBackend === 'function') syncCartFromBackend();
             // switch 分岐を抜けます
             break;
@@ -289,10 +327,13 @@ async function handleRouting(forcedRoute) {
         // '#login'（ログイン画面）の場合の処理
         case '#login':
             // ログイン画面（#view-login）を表示します
+            // 【関数呼出】showView()：指定されたページだけを表示し、それ以外のページを隠す
             showView('view-login');
             // ナビの LOGIN ボタンを選択状態にします
+            // 【関数呼出】highlightNavLink()：メニューバーで今開いているページのリンクを強調表示する
             highlightNavLink('login');
             // 遷移前の保護ページ案内（チェックアウト／スタジオ誘導バナー）を更新します
+            // 【関数呼出】updateAuthNoticeBanner()：ログイン画面に来た人へ状況に応じた案内メッセージを表示する
             updateAuthNoticeBanner();
             // switch 分岐を抜けます
             break;
@@ -300,10 +341,13 @@ async function handleRouting(forcedRoute) {
         // '#register'（新規会員登録画面）の場合の処理
         case '#register':
             // 会員登録画面（#view-register）を表示します
+            // 【関数呼出】showView()：指定されたページだけを表示し、それ以外のページを隠す
             showView('view-register');
             // 登録用ナビを選択状態にします
+            // 【関数呼出】highlightNavLink()：メニューバーで今開いているページのリンクを強調表示する
             highlightNavLink('register');
             // 誘導バナーが表示対象なら文言を最新化します
+            // 【関数呼出】updateAuthNoticeBanner()：ログイン画面に来た人へ状況に応じた案内メッセージを表示する
             updateAuthNoticeBanner();
             // switch 分岐を抜けます
             break;
@@ -311,15 +355,21 @@ async function handleRouting(forcedRoute) {
         // '#mypage'（マイページ）の場合の処理
         case '#mypage':
             // マイページ画面（#view-mypage）を表示します（未ログイン時もゲスト状態で開け、中のログインボタンからログイン可能）
+            // 【関数呼出】showView()：指定されたページだけを表示し、それ以外のページを隠す
             showView('view-mypage');
             // ナビの MYPAGE ボタンを選択状態にします
+            // 【関数呼出】highlightNavLink()：メニューバーで今開いているページのリンクを強調表示する
             highlightNavLink('mypage');
             // 会員プロフィール・保有ポイント・注文履歴・お気に入りタブの現在内容を描画します
+            // 【関数呼出】renderMyPage()：マイページ画面（会員情報・ポイント・注文履歴・クーポン枚数等）を描き直す
             renderMyPage();
             // ログイン中の場合のみバックエンド（MySQL）から最新データを同期します
             if (AppState.currentUser) {
+                // 【関数呼出】syncOrdersFromBackend()：ログイン会員の過去の注文履歴をMySQLまたは保存箱から読み込んで反映する
                 syncOrdersFromBackend();
+                // 【関数呼出】syncFavoritesFromBackend()：お気に入り（ハート登録）商品一覧をMySQLまたは保存箱から読み込む
                 if (typeof syncFavoritesFromBackend === 'function') syncFavoritesFromBackend();
+                // 【関数呼出】fetchUserCoupons()：ログイン中の会員が持っているクーポン一覧をサーバーまたは保存箱から取得する
                 if (typeof fetchUserCoupons === 'function') fetchUserCoupons();
             }
             // switch 分岐を抜けます
@@ -332,6 +382,7 @@ async function handleRouting(forcedRoute) {
             // まだログインしていない（AppState.currentUser が null）かチェックするアクセス制御です
             if (!AppState.currentUser) {
                 // ログインが必要なことを右下のトースト通知で案内します
+                // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
                 showToast('⚠️ MANEKIN機能のご利用にはログインまたは会員登録が必要です');
                 // 強制的にログイン画面（#login）へ誘導します
                 window.location.hash = '#login';
@@ -339,30 +390,40 @@ async function handleRouting(forcedRoute) {
                 return;
             }
             // ログイン済みなので AI試着スタジオ画面（#view-manekin-studio）を表示します
+            // 【関数呼出】showView()：指定されたページだけを表示し、それ以外のページを隠す
             showView('view-manekin-studio');
             // ナビの MANEKIN AI ボタンを選択状態にします
+            // 【関数呼出】highlightNavLink()：メニューバーで今開いているページのリンクを強調表示する
             highlightNavLink('manekin-studio');
             // MySQL からこの会員の登録クローゼット一覧（closet_items）を最新取得します
+            // 【関数呼出】syncClosetFromBackend()：手持ち服一覧（登録服＋購入済み服）をMySQLまたは保存箱から読み込む
             if (typeof syncClosetFromBackend === 'function') syncClosetFromBackend();
             // MySQL から保存済みコーデ一覧（saved_outfits）を最新取得します
+            // 【関数呼出】syncOutfitsFromBackend()：保存済みコーデ一覧をMySQLまたは保存箱から読み込んで反映する
             if (typeof syncOutfitsFromBackend === 'function') syncOutfitsFromBackend();
             // MySQL からマネキン着用中スロット＆位置調整値（user_studio_states）を最新取得します
+            // 【関数呼出】syncStudioStateFromBackend()：前回保存したマネキン試着状態・微調整値・性別をMySQLまたは保存箱から復元する
             if (typeof syncStudioStateFromBackend === 'function') syncStudioStateFromBackend();
             // お気に入り商品一覧（favorites）を最新取得・同期します
+            // 【関数呼出】syncFavoritesFromBackend()：お気に入り（ハート登録）商品一覧をMySQLまたは保存箱から読み込む
             if (typeof syncFavoritesFromBackend === 'function') syncFavoritesFromBackend();
             // スタジオ全体（マネキン・棚リスト・調整パネル）を描画します
             // デフォルトで確実に試着室（コーデ作成: 'create'）タブを表示させます
             if (typeof switchStudioTab === 'function') {
+                // 【関数呼出】switchStudioTab()：MANEKIN AIスタジオ上部のタブ（ホーム／クローゼット／試着／保存済み等）を切り替える
                 switchStudioTab('create');
             } else {
+                // 【関数呼出】renderManekinStudio()：試着スタジオ全体の会員表示・件数バッジ・各タブの描画を最新化する
                 renderManekinStudio('create');
             }
             // スマホ表示時も確実に試着室（マネキンステージ）を表示させます
             if (typeof switchMobileStudioView === 'function') {
+                // 【関数呼出】switchMobileStudioView()：スマホ表示時の「試着室／手持ち服／ブランド服」3タブを切り替える
                 switchMobileStudioView('mannequin');
             }
             // 本日の気温・季節に応じた AIコーデ提案（TODAY'S AI STYLING）を更新します
             if (typeof updateTodaySeasonalStyling === 'function') {
+                // 【関数呼出】updateTodaySeasonalStyling()：気象庁の気温を取得して本日のAIスタイリング提案バナーを最新化する
                 updateTodaySeasonalStyling();
             }
             // switch 分岐を抜けます
@@ -371,8 +432,10 @@ async function handleRouting(forcedRoute) {
         // どの定義済みルートにも当てはまらない URL ハッシュだった場合の安全フォールバック
         default:
             // トップ画面（#view-home）を表示します
+            // 【関数呼出】showView()：指定されたページだけを表示し、それ以外のページを隠す
             showView('view-home');
             // HOME ナビを選択状態にします
+            // 【関数呼出】highlightNavLink()：メニューバーで今開いているページのリンクを強調表示する
             highlightNavLink('home');
             // switch 分岐を抜けます
             break;
@@ -523,12 +586,15 @@ function setupEventListeners() {
         btn.addEventListener('click', (e) => {
             e.preventDefault();
             if (!AppState.currentUser) {
+                // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
                 showToast('⚠️ MANEKIN機能のご利用にはログインまたは会員登録が必要です');
                 window.location.hash = '#login';
+                // 【関数呼出】handleRouting()：URLのハッシュ（#homeや#mypage等）に合わせて表示する画面を切り替える
                 handleRouting('#login');
                 return;
             }
             window.location.hash = '#manekin-studio';
+            // 【関数呼出】handleRouting()：URLのハッシュ（#homeや#mypage等）に合わせて表示する画面を切り替える
             handleRouting('#manekin-studio');
         });
     });
@@ -544,6 +610,7 @@ function setupEventListeners() {
     if (modalOkBtn) modalOkBtn.addEventListener('click', closeManekinModal);
     if (manekinModal) {
         manekinModal.addEventListener('click', (e) => {
+            // 【関数呼出】closeManekinModal()：開いているお知らせモーダルポップアップを閉じる
             if (e.target === manekinModal) closeManekinModal();
         });
     }
@@ -552,6 +619,7 @@ function setupEventListeners() {
     const closetModal = document.getElementById('modal-add-closet');
     if (closetModal) {
         closetModal.addEventListener('click', (e) => {
+            // 【関数呼出】closeAddClosetModal()：手持ち服登録・編集モーダルを閉じて入力内容をリセットする
             if (e.target === closetModal) closeAddClosetModal();
         });
     }
@@ -561,6 +629,7 @@ function setupEventListeners() {
     if (userCouponsModal) {
         userCouponsModal.addEventListener('click', (e) => {
             if (e.target === userCouponsModal && typeof closeMyPageCouponsModal === 'function') {
+                // 【関数呼出】closeMyPageCouponsModal()：開いている保有クーポン一覧モーダルを閉じる
                 closeMyPageCouponsModal();
             }
         });
@@ -600,6 +669,7 @@ function setupEventListeners() {
                 filterGroup.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 AppState.selectedCategory = btn.getAttribute('data-category');
+                // 【関数呼出】renderCatalogProducts()：商品一覧画面（CATALOG）をカテゴリ・並び替え条件で描き直す
                 renderCatalogProducts();
             });
         });
@@ -612,6 +682,7 @@ function setupEventListeners() {
     if (sortSelect) {
         sortSelect.addEventListener('change', (e) => {
             AppState.selectedSort = e.target.value;
+            // 【関数呼出】renderCatalogProducts()：商品一覧画面（CATALOG）をカテゴリ・並び替え条件で描き直す
             renderCatalogProducts();
         });
     }

@@ -116,6 +116,7 @@ _tables_ensured = False
 def ensure_account_tables():
     global _tables_ensured
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
+    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
     conn = get_db_connection()
     # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
     if not conn:
@@ -238,6 +239,7 @@ def auto_ensure_tables():
     # まだテーブル作成確認が一度も完了していない場合のみチェックを実行します
     if not _tables_ensured:
         # テーブル作成・列追加関数を呼び出してデータベースを最新状態にします
+        # 【関数呼出】ensure_account_tables()：会員別データ保存に必要なMySQLテーブル群と不足カラムを自動作成する
         ensure_account_tables()
 
 
@@ -268,6 +270,7 @@ def grant_welcome_coupon(cursor, user_id):
         print(f"[!] クーポン付与スキップ: {e}")
         try:
             # テーブルが存在しない可能性に備えてテーブル作成を試みます
+            # 【関数呼出】ensure_account_tables()：会員別データ保存に必要なMySQLテーブル群と不足カラムを自動作成する
             ensure_account_tables()
         except Exception:
             pass
@@ -282,6 +285,7 @@ def grant_welcome_coupon(cursor, user_id):
 # 全商品一覧と各商品の色バリエーション画像配列を取得して JSON で返す GET API 関数です
 def get_all_products():
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
+    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
     conn = get_db_connection()
     # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
     if not conn:
@@ -321,6 +325,7 @@ def get_all_products():
 # URLで指定された商品ID 1件の詳細情報と色バリエーションを取得して返す GET API 関数です
 def get_product_detail(product_id):
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
+    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
     conn = get_db_connection()
     # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
     if not conn:
@@ -360,6 +365,7 @@ def get_product_detail(product_id):
 # Flask サーバーと MySQL 接続が生きているかを確認して返すヘルスチェック GET API 関数です
 def health_check():
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
+    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
     conn = get_db_connection()
     # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
     if not conn:
@@ -397,6 +403,7 @@ def create_order():
     # カートに入っていた注文商品の詳細配列を受け取ります
     cart_items = req.get('items', []) or req.get('items_detail', [])
     # 受信データから取り出したユーザーIDを「1以上の整数」に検証・変換します
+    # 【関数呼出】parse_user_id()：受け取ったユーザーIDが「1以上の正しい整数」か検証して数値変換する
     user_id = parse_user_id(req.get('user_id', None))
     # フロント側から明示的に渡された注文番号（二重送信防止キー）があれば受け取ります
     provided_order_no = req.get('order_no', None)
@@ -439,6 +446,7 @@ def create_order():
     order_no = provided_order_no if provided_order_no else f"ORD-{today_str}-{random_code}"
 
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
+    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
     conn = get_db_connection()
     # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
     if not conn:
@@ -717,6 +725,7 @@ def create_order():
 # ログイン中の user_id に紐づく注文履歴と各注文明細を MySQL から取得して返す GET API 関数です
 def get_orders():
     # 受信データから取り出したユーザーIDを「1以上の整数」に検証・変換します
+    # 【関数呼出】parse_user_id()：受け取ったユーザーIDが「1以上の正しい整数」か検証して数値変換する
     user_id = parse_user_id(request.args.get('user_id', None))
     # 有効な数値ユーザーIDが指定されていない場合のチェックです
     if not user_id:
@@ -724,6 +733,7 @@ def get_orders():
         return jsonify({"status": "success", "orders": []}), 200
 
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
+    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
     conn = get_db_connection()
     # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
     if not conn:
@@ -911,6 +921,7 @@ def register_user():
         return jsonify({"status": "error", "message": "すべての項目を入力してください。"}), 400
 
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
+    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
     conn = get_db_connection()
     # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
     if not conn:
@@ -939,8 +950,10 @@ def register_user():
             user_id = cursor.lastrowid
 
             # 初期配布クーポン（初回限定 1割引クーポン）を付与（使用したら消滅）
+            # 【関数呼出】grant_welcome_coupon()：新規会員へ初回限定1割引クーポン（WELCOME10）を重複なしで付与する
             grant_welcome_coupon(cursor, user_id)
         # MySQL user_sessions テーブルに保存し Cookie へセットする乱数トークンを発行します
+        # 【関数呼出】create_user_session()：推測不可能なセッショントークンを発行しMySQLへ7日間期限で保存する
         session_token = create_user_session(conn, user_id)
         # ここまでの INSERT / UPDATE / DELETE 変更を MySQL へ正式に確定保存（コミット）します
         conn.commit()
@@ -965,6 +978,7 @@ def register_user():
         # ここまで組み立てた辞書を JSON 化し、HTTP ステータス 201 番を添えて返却します
         }), 201)
         # 応答オブジェクトに安全な HttpOnly セッションCookieを付与してからクライアントへ返却します
+        # 【関数呼出】attach_session_cookie()：レスポンスに安全なHttpOnlyログインセッションCookieを付与する
         return attach_session_cookie(resp, session_token)
 
     # try ブロック内で例外エラーが発生したときに安全にエラー応答へ切り替える受け皿です
@@ -990,6 +1004,7 @@ def login_user():
     password = req.get('password', '').strip()
 
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
+    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
     conn = get_db_connection()
     # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
     if not conn:
@@ -1015,6 +1030,7 @@ def login_user():
                 user['points'] = 0
 
         # MySQL user_sessions テーブルに保存し Cookie へセットする乱数トークンを発行します
+        # 【関数呼出】create_user_session()：推測不可能なセッショントークンを発行しMySQLへ7日間期限で保存する
         session_token = create_user_session(conn, user['id'])
         # ここまでの INSERT / UPDATE / DELETE 変更を MySQL へ正式に確定保存（コミット）します
         conn.commit()
@@ -1030,6 +1046,7 @@ def login_user():
         # ここまで組み立てた辞書を JSON 化し、HTTP ステータス 200 番を添えて返却します
         }), 200)
         # 応答オブジェクトに安全な HttpOnly セッションCookieを付与してからクライアントへ返却します
+        # 【関数呼出】attach_session_cookie()：レスポンスに安全なHttpOnlyログインセッションCookieを付与する
         return attach_session_cookie(resp, session_token)
 
     # try ブロック内で例外エラーが発生したときに安全にエラー応答へ切り替える受け皿です
@@ -1048,6 +1065,7 @@ def login_user():
 # デモ体験用アカウント(demo@manekin.com)を検索（無ければ自動作成）し、ワンクリックログインさせる API です
 def demo_login_user():
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
+    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
     conn = get_db_connection()
     # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
     if not conn:
@@ -1079,6 +1097,7 @@ def demo_login_user():
                 # 受信データから取り出したユーザーIDを取得します
                 demo_uid = cursor.lastrowid
                 # 初期配布クーポン（初回限定 1割引クーポン）を付与（使用したら消滅）
+                # 【関数呼出】grant_welcome_coupon()：新規会員へ初回限定1割引クーポン（WELCOME10）を重複なしで付与する
                 if grant_welcome_coupon(cursor, demo_uid):
                     conn.commit()
                 # デモログイン用アカウント（demo@manekin.com）が既に users テーブルに登録済みか調べます
@@ -1096,6 +1115,7 @@ def demo_login_user():
                 user['points'] = 0
 
         # MySQL user_sessions テーブルに保存し Cookie へセットする乱数トークンを発行します
+        # 【関数呼出】create_user_session()：推測不可能なセッショントークンを発行しMySQLへ7日間期限で保存する
         session_token = create_user_session(conn, user['id'])
         # ここまでの INSERT / UPDATE / DELETE 変更を MySQL へ正式に確定保存（コミット）します
         conn.commit()
@@ -1111,6 +1131,7 @@ def demo_login_user():
         # ここまで組み立てた辞書を JSON 化し、HTTP ステータス 200 番を添えて返却します
         }), 200)
         # 応答オブジェクトに安全な HttpOnly セッションCookieを付与してからクライアントへ返却します
+        # 【関数呼出】attach_session_cookie()：レスポンスに安全なHttpOnlyログインセッションCookieを付与する
         return attach_session_cookie(resp, session_token)
     # try ブロック内で例外エラーが発生したときに安全にエラー応答へ切り替える受け皿です
     except Exception as e:
@@ -1128,6 +1149,7 @@ def demo_login_user():
 # リクエストCookieのトークンを MySQL user_sessions と突合し、リロード後も現在ログイン中の会員を返します
 def get_current_auth_user():
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
+    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
     conn = get_db_connection()
     # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
     if not conn:
@@ -1177,6 +1199,7 @@ def get_current_auth_user():
         # JSON レスポンスに Set-Cookie ヘッダを後から載せられる Response オブジェクトを作ります
         resp = make_response(jsonify({"status": "success", "authenticated": False, "user": None}), 200)
         # ブラウザ側の古いセッションCookieを消去する指示を付けてレスポンスを返します
+        # 【関数呼出】clear_session_cookie()：ブラウザのログインセッションCookieを削除する指示をレスポンスへ付ける
         return clear_session_cookie(resp)
     # try ブロック内で例外エラーが発生したときに安全にエラー応答へ切り替える受け皿です
     except Exception as e:
@@ -1198,6 +1221,7 @@ def logout_user():
     # 条件式（if token）が成り立つかチェックして処理を分岐します
     if token:
         # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
+        # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
         conn = get_db_connection()
         # 条件式（if conn）が成り立つかチェックして処理を分岐します
         if conn:
@@ -1223,6 +1247,7 @@ def logout_user():
     # JSON レスポンスに Set-Cookie ヘッダを後から載せられる Response オブジェクトを作ります
     resp = make_response(jsonify({"status": "success", "message": "ログアウトしました。"}), 200)
     # ブラウザ側の古いセッションCookieを消去する指示を付けてレスポンスを返します
+    # 【関数呼出】clear_session_cookie()：ブラウザのログインセッションCookieを削除する指示をレスポンスへ付ける
     return clear_session_cookie(resp)
 
 # URL パス「/api/coupons」（HTTP メソッド: GET）へのリクエストを下の関数へ割り当てます
@@ -1230,6 +1255,7 @@ def logout_user():
 # ログイン中のユーザーの保有クーポン一覧（未使用・使用済み）を取得して返す API です
 def get_user_coupons():
     # URLクエリパラメータから user_id を取得し、数値型に変換・検証します
+    # 【関数呼出】parse_user_id()：受け取ったユーザーIDが「1以上の正しい整数」か検証して数値変換する
     user_id = parse_user_id(request.args.get('user_id', None))
     # 会員IDが指定されていない（未ログインなど）の場合は空のクーポン一覧を返します
     if not user_id:
@@ -1237,6 +1263,7 @@ def get_user_coupons():
         return jsonify({"status": "success", "coupons": []}), 200
 
     # データベースへの接続を取得します
+    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
     conn = get_db_connection()
     # データベースに接続できなかった場合はエラーを返します
     if not conn:
@@ -1273,6 +1300,7 @@ def get_user_coupons():
         # コンソールにエラー内容を出力します
         print(f"[!] クーポン取得エラー: {e}")
         # テーブルが存在しない可能性に備えてテーブル作成を試みます
+        # 【関数呼出】ensure_account_tables()：会員別データ保存に必要なMySQLテーブル群と不足カラムを自動作成する
         ensure_account_tables()
         # 画面が止まらないよう空リストで安全に成功応答を返します
         return jsonify({"status": "success", "coupons": []}), 200
@@ -1288,6 +1316,7 @@ def sync_user_data():
     # フロントエンドから送られた JSON リクエストボディを辞書で受け取ります（空なら空辞書 {}）
     req = request.get_json() or {}
     # 受信データから取り出したユーザーIDを「1以上の整数」に検証・変換します
+    # 【関数呼出】parse_user_id()：受け取ったユーザーIDが「1以上の正しい整数」か検証して数値変換する
     user_id = parse_user_id(req.get('user_id'))
     # 有効な数値ユーザーIDが指定されていない場合のチェックです
     if not user_id:
@@ -1298,6 +1327,7 @@ def sync_user_data():
     points = req.get('points')
 
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
+    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
     conn = get_db_connection()
     # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
     if not conn:
@@ -1336,6 +1366,7 @@ def sync_user_data():
 # 指定 user_id がお気に入り登録している商品ID一覧を MySQL favorites から取得します
 def get_favorites():
     # 受信データから取り出したユーザーIDを「1以上の整数」に検証・変換します
+    # 【関数呼出】parse_user_id()：受け取ったユーザーIDが「1以上の正しい整数」か検証して数値変換する
     user_id = parse_user_id(request.args.get('user_id', None))
     # 有効な数値ユーザーIDが指定されていない場合のチェックです
     if not user_id:
@@ -1343,6 +1374,7 @@ def get_favorites():
         return jsonify({"status": "success", "favorites": []}), 200
 
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
+    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
     conn = get_db_connection()
     # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
     if not conn:
@@ -1379,6 +1411,7 @@ def toggle_favorite():
     # 右辺の結果（req.get('product_id')）を変数 product_id に代入して以降の処理で使います
     product_id = req.get('product_id')
     # 受信データから取り出したユーザーIDを「1以上の整数」に検証・変換します
+    # 【関数呼出】parse_user_id()：受け取ったユーザーIDが「1以上の正しい整数」か検証して数値変換する
     user_id = parse_user_id(req.get('user_id'))
 
     # 有効な数値ユーザーIDが指定されていない場合のチェックです
@@ -1387,6 +1420,7 @@ def toggle_favorite():
         return jsonify({"status": "error", "message": "商品IDと有効なユーザーIDが必要です。"}), 400
 
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
+    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
     conn = get_db_connection()
     # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
     if not conn:
@@ -1435,6 +1469,7 @@ def sync_favorites():
     # フロントエンドから送られた JSON リクエストボディを辞書で受け取ります（空なら空辞書 {}）
     req = request.get_json() or {}
     # 受信データから取り出したユーザーIDを「1以上の整数」に検証・変換します
+    # 【関数呼出】parse_user_id()：受け取ったユーザーIDが「1以上の正しい整数」か検証して数値変換する
     user_id = parse_user_id(req.get('user_id'))
     # 有効な数値ユーザーIDが指定されていない場合のチェックです
     if not user_id:
@@ -1444,6 +1479,7 @@ def sync_favorites():
     product_ids = req.get('product_ids', [])
 
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
+    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
     conn = get_db_connection()
     # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
     if not conn:
@@ -1491,6 +1527,7 @@ def sync_favorites():
 # 指定 user_id が保存したコーディネート（saved_outfits）を新しい順で全件取得します
 def get_user_outfits(user_id):
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
+    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
     conn = get_db_connection()
     # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
     if not conn:
@@ -1548,6 +1585,7 @@ def save_user_outfit():
     # フロントエンドから送られた JSON リクエストボディを辞書で受け取ります（空なら空辞書 {}）
     req = request.get_json() or {}
     # 受信データから取り出したユーザーIDを「1以上の整数」に検証・変換します
+    # 【関数呼出】parse_user_id()：受け取ったユーザーIDが「1以上の正しい整数」か検証して数値変換する
     user_id = parse_user_id(req.get('user_id'))
     # 有効な数値ユーザーIDが指定されていない場合のチェックです
     if not user_id:
@@ -1565,6 +1603,7 @@ def save_user_outfit():
     items = req.get('items', {})
 
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
+    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
     conn = get_db_connection()
     # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
     if not conn:
@@ -1621,6 +1660,7 @@ def delete_user_outfit(outfit_uid):
         # クエリパラメータ（?user_id=...）やリクエスト本体から未検証のままID文字列を取り出します
         raw_uid = req.get('user_id')
     # 受信データから取り出したユーザーIDを「1以上の整数」に検証・変換します
+    # 【関数呼出】parse_user_id()：受け取ったユーザーIDが「1以上の正しい整数」か検証して数値変換する
     user_id = parse_user_id(raw_uid)
     # 有効な数値ユーザーIDが指定されていない場合のチェックです
     if not user_id:
@@ -1628,6 +1668,7 @@ def delete_user_outfit(outfit_uid):
         return jsonify({"status": "error", "message": "有効なuser_idが必要です。"}), 400
 
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
+    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
     conn = get_db_connection()
     # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
     if not conn:
@@ -1738,6 +1779,7 @@ def manekin_virtual_try_on():
 # 指定 user_id のマイクローゼット服（登録服＋購入済み服）を MySQL closet_items から取得します
 def get_user_closet(user_id):
     # URL等で受け取ったユーザーIDが1以上の正しい整数か検証して変換します
+    # 【関数呼出】parse_user_id()：受け取ったユーザーIDが「1以上の正しい整数」か検証して数値変換する
     uid = parse_user_id(user_id)
     # 有効な数値ユーザーIDが指定されていない場合のチェックです
     if not uid:
@@ -1745,6 +1787,7 @@ def get_user_closet(user_id):
         return jsonify({"status": "success", "user_id": user_id, "closet_items": [], "total_items": 0}), 200
 
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
+    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
     conn = get_db_connection()
     # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
     if not conn:
@@ -1794,6 +1837,7 @@ def add_to_closet():
     # フロントエンドから送られた JSON リクエストボディを辞書で受け取ります（空なら空辞書 {}）
     req = request.get_json() or {}
     # 受信データから取り出したユーザーIDを「1以上の整数」に検証・変換します
+    # 【関数呼出】parse_user_id()：受け取ったユーザーIDが「1以上の正しい整数」か検証して数値変換する
     user_id = parse_user_id(req.get('user_id'))
     # 有効な数値ユーザーIDが指定されていない場合のチェックです
     if not user_id:
@@ -1828,6 +1872,7 @@ def add_to_closet():
         return jsonify({"status": "error", "message": "服の名前は必須です。"}), 400
 
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
+    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
     conn = get_db_connection()
     # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
     if not conn:
@@ -1924,6 +1969,7 @@ def delete_closet_item(item_uid):
         # クエリパラメータ（?user_id=...）やリクエスト本体から未検証のままID文字列を取り出します
         raw_uid = req.get('user_id')
     # 受信データから取り出したユーザーIDを「1以上の整数」に検証・変換します
+    # 【関数呼出】parse_user_id()：受け取ったユーザーIDが「1以上の正しい整数」か検証して数値変換する
     user_id = parse_user_id(raw_uid)
     # 有効な数値ユーザーIDが指定されていない場合のチェックです
     if not user_id:
@@ -1931,6 +1977,7 @@ def delete_closet_item(item_uid):
         return jsonify({"status": "error", "message": "有効なuser_idが必要です。"}), 400
 
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
+    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
     conn = get_db_connection()
     # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
     if not conn:
@@ -2017,6 +2064,7 @@ def recommend_coordinates():
 # 指定 user_id のショッピングカート内容（cart_items テーブル）を取得して返します
 def get_user_cart(user_id):
     # URL等で受け取ったユーザーIDが1以上の正しい整数か検証して変換します
+    # 【関数呼出】parse_user_id()：受け取ったユーザーIDが「1以上の正しい整数」か検証して数値変換する
     uid = parse_user_id(user_id)
     # 有効な数値ユーザーIDが指定されていない場合のチェックです
     if not uid:
@@ -2024,6 +2072,7 @@ def get_user_cart(user_id):
         return jsonify({"status": "success", "items": []}), 200
 
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
+    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
     conn = get_db_connection()
     # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
     if not conn:
@@ -2089,6 +2138,7 @@ def sync_user_cart():
     # フロントエンドから送られた JSON リクエストボディを辞書で受け取ります（空なら空辞書 {}）
     req = request.get_json() or {}
     # 受信データから取り出したユーザーIDを「1以上の整数」に検証・変換します
+    # 【関数呼出】parse_user_id()：受け取ったユーザーIDが「1以上の正しい整数」か検証して数値変換する
     user_id = parse_user_id(req.get('user_id'))
     # 有効な数値ユーザーIDが指定されていない場合のチェックです
     if not user_id:
@@ -2162,6 +2212,7 @@ def sync_user_cart():
     normalized_items = [merged_map[k] for k in ordered_keys]
 
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
+    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
     conn = get_db_connection()
     # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
     if not conn:
@@ -2230,6 +2281,7 @@ def sync_user_cart():
 # 指定 user_id のショッピングカートをすべて空にする DELETE API 関数です
 def clear_user_cart(user_id):
     # URL等で受け取ったユーザーIDが1以上の正しい整数か検証して変換します
+    # 【関数呼出】parse_user_id()：受け取ったユーザーIDが「1以上の正しい整数」か検証して数値変換する
     uid = parse_user_id(user_id)
     # 有効な数値ユーザーIDが指定されていない場合のチェックです
     if not uid:
@@ -2237,6 +2289,7 @@ def clear_user_cart(user_id):
         return jsonify({"status": "error", "message": "有効なuser_idが必要です。"}), 400
 
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
+    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
     conn = get_db_connection()
     # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
     if not conn:
@@ -2288,6 +2341,7 @@ DEFAULT_FITTING_OFFSETS = {
 # マネキンの着用中5部位・位置拡大微調整・性別設定を MySQL user_studio_states から復元します
 def get_user_studio_state(user_id):
     # URL等で受け取ったユーザーIDが1以上の正しい整数か検証して変換します
+    # 【関数呼出】parse_user_id()：受け取ったユーザーIDが「1以上の正しい整数」か検証して数値変換する
     uid = parse_user_id(user_id)
     # 有効な数値ユーザーIDが指定されていない場合のチェックです
     if not uid:
@@ -2310,6 +2364,7 @@ def get_user_studio_state(user_id):
         }), 200
 
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
+    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
     conn = get_db_connection()
     # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
     if not conn:
@@ -2408,6 +2463,7 @@ def save_user_studio_state():
     # フロントエンドから送られた JSON リクエストボディを辞書で受け取ります（空なら空辞書 {}）
     req = request.get_json() or {}
     # 受信データから取り出したユーザーIDを「1以上の整数」に検証・変換します
+    # 【関数呼出】parse_user_id()：受け取ったユーザーIDが「1以上の正しい整数」か検証して数値変換する
     user_id = parse_user_id(req.get('user_id'))
     # 有効な数値ユーザーIDが指定されていない場合のチェックです
     if not user_id:
@@ -2426,6 +2482,7 @@ def save_user_studio_state():
         studio_gender = 'MEN'
 
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
+    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
     conn = get_db_connection()
     # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
     if not conn:
@@ -2506,6 +2563,7 @@ def serve_static(path):
 # テーブル確認後に起動案内をコンソール表示し、ポート 8080 で Flask Webサーバーを立ち上げるメイン関数です
 def main():
     # サーバー待ち受け前に 3 つのアカウント専用テーブル（cart_items 等）が存在するか確認し、無ければ自動作成します
+    # 【関数呼出】ensure_account_tables()：会員別データ保存に必要なMySQLテーブル群と不足カラムを自動作成する
     ensure_account_tables()
     # 右辺の結果（int(os.environ.get('PORT', 8080))）を変数 port に代入して以降の処理で使います
     port = int(os.environ.get('PORT', 8080))
@@ -2550,4 +2608,5 @@ def main():
 # このファイルが他のコードから import されず、「python app.py」等で直接起動されたときだけ実行します
 if __name__ == '__main__':
     # 上で定義したサーバー起動メイン関数 main() を実行します
+    # 【関数呼出】main()：テーブル初期化後にポート8080でFlaskサーバーを起動する
     main()

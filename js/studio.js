@@ -121,6 +121,7 @@ function switchStudioTab(tabKey) {
         tabKey = 'create';
         setTimeout(() => {
             if (typeof switchMobileStudioView === 'function') {
+                // 【関数呼出】switchMobileStudioView()：スマホ表示時の「試着室／手持ち服／ブランド服」3タブを切り替える
                 switchMobileStudioView('brand');
             }
         }, 50);
@@ -148,7 +149,7 @@ function switchStudioTab(tabKey) {
         targetPane.classList.add('active');
     }
 
-    // 関連処理 renderManekinStudio() を呼び出して処理・画面を更新します
+    // 【関数呼出】renderManekinStudio()：試着スタジオ全体の会員表示・件数バッジ・各タブの描画を最新化する
     renderManekinStudio(tabKey);
 }
 
@@ -231,7 +232,7 @@ function renderManekinStudio(activeTab = 'create') {
         if (profEmail) profEmail.textContent = '未ログイン（ログインが必要です）';
     }
 
-    // 関連処理 syncGenderToggleUI() を呼び出して処理・画面を更新します
+    // 【関数呼出】syncGenderToggleUI()：ツールバーのMEN／WOMEN性別ボタンの選択状態を最新に揃える
     syncGenderToggleUI();
 
     // 値（activeTab)）に応じて処理ケースを分岐する switch 文を開始します
@@ -240,37 +241,38 @@ function renderManekinStudio(activeTab = 'create') {
         case 'home':
             // 本日の気温・季節に連動した TODAY'S AI STYLING を動的更新します
             if (typeof updateTodaySeasonalStyling === 'function') {
+                // 【関数呼出】updateTodaySeasonalStyling()：気象庁の気温を取得して本日のAIスタイリング提案バナーを最新化する
                 updateTodaySeasonalStyling();
             }
             // 現在の case / ループ処理をここで抜けます
             break;
         // 値が 'closet' だった場合の専用処理ルートです
         case 'closet':
-            // 関連処理 renderPaneClosetGrid() を呼び出して処理・画面を更新します
+            // 【関数呼出】renderPaneClosetGrid()：スタジオ「マイクローゼット」タブの手持ち服カード一覧を描き直す
             renderPaneClosetGrid();
             // 現在の case / ループ処理をここで抜けます
             break;
         // 値が 'favorites' だった場合の専用処理ルートです
         case 'favorites':
-            // 関連処理 renderStudioFavoritesGrid() を呼び出して処理・画面を更新します
+            // 【関数呼出】renderStudioFavoritesGrid()：スタジオ「お気に入り商品」タブの商品カード一覧を描き直す
             renderStudioFavoritesGrid();
             // 現在の case / ループ処理をここで抜けます
             break;
         // 値が 'create' だった場合の専用処理ルートです
         case 'create':
-            // 関連処理 renderStudioClosetList() を呼び出して処理・画面を更新します
+            // 【関数呼出】renderStudioClosetList()：3列試着画面の左カラム「手持ちの服」一覧カードを描き直す
             renderStudioClosetList();
-            // 関連処理 renderStudioBrandList() を呼び出して処理・画面を更新します
+            // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
             renderStudioBrandList();
-            // 関連処理 renderMannequinStage() を呼び出して処理・画面を更新します
+            // 【関数呼出】renderMannequinStage()：中央のマネキン試着室（5部位の服レイヤー・着用バー・合計金額）を描き直す
             renderMannequinStage();
-            // 関連処理 updateAIStylingComment() を呼び出して処理・画面を更新します
+            // 【関数呼出】updateAIStylingComment()：現在の着用コーデを解析してAIスコアとスタイリングアドバイスを更新する
             updateAIStylingComment();
             // 現在の case / ループ処理をここで抜けます
             break;
         // 値が 'saved' だった場合の専用処理ルートです
         case 'saved':
-            // 関連処理 renderSavedOutfitsGrid() を呼び出して処理・画面を更新します
+            // 【関数呼出】renderSavedOutfitsGrid()：「保存したコーデ」タブに保存済みコーデ一覧カードを描き直す
             renderSavedOutfitsGrid();
             // 現在の case / ループ処理をここで抜けます
             break;
@@ -336,8 +338,10 @@ function renderPaneClosetGrid() {
     // 配列の各アイテムを順番に加工・HTMLカード化して新しい配列に変換します
     grid.innerHTML = items.map(item => {
         // 定数 isWearing を宣言し、値（isItemWearing(item)）をセットします
+        // 【関数呼出】isItemWearing()：指定した服が現在マネキンに着用されているかどうかを判定する
         const isWearing = isItemWearing(item);
         // 定数 colorHex を宣言し、値（getColorHex(item.color)）をセットします
+        // 【関数呼出】getColorHex()：色名（BLACK/NAVY等）を画面表示用の16進カラーコード（#111等）に変換する
         const colorHex = getColorHex(item.color);
 
         // 変数値を埋め込んだテンプレートリテラル文字列（HTMLカードやテキスト）を生成して呼び出し元へ返します
@@ -406,10 +410,13 @@ function renderStudioClosetList() {
     // 配列の各アイテムを順番に加工・HTMLカード化して新しい配列に変換します
     list.innerHTML = items.map(item => {
         // 定数 isWearing を宣言し、値（isItemWearing(item)）をセットします
+        // 【関数呼出】isItemWearing()：指定した服が現在マネキンに着用されているかどうかを判定する
         const isWearing = isItemWearing(item);
         // 定数 colorHex を宣言し、値（getColorHex(item.color)）をセットします
+        // 【関数呼出】getColorHex()：色名（BLACK/NAVY等）を画面表示用の16進カラーコード（#111等）に変換する
         const colorHex = getColorHex(item.color);
         // 定数 fallback を宣言し、値（getCategoryFallbackImage(item.category…）をセットします
+        // 【関数呼出】getCategoryFallbackImage()：画像読み込み失敗時にカテゴリ別の代用画像パスを返す
         const fallback = getCategoryFallbackImage(item.category);
 
         // 変数値を埋め込んだテンプレートリテラル文字列（HTMLカードやテキスト）を生成して呼び出し元へ返します
@@ -442,7 +449,7 @@ function handlePaneClosetFilter(cat) {
         // 条件に応じて要素の CSS クラスを ON / OFF 切り替えします（btn.classList.toggle('active', btn.getAttr…）
         btn.classList.toggle('active', btn.getAttribute('data-cat') === cat);
     });
-    // 関連処理 renderPaneClosetGrid() を呼び出して処理・画面を更新します
+    // 【関数呼出】renderPaneClosetGrid()：スタジオ「マイクローゼット」タブの手持ち服カード一覧を描き直す
     renderPaneClosetGrid();
 }
 
@@ -456,7 +463,7 @@ function handleStudioClosetFilter(cat) {
         // 条件に応じて要素の CSS クラスを ON / OFF 切り替えします（btn.classList.toggle('active', btn.getAttr…）
         btn.classList.toggle('active', btn.getAttribute('data-cat') === cat);
     });
-    // 関連処理 renderStudioClosetList() を呼び出して処理・画面を更新します
+    // 【関数呼出】renderStudioClosetList()：3列試着画面の左カラム「手持ちの服」一覧カードを描き直す
     renderStudioClosetList();
 }
 
@@ -525,8 +532,10 @@ function renderStudioBrandList() {
     // 配列の各アイテムを順番に加工・HTMLカード化して新しい配列に変換します
     list.innerHTML = products.map(product => {
         // 定数 isWearing を宣言し、値（isItemWearing(product)）をセットします
+        // 【関数呼出】isItemWearing()：指定した服が現在マネキンに着用されているかどうかを判定する
         const isWearing = isItemWearing(product);
         // 定数 fallback を宣言し、値（getCategoryFallbackImage(product.categ…）をセットします
+        // 【関数呼出】getCategoryFallbackImage()：画像読み込み失敗時にカテゴリ別の代用画像パスを返す
         const fallback = getCategoryFallbackImage(product.category);
 
         // 変数値を埋め込んだテンプレートリテラル文字列（HTMLカードやテキスト）を生成して呼び出し元へ返します
@@ -558,7 +567,7 @@ function handleStudioBrandFilter(cat) {
         // 条件に応じて要素の CSS クラスを ON / OFF 切り替えします（btn.classList.toggle('active', btn.getAttr…）
         btn.classList.toggle('active', btn.getAttribute('data-brand-cat') === cat);
     });
-    // 関連処理 renderStudioBrandList() を呼び出して処理・画面を更新します
+    // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
     renderStudioBrandList();
 }
 
@@ -567,7 +576,7 @@ function handleStudioBrandFilter(cat) {
 function toggleBrandFavFilter(chk) {
     // アプリ全体状態 AppState.studioBrandFavOnly を最新値（chk.checked）に更新します
     AppState.studioBrandFavOnly = chk.checked;
-    // 関連処理 renderStudioBrandList() を呼び出して処理・画面を更新します
+    // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
     renderStudioBrandList();
 }
 
@@ -600,6 +609,7 @@ function renderStudioFavoritesGrid() {
     // 配列の各アイテムを順番に加工・HTMLカード化して新しい配列に変換します
     grid.innerHTML = favProducts.map(product => {
         // 定数 isWearing を宣言し、値（isItemWearing(product)）をセットします
+        // 【関数呼出】isItemWearing()：指定した服が現在マネキンに着用されているかどうかを判定する
         const isWearing = isItemWearing(product);
         // 変数値を埋め込んだテンプレートリテラル文字列（HTMLカードやテキスト）を生成して呼び出し元へ返します
         return `
@@ -665,6 +675,7 @@ function toggleWearItem(itemId, isOwned) {
     if (!targetItem) return;
 
     // 定数 slotKey を宣言し、値（getSlotKeyByCategory(targetItem.catego…）をセットします
+    // 【関数呼出】getSlotKeyByCategory()：カテゴリ名（TOPS等）をマネキンスロット名（tops等）へ変換する
     const slotKey = getSlotKeyByCategory(targetItem.category);
     // 条件（!slotKey）が成り立つか判定し、該当する場合の処理を実行します
     if (!slotKey) return;
@@ -675,7 +686,7 @@ function toggleWearItem(itemId, isOwned) {
     if (currentWorn && String(currentWorn.id) === String(targetItem.id)) {
         // 変数・配列項目 AppState.currentOutfit[slotKey] の値を更新・計算します
         AppState.currentOutfit[slotKey] = null;
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification(`「${targetItem.name}」を外しました`);
         // 上記の if 条件に当てはまらなかった場合の分岐処理です
     } else {
@@ -696,22 +707,23 @@ function toggleWearItem(itemId, isOwned) {
             // ユーザーの手持ち私物であるかどうかのフラグ
             isOwned: !!isOwned
         };
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification(`「${targetItem.name}」をマネキンに試着しました`);
         // アプリ全体状態 AppState.activeAdjustSlot を最新値（slotKey）に更新します
         AppState.activeAdjustSlot = slotKey;
     }
 
     // メモリ上の最新変更をバックエンド API 経由で MySQL へ同期保存します
+    // 【関数呼出】syncStudioStateToBackend()：試着や微調整の連続操作を220msまとめてMySQLへ自動保存予約する
     syncStudioStateToBackend({ immediate: true });
 
-    // 関連処理 renderMannequinStage() を呼び出して処理・画面を更新します
+    // 【関数呼出】renderMannequinStage()：中央のマネキン試着室（5部位の服レイヤー・着用バー・合計金額）を描き直す
     renderMannequinStage();
-    // 関連処理 renderStudioClosetList() を呼び出して処理・画面を更新します
+    // 【関数呼出】renderStudioClosetList()：3列試着画面の左カラム「手持ちの服」一覧カードを描き直す
     renderStudioClosetList();
-    // 関連処理 renderStudioBrandList() を呼び出して処理・画面を更新します
+    // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
     renderStudioBrandList();
-    // 関連処理 updateAIStylingComment() を呼び出して処理・画面を更新します
+    // 【関数呼出】updateAIStylingComment()：現在の着用コーデを解析してAIスコアとスタイリングアドバイスを更新する
     updateAIStylingComment();
 }
 
@@ -745,17 +757,18 @@ function unwearSlot(slotKey) {
         // 変数・配列項目 AppState.currentOutfit[slotKey] の値を更新・計算します
         AppState.currentOutfit[slotKey] = null;
         // メモリ上の最新変更をバックエンド API 経由で MySQL へ同期保存します
+        // 【関数呼出】syncStudioStateToBackend()：試着や微調整の連続操作を220msまとめてMySQLへ自動保存予約する
         syncStudioStateToBackend({ immediate: true });
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification(`「${name}」を外しました`);
 
-        // 関連処理 renderMannequinStage() を呼び出して処理・画面を更新します
+        // 【関数呼出】renderMannequinStage()：中央のマネキン試着室（5部位の服レイヤー・着用バー・合計金額）を描き直す
         renderMannequinStage();
-        // 関連処理 renderStudioClosetList() を呼び出して処理・画面を更新します
+        // 【関数呼出】renderStudioClosetList()：3列試着画面の左カラム「手持ちの服」一覧カードを描き直す
         renderStudioClosetList();
-        // 関連処理 renderStudioBrandList() を呼び出して処理・画面を更新します
+        // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
         renderStudioBrandList();
-        // 関連処理 updateAIStylingComment() を呼び出して処理・画面を更新します
+        // 【関数呼出】updateAIStylingComment()：現在の着用コーデを解析してAIスコアとスタイリングアドバイスを更新する
         updateAIStylingComment();
     }
 }
@@ -777,27 +790,28 @@ function resetMannequinOutfit(silent = false) {
         shoes: null
     };
     // メモリ上の最新変更をバックエンド API 経由で MySQL へ同期保存します
+    // 【関数呼出】syncStudioStateToBackend()：試着や微調整の連続操作を220msまとめてMySQLへ自動保存予約する
     syncStudioStateToBackend({ immediate: true });
     // 条件（!silent）が成り立つか判定し、該当する場合の処理を実行します
     if (!silent) {
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification('マネキンの着用服をすべてクリアしました');
     }
 
-    // 関連処理 renderMannequinStage() を呼び出して処理・画面を更新します
+    // 【関数呼出】renderMannequinStage()：中央のマネキン試着室（5部位の服レイヤー・着用バー・合計金額）を描き直す
     renderMannequinStage();
-    // 関連処理 renderStudioClosetList() を呼び出して処理・画面を更新します
+    // 【関数呼出】renderStudioClosetList()：3列試着画面の左カラム「手持ちの服」一覧カードを描き直す
     renderStudioClosetList();
-    // 関連処理 renderStudioBrandList() を呼び出して処理・画面を更新します
+    // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
     renderStudioBrandList();
-    // 関連処理 updateAIStylingComment() を呼び出して処理・画面を更新します
+    // 【関数呼出】updateAIStylingComment()：現在の着用コーデを解析してAIスコアとスタイリングアドバイスを更新する
     updateAIStylingComment();
 }
 
 
 // ツールバー「全身クリア」ボタン押下時にマネキンの服をすべてリセットして通知します
 function clearMannequin() {
-    // 関連処理 resetMannequinOutfit() を呼び出して処理・画面を更新します
+    // 【関数呼出】resetMannequinOutfit()：マネキンの全5部位の服をすべて脱がせて初期状態に戻す
     resetMannequinOutfit(false);
 }
 
@@ -837,6 +851,7 @@ function migrateOldBrokenAssets() {
     // ブラウザ旧ストレージに残っていた manekin* データを完全消去して MySQL 単一運用を保ちます
     if (typeof purgeAllManekinLocalStorage === 'function') {
         // ブラウザ旧ストレージに残っていた manekin* データを完全消去して MySQL 単一運用を保ちます
+        // 【関数呼出】purgeAllManekinLocalStorage()：PC版利用時に不要な古いスマホ用localStorageデータを掃除する
         purgeAllManekinLocalStorage();
     }
 
@@ -847,6 +862,7 @@ function migrateOldBrokenAssets() {
     }
 
     // 定数 defaultSneaker を宣言し、値（getCategoryFallbackImage('SHOES')）をセットします
+    // 【関数呼出】getCategoryFallbackImage()：画像読み込み失敗時にカテゴリ別の代用画像パスを返す
     const defaultSneaker = getCategoryFallbackImage('SHOES');
     // 条件（Array.isArray(AppState.myCloset)）が成り立つか判定し、該当する場合の処理を実行します
     if (Array.isArray(AppState.myCloset)) {
@@ -925,6 +941,7 @@ function migrateOldBrokenAssets() {
     // 条件（outfitChanged）が成り立つか判定し、該当する場合の処理を実行します
     if (outfitChanged) {
         // メモリ上の最新変更をバックエンド API 経由で MySQL へ同期保存します
+        // 【関数呼出】syncStudioStateToBackend()：試着や微調整の連続操作を220msまとめてMySQLへ自動保存予約する
         syncStudioStateToBackend({ immediate: true });
     }
 }
@@ -957,6 +974,7 @@ function renderMannequinStage() {
             // 条件（item && item.image）が成り立つか判定し、該当する場合の処理を実行します
             if (item && item.image) {
                 // 定数 fallback を宣言し、値（getCategoryFallbackImage(item.category…）をセットします
+                // 【関数呼出】getCategoryFallbackImage()：画像読み込み失敗時にカテゴリ別の代用画像パスを返す
                 const fallback = getCategoryFallbackImage(item.category);
                 // テンプレートリテラルで組み立てた HTML を要素 layerContent 内に書き込んで画面を更新します
                 layerContent.innerHTML = `<img src="${item.image}" alt="${item.name}" class="layer-img" onerror="this.onerror=null;this.src='${fallback}';">`;
@@ -1034,14 +1052,14 @@ function renderMannequinStage() {
         cartBtn.disabled = (brandCount === 0);
     }
 
-    // 関連処理 applyFittingOffsets() を呼び出して処理・画面を更新します
+    // 【関数呼出】applyFittingOffsets()：服の上下左右位置・ブランドサイズ・拡大率をCSS transformで即座に反映する
     applyFittingOffsets();
 
     // HTML 要素 #fitting-adjust-panel を取得して変数 adjustPanel に格納します
     const adjustPanel = document.getElementById('fitting-adjust-panel');
     // 条件（adjustPanel && adjustPanel.style.display !== 'none'）が成り立つか判定し、該当する場合の処理を実行します
     if (adjustPanel && adjustPanel.style.display !== 'none') {
-        // 関連処理 syncAdjustPanelUI() を呼び出して処理・画面を更新します
+        // 【関数呼出】syncAdjustPanelUI()：選択部位の服に合わせて調整スライダーやサイズ数値を画面へ同期表示する
         syncAdjustPanelUI();
     }
 }
@@ -1056,11 +1074,11 @@ function handleStageSlotClick(slotKey) {
 
     // 条件（item）が成り立つか判定し、該当する場合の処理を実行します
     if (item) {
-        // 専用ヘルパー関数 unwearSlot() を実行して状態や表示ラベルを更新します
+        // 【関数呼出】unwearSlot()：マネキンの指定部位（帽子・トップス等）の服だけを脱がせて保存する
         unwearSlot(slotKey);
         // 上記の if 条件に当てはまらなかった場合の分岐処理です
     } else {
-        // 関連処理 openStageQuickPicker() を呼び出して処理・画面を更新します
+        // 【関数呼出】openStageQuickPicker()：未着用部位のクリック時にすぐ着せられる服の簡易選択リストを表示する
         openStageQuickPicker(slotKey);
     }
 }
@@ -1111,6 +1129,7 @@ function openStageQuickPicker(slotKey) {
         // 配列の中の要素を 1 件ずつ取り出して順番にコールバック処理を実行します
         myItems.forEach(item => {
             // 定数 fb を宣言し、値（getCategoryFallbackImage(item.category…）をセットします
+            // 【関数呼出】getCategoryFallbackImage()：画像読み込み失敗時にカテゴリ別の代用画像パスを返す
             const fb = getCategoryFallbackImage(item.category);
             // 変数・配列項目 html の値を更新・計算します
             html += `
@@ -1124,6 +1143,7 @@ function openStageQuickPicker(slotKey) {
         // 配列の中の要素を 1 件ずつ取り出して順番にコールバック処理を実行します
         brandItems.forEach(p => {
             // 定数 fb を宣言し、値（getCategoryFallbackImage(p.category)）をセットします
+            // 【関数呼出】getCategoryFallbackImage()：画像読み込み失敗時にカテゴリ別の代用画像パスを返す
             const fb = getCategoryFallbackImage(p.category);
             // 変数・配列項目 html の値を更新・計算します
             html += `
@@ -1141,9 +1161,9 @@ function openStageQuickPicker(slotKey) {
     // JavaScript から直接 CSS インラインスタイルを変更して見た目を更新します（picker.style.display = 'block';）
     picker.style.display = 'block';
 
-    // 関連処理 handleStudioClosetFilter() を呼び出して処理・画面を更新します
+    // 【関数呼出】handleStudioClosetFilter()：3列試着画面の左カラム（手持ち服）をカテゴリ絞り込みして再描画する
     handleStudioClosetFilter(catInfo.cat);
-    // 関連処理 handleStudioBrandFilter() を呼び出して処理・画面を更新します
+    // 【関数呼出】handleStudioBrandFilter()：右カラムのブランド商品一覧をカテゴリ絞り込みして再描画する
     handleStudioBrandFilter(catInfo.cat);
 }
 
@@ -1203,7 +1223,7 @@ function handleStageDrop(event) {
         const data = JSON.parse(event.dataTransfer.getData('text/plain'));
         // 条件（data && data.itemId !== undefined）が成り立つか判定し、該当する場合の処理を実行します
         if (data && data.itemId !== undefined) {
-            // 関連処理 toggleWearItem() を呼び出して処理・画面を更新します
+            // 【関数呼出】toggleWearItem()：服カードクリック時にマネキンへの「着せる／脱がす」を切り替えて保存する
             toggleWearItem(data.itemId, !!data.isOwned);
         }
         // try ブロック内で通信エラーや例外が発生したときに受け止めて安全に処理する catch ブロックです
@@ -1285,7 +1305,7 @@ function toggleFittingAdjustPanel() {
 
     // 条件（isHidden）が成り立つか判定し、該当する場合の処理を実行します
     if (isHidden) {
-        // 関連処理 syncAdjustPanelUI() を呼び出して処理・画面を更新します
+        // 【関数呼出】syncAdjustPanelUI()：選択部位の服に合わせて調整スライダーやサイズ数値を画面へ同期表示する
         syncAdjustPanelUI();
     }
 }
@@ -1300,7 +1320,7 @@ function switchAdjustSlot(slotKey) {
         // 条件に応じて要素の CSS クラスを ON / OFF 切り替えします（btn.classList.toggle('active', btn.getAttr…）
         btn.classList.toggle('active', btn.getAttribute('data-adjust-slot') === slotKey);
     });
-    // 関連処理 syncAdjustPanelUI() を呼び出して処理・画面を更新します
+    // 【関数呼出】syncAdjustPanelUI()：選択部位の服に合わせて調整スライダーやサイズ数値を画面へ同期表示する
     syncAdjustPanelUI();
 }
 
@@ -1380,6 +1400,7 @@ function syncAdjustPanelUI() {
             badgeElem.textContent = '未着用';
         }
         // 条件（nameElem）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】getCategoryNameJP()：英語のカテゴリ名（TOPS等）を日本語名（トップス等）に変換する
         if (nameElem) nameElem.textContent = `${getCategoryNameJP(slotKey.toUpperCase())}（未着用）`;
         // 条件（descElem）が成り立つか判定し、該当する場合の処理を実行します
         if (descElem) descElem.textContent = isFreeScaleSlot ? '自由サイズ調整（70%〜140%）' : '試着すると調整可能';
@@ -1602,10 +1623,11 @@ function handleBrandSizeInput(val) {
     // 条件（btnPlus）が成り立つか判定し、該当する場合の処理を実行します
     if (btnPlus) btnPlus.disabled = (clampedIdx >= BRAND_SIZE_LIST.length - 1);
 
-    // 関連処理 applyFittingOffsets() を呼び出して処理・画面を更新します
+    // 【関数呼出】applyFittingOffsets()：服の上下左右位置・ブランドサイズ・拡大率をCSS transformで即座に反映する
     applyFittingOffsets();
 
     // メモリ上の最新変更をバックエンド API 経由で MySQL へ同期保存します
+    // 【関数呼出】syncStudioStateToBackend()：試着や微調整の連続操作を220msまとめてMySQLへ自動保存予約する
     syncStudioStateToBackend({ immediate: false });
 }
 
@@ -1629,7 +1651,7 @@ function stepBrandSize(delta) {
     const currentIdx = BRAND_SIZE_LIST.indexOf(currentSize);
     // 定数 baseIdx を宣言し、値（(currentIdx >= 0) ? currentIdx : 2）をセットします
     const baseIdx = (currentIdx >= 0) ? currentIdx : 2;
-    // 関連処理 handleBrandSizeInput() を呼び出して処理・画面を更新します
+    // 【関数呼出】handleBrandSizeInput()：ブランド商品のサイズ（XS〜XL）変更をマネキン表示とDBへ反映する
     handleBrandSizeInput(baseIdx + delta);
 }
 
@@ -1675,10 +1697,11 @@ function handleAdjustInput(prop, val) {
         if (valElem) valElem.textContent = `${numVal}%`;
     }
 
-    // 関連処理 applyFittingOffsets() を呼び出して処理・画面を更新します
+    // 【関数呼出】applyFittingOffsets()：服の上下左右位置・ブランドサイズ・拡大率をCSS transformで即座に反映する
     applyFittingOffsets();
 
     // メモリ上の最新変更をバックエンド API 経由で MySQL へ同期保存します
+    // 【関数呼出】syncStudioStateToBackend()：試着や微調整の連続操作を220msまとめてMySQLへ自動保存予約する
     syncStudioStateToBackend({ immediate: false });
 }
 
@@ -1703,7 +1726,7 @@ function stepAdjust(prop, delta) {
     }
     // 定数 nextVal を宣言し、値（current + delta）をセットします
     const nextVal = current + delta;
-    // 関連処理 handleAdjustInput() を呼び出して処理・画面を更新します
+    // 【関数呼出】handleAdjustInput()：位置（X/Y）や拡大率スライダーの変更をマネキンへ反映し自動保存を予約する
     handleAdjustInput(prop, nextVal);
 
     // HTML 要素 #対象ID を取得して変数 slider に格納します
@@ -1738,13 +1761,15 @@ function resetFittingOffsets() {
         AppState.currentOutfit[slotKey].size = 'M';
     }
 
-    // 関連処理 syncAdjustPanelUI() を呼び出して処理・画面を更新します
+    // 【関数呼出】syncAdjustPanelUI()：選択部位の服に合わせて調整スライダーやサイズ数値を画面へ同期表示する
     syncAdjustPanelUI();
-    // 関連処理 applyFittingOffsets() を呼び出して処理・画面を更新します
+    // 【関数呼出】applyFittingOffsets()：服の上下左右位置・ブランドサイズ・拡大率をCSS transformで即座に反映する
     applyFittingOffsets();
     // メモリ上の最新変更をバックエンド API 経由で MySQL へ同期保存します
+    // 【関数呼出】syncStudioStateToBackend()：試着や微調整の連続操作を220msまとめてMySQLへ自動保存予約する
     syncStudioStateToBackend({ immediate: true });
-    // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+    // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
+    // 【関数呼出】getCategoryNameJP()：英語のカテゴリ名（TOPS等）を日本語名（トップス等）に変換する
     showToastNotification(`「${getCategoryNameJP(slotKey.toUpperCase())}」の位置とサイズをリセットしました`);
 }
 
@@ -1768,20 +1793,22 @@ function syncGenderToggleUI() {
 function setMannequinGender(gender) {
     // アプリ全体状態 AppState.studioGender を最新値（gender）に更新します
     AppState.studioGender = gender;
-    // 関連処理 syncGenderToggleUI() を呼び出して処理・画面を更新します
+    // 【関数呼出】syncGenderToggleUI()：ツールバーのMEN／WOMEN性別ボタンの選択状態を最新に揃える
     syncGenderToggleUI();
     // メモリ上の最新変更をバックエンド API 経由で MySQL へ同期保存します
+    // 【関数呼出】syncStudioStateToBackend()：試着や微調整の連続操作を220msまとめてMySQLへ自動保存予約する
     syncStudioStateToBackend({ immediate: true });
 
-    // 関連処理 renderStudioBrandList() を呼び出して処理・画面を更新します
+    // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
     renderStudioBrandList();
 
     // マネキン性別変更に合わせて TODAY'S AI STYLING の提案内容も更新します
     if (typeof updateTodaySeasonalStyling === 'function') {
+        // 【関数呼出】updateTodaySeasonalStyling()：気象庁の気温を取得して本日のAIスタイリング提案バナーを最新化する
         updateTodaySeasonalStyling();
     }
 
-    // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+    // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
     showToastNotification(`マネキンモデルを「${gender}」に切り替えました`);
 }
 
@@ -1959,8 +1986,9 @@ async function handleSaveOutfit(e) {
     if (e) e.preventDefault();
 
     // まだログインしていない（またはサーバー発行会員IDでない）状態かを安全チェックします
+    // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (!AppState.currentUser || !AppState.currentUser.id || (typeof isServerUserId === 'function' && !isServerUserId(AppState.currentUser.id))) {
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification('⚠️ コーデをMySQLに保存するにはログインが必要です');
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
         return;
@@ -1970,7 +1998,7 @@ async function handleSaveOutfit(e) {
     const wornItems = Object.values(AppState.currentOutfit).filter(Boolean);
     // 対象データが 0 件（空）だった場合の専用メッセージ／空表示ルートを判定します
     if (wornItems.length === 0) {
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification('マネキンに服を1着以上着せてから保存してください');
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
         return;
@@ -2007,13 +2035,17 @@ async function handleSaveOutfit(e) {
     };
 
     // スマホ版の場合は localStorage にコーディネートを保存します
+    // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (typeof isMobileLocalStorageMode === 'function' && isMobileLocalStorageMode()) {
         AppState.savedOutfits.unshift(newOutfit);
         if (typeof lsSetJson === 'function') {
+            // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
             lsSetJson(`manekin_ls_outfits_${userId}`, AppState.savedOutfits);
         }
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification(`「${title}」を保存しました！`);
         if (input) input.value = '';
+        // 【関数呼出】renderManekinStudio()：試着スタジオ全体の会員表示・件数バッジ・各タブの描画を最新化する
         renderManekinStudio(AppState.studioActiveTab);
         return;
     }
@@ -2021,6 +2053,7 @@ async function handleSaveOutfit(e) {
     // 定数 apiBase を宣言し、値（(typeof getApiBaseUrl === 'function')）をセットします
     const apiBase = (typeof getApiBaseUrl === 'function')
         // 三項演算子・真(True)の場合の選択値（getApiBaseUrl()）
+        // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
         ? getApiBaseUrl()
         // 三項演算子・偽(False)の場合の選択値（((window.location.protocol === 'file:' || …）
         : ((window.location.protocol === 'file:' || window.location.port !== '8080') ? 'http://127.0.0.1:8080' : '');
@@ -2057,17 +2090,17 @@ async function handleSaveOutfit(e) {
         if (!AppState.currentUser || String(AppState.currentUser.id) !== String(userId)) return;
         // 新規追加された最新データを配列 AppState.savedOutfits の先頭へ挿入して即画面反映します
         AppState.savedOutfits.unshift(newOutfit);
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification(`「${title}」をMySQLに保存しました！`);
         // 条件（input）が成り立つか判定し、該当する場合の処理を実行します
         if (input) input.value = '';
-        // 関連処理 renderManekinStudio() を呼び出して処理・画面を更新します
+        // 【関数呼出】renderManekinStudio()：試着スタジオ全体の会員表示・件数バッジ・各タブの描画を最新化する
         renderManekinStudio(AppState.studioActiveTab);
         // try ブロック内で通信エラーや例外が発生したときに受け止めて安全に処理する catch ブロックです
     } catch (err) {
         // 開発者ツール(F12)のコンソールへデバッグ／エラーログを記録します
         console.warn('MySQLコーデ保存失敗:', err);
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification('⚠️ MySQLへのコーディネート保存に失敗しました（サーバー・DB接続を確認してください）');
     }
 }
@@ -2150,11 +2183,12 @@ function restoreOutfit(outfitId) {
     // アプリ全体状態 AppState.currentOutfit を最新値（JSON.parse(JSON.stringify(target.items…）に更新します
     AppState.currentOutfit = JSON.parse(JSON.stringify(target.items));
     // メモリ上の最新変更をバックエンド API 経由で MySQL へ同期保存します
+    // 【関数呼出】syncStudioStateToBackend()：試着や微調整の連続操作を220msまとめてMySQLへ自動保存予約する
     syncStudioStateToBackend({ immediate: true });
 
-    // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+    // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
     showToastNotification(`「${target.title}」をマネキンに復元しました`);
-    // 専用ヘルパー関数 switchStudioTab() を実行して状態や表示ラベルを更新します
+    // 【関数呼出】switchStudioTab()：MANEKIN AIスタジオ上部のタブ（ホーム／クローゼット／試着／保存済み等）を切り替える
     switchStudioTab('create');
 }
 
@@ -2162,8 +2196,9 @@ function restoreOutfit(outfitId) {
 // 指定した保存済みコーデを削除します（スマホ版はlocalStorage、PC版はMySQL）
 async function deleteSavedOutfit(outfitId) {
     // まだログインしていない（またはサーバー発行会員IDでない）状態かを安全チェックします
+    // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (!AppState.currentUser || !AppState.currentUser.id || (typeof isServerUserId === 'function' && !isServerUserId(AppState.currentUser.id))) {
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification('⚠️ ログインが必要です');
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
         return;
@@ -2177,13 +2212,18 @@ async function deleteSavedOutfit(outfitId) {
     _outfitsMutationSeq++;
 
     // スマホ版の場合は localStorage から保存コーデを削除します
+    // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (typeof isMobileLocalStorageMode === 'function' && isMobileLocalStorageMode()) {
         AppState.savedOutfits = AppState.savedOutfits.filter(o => o.id !== outfitId);
         if (typeof lsSetJson === 'function') {
+            // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
             lsSetJson(`manekin_ls_outfits_${userId}`, AppState.savedOutfits);
         }
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification('コーディネートを削除しました');
+        // 【関数呼出】renderSavedOutfitsGrid()：「保存したコーデ」タブに保存済みコーデ一覧カードを描き直す
         renderSavedOutfitsGrid();
+        // 【関数呼出】renderManekinStudio()：試着スタジオ全体の会員表示・件数バッジ・各タブの描画を最新化する
         renderManekinStudio(AppState.studioActiveTab);
         return;
     }
@@ -2191,6 +2231,7 @@ async function deleteSavedOutfit(outfitId) {
     // 定数 apiBase を宣言し、値（(typeof getApiBaseUrl === 'function')）をセットします
     const apiBase = (typeof getApiBaseUrl === 'function')
         // 三項演算子・真(True)の場合の選択値（getApiBaseUrl()）
+        // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
         ? getApiBaseUrl()
         // 三項演算子・偽(False)の場合の選択値（((window.location.protocol === 'file:' || …）
         : ((window.location.protocol === 'file:' || window.location.port !== '8080') ? 'http://127.0.0.1:8080' : '');
@@ -2211,17 +2252,17 @@ async function deleteSavedOutfit(outfitId) {
         if (!AppState.currentUser || String(AppState.currentUser.id) !== String(userId)) return;
         // アプリ全体状態 AppState.savedOutfits を最新値（AppState.savedOutfits.filter(o => o.id…）に更新します
         AppState.savedOutfits = AppState.savedOutfits.filter(o => o.id !== outfitId);
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification('コーディネートを削除しました');
-        // 関連処理 renderSavedOutfitsGrid() を呼び出して処理・画面を更新します
+        // 【関数呼出】renderSavedOutfitsGrid()：「保存したコーデ」タブに保存済みコーデ一覧カードを描き直す
         renderSavedOutfitsGrid();
-        // 関連処理 renderManekinStudio() を呼び出して処理・画面を更新します
+        // 【関数呼出】renderManekinStudio()：試着スタジオ全体の会員表示・件数バッジ・各タブの描画を最新化する
         renderManekinStudio(AppState.studioActiveTab);
         // try ブロック内で通信エラーや例外が発生したときに受け止めて安全に処理する catch ブロックです
     } catch (err) {
         // 開発者ツール(F12)のコンソールへデバッグ／エラーログを記録します
         console.warn('MySQLコーデ削除失敗:', err);
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification('⚠️ MySQLからのコーディネート削除に失敗しました（サーバー接続を確認してください）');
     }
 }
@@ -2239,6 +2280,7 @@ async function syncOutfitsFromBackend() {
     // 定数 targetUserId を宣言し、値（AppState.currentUser.id）をセットします
     const targetUserId = AppState.currentUser.id;
     // 条件（typeof isServerUserId === 'function' && !isServerUse…）が成り立つか判定し、該当する場合の処理を実行します
+    // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (typeof isServerUserId === 'function' && !isServerUserId(targetUserId)) {
         // アプリ全体状態 AppState.savedOutfits を最新値（[]）に更新します
         AppState.savedOutfits = [];
@@ -2247,8 +2289,10 @@ async function syncOutfitsFromBackend() {
     }
 
     // スマホ版の場合は localStorage から保存済みコーデ一覧を取得します
+    // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (typeof isMobileLocalStorageMode === 'function' && isMobileLocalStorageMode()) {
         const savedOutfits = (typeof lsGetJson === 'function')
+            // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
             ? lsGetJson(`manekin_ls_outfits_${targetUserId}`, [])
             : [];
         AppState.savedOutfits = Array.isArray(savedOutfits) ? savedOutfits : [];
@@ -2257,6 +2301,7 @@ async function syncOutfitsFromBackend() {
         const homeSaved = document.getElementById('home-stat-saved');
         if (homeSaved) homeSaved.innerHTML = `${AppState.savedOutfits.length} <small>組</small>`;
         if (AppState.studioActiveTab === 'saved') {
+            // 【関数呼出】renderSavedOutfitsGrid()：「保存したコーデ」タブに保存済みコーデ一覧カードを描き直す
             renderSavedOutfitsGrid();
         }
         return;
@@ -2269,6 +2314,7 @@ async function syncOutfitsFromBackend() {
         // 定数 apiBase を宣言し、値（(typeof getApiBaseUrl === 'function')）をセットします
         const apiBase = (typeof getApiBaseUrl === 'function')
             // 三項演算子・真(True)の場合の選択値（getApiBaseUrl()）
+            // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
             ? getApiBaseUrl()
             // 三項演算子・偽(False)の場合の選択値（((window.location.protocol === 'file:' || …）
             : ((window.location.protocol === 'file:' || window.location.port !== '8080') ? 'http://127.0.0.1:8080' : '');
@@ -2301,7 +2347,7 @@ async function syncOutfitsFromBackend() {
                 if (homeSaved) homeSaved.innerHTML = `${data.outfits.length} <small>組</small>`;
                 // 条件（AppState.studioActiveTab === 'saved'）が成り立つか判定し、該当する場合の処理を実行します
                 if (AppState.studioActiveTab === 'saved') {
-                    // 関連処理 renderSavedOutfitsGrid() を呼び出して処理・画面を更新します
+                    // 【関数呼出】renderSavedOutfitsGrid()：「保存したコーデ」タブに保存済みコーデ一覧カードを描き直す
                     renderSavedOutfitsGrid();
                 }
             }
@@ -2328,7 +2374,7 @@ async function addCurrentBrandItemsToCart() {
 
     // 対象データが 0 件（空）だった場合の専用メッセージ／空表示ルートを判定します
     if (brandItems.length === 0) {
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification('現在マネキンが着用しているお気に入り商品はありません');
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
         return;
@@ -2344,6 +2390,7 @@ async function addCurrentBrandItemsToCart() {
         // 条件（!item）が成り立つか判定し、該当する場合の処理を実行します
         if (!item) return;
         // 定数 slotKey を宣言し、値（getSlotKeyByCategory(item.category) ||…）をセットします
+        // 【関数呼出】getSlotKeyByCategory()：カテゴリ名（TOPS等）をマネキンスロット名（tops等）へ変換する
         const slotKey = getSlotKeyByCategory(item.category) || 'tops';
         // 定数 off を宣言し、値（offsets[slotKey] || {}）をセットします
         const off = offsets[slotKey] || {};
@@ -2375,34 +2422,37 @@ async function addCurrentBrandItemsToCart() {
                 // 数量
                 quantity: 1,
                 // 画像ファイルパスまたは DataURL
+                // 【関数呼出】getCategoryFallbackImage()：画像読み込み失敗時にカテゴリ別の代用画像パスを返す
                 image: item.image || getCategoryFallbackImage(item.category)
             });
         }
     });
 
-    // 関連処理 updateCartBadge() を呼び出して処理・画面を更新します
+    // 【関数呼出】updateCartBadge()：画面右上のカートアイコンにある購入点数の数字バッジを更新する
     updateCartBadge();
 
     // 条件（AppState.currentUser && (typeof isServerUserId !== '…）が成り立つか判定し、該当する場合の処理を実行します
+    // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (AppState.currentUser && (typeof isServerUserId !== 'function' || isServerUserId(AppState.currentUser.id))) {
         // 条件（typeof syncCartToBackend === 'function'）が成り立つか判定し、該当する場合の処理を実行します
         if (typeof syncCartToBackend === 'function') {
             // 定数 ok を宣言し、値（await syncCartToBackend()）をセットします
+            // 【関数呼出】syncCartToBackend()：現在のカートの中身をサーバー（MySQL）またはlocalStorageへ保存する
             const ok = await syncCartToBackend();
             // 条件（!ok）が成り立つか判定し、該当する場合の処理を実行します
             if (!ok) {
                 // アプリ全体状態 AppState.cart を最新値（prevCart）に更新します
                 AppState.cart = prevCart;
-                // 関連処理 updateCartBadge() を呼び出して処理・画面を更新します
+                // 【関数呼出】updateCartBadge()：画面右上のカートアイコンにある購入点数の数字バッジを更新する
                 updateCartBadge();
-                // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+                // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
                 showToastNotification('⚠️ MySQLへのカート保存に失敗しました（サーバー接続を確認してください）');
                 // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
                 return;
             }
         }
     }
-    // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+    // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
     showToastNotification(`試着中のブランドアイテム（${brandItems.length}点）をカートに追加しMySQLへ保存しました！`);
 }
 
@@ -2436,6 +2486,7 @@ function openAddClosetModal() {
         // 変数・配列項目 modal.onclick の値を更新・計算します
         modal.onclick = function (e) {
             // 条件（e.target === modal）が成り立つか判定し、該当する場合の処理を実行します
+            // 【関数呼出】closeAddClosetModal()：手持ち服登録・編集モーダルを閉じて入力内容をリセットする
             if (e.target === modal) closeAddClosetModal();
         };
     }
@@ -2446,6 +2497,7 @@ function openEditClosetModal(itemId) {
     // IDの型（数値／文字列）の違いを吸収して確実に該当アイテムを検索します
     const item = AppState.myCloset.find(c => String(c.id) === String(itemId) || (Number(c.id) && Number(c.id) === Number(itemId)));
     if (!item) {
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification('⚠️ 指定された服が見つかりませんでした');
         return null;
     }
@@ -2458,6 +2510,7 @@ function openEditClosetModal(itemId) {
     modal.classList.add('open');
     modal.classList.add('active');
     modal.onclick = function (e) {
+        // 【関数呼出】closeAddClosetModal()：手持ち服登録・編集モーダルを閉じて入力内容をリセットする
         if (e.target === modal) closeAddClosetModal();
     };
 
@@ -2488,6 +2541,7 @@ function openEditClosetModal(itemId) {
     isCurrentUploadTransparent = true;
 
     // プレビュー表示更新
+    // 【関数呼出】updateClosetPreviewUI()：モーダル内の服プレビュー画像とAI透過ボタン表示を最新に更新する
     updateClosetPreviewUI(item.image, true);
 
     // AI透過・くり抜きアクションバーを表示（即座にくり抜きツールを使えるようにする）
@@ -2500,17 +2554,20 @@ function openEditClosetModal(itemId) {
     const cutoutPanel = document.getElementById('zipper-cutout-panel');
     if (cutoutPanel) cutoutPanel.style.display = 'none';
 
+    // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
     showToastNotification(`「${item.name}」の編集画面を開きました。「✂️ チャック・襟の隙間くり抜き」で自由に加工できます`);
     return item;
 }
 
 // 登録済みの服の「チャック・襟元の隙間くり抜き」を直接開くショートカット
 function openEditClosetCutout(itemId) {
+    // 【関数呼出】openEditClosetModal()：登録済みの手持ち服を編集・くり抜きするためのモーダルを開く
     const item = openEditClosetModal(itemId);
     if (!item) return;
 
     // モーダルオープン直後に、対象アイテムの正確な画像を引数に渡してチャックくり抜きエディタを直接起動
     setTimeout(() => {
+        // 【関数呼出】openZipperCutoutEditor()：チャックや襟元の隙間を手動で透明にくり抜く専用エディタを開く
         openZipperCutoutEditor(item.image);
     }, 120);
 }
@@ -2544,7 +2601,7 @@ function closeAddClosetModal() {
     isCurrentUploadTransparent = false;
     // 変数・配列項目 currentAiAnalysisResult の値を更新・計算します
     currentAiAnalysisResult = null;
-    // 関連処理 updateAiDiagnosisUI() を呼び出して処理・画面を更新します
+    // 【関数呼出】updateAiDiagnosisUI()：モーダル内のAI診断ステータス表示（解析中／成功／エラー）を書き換える
     updateAiDiagnosisUI(null);
 
     // HTML 要素 #closet-img-preview を取得して変数 preview に格納します
@@ -2703,6 +2760,7 @@ async function runAiBackgroundRemoval(imageSource) {
     if (subtitle) subtitle.textContent = 'AIモデルを初期化中...';
 
     // 定数 resizedSource を宣言し、値（await resizeImageForAi(imageSource, 10…）をセットします
+    // 【関数呼出】resizeImageForAi()：アップロード写真をAI解析＆DB保存しやすいサイズへCanvasで縮小圧縮する
     const resizedSource = await resizeImageForAi(imageSource, 1024);
 
     // 定数 config を宣言し、値（{）をセットします
@@ -3250,6 +3308,7 @@ async function analyzeClothingItemShape(source) {
                 // 通信失敗や処理エラーで画面が止まらないよう try ブロックで監視開始します
                 try {
                     // 定数 model を宣言し、値（await getMobileNetModel()）をセットします
+                    // 【関数呼出】getMobileNetModel()：画像分類AIモデル（MobileNet）を初回のみロードして取得する
                     const model = await getMobileNetModel();
                     // 条件（model）が成り立つか判定し、該当する場合の処理を実行します
                     if (model) {
@@ -3528,6 +3587,7 @@ async function processClosetImageWithAi(source) {
     // 通信失敗や処理エラーで画面が止まらないよう try ブロックで監視開始します
     try {
         // 定数 blob を宣言し、値（await runAiBackgroundRemoval(source)）をセットします
+        // 【関数呼出】runAiBackgroundRemoval()：ブラウザAIまたはエッジ透過で服の写真の背景を透明に切り抜く
         const blob = await runAiBackgroundRemoval(source);
         // 選択された画像ファイルをブラウザメモリ内 DataURL へ変換するための FileReader を生成します
         const reader = new FileReader();
@@ -3537,16 +3597,17 @@ async function processClosetImageWithAi(source) {
             currentClosetUploadDataUrl = evt.target.result;
             // 変数・配列項目 isCurrentUploadTransparent の値を更新・計算します
             isCurrentUploadTransparent = true;
-            // 関連処理 updateClosetPreviewUI() を呼び出して処理・画面を更新します
+            // 【関数呼出】updateClosetPreviewUI()：モーダル内の服プレビュー画像とAI透過ボタン表示を最新に更新する
             updateClosetPreviewUI(currentClosetUploadDataUrl, true);
-            // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+            // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
             showToastNotification('✨ AIが服の背景を綺麗に切り抜きました！');
 
-            // 関連処理 updateAiDiagnosisUI() を呼び出して処理・画面を更新します
+            // 【関数呼出】updateAiDiagnosisUI()：モーダル内のAI診断ステータス表示（解析中／成功／エラー）を書き換える
             updateAiDiagnosisUI(null, true);
             // 変数・配列項目 currentAiAnalysisResult の値を更新・計算します
+            // 【関数呼出】analyzeClothingItemShape()：背景除去後の服シルエットとAI推論で服の種類と不正画像かを判定する
             currentAiAnalysisResult = await analyzeClothingItemShape(currentClosetUploadDataUrl);
-            // 関連処理 updateAiDiagnosisUI() を呼び出して処理・画面を更新します
+            // 【関数呼出】updateAiDiagnosisUI()：モーダル内のAI診断ステータス表示（解析中／成功／エラー）を書き換える
             updateAiDiagnosisUI(currentAiAnalysisResult, false);
         };
         // 選択ファイルをブラウザ内でそのまま画像表示できる DataURL 文字列へ非同期変換開始します
@@ -3559,16 +3620,17 @@ async function processClosetImageWithAi(source) {
         currentClosetUploadDataUrl = originalClosetUploadDataUrl;
         // 変数・配列項目 isCurrentUploadTransparent の値を更新・計算します
         isCurrentUploadTransparent = false;
-        // 関連処理 updateClosetPreviewUI() を呼び出して処理・画面を更新します
+        // 【関数呼出】updateClosetPreviewUI()：モーダル内の服プレビュー画像とAI透過ボタン表示を最新に更新する
         updateClosetPreviewUI(currentClosetUploadDataUrl, false);
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification('AI背景切り抜きをスキップし、元の写真を設定しました');
 
-        // 関連処理 updateAiDiagnosisUI() を呼び出して処理・画面を更新します
+        // 【関数呼出】updateAiDiagnosisUI()：モーダル内のAI診断ステータス表示（解析中／成功／エラー）を書き換える
         updateAiDiagnosisUI(null, true);
         // 変数・配列項目 currentAiAnalysisResult の値を更新・計算します
+        // 【関数呼出】analyzeClothingItemShape()：背景除去後の服シルエットとAI推論で服の種類と不正画像かを判定する
         currentAiAnalysisResult = await analyzeClothingItemShape(currentClosetUploadDataUrl);
-        // 関連処理 updateAiDiagnosisUI() を呼び出して処理・画面を更新します
+        // 【関数呼出】updateAiDiagnosisUI()：モーダル内のAI診断ステータス表示（解析中／成功／エラー）を書き換える
         updateAiDiagnosisUI(currentAiAnalysisResult, false);
     }
 }
@@ -3588,7 +3650,7 @@ function selectPresetImage(presetKey, presetName) {
     // 変数・配列項目 isCurrentUploadTransparent の値を更新・計算します
     isCurrentUploadTransparent = false;
 
-    // 関連処理 updateClosetPreviewUI() を呼び出して処理・画面を更新します
+    // 【関数呼出】updateClosetPreviewUI()：モーダル内の服プレビュー画像とAI透過ボタン表示を最新に更新する
     updateClosetPreviewUI(preset.image, false);
 
     // HTML 要素 #closet-item-name を取得して変数 nameInput に格納します
@@ -3624,7 +3686,7 @@ function selectPresetImage(presetKey, presetName) {
         // 画面に表示する補足説明文
         desc: '公式アイテムとしてマイクローゼットに登録可能です。'
     };
-    // 関連処理 updateAiDiagnosisUI() を呼び出して処理・画面を更新します
+    // 【関数呼出】updateAiDiagnosisUI()：モーダル内のAI診断ステータス表示（解析中／成功／エラー）を書き換える
     updateAiDiagnosisUI(currentAiAnalysisResult, false);
 }
 
@@ -3716,6 +3778,7 @@ async function openZipperCutoutEditor(overrideUrl) {
     // 引数でURLが渡された場合はそれを最優先し、無ければ現在のアップロード画像を使用
     const targetUrl = overrideUrl || currentClosetUploadDataUrl || originalClosetUploadDataUrl;
     if (!targetUrl) {
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification('先に服の写真を選択してください');
         return;
     }
@@ -3739,6 +3802,7 @@ async function openZipperCutoutEditor(overrideUrl) {
     if (cutoutInitialDataUrl === targetUrl && canvas && canvas.width > 0 && canvas.height > 0) {
         if (hint) hint.textContent = 'ドラッグまたはなぞって隙間を消せます';
         try {
+            // 【関数呼出】setCutoutTool()：くり抜きエディタの道具（フリーハンド消しゴム／直線定規）を切り替える
             setCutoutTool(currentCutoutTool || 'eraser');
             panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         } catch (_) { }
@@ -3755,6 +3819,7 @@ async function openZipperCutoutEditor(overrideUrl) {
     let isDrawnSuccessfully = false;
 
     try {
+        // 【関数呼出】loadSafeImageElement()：画像URLやBase64データを安全に読み込んでHTMLImageElementとして返す
         const img = await loadSafeImageElement(targetUrl);
         let w = img.width || 400;
         let h = img.height || 400;
@@ -3792,7 +3857,9 @@ async function openZipperCutoutEditor(overrideUrl) {
         }
 
         try {
+            // 【関数呼出】initCutoutCanvasEvents()：くり抜きCanvasのマウス・タッチ操作イベントを登録する
             initCutoutCanvasEvents();
+            // 【関数呼出】setCutoutTool()：くり抜きエディタの道具（フリーハンド消しゴム／直線定規）を切り替える
             setCutoutTool(currentCutoutTool || 'eraser');
         } catch (eventErr) {
             console.warn('ツール初期化警告:', eventErr);
@@ -3805,6 +3872,7 @@ async function openZipperCutoutEditor(overrideUrl) {
         console.error('くり抜きエディタの画像読み込みエラー:', err);
         // キャンバスへの描画がすでに成功している場合はエラー案内を出さない
         if (!isDrawnSuccessfully) {
+            // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
             showToastNotification('⚠️ 服の写真の読み込みに失敗しました');
             if (hint) hint.textContent = '⚠️ 画像の読み込みに失敗しました。もう一度お試しください。';
         } else {
@@ -3827,6 +3895,7 @@ function closeZipperCutoutEditor(applyChanges = false) {
             const dataUrl = cutoutCanvas.toDataURL('image/png');
             currentClosetUploadDataUrl = dataUrl;
             isCurrentUploadTransparent = true;
+            // 【関数呼出】updateClosetPreviewUI()：モーダル内の服プレビュー画像とAI透過ボタン表示を最新に更新する
             updateClosetPreviewUI(dataUrl, true);
 
             // 登録済みの服の編集中の場合、即座に手持ち服データと試着室マネキンにも反映
@@ -3835,19 +3904,25 @@ function closeZipperCutoutEditor(applyChanges = false) {
                 if (target) {
                     target.image = dataUrl;
                     // マネキンが現在この服を着ていればステージも即座に再描画
+                    // 【関数呼出】getSlotKeyByCategory()：カテゴリ名（TOPS等）をマネキンスロット名（tops等）へ変換する
                     const slotKey = getSlotKeyByCategory(target.category);
                     if (AppState.wearingOutfit && AppState.wearingOutfit[slotKey] && String(AppState.wearingOutfit[slotKey].id) === String(target.id)) {
                         AppState.wearingOutfit[slotKey].image = dataUrl;
+                        // 【関数呼出】renderMannequinStage()：中央のマネキン試着室（5部位の服レイヤー・着用バー・合計金額）を描き直す
                         renderMannequinStage();
                     }
+                    // 【関数呼出】renderStudioClosetList()：3列試着画面の左カラム「手持ちの服」一覧カードを描き直す
                     renderStudioClosetList();
+                    // 【関数呼出】renderPaneClosetGrid()：スタジオ「マイクローゼット」タブの手持ち服カード一覧を描き直す
                     renderPaneClosetGrid();
                 }
             }
 
+            // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
             showToastNotification('✨ チャック・隙間を透過しました！「変更を保存する」で確定できます');
         } catch (e) {
             console.error('Canvas書き出しエラー:', e);
+            // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
             showToastNotification('⚠️ 画像の書き出しに失敗しました');
         }
     }
@@ -4003,25 +4078,33 @@ function initCutoutCanvasEvents() {
 
     // マウス操作
     cutoutCanvas.addEventListener('mousedown', (e) => {
+        // 【関数呼出】getCanvasCoords()：マウス・タッチ位置をCanvas内部の正確なXY座標へ変換する
         const { x, y } = getCanvasCoords(e);
         if (currentCutoutTool === 'line-eraser') {
             isLineDrawing = true;
             lineEraserStart = { x, y };
             lastLineSnapped = { x, y };
+            // 【関数呼出】drawStraightGuideLine()：直線定規モードのガイド線プレビューをオーバーレイCanvasへ描画する
             drawStraightGuideLine(x, y, x, y, eraserBrushSize);
         } else {
             isCutoutDrawing = true;
+            // 【関数呼出】eraseCircle()：くり抜きCanvas上で指定座標を丸く透明に消去する
             eraseCircle(x, y, eraserBrushSize / 2);
         }
     });
 
     window.addEventListener('mousemove', (e) => {
         if (isLineDrawing && currentCutoutTool === 'line-eraser' && lineEraserStart) {
+            // 【関数呼出】getCanvasCoords()：マウス・タッチ位置をCanvas内部の正確なXY座標へ変換する
             const { x, y } = getCanvasCoords(e);
+            // 【関数呼出】applyRulerSnap()：直線定規の終点座標を計算する（Shift押下時は水平・垂直に固定）
             lastLineSnapped = applyRulerSnap(lineEraserStart.x, lineEraserStart.y, x, y, e.shiftKey);
+            // 【関数呼出】drawStraightGuideLine()：直線定規モードのガイド線プレビューをオーバーレイCanvasへ描画する
             drawStraightGuideLine(lineEraserStart.x, lineEraserStart.y, lastLineSnapped.x, lastLineSnapped.y, eraserBrushSize);
         } else if (isCutoutDrawing && currentCutoutTool === 'eraser') {
+            // 【関数呼出】getCanvasCoords()：マウス・タッチ位置をCanvas内部の正確なXY座標へ変換する
             const { x, y } = getCanvasCoords(e);
+            // 【関数呼出】eraseCircle()：くり抜きCanvas上で指定座標を丸く透明に消去する
             eraseCircle(x, y, eraserBrushSize / 2);
         }
     });
@@ -4029,16 +4112,21 @@ function initCutoutCanvasEvents() {
     window.addEventListener('mouseup', (e) => {
         if (isLineDrawing && currentCutoutTool === 'line-eraser' && lineEraserStart) {
             isLineDrawing = false;
+            // 【関数呼出】clearStraightGuideLine()：直線定規のガイド線プレビューを消去する
             clearStraightGuideLine();
             if (lastLineSnapped) {
+                // 【関数呼出】eraseLine()：くり抜きCanvas上で2点間を一直線に透明に消去する
                 eraseLine(lineEraserStart.x, lineEraserStart.y, lastLineSnapped.x, lastLineSnapped.y, eraserBrushSize);
+                // 【関数呼出】saveCutoutState()：「1手戻す（Undo）」用に現在のくり抜きCanvas画像を履歴へ保存する
                 saveCutoutState();
+                // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
                 showToastNotification('📏 まっすぐ直線でくり抜きました');
             }
             lineEraserStart = null;
             lastLineSnapped = null;
         } else if (isCutoutDrawing) {
             isCutoutDrawing = false;
+            // 【関数呼出】saveCutoutState()：「1手戻す（Undo）」用に現在のくり抜きCanvas画像を履歴へ保存する
             saveCutoutState();
         }
     });
@@ -4046,14 +4134,17 @@ function initCutoutCanvasEvents() {
     // タッチ操作（スマートフォン / タブレット）
     cutoutCanvas.addEventListener('touchstart', (e) => {
         e.preventDefault();
+        // 【関数呼出】getCanvasCoords()：マウス・タッチ位置をCanvas内部の正確なXY座標へ変換する
         const { x, y } = getCanvasCoords(e);
         if (currentCutoutTool === 'line-eraser') {
             isLineDrawing = true;
             lineEraserStart = { x, y };
             lastLineSnapped = { x, y };
+            // 【関数呼出】drawStraightGuideLine()：直線定規モードのガイド線プレビューをオーバーレイCanvasへ描画する
             drawStraightGuideLine(x, y, x, y, eraserBrushSize);
         } else {
             isCutoutDrawing = true;
+            // 【関数呼出】eraseCircle()：くり抜きCanvas上で指定座標を丸く透明に消去する
             eraseCircle(x, y, eraserBrushSize / 2);
         }
     }, { passive: false });
@@ -4061,12 +4152,17 @@ function initCutoutCanvasEvents() {
     cutoutCanvas.addEventListener('touchmove', (e) => {
         if (isLineDrawing && currentCutoutTool === 'line-eraser' && lineEraserStart) {
             e.preventDefault();
+            // 【関数呼出】getCanvasCoords()：マウス・タッチ位置をCanvas内部の正確なXY座標へ変換する
             const { x, y } = getCanvasCoords(e);
+            // 【関数呼出】applyRulerSnap()：直線定規の終点座標を計算する（Shift押下時は水平・垂直に固定）
             lastLineSnapped = applyRulerSnap(lineEraserStart.x, lineEraserStart.y, x, y, false);
+            // 【関数呼出】drawStraightGuideLine()：直線定規モードのガイド線プレビューをオーバーレイCanvasへ描画する
             drawStraightGuideLine(lineEraserStart.x, lineEraserStart.y, lastLineSnapped.x, lastLineSnapped.y, eraserBrushSize);
         } else if (isCutoutDrawing && currentCutoutTool === 'eraser') {
             e.preventDefault();
+            // 【関数呼出】getCanvasCoords()：マウス・タッチ位置をCanvas内部の正確なXY座標へ変換する
             const { x, y } = getCanvasCoords(e);
+            // 【関数呼出】eraseCircle()：くり抜きCanvas上で指定座標を丸く透明に消去する
             eraseCircle(x, y, eraserBrushSize / 2);
         }
     }, { passive: false });
@@ -4074,16 +4170,21 @@ function initCutoutCanvasEvents() {
     cutoutCanvas.addEventListener('touchend', (e) => {
         if (isLineDrawing && currentCutoutTool === 'line-eraser' && lineEraserStart) {
             isLineDrawing = false;
+            // 【関数呼出】clearStraightGuideLine()：直線定規のガイド線プレビューを消去する
             clearStraightGuideLine();
             if (lastLineSnapped) {
+                // 【関数呼出】eraseLine()：くり抜きCanvas上で2点間を一直線に透明に消去する
                 eraseLine(lineEraserStart.x, lineEraserStart.y, lastLineSnapped.x, lastLineSnapped.y, eraserBrushSize);
+                // 【関数呼出】saveCutoutState()：「1手戻す（Undo）」用に現在のくり抜きCanvas画像を履歴へ保存する
                 saveCutoutState();
+                // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
                 showToastNotification('📏 まっすぐ直線でくり抜きました');
             }
             lineEraserStart = null;
             lastLineSnapped = null;
         } else if (isCutoutDrawing) {
             isCutoutDrawing = false;
+            // 【関数呼出】saveCutoutState()：「1手戻す（Undo）」用に現在のくり抜きCanvas画像を履歴へ保存する
             saveCutoutState();
         }
     });
@@ -4100,12 +4201,14 @@ function saveCutoutState() {
 // 1手戻す (Undo)
 function undoCutoutAction() {
     if (cutoutHistory.length <= 1) {
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification('これ以上戻せません');
         return;
     }
     cutoutHistory.pop();
     const prev = cutoutHistory[cutoutHistory.length - 1];
     cutoutCtx.putImageData(prev, 0, 0);
+    // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
     showToastNotification('1手戻しました');
 }
 
@@ -4118,6 +4221,7 @@ function resetCutoutCanvas() {
         cutoutCtx.clearRect(0, 0, cutoutCanvas.width, cutoutCanvas.height);
         cutoutCtx.drawImage(img, 0, 0, cutoutCanvas.width, cutoutCanvas.height);
         cutoutHistory = [cutoutCtx.getImageData(0, 0, cutoutCanvas.width, cutoutCanvas.height)];
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification('初期状態にリセットしました');
     };
     img.src = cutoutInitialDataUrl;
@@ -4142,7 +4246,7 @@ function handleClosetImageSelect(e) {
         // 変数・配列項目 isCurrentUploadTransparent の値を更新・計算します
         isCurrentUploadTransparent = false;
 
-        // 関連処理 updateAiDiagnosisUI() を呼び出して処理・画面を更新します
+        // 【関数呼出】updateAiDiagnosisUI()：モーダル内のAI診断ステータス表示（解析中／成功／エラー）を書き換える
         updateAiDiagnosisUI(null, true);
 
         // HTML 要素 #check-auto-remove-bg を取得して変数 autoRemove に格納します
@@ -4150,19 +4254,21 @@ function handleClosetImageSelect(e) {
 
         // 条件（autoRemove）が成り立つか判定し、該当する場合の処理を実行します
         if (autoRemove) {
-            // 関連処理 updateClosetPreviewUI() を呼び出して処理・画面を更新します
+            // 【関数呼出】updateClosetPreviewUI()：モーダル内の服プレビュー画像とAI透過ボタン表示を最新に更新する
             updateClosetPreviewUI(originalClosetUploadDataUrl, false);
             // 選んだ画像またはリサイズ済み画像に対して AI 背景透過と形状分析パイプラインを実行します
+            // 【関数呼出】processClosetImageWithAi()：選択写真をAI背景透過→プレビュー反映→形状認識による自動カテゴリ設定まで実行する
             await processClosetImageWithAi(file);
             // 上記の if 条件に当てはまらなかった場合の分岐処理です
         } else {
-            // 関連処理 updateClosetPreviewUI() を呼び出して処理・画面を更新します
+            // 【関数呼出】updateClosetPreviewUI()：モーダル内の服プレビュー画像とAI透過ボタン表示を最新に更新する
             updateClosetPreviewUI(originalClosetUploadDataUrl, false);
-            // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+            // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
             showToastNotification('服の写真を読み込みました');
             // 変数・配列項目 currentAiAnalysisResult の値を更新・計算します
+            // 【関数呼出】analyzeClothingItemShape()：背景除去後の服シルエットとAI推論で服の種類と不正画像かを判定する
             currentAiAnalysisResult = await analyzeClothingItemShape(originalClosetUploadDataUrl);
-            // 関連処理 updateAiDiagnosisUI() を呼び出して処理・画面を更新します
+            // 【関数呼出】updateAiDiagnosisUI()：モーダル内のAI診断ステータス表示（解析中／成功／エラー）を書き換える
             updateAiDiagnosisUI(currentAiAnalysisResult, false);
         }
     };
@@ -4177,12 +4283,13 @@ async function triggerManualBgRemoval() {
     const target = originalClosetUploadDataUrl || currentClosetUploadDataUrl;
     // 条件（!target）が成り立つか判定し、該当する場合の処理を実行します
     if (!target) {
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification('先に服の写真を選択してください');
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
         return;
     }
     // 選んだ画像またはリサイズ済み画像に対して AI 背景透過と形状分析パイプラインを実行します
+    // 【関数呼出】processClosetImageWithAi()：選択写真をAI背景透過→プレビュー反映→形状認識による自動カテゴリ設定まで実行する
     await processClosetImageWithAi(target);
 }
 
@@ -4195,16 +4302,17 @@ async function restoreOriginalUploadImage() {
     currentClosetUploadDataUrl = originalClosetUploadDataUrl;
     // 変数・配列項目 isCurrentUploadTransparent の値を更新・計算します
     isCurrentUploadTransparent = false;
-    // 関連処理 updateClosetPreviewUI() を呼び出して処理・画面を更新します
+    // 【関数呼出】updateClosetPreviewUI()：モーダル内の服プレビュー画像とAI透過ボタン表示を最新に更新する
     updateClosetPreviewUI(originalClosetUploadDataUrl, false);
-    // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+    // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
     showToastNotification('元の写真に戻しました');
 
-    // 関連処理 updateAiDiagnosisUI() を呼び出して処理・画面を更新します
+    // 【関数呼出】updateAiDiagnosisUI()：モーダル内のAI診断ステータス表示（解析中／成功／エラー）を書き換える
     updateAiDiagnosisUI(null, true);
     // 変数・配列項目 currentAiAnalysisResult の値を更新・計算します
+    // 【関数呼出】analyzeClothingItemShape()：背景除去後の服シルエットとAI推論で服の種類と不正画像かを判定する
     currentAiAnalysisResult = await analyzeClothingItemShape(originalClosetUploadDataUrl);
-    // 関連処理 updateAiDiagnosisUI() を呼び出して処理・画面を更新します
+    // 【関数呼出】updateAiDiagnosisUI()：モーダル内のAI診断ステータス表示（解析中／成功／エラー）を書き換える
     updateAiDiagnosisUI(currentAiAnalysisResult, false);
 }
 
@@ -4230,7 +4338,7 @@ async function handleAddClosetItem(e) {
 
     // 条件（!currentClosetUploadDataUrl）が成り立つか判定し、該当する場合の処理を実行します
     if (!currentClosetUploadDataUrl) {
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification('⚠️ 服の写真を選択または撮影してください');
         // HTML 要素 #closet-upload-box を取得して変数 uploadBox に格納します
         const uploadBox = document.getElementById('closet-upload-box');
@@ -4242,7 +4350,7 @@ async function handleAddClosetItem(e) {
 
     // 条件（currentAiAnalysisResult && !currentAiAnalysisResult.…）が成り立つか判定し、該当する場合の処理を実行します
     if (currentAiAnalysisResult && !currentAiAnalysisResult.isValid) {
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification(`⚠️ 登録できません: ${currentAiAnalysisResult.title}。アウター、ボトムス、トップス、靴、帽子の写真のみ登録可能です`);
         // HTML 要素 #ai-diagnosis-card を取得して変数 diagCard に格納します
         const diagCard = document.getElementById('ai-diagnosis-card');
@@ -4258,7 +4366,7 @@ async function handleAddClosetItem(e) {
     const name = nameInput ? nameInput.value.trim() : '';
     // 条件（!name）が成り立つか判定し、該当する場合の処理を実行します
     if (!name) {
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification('服の名前を入力してください');
         // 条件（nameInput）が成り立つか判定し、該当する場合の処理を実行します
         if (nameInput) nameInput.focus();
@@ -4267,8 +4375,9 @@ async function handleAddClosetItem(e) {
     }
 
     // まだログインしていない（またはサーバー発行会員IDでない）状態かを安全チェックします
+    // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (!AppState.currentUser || !AppState.currentUser.id || (typeof isServerUserId === 'function' && !isServerUserId(AppState.currentUser.id))) {
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification('⚠️ クローゼットをMySQLに保存するにはログインが必要です');
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
         return;
@@ -4329,6 +4438,7 @@ async function handleAddClosetItem(e) {
         isOwned: true
     };
 
+    // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (typeof isMobileLocalStorageMode === 'function' && isMobileLocalStorageMode()) {
         if (isEdit) {
             const idx = AppState.myCloset.findIndex(c => String(c.id) === String(targetItemId));
@@ -4349,13 +4459,17 @@ async function handleAddClosetItem(e) {
             AppState.myCloset.unshift(newItem);
         }
         if (typeof lsSetJson === 'function') {
+            // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
             lsSetJson('manekin_ls_closet_' + userId, AppState.myCloset);
         }
         const successMsg = isEdit
             ? `「${name}」の変更（くり抜き等）を保存しました！`
             : `「${name}」をマイクローゼットに登録しました！`;
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification(successMsg);
+        // 【関数呼出】closeAddClosetModal()：手持ち服登録・編集モーダルを閉じて入力内容をリセットする
         closeAddClosetModal();
+        // 【関数呼出】renderManekinStudio()：試着スタジオ全体の会員表示・件数バッジ・各タブの描画を最新化する
         renderManekinStudio(AppState.studioActiveTab);
         if (submitBtn) {
             submitBtn.disabled = false;
@@ -4367,6 +4481,7 @@ async function handleAddClosetItem(e) {
     // 定数 apiBase を宣言し、値（(typeof getApiBaseUrl === 'function')）をセットします
     const apiBase = (typeof getApiBaseUrl === 'function')
         // 三項演算子・真(True)の場合の選択値（getApiBaseUrl()）
+        // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
         ? getApiBaseUrl()
         // 三項演算子・偽(False)の場合の選択値（((window.location.protocol === 'file:' || …）
         : ((window.location.protocol === 'file:' || window.location.port !== '8080') ? 'http://127.0.0.1:8080' : '');
@@ -4439,20 +4554,22 @@ async function handleAddClosetItem(e) {
         const successMsg = isEdit
             ? `「${name}」の変更（くり抜き等）を保存しました！`
             : `「${name}」をマイクローゼット(MySQL)に登録しました！`;
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification(successMsg);
-        // 関連処理 closeAddClosetModal() を呼び出して処理・画面を更新します
+        // 【関数呼出】closeAddClosetModal()：手持ち服登録・編集モーダルを閉じて入力内容をリセットする
         closeAddClosetModal();
-        // 関連処理 renderManekinStudio() を呼び出して処理・画面を更新します
+        // 【関数呼出】renderManekinStudio()：試着スタジオ全体の会員表示・件数バッジ・各タブの描画を最新化する
         renderManekinStudio(AppState.studioActiveTab);
         // 着用中コーデの最新状態をバックエンド同期
         if (typeof syncStudioStateToBackend === 'function') {
+            // 【関数呼出】syncStudioStateToBackend()：試着や微調整の連続操作を220msまとめてMySQLへ自動保存予約する
             syncStudioStateToBackend({ immediate: true });
         }
         // try ブロック内で通信エラーや例外が発生したときに受け止めて安全に処理する catch ブロックです
     } catch (err) {
         // 開発者ツール(F12)のコンソールへデバッグ／エラーログを記録します
         console.warn('MySQLクローゼット保存エラー:', err);
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification(`⚠️ MySQLへの手持ち服保存に失敗しました（${err.message || 'サーバー接続を確認してください'}）`);
         // 成功・失敗に関わらず最後に必ず実行される後始末(finally)ブロックです
     } finally {
@@ -4470,8 +4587,9 @@ async function handleAddClosetItem(e) {
 // マイクローゼットから指定アイテムを MySQL（DELETE /api/closet/delete/...）と着用中スロット両方から削除します
 async function deleteClosetItem(itemId) {
     // まだログインしていない（またはサーバー発行会員IDでない）状態かを安全チェックします
+    // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (!AppState.currentUser || !AppState.currentUser.id || (typeof isServerUserId === 'function' && !isServerUserId(AppState.currentUser.id))) {
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification('⚠️ ログインが必要です');
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
         return;
@@ -4481,6 +4599,7 @@ async function deleteClosetItem(itemId) {
     // 条件（!confirm('この手持ちの服をクローゼットから削除しますか？')）が成り立つか判定し、該当する場合の処理を実行します
     if (!confirm('この手持ちの服をクローゼットから削除しますか？')) return;
 
+    // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (typeof isMobileLocalStorageMode === 'function' && isMobileLocalStorageMode()) {
         let wasWearingDeleted = false;
         for (const slotKey in AppState.currentOutfit) {
@@ -4490,14 +4609,18 @@ async function deleteClosetItem(itemId) {
             }
         }
         if (wasWearingDeleted) {
+            // 【関数呼出】syncStudioStateToBackend()：試着や微調整の連続操作を220msまとめてMySQLへ自動保存予約する
             await syncStudioStateToBackend({ immediate: true });
         }
         AppState.myCloset = AppState.myCloset.filter(c => String(c.id) !== String(itemId));
         _closetMutationSeq++;
         if (typeof lsSetJson === 'function') {
+            // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
             lsSetJson('manekin_ls_closet_' + userId, AppState.myCloset);
         }
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification('手持ちの服を削除しました');
+        // 【関数呼出】renderManekinStudio()：試着スタジオ全体の会員表示・件数バッジ・各タブの描画を最新化する
         renderManekinStudio(AppState.studioActiveTab);
         return;
     }
@@ -4505,6 +4628,7 @@ async function deleteClosetItem(itemId) {
     // 定数 apiBase を宣言し、値（(typeof getApiBaseUrl === 'function')）をセットします
     const apiBase = (typeof getApiBaseUrl === 'function')
         // 三項演算子・真(True)の場合の選択値（getApiBaseUrl()）
+        // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
         ? getApiBaseUrl()
         // 三項演算子・偽(False)の場合の選択値（((window.location.protocol === 'file:' || …）
         : ((window.location.protocol === 'file:' || window.location.port !== '8080') ? 'http://127.0.0.1:8080' : '');
@@ -4538,6 +4662,7 @@ async function deleteClosetItem(itemId) {
         // 条件（wasWearingDeleted）が成り立つか判定し、該当する場合の処理を実行します
         if (wasWearingDeleted) {
             // メモリ上の最新変更をバックエンド API 経由で MySQL へ同期保存します
+            // 【関数呼出】syncStudioStateToBackend()：試着や微調整の連続操作を220msまとめてMySQLへ自動保存予約する
             await syncStudioStateToBackend({ immediate: true });
         }
 
@@ -4546,15 +4671,15 @@ async function deleteClosetItem(itemId) {
         // 変数・配列項目 _closetMutationSeq の値を更新・計算します
         _closetMutationSeq++;
 
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification('手持ちの服をMySQLから削除しました');
-        // 関連処理 renderManekinStudio() を呼び出して処理・画面を更新します
+        // 【関数呼出】renderManekinStudio()：試着スタジオ全体の会員表示・件数バッジ・各タブの描画を最新化する
         renderManekinStudio(AppState.studioActiveTab);
         // try ブロック内で通信エラーや例外が発生したときに受け止めて安全に処理する catch ブロックです
     } catch (err) {
         // 開発者ツール(F12)のコンソールへデバッグ／エラーログを記録します
         console.warn('MySQLクローゼット削除エラー:', err);
-        // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification('⚠️ MySQLから手持ち服を削除できませんでした（サーバー接続を確認してください）');
     }
 }
@@ -4572,6 +4697,7 @@ async function syncClosetFromBackend() {
     // 定数 targetUserId を宣言し、値（AppState.currentUser.id）をセットします
     const targetUserId = AppState.currentUser.id;
     // 条件（typeof isServerUserId === 'function' && !isServerUse…）が成り立つか判定し、該当する場合の処理を実行します
+    // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (typeof isServerUserId === 'function' && !isServerUserId(targetUserId)) {
         // アプリ全体状態 AppState.myCloset を最新値（[]）に更新します
         AppState.myCloset = [];
@@ -4579,11 +4705,15 @@ async function syncClosetFromBackend() {
         return;
     }
 
+    // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (typeof isMobileLocalStorageMode === 'function' && isMobileLocalStorageMode()) {
+        // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
         let saved = (typeof lsGetJson === 'function') ? lsGetJson('manekin_ls_closet_' + targetUserId, null) : null;
         if (!Array.isArray(saved)) {
+            // 【関数呼出】getDefaultMobileClosetItems()：スマホ版の初回起動時に入れるサンプル手持ち服3点セットを返す
             saved = (typeof getDefaultMobileClosetItems === 'function') ? getDefaultMobileClosetItems() : [];
             if (typeof lsSetJson === 'function') {
+                // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
                 lsSetJson('manekin_ls_closet_' + targetUserId, saved);
             }
         }
@@ -4594,8 +4724,10 @@ async function syncClosetFromBackend() {
         if (mobClosetCnt) mobClosetCnt.textContent = AppState.myCloset.length;
         const homeCloset = document.getElementById('home-stat-closet');
         if (homeCloset) homeCloset.innerHTML = `${AppState.myCloset.length} <small>点</small>`;
+        // 【関数呼出】renderStudioClosetList()：3列試着画面の左カラム「手持ちの服」一覧カードを描き直す
         if (typeof renderStudioClosetList === 'function') renderStudioClosetList();
         if (AppState.studioActiveTab === 'closet' && typeof renderPaneClosetGrid === 'function') {
+            // 【関数呼出】renderPaneClosetGrid()：スタジオ「マイクローゼット」タブの手持ち服カード一覧を描き直す
             renderPaneClosetGrid();
         }
         return;
@@ -4608,6 +4740,7 @@ async function syncClosetFromBackend() {
         // 定数 apiBase を宣言し、値（(typeof getApiBaseUrl === 'function')）をセットします
         const apiBase = (typeof getApiBaseUrl === 'function')
             // 三項演算子・真(True)の場合の選択値（getApiBaseUrl()）
+            // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
             ? getApiBaseUrl()
             // 三項演算子・偽(False)の場合の選択値（((window.location.protocol === 'file:' || …）
             : ((window.location.protocol === 'file:' || window.location.port !== '8080') ? 'http://127.0.0.1:8080' : '');
@@ -4673,10 +4806,11 @@ async function syncClosetFromBackend() {
                 if (homeCloset) homeCloset.innerHTML = `${AppState.myCloset.length} <small>点</small>`;
 
                 // 条件（typeof renderStudioClosetList === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+                // 【関数呼出】renderStudioClosetList()：3列試着画面の左カラム「手持ちの服」一覧カードを描き直す
                 if (typeof renderStudioClosetList === 'function') renderStudioClosetList();
                 // 条件（AppState.studioActiveTab === 'closet' && typeof rend…）が成り立つか判定し、該当する場合の処理を実行します
                 if (AppState.studioActiveTab === 'closet' && typeof renderPaneClosetGrid === 'function') {
-                    // 関連処理 renderPaneClosetGrid() を呼び出して処理・画面を更新します
+                    // 【関数呼出】renderPaneClosetGrid()：スタジオ「マイクローゼット」タブの手持ち服カード一覧を描き直す
                     renderPaneClosetGrid();
                 }
             }
@@ -4739,6 +4873,7 @@ async function fetchCurrentTemperature() {
         return _todayStylingWeatherCache;
     }
     // デフォルトの愛知推定気温を即座に計算
+    // 【関数呼出】calculateEstimatedTemperature()：気象庁APIが使えない時の代用として現在月・時間帯から名古屋の推定気温を計算する
     const estimatedTemp = calculateEstimatedTemperature(new Date());
     let result = {
         temp: estimatedTemp,
@@ -5006,17 +5141,22 @@ async function updateTodaySeasonalStyling() {
     const now = new Date();
     const month = now.getMonth() + 1;
     const date = now.getDate();
+    // 【関数呼出】getCurrentSeasonInfo()：現在の日付から季節（春・夏・秋・冬）と季節ラベルを判定する
     const seasonInfo = getCurrentSeasonInfo(now);
     const gender = (AppState.studioGender === 'WOMEN') ? 'WOMEN' : 'MEN';
 
     // 1. まず即座に愛知の推定気温で仮描画（待たずに即時表示）
+    // 【関数呼出】calculateEstimatedTemperature()：気象庁APIが使えない時の代用として現在月・時間帯から名古屋の推定気温を計算する
     const initialTemp = calculateEstimatedTemperature(now);
+    // 【関数呼出】renderTodayStylingBanner()：ホーム画面の「TODAY'S AI STYLING」バナーに気温とコーデ提案を描画する
     renderTodayStylingBanner(initialTemp, '穏やか', seasonInfo, gender, month, date, '愛知・名古屋', Math.max(initialTemp - 5, 0), initialTemp + 4, '気象庁(JMA)推定');
 
     // 2. 非同期で気象庁（JMA）公式から名古屋の最低気温・最高気温・現在気温を取得してスムーズに更新
     try {
+        // 【関数呼出】fetchCurrentTemperature()：気象庁APIから愛知県（名古屋）の最低・最高・現在気温と天候を取得する
         const weather = await fetchCurrentTemperature();
         if (weather && weather.temp !== null) {
+            // 【関数呼出】renderTodayStylingBanner()：ホーム画面の「TODAY'S AI STYLING」バナーに気温とコーデ提案を描画する
             renderTodayStylingBanner(
                 weather.temp,
                 weather.weatherText,
@@ -5038,6 +5178,7 @@ async function updateTodaySeasonalStyling() {
 // 季節・現在日時に合わせたおすすめコーデを一括でマネキンに着せ替えます
 function applyTodaySeasonalPresetLook() {
     const now = new Date();
+    // 【関数呼出】getCurrentSeasonInfo()：現在の日付から季節（春・夏・秋・冬）と季節ラベルを判定する
     const seasonInfo = getCurrentSeasonInfo(now);
     const gender = (AppState.studioGender === 'WOMEN') ? 'WOMEN' : 'MEN';
     const planGroup = SEASONAL_STYLING_PLANS[seasonInfo.key] || SEASONAL_STYLING_PLANS.autumn;
@@ -5127,19 +5268,24 @@ function applyTodaySeasonalPresetLook() {
             category: 'SHOES',
             color: 'WHITE',
             isOwned: true,
+            // 【関数呼出】getCategoryFallbackImage()：画像読み込み失敗時にカテゴリ別の代用画像パスを返す
             image: getCategoryFallbackImage('SHOES')
         };
     }
 
     AppState.currentOutfit = newOutfit;
+    // 【関数呼出】syncStudioStateToBackend()：試着や微調整の連続操作を220msまとめてMySQLへ自動保存予約する
     syncStudioStateToBackend({ immediate: true });
     const minText = (_todayStylingWeatherCache.tempMin !== null) ? ` 最低${_todayStylingWeatherCache.tempMin}℃対応` : '';
+    // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
     showToastNotification(`【気象庁 名古屋${minText}】${seasonInfo.name}のおすすめコーデをマネキンにセットしました`);
+    // 【関数呼出】switchStudioTab()：MANEKIN AIスタジオ上部のタブ（ホーム／クローゼット／試着／保存済み等）を切り替える
     switchStudioTab('create');
 }
 
 // 既存互換用ラッパー
 function applyPresetLook(lookKey) {
+    // 【関数呼出】applyTodaySeasonalPresetLook()：現在の季節・気温に合わせたおすすめコーデをマネキンへ一括着せ替えする
     applyTodaySeasonalPresetLook();
 }
 
@@ -5155,12 +5301,15 @@ let _lastStudioSyncErrorToastAt = 0;
 // 現在のマネキン着用状態・位置調整・性別設定を MySQL（POST /api/studio-state/save）へ送信します（keepalive対応）
 async function sendStudioStateRequest(targetUserId, outfitSnapshot, offsetsSnapshot, genderSnapshot) {
     // 条件（typeof isServerUserId === 'function' && !isServerUse…）が成り立つか判定し、該当する場合の処理を実行します
+    // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (typeof isServerUserId === 'function' && !isServerUserId(targetUserId)) {
         // 処理結果の基準値として false を呼び出し元へ返して関数を終了します
         return false;
     }
+    // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (typeof isMobileLocalStorageMode === 'function' && isMobileLocalStorageMode()) {
         if (typeof lsSetJson === 'function') {
+            // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
             lsSetJson('manekin_ls_studio_' + targetUserId, {
                 current_outfit: outfitSnapshot,
                 fitting_offsets: offsetsSnapshot,
@@ -5172,6 +5321,7 @@ async function sendStudioStateRequest(targetUserId, outfitSnapshot, offsetsSnaps
     // 定数 apiBase を宣言し、値（(typeof getApiBaseUrl === 'function')）をセットします
     const apiBase = (typeof getApiBaseUrl === 'function')
         // 三項演算子・真(True)の場合の選択値（getApiBaseUrl()）
+        // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
         ? getApiBaseUrl()
         // 三項演算子・偽(False)の場合の選択値（((window.location.protocol === 'file:' || …）
         : ((window.location.protocol === 'file:' || window.location.port !== '8080') ? 'http://127.0.0.1:8080' : '');
@@ -5211,7 +5361,7 @@ async function sendStudioStateRequest(targetUserId, outfitSnapshot, offsetsSnaps
         if (now - _lastStudioSyncErrorToastAt > 3000) {
             // 変数・配列項目 _lastStudioSyncErrorToastAt の値を更新・計算します
             _lastStudioSyncErrorToastAt = now;
-            // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+            // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
             showToastNotification('⚠️ スタジオ試着状態のMySQL保存に失敗しました（サーバー接続を確認してください）');
         }
         // 処理結果の基準値として false を呼び出し元へ返して関数を終了します
@@ -5230,6 +5380,7 @@ function flushPendingStudioStateSync() {
     _studioStateSyncTimer = null;
 
     // まだログインしていない（またはサーバー発行会員IDでない）状態かを安全チェックします
+    // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (!AppState.currentUser || (typeof isServerUserId === 'function' && !isServerUserId(AppState.currentUser.id))) {
         // 結果（Promise.resolve(false)）を呼び出し元へ返却します
         return Promise.resolve(false);
@@ -5239,10 +5390,12 @@ function flushPendingStudioStateSync() {
     // 元配列・元オブジェクトへの参照切り離し（ディープコピー）を作成して outfitSnapshot に保存します
     const outfitSnapshot = JSON.parse(JSON.stringify(AppState.currentOutfit || { hat: null, outer: null, tops: null, bottoms: null, shoes: null }));
     // 元配列・元オブジェクトへの参照切り離し（ディープコピー）を作成して offsetsSnapshot に保存します
+    // 【関数呼出】getDefaultFittingOffsets()：マネキン試着時の服の初期位置・サイズ倍率のデフォルト値を返す
     const offsetsSnapshot = JSON.parse(JSON.stringify(AppState.fittingOffsets || getDefaultFittingOffsets()));
     // 定数 genderSnapshot を宣言し、値（(AppState.studioGender === 'WOMEN') ? …）をセットします
     const genderSnapshot = (AppState.studioGender === 'WOMEN') ? 'WOMEN' : 'MEN';
     // 結果（sendStudioStateRequest(targetUserId, outfitSnaps…）を呼び出し元へ返却します
+    // 【関数呼出】sendStudioStateRequest()：マネキンの着用服・位置調整・性別をMySQLまたは保存箱へ保存送信する
     return sendStudioStateRequest(targetUserId, outfitSnapshot, offsetsSnapshot, genderSnapshot);
 }
 
@@ -5250,6 +5403,7 @@ function flushPendingStudioStateSync() {
 // 試着や位置微調整の連続操作をまとめるデバウンス付き(220ms後)MySQL自動保存スケジューラです
 function syncStudioStateToBackend(options = {}) {
     // まだログインしていない（またはサーバー発行会員IDでない）状態かを安全チェックします
+    // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (!AppState.currentUser || (typeof isServerUserId === 'function' && !isServerUserId(AppState.currentUser.id))) {
         // 結果（Promise.resolve(false)）を呼び出し元へ返却します
         return Promise.resolve(false);
@@ -5270,6 +5424,7 @@ function syncStudioStateToBackend(options = {}) {
     // 元配列・元オブジェクトへの参照切り離し（ディープコピー）を作成して outfitSnapshot に保存します
     const outfitSnapshot = JSON.parse(JSON.stringify(AppState.currentOutfit || { hat: null, outer: null, tops: null, bottoms: null, shoes: null }));
     // 元配列・元オブジェクトへの参照切り離し（ディープコピー）を作成して offsetsSnapshot に保存します
+    // 【関数呼出】getDefaultFittingOffsets()：マネキン試着時の服の初期位置・サイズ倍率のデフォルト値を返す
     const offsetsSnapshot = JSON.parse(JSON.stringify(AppState.fittingOffsets || getDefaultFittingOffsets()));
     // 定数 genderSnapshot を宣言し、値（(AppState.studioGender === 'WOMEN') ? …）をセットします
     const genderSnapshot = (AppState.studioGender === 'WOMEN') ? 'WOMEN' : 'MEN';
@@ -5279,6 +5434,7 @@ function syncStudioStateToBackend(options = {}) {
     // 条件（immediate）が成り立つか判定し、該当する場合の処理を実行します
     if (immediate) {
         // 結果（sendStudioStateRequest(targetUserId, outfitSnaps…）を呼び出し元へ返却します
+        // 【関数呼出】sendStudioStateRequest()：マネキンの着用服・位置調整・性別をMySQLまたは保存箱へ保存送信する
         return sendStudioStateRequest(targetUserId, outfitSnapshot, offsetsSnapshot, genderSnapshot);
     }
 
@@ -5296,6 +5452,7 @@ function syncStudioStateToBackend(options = {}) {
                 return;
             }
             // 定数 ok を宣言し、値（await sendStudioStateRequest(targetUse…）をセットします
+            // 【関数呼出】sendStudioStateRequest()：マネキンの着用服・位置調整・性別をMySQLまたは保存箱へ保存送信する
             const ok = await sendStudioStateRequest(targetUserId, outfitSnapshot, offsetsSnapshot, genderSnapshot);
             // 非同期 Promise を完了し、結果値（ok）を呼び出し元へ返します
             resolve(ok);
@@ -5308,6 +5465,7 @@ function syncStudioStateToBackend(options = {}) {
 // ログイン後・スタジオ遷移時に MySQL（GET /api/studio-state/...）から前回の試着服と微調整値を復元します
 async function syncStudioStateFromBackend() {
     // まだログインしていない（またはサーバー発行会員IDでない）状態かを安全チェックします
+    // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (!AppState.currentUser || (typeof isServerUserId === 'function' && !isServerUserId(AppState.currentUser.id))) {
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
         return;
@@ -5315,21 +5473,30 @@ async function syncStudioStateFromBackend() {
     // 定数 targetUserId を宣言し、値（AppState.currentUser.id）をセットします
     const targetUserId = AppState.currentUser.id;
 
+    // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (typeof isMobileLocalStorageMode === 'function' && isMobileLocalStorageMode()) {
+        // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
         const saved = (typeof lsGetJson === 'function') ? lsGetJson('manekin_ls_studio_' + targetUserId, null) : null;
         if (saved && typeof saved === 'object') {
             AppState.currentOutfit = saved.current_outfit || { hat: null, outer: null, tops: null, bottoms: null, shoes: null };
+            // 【関数呼出】getDefaultFittingOffsets()：マネキン試着時の服の初期位置・サイズ倍率のデフォルト値を返す
             AppState.fittingOffsets = saved.fitting_offsets || getDefaultFittingOffsets();
             AppState.studioGender = (saved.studio_gender === 'WOMEN') ? 'WOMEN' : 'MEN';
         } else {
             AppState.currentOutfit = { hat: null, outer: null, tops: null, bottoms: null, shoes: null };
+            // 【関数呼出】getDefaultFittingOffsets()：マネキン試着時の服の初期位置・サイズ倍率のデフォルト値を返す
             AppState.fittingOffsets = getDefaultFittingOffsets();
             AppState.studioGender = 'MEN';
         }
+        // 【関数呼出】syncGenderToggleUI()：ツールバーのMEN／WOMEN性別ボタンの選択状態を最新に揃える
         syncGenderToggleUI();
+        // 【関数呼出】renderMannequinStage()：中央のマネキン試着室（5部位の服レイヤー・着用バー・合計金額）を描き直す
         if (typeof renderMannequinStage === 'function') renderMannequinStage();
+        // 【関数呼出】renderStudioClosetList()：3列試着画面の左カラム「手持ちの服」一覧カードを描き直す
         if (typeof renderStudioClosetList === 'function') renderStudioClosetList();
+        // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
         if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
+        // 【関数呼出】updateAIStylingComment()：現在の着用コーデを解析してAIスコアとスタイリングアドバイスを更新する
         if (typeof updateAIStylingComment === 'function') updateAIStylingComment();
         return;
     }
@@ -5339,6 +5506,7 @@ async function syncStudioStateFromBackend() {
     // 定数 apiBase を宣言し、値（(typeof getApiBaseUrl === 'function')）をセットします
     const apiBase = (typeof getApiBaseUrl === 'function')
         // 三項演算子・真(True)の場合の選択値（getApiBaseUrl()）
+        // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
         ? getApiBaseUrl()
         // 三項演算子・偽(False)の場合の選択値（((window.location.protocol === 'file:' || …）
         : ((window.location.protocol === 'file:' || window.location.port !== '8080') ? 'http://127.0.0.1:8080' : '');
@@ -5366,6 +5534,7 @@ async function syncStudioStateFromBackend() {
             // アプリ全体状態 AppState.currentOutfit を最新値（data.studio_state.current_outfit || { …）に更新します
             AppState.currentOutfit = data.studio_state.current_outfit || { hat: null, outer: null, tops: null, bottoms: null, shoes: null };
             // アプリ全体状態 AppState.fittingOffsets を最新値（data.studio_state.fitting_offsets || g…）に更新します
+            // 【関数呼出】getDefaultFittingOffsets()：マネキン試着時の服の初期位置・サイズ倍率のデフォルト値を返す
             AppState.fittingOffsets = data.studio_state.fitting_offsets || getDefaultFittingOffsets();
             // アプリ全体状態 AppState.studioGender を最新値（(data.studio_state.studio_gender === '…）に更新します
             AppState.studioGender = (data.studio_state.studio_gender === 'WOMEN') ? 'WOMEN' : 'MEN';
@@ -5374,20 +5543,25 @@ async function syncStudioStateFromBackend() {
             // アプリ全体状態 AppState.currentOutfit を最新値（{ hat: null, outer: null, tops: null, …）に更新します
             AppState.currentOutfit = { hat: null, outer: null, tops: null, bottoms: null, shoes: null };
             // アプリ全体状態 AppState.fittingOffsets を最新値（getDefaultFittingOffsets()）に更新します
+            // 【関数呼出】getDefaultFittingOffsets()：マネキン試着時の服の初期位置・サイズ倍率のデフォルト値を返す
             AppState.fittingOffsets = getDefaultFittingOffsets();
             // アプリ全体状態 AppState.studioGender を最新値（'MEN'）に更新します
             AppState.studioGender = 'MEN';
         }
 
-        // 関連処理 syncGenderToggleUI() を呼び出して処理・画面を更新します
+        // 【関数呼出】syncGenderToggleUI()：ツールバーのMEN／WOMEN性別ボタンの選択状態を最新に揃える
         syncGenderToggleUI();
         // 条件（typeof renderMannequinStage === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】renderMannequinStage()：中央のマネキン試着室（5部位の服レイヤー・着用バー・合計金額）を描き直す
         if (typeof renderMannequinStage === 'function') renderMannequinStage();
         // 条件（typeof renderStudioClosetList === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】renderStudioClosetList()：3列試着画面の左カラム「手持ちの服」一覧カードを描き直す
         if (typeof renderStudioClosetList === 'function') renderStudioClosetList();
         // 条件（typeof renderStudioBrandList === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
         if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
         // 条件（typeof updateAIStylingComment === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+        // 【関数呼出】updateAIStylingComment()：現在の着用コーデを解析してAIスコアとスタイリングアドバイスを更新する
         if (typeof updateAIStylingComment === 'function') updateAIStylingComment();
         // try ブロック内で通信エラーや例外が発生したときに受け止めて安全に処理する catch ブロックです
     } catch (e) {
@@ -5411,7 +5585,7 @@ function handleSaveBodyProfile(e) {
     // アプリ全体状態 AppState.userBodyProfile を最新値（{ height, bodyType: type, styleTaste: …）に更新します
     AppState.userBodyProfile = { height, bodyType: type, styleTaste: taste };
 
-    // 画面右下のトースト通知バナーで操作結果や案内メッセージをユーザーへ知らせます
+    // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
     showToastNotification('体型および好みの設定を反映しました');
 }
 
