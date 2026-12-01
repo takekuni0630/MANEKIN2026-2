@@ -3885,8 +3885,11 @@ async function syncFavoritesFromBackend() {
             const data = await res.json();
             // まだログインしていない（またはサーバー発行会員IDでない）状態かを安全チェックします
             if (!AppState.currentUser || String(AppState.currentUser.id) !== String(targetUserId)) return;
-            // 読み込み中にハートが押されていたら、古いデータは無視して終わる
-            // 例：読み込み前(0) → 待ち中にハートを押す(1) → 0と1が違うので、届いた0の時のデータは無視！
+
+            // 通信中にお気に入り登録・削除を切り替える
+            // その結果、最新の状態は「登録されている状態（ON）」になっている
+            // 通信中に起きた切り替えなので、あとから「登録されていない古い状態」の返事が遅れてくる
+            // 「今は登録されている状態（最新）なんだから、古い『登録されてない』データで画面を上書きせず、最新の『登録されている状態』を優先して表示する」
             if (fetchStartSeq !== _favoritesMutationSeq) return;
             // 条件（Array.isArray(data.favorites)）が成り立つか判定し、該当する場合の処理を実行します
             if (Array.isArray(data.favorites)) {
@@ -3897,6 +3900,8 @@ async function syncFavoritesFromBackend() {
                 // 条件（AppState.currentDetailId && typeof syncAllFavoriteBu…）が成り立つか判定し、該当する場合の処理を実行します
                 if (AppState.currentDetailId && typeof syncAllFavoriteButtons === 'function') {
                     // 【関数呼出】syncAllFavoriteButtons()：画面内にある同じ商品のハートボタン（赤／白抜き）を一斉に揃える
+                    // 現在のお気に入り商品の詳細からお気に入り登録したときに　
+                    // お気に入り一覧に詳細がちゃんと保存されていたら(trueだったら)ハートの色を赤に変える
                     syncAllFavoriteButtons(AppState.currentDetailId, AppState.favorites.includes(AppState.currentDetailId));
                 }
                 // 条件（typeof renderStudioBrandList === 'function'）が成り立つか判定し、該当する場合の処理を実行します
@@ -3938,7 +3943,7 @@ async function syncFavoritesFromBackend() {
 async function handleToggleFavorite(productId) {
     // 引数の商品IDを数値型に変換します
     const numId = Number(productId);
-    // 正しい数値でない場合は処理を中止します
+    // 正しい数値でない場合または数値として扱えない場合は処理を中止します
     if (!numId || isNaN(numId)) return;
 
     // お気に入り一覧が配列でなければ空配列で初期化します
@@ -3967,6 +3972,8 @@ async function handleToggleFavorite(productId) {
         // 追加フラグをfalse（解除）にします
         isAdded = false;
     }
+    // コンソールで
+    // お気に入り登録・解除した結果　どの商品IDを登録・解除したのか、とそれをした結果のお気に入り一覧に登録されている配列を商品IDで確認できる
     console.log(`❤️ [Favorite] トグル実行: productId=${numId}, isAdded=${isAdded}, 現在のお気に入り一覧=`, AppState.favorites);
 
     // ボタンの見た目（赤ハート・解除）とバッジを即座に同期します
