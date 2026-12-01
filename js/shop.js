@@ -2589,7 +2589,7 @@ async function handlePlaceOrder() {
     // 専用ヘルパー関数 bumpCartUserSeq() を実行して状態や表示ラベルを更新します
     // 買い物カゴの通信番号をカチッと +1 進めて最新の通信合図を出すカウント係
     bumpCartUserSeq(targetUserId);
-    // 変数・配列項目 _ordersMutationSeq の値を更新・計算します
+    // _ordersMutationSeq（注文データが更新・削除された回数のバージョン番号）を +1 して、過去の通信結果で最新注文が上書きされるのを防ぎます
     // 注文データを更新、変更した回数を数える変数を＋1
     _ordersMutationSeq++;
     // 先行する非同期通信の完了を待機します（万一失敗してもエラーで止まらず続行）
@@ -3053,7 +3053,7 @@ async function handlePlaceOrder() {
 }
 
 
-// 注文が新しく追加・削除された回数を数えるカウンター（通信のズレで古いデータに上書きされるのを防ぐための連番）
+// _ordersMutationSeq は「注文データが追加・削除された回数（バージョン番号）」を数えるカウンターです（通信のズレで古いデータに上書きされるのを防ぐため）
 let _ordersMutationSeq = 0;
 
 // ==========================================================================
@@ -3207,7 +3207,7 @@ async function syncOrdersFromBackend() {
             const data = await response.json();
             // まだログインしていない（またはサーバー発行会員IDでない）状態かを安全チェックします
             if (!AppState.currentUser || String(AppState.currentUser.id) !== String(userId)) return;
-            // 通信している間に新しい注文が入って回数が進んでいた場合、遅れて届いたこの古いデータは画面に出さずに捨てます
+            // 通信前のバージョン番号(fetchStartSeq)と最新の注文更新回数(_ordersMutationSeq)を比べ、違っていたら通信中に注文の追加・削除が起きているため、遅れて届いた古いデータは画面に出さずに捨てます
             if (fetchStartSeq !== _ordersMutationSeq) return;
             // 専用ヘルパー関数 setConnectedPill() を実行して状態や表示ラベルを更新します
             setConnectedPill();
@@ -3247,6 +3247,7 @@ async function syncOrdersFromBackend() {
         // 開発者ツール(F12)のコンソールへデバッグ／エラーログを記録します
         console.warn("MySQL注文履歴の取得に失敗しました:", e);
         // 専用ヘルパー関数 setDisconnectedPill() を実行して状態や表示ラベルを更新します
+        // 赤ボール　赤文字　赤背景で　MySQL未接続(Pythonサーバー/MySQLを接続してください)
         setDisconnectedPill();
     }
 }
@@ -3270,7 +3271,7 @@ async function handleClearOrderHistory() {
 
     // 定数 targetUserId を宣言し、値（AppState.currentUser.id）をセットします
     const targetUserId = AppState.currentUser.id;
-    // 変数・配列項目 _ordersMutationSeq の値を更新・計算します
+    // _ordersMutationSeq（注文データが更新・削除された回数のバージョン番号）を +1 して、初期化前の古い注文履歴の通信結果で履歴が復活・上書きされるのを防ぎます
     _ordersMutationSeq++;
 
     // スマホ版の場合は localStorage の注文履歴を初期化します
