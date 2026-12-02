@@ -4170,12 +4170,16 @@ function updateFavoriteBadges() {
     // 定数 count を宣言し、値（AppState.favorites.length）をセットします
     const count = Array.isArray(AppState.favorites) ? AppState.favorites.length : 0;
     // HTML 要素 #icon-fav-badge を取得して変数 iconBadge に格納します
+    // お気に入り件数をカウントしている赤い丸です
     const iconBadge = document.getElementById('icon-fav-badge');
     // HTML 要素 #mypage-fav-count を取得して変数 mypageFavCount に格納します
+    // マイーページのお気に入りアイテムの個数が何点かカウントするところ
     const mypageFavCount = document.getElementById('mypage-fav-count');
     // HTML 要素 #studio-fav-badge を取得して変数 studioFavBadge に格納します
+    // MANEKIN STUDIO内のお気に入り商品の個数をカウントするところ
     const studioFavBadge = document.getElementById('studio-fav-badge');
     // HTML 要素 #mob-brand-fav-cnt を取得して変数 mobBrandFavCnt に格納します
+    // コーデ作成のブランド商品一覧の表示
     const mobBrandFavCnt = document.getElementById('mob-brand-fav-cnt');
 
     // 条件（iconBadge）が成り立つか判定し、該当する場合の処理を実行します
