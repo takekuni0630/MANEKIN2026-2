@@ -4233,7 +4233,7 @@ function renderFavoriteProducts() {
         // ※ .join('') が必要な理由：配列をそのまま入れるとカードの間に自動でカンマ「,」が出てしまうため、空文字('')で繋いでカンマを消している
 
         // お気にのみに絞り込んだfavoriteItemsの中身を一つずつのカードごとに表示させたいよ
-        favGrid.innerHTML = favoriteItems.map(p => createProductCardHTML(p)).join();
+        favGrid.innerHTML = favoriteItems.map(p => createProductCardHTML(p)).join('');
     }
 }
 
@@ -4249,18 +4249,12 @@ function renderFavoriteProducts() {
 //  ・認証完了後に確実にホーム画面へ安全に戻す処理（redirectToHome）
 // ==========================================================================
 // 【関数】updateAuthNavUI()
-// 【役割】ログインしているかどうかに応じて、右上のボタン（ログイン／マイページ）を切り替えるヘッダー案内係
+// 【役割】ログインしているかどうかに応じて、ヘッダー右上のユーザーアイコンの表示（緑ランプ・案内文）を切り替えるヘッダー案内係
 // 【具体的な処理内容】
-//   ・未ログインなら「ログイン / 会員登録」ボタンを表示
-//   ・ログイン中なら「〇〇様（マイページ）」とログアウトボタンを表示します
+//   ・ログイン中ならユーザーアイコン横の緑ランプを点灯し、ツールチップに会員名を表示します
+//   ・未ログインなら緑ランプを消し、ツールチップを「マイページ / ログイン」に戻します
 // ==========================================================================
 function updateAuthNavUI() {
-    // HTML 要素 #nav-auth-link を取得（ナビから削除された場合は null）
-    const authLink = document.getElementById('nav-auth-link');
-    // HTML 要素 #mobile-login-link を取得（ナビから削除された場合は null）
-    const mobileLoginLink = document.getElementById('mobile-login-link');
-    // HTML 要素 #mobile-register-link を取得（ナビから削除された場合は null）
-    const mobileRegisterLink = document.getElementById('mobile-register-link');
     // ヘッダーのユーザーアイコン（マイページ遷移）横のステータスドット
     const headerUserOnlineDot = document.getElementById('header-user-online-dot');
     // ヘッダーのユーザーアイコンボタン要素を取得します
@@ -4272,52 +4266,12 @@ function updateAuthNavUI() {
         if (headerUserOnlineDot) headerUserOnlineDot.style.display = 'block';
         // ユーザーアイコンにマウスを乗せたときのツールチップに会員名を表示します
         if (headerUserBtn) headerUserBtn.title = `${AppState.currentUser.name || '会員'} 様でログイン中（マイページへ）`;
-        // PC版ナビゲーションのログインボタンを「LOGOUT」に書き換えます
-        if (authLink) {
-            // ボタンの文字を「LOGOUT」に変更します
-            authLink.textContent = 'LOGOUT';
-            // リンク先をJavaScriptダミーリンクにします
-            authLink.href = 'javascript:void(0)';
-            // クリック時にログアウト関数（handleLogout）を実行するよう登録します
-            authLink.onclick = handleLogout;
-        }
-        // スマホ版引き出しメニューのログインボタンを「LOGOUT」に書き換えます
-        if (mobileLoginLink) {
-            // ボタンの文字を「LOGOUT (ログアウト)」に変更します
-            mobileLoginLink.textContent = 'LOGOUT (ログアウト)';
-            // リンク先をJavaScriptダミーリンクにします
-            mobileLoginLink.href = 'javascript:void(0)';
-            // クリック時にログアウト関数（handleLogout）を実行するよう登録します
-            mobileLoginLink.onclick = handleLogout;
-        }
-        // ログイン中は新規会員登録リンクを非表示にして隠します
-        if (mobileRegisterLink) mobileRegisterLink.style.display = 'none';
         // 上記の if 条件に当てはまらなかった場合の分岐処理です（未ログイン・ゲスト）
     } else {
         // 未ログイン時は緑色のオンラインランプ（ドット）を非表示にして消します
         if (headerUserOnlineDot) headerUserOnlineDot.style.display = 'none';
         // ユーザーアイコンのツールチップを「マイページ / ログイン」に戻します
         if (headerUserBtn) headerUserBtn.title = 'マイページ / ログイン';
-        // PC版ナビゲーションのボタンを「LOGIN」に戻します
-        if (authLink) {
-            // ボタンの文字を「LOGIN」に変更します
-            authLink.textContent = 'LOGIN';
-            // リンク先をログイン画面（#login）に設定します
-            authLink.href = '#login';
-            // ログアウト用クリックイベントを解除して通常の画面遷移に戻します
-            authLink.onclick = null;
-        }
-        // スマホ版引き出しメニューのボタンを「LOGIN」に戻します
-        if (mobileLoginLink) {
-            // ボタンの文字を「LOGIN (ログイン)」に変更します
-            mobileLoginLink.textContent = 'LOGIN (ログイン)';
-            // リンク先をログイン画面（#login）に設定します
-            mobileLoginLink.href = '#login';
-            // ログアウト用クリックイベントを解除して通常の画面遷移に戻します
-            mobileLoginLink.onclick = null;
-        }
-        // 未ログイン時は新規会員登録リンクを表示します
-        if (mobileRegisterLink) mobileRegisterLink.style.display = 'block';
     }
 }
 
