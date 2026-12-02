@@ -4432,7 +4432,7 @@ async function handleDemoLogin(e) {
     if (e && typeof e.preventDefault === 'function') e.preventDefault();
     // ログイン前に見ていたページ（購入手続きなど）を取得します
     const target = AppState.pendingAuthTarget || sessionStorage.getItem('manekin_pending_auth_target');
-    // チェックアウト画面からのログインであればゲスト時のかご中身を保持します
+    // チェックアウト画面からのログインであればゲスト時(未ログイン時)のかご中身を保持します
     const preserveGuestCart = (target === 'checkout');
 
     // データベース接続を行わず、端末のlocalStorageから会員一覧を取得します
@@ -4524,6 +4524,7 @@ async function handleLogin(e) {
         // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast('メールアドレスを入力してください');
         // 条件（emailEl）が成り立つか判定し、該当する場合の処理を実行します
+        //  メールアドレスを入力してください　のToastが出る
         if (emailEl) emailEl.focus();
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
         return;
@@ -4533,6 +4534,7 @@ async function handleLogin(e) {
         // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast('パスワードを入力してください');
         // 条件（passEl）が成り立つか判定し、該当する場合の処理を実行します
+        // パスワードを入力してください　のToastが出る
         if (passEl) passEl.focus();
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
         return;
@@ -4542,6 +4544,7 @@ async function handleLogin(e) {
     // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
     const apiBase = getApiBaseUrl();
     // 再代入可能な変数 loggedInUser を宣言し、値（null）をセットします
+    // loggedInUserは今ログインしているユーザー情報を入れておく箱をnullで空にしている
     let loggedInUser = null;
 
     // 実機スマートフォン等の場合のみ localStorage で認証・ログイン（PCブラウザでは必ず MySQL バックエンドを使用）
@@ -4552,7 +4555,7 @@ async function handleLogin(e) {
         const users = lsGetJson('manekin_ls_users', []);
         // 大文字小文字の違いでログイン失敗しないよう入力メールアドレスを小文字化します
         const lowerEmail = email.toLowerCase();
-        // 会員一覧の中からメールアドレスが一致するユーザーを探します
+        // 会員一覧の中から小文字のメールアドレスに変換したものが一致するユーザーを探します
         let matched = users.find(u => u && String(u.email || '').toLowerCase() === lowerEmail);
 
         // すでに登録されている会員が見つかった場合の処理です
@@ -4584,7 +4587,7 @@ async function handleLogin(e) {
                 // 入力されたパスワードを保存します
                 password: password,
                 // 初期保有ポイント（0ポイント）を設定します
-                points: 0,
+                points: 500,
                 // localStorage会員フラグをONにします
                 isLocalStorage: true
             };
@@ -4606,6 +4609,9 @@ async function handleLogin(e) {
         // PC版：通信失敗や処理エラーで画面が止まらないよう try ブロックで監視開始します
         try {
             // Flask バックエンド API（/api/auth/login）へ非同期リクエストを送信し、応答を待ち受けます
+            // authentication(認証)のことで、この操作をだれがしているのか、ログイン済みのユーザーなのか確認する
+            // 今回だとログインです。
+            // データベースから誰がログインしたのかを受け取りたい
             const response = await fetch(`${apiBase}/api/auth/login`, {
                 // HTTP 通信メソッド（GET=取得 / POST=送信作成 / DELETE=削除）を指定します
                 method: 'POST',
@@ -4649,6 +4655,7 @@ async function handleLogin(e) {
         const preserveGuestCart = (target === 'checkout');
 
         // 条件（emailEl）が成り立つか判定し、該当する場合の処理を実行します
+        // もう登録後なので入力欄は空文字にする
         if (emailEl) emailEl.value = '';
         // 条件（passEl）が成り立つか判定し、該当する場合の処理を実行します
         if (passEl) passEl.value = '';
@@ -4706,6 +4713,7 @@ async function handleRegister(e) {
         // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast('氏名を入力してください');
         // 条件（nameEl）が成り立つか判定し、該当する場合の処理を実行します
+        // 氏名を入力してください　のトースト
         if (nameEl) nameEl.focus();
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
         return;
@@ -4715,15 +4723,17 @@ async function handleRegister(e) {
         // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast('メールアドレスを入力してください');
         // 条件（emailEl）が成り立つか判定し、該当する場合の処理を実行します
+        // メールアドレスのみにフォーカスして
         if (emailEl) emailEl.focus();
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
         return;
     }
-    // 条件（!password || password.length < 4）が成り立つか判定し、該当する場合の処理を実行します
-    if (!password || password.length < 4) {
+    // 条件（!password || password.length <= 8）が成り立つか判定し、該当する場合の処理を実行します
+    if (!password || password.length <= 8) {
         // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
-        showToast('パスワードは4文字以上で入力してください');
+        showToast('パスワードは8文字以上で入力してください');
         // 条件（passEl）が成り立つか判定し、該当する場合の処理を実行します
+        // パスワードのみにフォーカス
         if (passEl) passEl.focus();
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
         return;
@@ -4813,6 +4823,7 @@ async function handleRegister(e) {
         // PC版：通信失敗や処理エラーで画面が止まらないよう try ブロックで監視開始します
         try {
             // Flask バックエンド API（/api/auth/register）へ非同期リクエストを送信し、応答を待ち受けます
+            // 誰が新規登録を認証(auth)したか見たい　誰か判断するために　名前とメールアドレスとパスワードから誰か判断
             const response = await fetch(`${apiBase}/api/auth/register`, {
                 // HTTP 通信メソッド（GET=取得 / POST=送信作成 / DELETE=削除）を指定します
                 method: 'POST',
@@ -4856,6 +4867,7 @@ async function handleRegister(e) {
         const preserveGuestCart = (target === 'checkout');
 
         // 条件（nameEl）が成り立つか判定し、該当する場合の処理を実行します
+        // 入力欄は登録後に空文字にしておく
         if (nameEl) nameEl.value = '';
         // 条件（emailEl）が成り立つか判定し、該当する場合の処理を実行します
         if (emailEl) emailEl.value = '';
@@ -4891,37 +4903,6 @@ async function handleRegister(e) {
 //  ・お知らせモーダルや保有クーポン一覧モーダルの開閉
 //  ・画面右下に数秒だけフワッと表示されるトースト通知バナー
 //  ・スマートフォン用のスライド引き出しメニュー（ハンバーガーメニュー）の開閉
-// ==========================================================================
-// 【関数】openManekinModal(title, contentHtml)
-// 【役割】お知らせや案内メッセージのポップアップ画面をフワッと画面に出すオープン係
-// 【具体的な処理内容】
-//   ・指定されたタイトルと本文で画面中央にポップアップを表示します
-// ==========================================================================
-function openManekinModal() {
-    // HTML 要素 #manekin-modal を取得して変数 modal に格納します
-    const modal = document.getElementById('manekin-modal');
-    // 条件（modal）が成り立つか判定し、該当する場合の処理を実行します
-    if (modal) {
-        // 要素に CSS クラスを付与して見た目・表示状態を変更します（modal.classList.add('open');）
-        modal.classList.add('open');
-        // 【関数呼出】closeMobileDrawer()：開いているスマホ用スライドメニューを閉じる
-        closeMobileDrawer();
-    }
-}
-
-// ==========================================================================
-// 【関数】closeManekinModal()
-// 【役割】開いているポップアップ画面をスッと閉じるクローズ係
-// 【具体的な処理内容】
-//   ・開いているモーダルを非表示にします
-// ==========================================================================
-function closeManekinModal() {
-    // HTML 要素 #manekin-modal を取得して変数 modal に格納します
-    const modal = document.getElementById('manekin-modal');
-    // 条件（modal）が成り立つか判定し、該当する場合の処理を実行します
-    if (modal) modal.classList.remove('open');
-}
-
 // ==========================================================================
 // 【関数】escapeHtml(str)
 // 【役割】変な文字や危険なイタズラ文字が入ってきたときに、安全な文字に変換して守るセキュリティ番犬係

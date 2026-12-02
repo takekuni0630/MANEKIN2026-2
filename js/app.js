@@ -601,21 +601,8 @@ function setupEventListeners() {
     });
 
     // --------------------------------------------------------------------------
-    // 3. ポップアップ画面（モーダル）の「閉じる」ボタン＆背景クリックで閉じる処理
+    // 3. ポップアップ画面（モーダル）の背景クリックで閉じる処理
     // --------------------------------------------------------------------------
-    // 汎用お知らせモーダルの「×」ボタンと「OK」ボタン
-    const modalCloseBtn = document.getElementById('modal-close-btn');
-    const modalOkBtn = document.getElementById('modal-ok-btn');
-    const manekinModal = document.getElementById('manekin-modal');
-    if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeManekinModal);
-    if (modalOkBtn) modalOkBtn.addEventListener('click', closeManekinModal);
-    if (manekinModal) {
-        manekinModal.addEventListener('click', (e) => {
-            // 【関数呼出】closeManekinModal()：開いているお知らせモーダルポップアップを閉じる
-            if (e.target === manekinModal) closeManekinModal();
-        });
-    }
-
     // 手持ち服登録モーダルの背景クリックで閉じる処理
     const closetModal = document.getElementById('modal-add-closet');
     if (closetModal) {
