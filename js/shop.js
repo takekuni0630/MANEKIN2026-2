@@ -4173,13 +4173,13 @@ function updateFavoriteBadges() {
     // お気に入り件数をカウントしている赤い丸です
     const iconBadge = document.getElementById('icon-fav-badge');
     // HTML 要素 #mypage-fav-count を取得して変数 mypageFavCount に格納します
-    // マイーページのお気に入りアイテムの個数が何点かカウントするところ
+    // マイページのお気に入りアイテムの個数が何点かカウントするところ
     const mypageFavCount = document.getElementById('mypage-fav-count');
     // HTML 要素 #studio-fav-badge を取得して変数 studioFavBadge に格納します
     // MANEKIN STUDIO内のお気に入り商品の個数をカウントするところ
     const studioFavBadge = document.getElementById('studio-fav-badge');
     // HTML 要素 #mob-brand-fav-cnt を取得して変数 mobBrandFavCnt に格納します
-    // コーデ作成のブランド商品一覧の表示
+    // スマホ版のコーデ作成のブランド商品一覧の数
     const mobBrandFavCnt = document.getElementById('mob-brand-fav-cnt');
 
     // 条件（iconBadge）が成り立つか判定し、該当する場合の処理を実行します
@@ -4200,6 +4200,7 @@ function updateFavoriteBadges() {
 // ==========================================================================
 function renderFavoriteProducts() {
     // HTML 要素 #favorite-product-grid を取得して変数 favGrid に格納します
+    // お気に入り商品の表示するカードの骨組み
     const favGrid = document.getElementById('favorite-product-grid');
     // 条件（!favGrid）が成り立つか判定し、該当する場合の処理を実行します
     if (!favGrid) return;
@@ -4210,6 +4211,7 @@ function renderFavoriteProducts() {
     const favoriteItems = SAMPLE_PRODUCTS.filter(p => favList.some(f => Number(f) === Number(p.id)));
 
     // 対象データが 0 件（空）だった場合の専用メッセージ／空表示ルートを判定します
+    // 商品の名からお気に入りが見つからなかったら
     if (favoriteItems.length === 0) {
         // テンプレートリテラルで組み立てた HTML を要素 favGrid 内に書き込んで画面を更新します
         favGrid.innerHTML = `
@@ -4220,10 +4222,18 @@ function renderFavoriteProducts() {
             </div>
         `;
         // 上記の if 条件に当てはまらなかった場合の分岐処理です
+        // 商品の中からお気に入りにした商品が見つかった場合
     } else {
         // 抜き出した商品を1つずつカードHTMLに変換し、まとめてお気に入りグリッドに並べて描画します
         // 【関数呼出】createProductCardHTML()：写真・商品名・価格・ハートボタン付きの商品カードHTMLを1枚作成する
-        favGrid.innerHTML = favoriteItems.map(p => createProductCardHTML(p)).join('');
+        // お気に入り商品一覧を表示する際の一つ一つの骨組み(favGrid)
+        // 全商品からお気にだけ絞り込んだ配列の中身を一つずつ取り出して(avoriteItems.map(p =>)
+        // 一つずつお気に入り商品のカードを作って表示させる(createProductCardHTML(p))
+        // .join('') ... カードを空文字でつなげて四列の行にする
+        // ※ .join('') が必要な理由：配列をそのまま入れるとカードの間に自動でカンマ「,」が出てしまうため、空文字('')で繋いでカンマを消している
+
+        // お気にのみに絞り込んだfavoriteItemsの中身を一つずつのカードごとに表示させたいよ
+        favGrid.innerHTML = favoriteItems.map(p => createProductCardHTML(p)).join();
     }
 }
 
