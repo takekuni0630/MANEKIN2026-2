@@ -1188,7 +1188,7 @@ function handleCardDragStart(event, itemId, isOwned) {
 
 // マネキンステージ上にドラッグカーソルが乗ったとき、ドロップ許可スタイルを付けます
 function handleStageDragOver(event) {
-    // フォーム送信やボタン押下に伴うページリロード等のブラウザ標準動作をキャンセルします
+    // 【関数呼出】preventDefault()：ブラウザ標準のドロップ禁止動作を止めて、服カードのドロップを許可する組み込み関数
     event.preventDefault();
     // 変数・配列項目 event.dataTransfer.dropEffect の値を更新・計算します
     event.dataTransfer.dropEffect = 'copy';
@@ -1210,7 +1210,7 @@ function handleStageDragLeave(event) {
 
 // マネキンステージへ服カードがドロップされたとき、その服をマネキンへ着せ替えます
 function handleStageDrop(event) {
-    // フォーム送信やボタン押下に伴うページリロード等のブラウザ標準動作をキャンセルします
+    // 【関数呼出】preventDefault()：ドロップ時にブラウザが画像を別タブで開く等の標準動作を止める組み込み関数
     event.preventDefault();
     // HTML 要素 #mannequin-stage-box を取得して変数 box に格納します
     const box = document.getElementById('mannequin-stage-box');
@@ -1982,7 +1982,7 @@ let _outfitsMutationSeq = 0;
 
 // 現在マネキンに着せているコーデに名前とAIコメントを添えて MySQL saved_outfits へ保存します
 async function handleSaveOutfit(e) {
-    // 条件（e）が成り立つか判定し、該当する場合の処理を実行します
+    // 【関数呼出】preventDefault()：フォーム送信によるブラウザ標準のページ再読み込みを止める組み込み関数
     if (e) e.preventDefault();
 
     // まだログインしていない（またはサーバー発行会員IDでない）状態かを安全チェックします
@@ -4133,6 +4133,7 @@ function initCutoutCanvasEvents() {
 
     // タッチ操作（スマートフォン / タブレット）
     cutoutCanvas.addEventListener('touchstart', (e) => {
+        // 【関数呼出】preventDefault()：指でなぞった時にブラウザ標準の画面スクロールが動くのを止める組み込み関数
         e.preventDefault();
         // 【関数呼出】getCanvasCoords()：マウス・タッチ位置をCanvas内部の正確なXY座標へ変換する
         const { x, y } = getCanvasCoords(e);
@@ -4151,6 +4152,7 @@ function initCutoutCanvasEvents() {
 
     cutoutCanvas.addEventListener('touchmove', (e) => {
         if (isLineDrawing && currentCutoutTool === 'line-eraser' && lineEraserStart) {
+            // 【関数呼出】preventDefault()：定規でなぞり中にブラウザ標準の画面スクロールが動くのを止める組み込み関数
             e.preventDefault();
             // 【関数呼出】getCanvasCoords()：マウス・タッチ位置をCanvas内部の正確なXY座標へ変換する
             const { x, y } = getCanvasCoords(e);
@@ -4159,6 +4161,7 @@ function initCutoutCanvasEvents() {
             // 【関数呼出】drawStraightGuideLine()：直線定規モードのガイド線プレビューをオーバーレイCanvasへ描画する
             drawStraightGuideLine(lineEraserStart.x, lineEraserStart.y, lastLineSnapped.x, lastLineSnapped.y, eraserBrushSize);
         } else if (isCutoutDrawing && currentCutoutTool === 'eraser') {
+            // 【関数呼出】preventDefault()：消しゴムでなぞり中にブラウザ標準の画面スクロールが動くのを止める組み込み関数
             e.preventDefault();
             // 【関数呼出】getCanvasCoords()：マウス・タッチ位置をCanvas内部の正確なXY座標へ変換する
             const { x, y } = getCanvasCoords(e);
@@ -4333,7 +4336,7 @@ function bumpClosetMutationSeq() {
 
 // 「クローゼットに登録する」送信時処理：入力チェック・POST /api/closet/add 保存・UI再描画・モーダル閉鎖を行います
 async function handleAddClosetItem(e) {
-    // 条件（e）が成り立つか判定し、該当する場合の処理を実行します
+    // 【関数呼出】preventDefault()：フォーム送信によるブラウザ標準のページ再読み込みを止める組み込み関数
     if (e) e.preventDefault();
 
     // 条件（!currentClosetUploadDataUrl）が成り立つか判定し、該当する場合の処理を実行します
@@ -5573,7 +5576,7 @@ async function syncStudioStateFromBackend() {
 
 // 身長・体型・好みのテイスト設定をメモリ反映してスタジオプロフィール完了通知を出します
 function handleSaveBodyProfile(e) {
-    // フォーム送信やボタン押下に伴うページリロード等のブラウザ標準動作をキャンセルします
+    // 【関数呼出】preventDefault()：フォーム送信によるブラウザ標準のページ再読み込みを止める組み込み関数
     e.preventDefault();
     // HTML 要素 #body-height を取得して変数 height に格納します
     const height = document.getElementById('body-height')?.value || 172;

@@ -4256,8 +4256,10 @@ function renderFavoriteProducts() {
 // ==========================================================================
 function updateAuthNavUI() {
     // ヘッダーのユーザーアイコン（マイページ遷移）横のステータスドット
+    // 右上のユーザーアイコンのさらに右上に表示されるオンライン状態をアピールする緑色の〇のことです
     const headerUserOnlineDot = document.getElementById('header-user-online-dot');
     // ヘッダーのユーザーアイコンボタン要素を取得します
+    // ユーザーアイコンボタン(人型)
     const headerUserBtn = document.getElementById('header-user-btn');
 
     // 条件（AppState.currentUser）が成り立つか判定し、該当する場合の処理を実行します
@@ -4282,7 +4284,7 @@ function updateAuthNavUI() {
 //   ・サーバーのログインセッションを終了し、データを初期化して、ホーム画面へ戻ります
 // ==========================================================================
 async function handleLogout(e) {
-    // 条件（e && typeof e.preventDefault === 'function'）が成り立つか判定し、該当する場合の処理を実行します
+    // 【関数呼出】preventDefault()：ブラウザ標準のリンク移動や再読み込み動作を止める組み込み関数
     if (e && typeof e.preventDefault === 'function') e.preventDefault();
 
     // スマホ版のlocalStorageログインセッションをクリアします
@@ -4416,7 +4418,7 @@ window.redirectToHome = redirectToHome;
 //     データベース接続なしでサクサク快適に動作します。
 // ==========================================================================
 async function handleDemoLogin(e) {
-    // リンクの標準ジャンプ動作をキャンセルします
+    // 【関数呼出】preventDefault()：ブラウザ標準のリンク移動やボタン送信動作を止める組み込み関数
     if (e && typeof e.preventDefault === 'function') e.preventDefault();
     // ログイン前に見ていたページ（購入手続きなど）を取得します
     const target = AppState.pendingAuthTarget || sessionStorage.getItem('manekin_pending_auth_target');
@@ -4496,7 +4498,7 @@ async function handleDemoLogin(e) {
 //     認証が成功したらその会員としてログインしてホームへ戻ります
 // ==========================================================================
 async function handleLogin(e) {
-    // 条件（e）が成り立つか判定し、該当する場合の処理を実行します
+    // 【関数呼出】preventDefault()：フォーム送信によるブラウザ標準のページ再読み込みを止める組み込み関数
     if (e) e.preventDefault();
     // HTML 要素 #login-email を取得して変数 emailEl に格納します
     const emailEl = document.getElementById('login-email');
@@ -4669,7 +4671,7 @@ async function handleLogin(e) {
 //     新しい会員アカウントを作成して自動ログインします
 // ==========================================================================
 async function handleRegister(e) {
-    // 条件（e）が成り立つか判定し、該当する場合の処理を実行します
+    // 【関数呼出】preventDefault()：フォーム送信によるブラウザ標準のページ再読み込みを止める組み込み関数
     if (e) e.preventDefault();
     // HTML 要素 #reg-name を取得して変数 nameEl に格納します
     const nameEl = document.getElementById('reg-name');

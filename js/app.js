@@ -584,6 +584,7 @@ function setupEventListeners() {
     // --------------------------------------------------------------------------
     document.querySelectorAll('.nav-manekin-btn, #manekin-menu-btn, #mobile-manekin-btn, #banner-manekin-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
+            // 【関数呼出】preventDefault()：ブラウザ標準のリンク移動動作を止める組み込み関数（未ログイン時はログイン画面へ誘導するため）
             e.preventDefault();
             if (!AppState.currentUser) {
                 // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
