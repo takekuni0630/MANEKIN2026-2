@@ -4299,6 +4299,9 @@ async function handleLogout(e) {
         try {
             // サーバーのログアウトAPIを呼び出してセッションCookieを無効化します
             // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
+            // authentication(認証)のことで、この操作をだれがしているのか、ログイン済みのユーザーなのか確認する
+            // 今回だとログアウトです。
+            // データベースから誰がログアウトしたのかを受け取りたい
             await fetch(`${getApiBaseUrl()}/api/auth/logout`, {
                 // POSTメソッドで送信します
                 method: 'POST',
@@ -4312,9 +4315,11 @@ async function handleLogout(e) {
     }
 
     // 【関数呼出】applyAccountSession()：ログイン・ログアウトに合わせて会員のカート・お気に入り・注文等を丸ごと入れ替える
+    // ログアウトするってことは未ログイン状態になるので何もなしでOK
     await applyAccountSession(null);
     // モバイルメニューが開いていれば閉じます
     // 【関数呼出】closeMobileDrawer()：開いているスマホ用スライドメニューを閉じる
+    // ハンバーガーメニューを閉じる関数
     if (typeof closeMobileDrawer === 'function') closeMobileDrawer();
     // ログアウト完了後は確実にHOME画面へ戻る
     // 【関数呼出】redirectToHome()：ログイン・ログアウト後に確実にHOME画面（#home）の最上部へ安全に戻す
@@ -4336,9 +4341,10 @@ async function redirectToHome(user, options = {}) {
     // ログイン前に一時保持していたリダイレクト先（購入画面など）を初期化してクリアします
     AppState.pendingAuthTarget = null;
     try {
-        // セッションストレージの一時リダイレクト先を削除します
+        // 画面が何も選択されていない状態にする
+        // セッション(MySQL)ストレージの一時リダイレクト先を削除します
         sessionStorage.removeItem('manekin_pending_auth_target');
-        // ローカルストレージの一時リダイレクト先を削除します
+        // ローカル(スマホ)ストレージの一時リダイレクト先を削除します
         localStorage.removeItem('manekin_pending_auth_target');
     } catch (e) { }
 
@@ -4352,10 +4358,12 @@ async function redirectToHome(user, options = {}) {
     if (homeView) homeView.classList.add('active');
 
     // 2. メニューバーの全リンクから active クラスを外します
+    // PC版とスマホ版のナビゲーションのボタンとハンバーガーメニューのボタンが何も選ばれてない状態にする
     const allNavs = document.querySelectorAll('.nav-link, .mobile-nav-link');
     // 全ナビゲーションリンクを1つずつ巡回して選択状態を解除します
     allNavs.forEach(n => n.classList.remove('active'));
     // HOMEメニューのリンク要素を取得します
+    // ナビゲーションの中からhomeを選択してナビゲーションのタグに下線をつける
     const homeNav = document.querySelector('.nav-link[data-nav="home"]');
     // HOMEメニューに active クラスを付けて下線や色を強調します
     if (homeNav) homeNav.classList.add('active');
@@ -4379,6 +4387,7 @@ async function redirectToHome(user, options = {}) {
     try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { }
 
     // 6. ログインした会員へのウェルカムトースト通知を表示します
+    // ユーザーがいる　かつ　Toastが表示される状態　かつ　Toastを表示する関数が動いてたら
     if (user && !options.silentToast && typeof showToast === 'function') {
         // ようこそメッセージを画面右下に通知します
         // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
@@ -4404,6 +4413,7 @@ async function redirectToHome(user, options = {}) {
 }
 
 // 互換用エイリアス
+// redirectToHomeをnavigateAfterAuthという名前でも使えるようにする
 const navigateAfterAuth = redirectToHome;
 window.redirectToHome = redirectToHome;
 
