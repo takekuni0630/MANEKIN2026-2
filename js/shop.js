@@ -5022,9 +5022,6 @@ async function openMyPageCouponsModal() {
     modal.classList.add('open');
     // モーダル要素に active クラスを追加してフェードインさせます
     modal.classList.add('active');
-    // モバイルメニューが開いている場合は邪魔にならないよう閉じます
-    // 【関数呼出】closeMobileDrawer()：開いているスマホ用スライドメニューを閉じる
-    if (typeof closeMobileDrawer === 'function') closeMobileDrawer();
 }
 
 // ==========================================================================
