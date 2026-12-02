@@ -5067,9 +5067,9 @@ function showToast(message) {
     setTimeout(() => {
         // 要素に CSS クラスを付与して見た目・表示状態を変更します（toast.classList.add('toast-fadeout');）
         toast.classList.add('toast-fadeout');
-        // 遅延実行タイマーのセットまたは重複防止用キャンセルを行います
+        // 遅延実行タイマーのセットまたは重複防止用キャンセルを行います　消えるのに0.3秒(300ミリ秒)
         setTimeout(() => toast.remove(), 300);
-        // 上の処理を指定ミリ秒後（2500ms 後）に実行するタイマー呼び出しを閉じます
+        // 上の処理を指定ミリ秒後2.5秒（2500ms 後）に実行するタイマー呼び出しを閉じます
     }, 2500);
 }
 
@@ -5082,14 +5082,11 @@ function showToast(message) {
 function openMobileDrawer() {
     // HTML 要素 #mobile-menu-drawer を取得して変数 drawer に格納します
     const drawer = document.getElementById('mobile-menu-drawer');
-    // HTML 要素 #menu-overlay を取得して変数 overlay に格納します
-    const overlay = document.getElementById('menu-overlay');
+
     // 条件（drawer && overlay）が成り立つか判定し、該当する場合の処理を実行します
-    if (drawer && overlay) {
+    if (drawer) {
         // 要素に CSS クラスを付与して見た目・表示状態を変更します（drawer.classList.add('open');）
         drawer.classList.add('open');
-        // 要素に CSS クラスを付与して見た目・表示状態を変更します（overlay.classList.add('active');）
-        overlay.classList.add('active');
         // JavaScript から直接 CSS インラインスタイルを変更して見た目を更新します（document.body.style.overflow = 'hidden';）
         document.body.style.overflow = 'hidden';
     }
