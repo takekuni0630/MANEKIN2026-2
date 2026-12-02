@@ -5088,6 +5088,7 @@ function openMobileDrawer() {
         // 要素に CSS クラスを付与して見た目・表示状態を変更します（drawer.classList.add('open');）
         drawer.classList.add('open');
         // JavaScript から直接 CSS インラインスタイルを変更して見た目を更新します（document.body.style.overflow = 'hidden';）
+        //ページ全体のスクロールを隠す
         document.body.style.overflow = 'hidden';
     }
 }
@@ -5101,14 +5102,10 @@ function openMobileDrawer() {
 function closeMobileDrawer() {
     // HTML 要素 #mobile-menu-drawer を取得して変数 drawer に格納します
     const drawer = document.getElementById('mobile-menu-drawer');
-    // HTML 要素 #menu-overlay を取得して変数 overlay に格納します
-    const overlay = document.getElementById('menu-overlay');
     // 条件（drawer && overlay）が成り立つか判定し、該当する場合の処理を実行します
-    if (drawer && overlay) {
+    if (drawer) {
         // 要素から CSS クラスを外して強調や表示を戻します（drawer.classList.remove('open');）
         drawer.classList.remove('open');
-        // 要素から CSS クラスを外して強調や表示を戻します（overlay.classList.remove('active');）
-        overlay.classList.remove('active');
         // JavaScript から直接 CSS インラインスタイルを変更して見た目を更新します（document.body.style.overflow = '';）
         document.body.style.overflow = '';
     }
