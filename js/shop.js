@@ -5107,6 +5107,7 @@ function closeMobileDrawer() {
         // 要素から CSS クラスを外して強調や表示を戻します（drawer.classList.remove('open');）
         drawer.classList.remove('open');
         // JavaScript から直接 CSS インラインスタイルを変更して見た目を更新します（document.body.style.overflow = '';）
+        // ページ全体のスクロールを再開
         document.body.style.overflow = '';
     }
 }
