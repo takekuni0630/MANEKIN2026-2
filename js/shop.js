@@ -4076,25 +4076,34 @@ async function handleToggleFavorite(productId) {
 function syncAllFavoriteButtons(productId, isFavorite) {
     // 比較できるように商品IDを確実に数値（数値型）に変換します
     const numId = Number(productId);
-    // 画面内にあるすべての商品カード要素（.product-card）をまとめて取得します
+    // 画面内にあるすべての商品カード要素（.product-card）をまとめて取得します(
     const cards = document.querySelectorAll('.product-card');
     // 取得した商品カードを1枚ずつ順番にチェックして処理します
     cards.forEach(card => {
         // カードの data-id 属性から商品ID文字列を取得します
+        // getAttribute が指定した属性の値を取得(引数の中の)
+        // rawIdは取得してきたばかりの状態を指す英単語
+        // 取り出したカードからデータID属性(data-id)の値を取得し、
+        // なければフォールバック(ダメだった時の代わりの手段)としてデータID属性(data - id)を取得して加工前のID文字列としてrawIdに入れる
         const rawId = card.getAttribute('data-id') || card.getAttribute('data - id');
         // このカードの商品IDが、今お気に入り変更された商品IDと一致しているか判定します
         if (rawId && Number(rawId) === numId) {
             // カード内にあるお気に入りボタン（ハートボタン）を取得します
+            // そのカードの中にあるお気に入りボタンを探してbtnに入れる
             const btn = card.querySelector('.fav-btn');
-            // ボタンが見つかった場合の処理を行います
+            // お気に入りボタンがカードの中で見つかった場合の処理を行います
             if (btn) {
                 // ボタンの中にあるハートのSVGアイコン画像を取得します
+                // ハートマークをsvgで描写
                 const svg = btn.querySelector('svg');
                 // お気に入り状態がON（追加）の場合の処理です
                 if (isFavorite) {
                     // ボタンに is-favorite クラスを付与して赤色デザインを適用します
                     btn.classList.add('is-favorite');
-                    // 視覚障がい者向け音声読み上げ用ラベルを「お気に入りを解除」に設定します
+
+                    // setAttribute が指定した属性に値を設定する　
+                    // 第一引数がhtmlの今回だとボタンタグの中に無ければ aria-labelを追加して第二引数が追加したaria-labelの中身(お気に入りを解除)
+                    // 第一引数のaria-labelが既にhtmlに存在していたらaria-labelの中身をお気に入りに上書きする
                     btn.setAttribute('aria-label', 'お気に入りを解除');
                     // ハートアイコンが存在していれば中身を赤色に塗りつぶします
                     if (svg) {
@@ -4160,8 +4169,6 @@ function syncAllFavoriteButtons(productId, isFavorite) {
 function updateFavoriteBadges() {
     // 定数 count を宣言し、値（AppState.favorites.length）をセットします
     const count = Array.isArray(AppState.favorites) ? AppState.favorites.length : 0;
-    // HTML 要素 #nav-fav-badge を取得して変数 navBadge に格納します
-    const navBadge = document.getElementById('nav-fav-badge');
     // HTML 要素 #icon-fav-badge を取得して変数 iconBadge に格納します
     const iconBadge = document.getElementById('icon-fav-badge');
     // HTML 要素 #mypage-fav-count を取得して変数 mypageFavCount に格納します
@@ -4171,8 +4178,6 @@ function updateFavoriteBadges() {
     // HTML 要素 #mob-brand-fav-cnt を取得して変数 mobBrandFavCnt に格納します
     const mobBrandFavCnt = document.getElementById('mob-brand-fav-cnt');
 
-    // 条件（navBadge）が成り立つか判定し、該当する場合の処理を実行します
-    if (navBadge) navBadge.textContent = count;
     // 条件（iconBadge）が成り立つか判定し、該当する場合の処理を実行します
     if (iconBadge) iconBadge.textContent = count;
     // 条件（mypageFavCount）が成り立つか判定し、該当する場合の処理を実行します
