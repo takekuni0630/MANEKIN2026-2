@@ -3955,11 +3955,12 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
                     torsoFill >= 0.75
                 );
 
-                // 中央縦ライン解析：「連続した1本のジッパー（OUTER）」か「点在するボタン列（TOPS）」かを識別します
+                // 中央縦ライン解析：「連続した1本のジッパー（OUTER）」か「点在する2Dボタン粒（TOPS）」かを識別します
                 const centerX = Math.round(minX + boxW * 0.5);
                 const yStartP = Math.round(minY + boxH * 0.18);
                 const yEndP = Math.round(minY + boxH * 0.88);
                 const centerDiffs = [];
+                const dotScores = [];
                 let sideTexSum = 0;
                 let sideTexCnt = 0;
 
@@ -3970,21 +3971,39 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
                     const iR = (y * cw + xR) * 4;
                     if (!mask[y * cw + xL] || !mask[y * cw + xR]) {
                         centerDiffs.push(0);
+                        dotScores.push(0);
                         continue;
                     }
                     const refR = (data[iL] + data[iR]) / 2;
                     const refG = (data[iL + 1] + data[iR + 1]) / 2;
                     const refB = (data[iL + 2] + data[iR + 2]) / 2;
 
+                    const yU = Math.max(minY, y - 5);
+                    const yD = Math.min(maxY, y + 5);
+                    const hasVRef = !!(mask[yU * cw + centerX] && mask[yD * cw + centerX]);
+                    const iU = (yU * cw + centerX) * 4;
+                    const iD = (yD * cw + centerX) * 4;
+                    const vRefR = (data[iU] + data[iD]) / 2;
+                    const vRefG = (data[iU + 1] + data[iD + 1]) / 2;
+                    const vRefB = (data[iU + 2] + data[iD + 2]) / 2;
+
                     let bestCenterDiff = 0;
+                    let bestDotDiff = 0;
                     for (let dx = -2; dx <= 2; dx++) {
                         const cx = Math.max(minX, Math.min(maxX, centerX + dx));
                         if (!mask[y * cw + cx]) continue;
                         const ic = (y * cw + cx) * 4;
-                        const d = Math.abs(data[ic] - refR) + Math.abs(data[ic + 1] - refG) + Math.abs(data[ic + 2] - refB);
-                        if (d > bestCenterDiff) bestCenterDiff = d;
+                        const dh_ = Math.abs(data[ic] - refR) + Math.abs(data[ic + 1] - refG) + Math.abs(data[ic + 2] - refB);
+                        if (dh_ > bestCenterDiff) bestCenterDiff = dh_;
+                        if (hasVRef) {
+                            const dv_ = Math.abs(data[ic] - vRefR) + Math.abs(data[ic + 1] - vRefG) + Math.abs(data[ic + 2] - vRefB);
+                            // 2D粒スコア＝左右差と上下差の最小値（縦一本のジッパーは上下差が小さいため低く、ボタン粒だけ高く反応する）
+                            const d2 = Math.min(dh_, dv_);
+                            if (d2 > bestDotDiff) bestDotDiff = d2;
+                        }
                     }
                     centerDiffs.push(bestCenterDiff);
+                    dotScores.push(bestDotDiff);
 
                     // 比較用：中央から離れた脇側の通常生地テクスチャ量（ニットの編み目と本物のジッパーを区別するため）
                     const sL1 = Math.max(minX, centerX - 16);
@@ -4001,42 +4020,40 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
                     ? (centerDiffs.reduce((a, b) => a + b, 0) / centerDiffs.length)
                     : 0;
                 const sideFabricTexture = sideTexCnt > 10 ? (sideTexSum / sideTexCnt) : 20;
-                const zipRows = centerDiffs.filter(v => v >= 38).length;
+                const zipRows = centerDiffs.filter(v => v >= 42).length;
                 const zipContinuityRatio = centerDiffs.length > 0 ? (zipRows / centerDiffs.length) : 0;
 
-                // ボタン検出：一定間隔でポツポツと独立したコントラストの「点（短いピーク）」が並んでいるか数えます
-                const peakThresh = Math.max(32, centerPlacketScore * 1.42);
+                // 2Dボタン粒検出：同色系の小さなボタンでも「左右＋上下の両方から浮いた点」が3個以上あれば検出します
+                const meanDot = dotScores.length > 0 ? (dotScores.reduce((a, b) => a + b, 0) / dotScores.length) : 0;
+                const dotThresh = Math.max(16, meanDot * 1.48);
                 let buttonShortPeaks = 0;
                 let inPeak = false;
                 let peakLen = 0;
-                for (let i = 0; i < centerDiffs.length; i++) {
-                    if (centerDiffs[i] >= peakThresh) {
+                for (let i = 0; i < dotScores.length; i++) {
+                    if (dotScores[i] >= dotThresh) {
                         if (!inPeak) { inPeak = true; peakLen = 1; }
                         else peakLen++;
                     } else if (inPeak) {
-                        if (peakLen >= 1 && peakLen <= 9) buttonShortPeaks++;
+                        if (peakLen >= 1 && peakLen <= 8) buttonShortPeaks++;
                         inPeak = false;
                         peakLen = 0;
                     }
                 }
-                if (inPeak && peakLen >= 1 && peakLen <= 9) buttonShortPeaks++;
+                if (inPeak && peakLen >= 1 && peakLen <= 8) buttonShortPeaks++;
 
-                // 連続した1本のジッパー（全高の72%以上に途切れず縦線があり、周囲生地の模様より強い）
+                // 連続した1本のジッパー（全高の75%以上に途切れず強い縦線があり、周囲生地の模様より明確に強い）
                 const hasContinuousZipper = (
                     isCenteredSolidGarment &&
                     crotchSlices <= 1 &&
-                    zipContinuityRatio >= 0.72 &&
-                    centerPlacketScore >= Math.max(55, sideFabricTexture * 1.25)
+                    zipContinuityRatio >= 0.75 &&
+                    centerPlacketScore >= Math.max(70, sideFabricTexture * 1.45)
                 );
 
-                // ボタン列（連続ジッパーではなく、中央縦ラインに独立したボタン状の点が3個以上並んでいる）
+                // ボタン列（連続ジッパーではなく、中央縦ラインに独立した2Dボタン粒が3個以上並んでいる）
                 const hasButtonRow = (
                     isCenteredSolidGarment &&
                     crotchSlices <= 1 &&
                     !hasContinuousZipper &&
-                    zipContinuityRatio >= 0.16 &&
-                    zipContinuityRatio < 0.72 &&
-                    centerPlacketScore >= 24 &&
                     buttonShortPeaks >= 3
                 );
 
@@ -4050,33 +4067,33 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
 
                 // --- 1. BOTTOMS（パンツ・スラックス・スカート） ---
                 if (crotchSlices >= 2 && topIsConnected) scores.BOTTOMS += 65;
-                else if (crotchSlices === 1 && aspectRatio >= 1.35 && topIsConnected) scores.BOTTOMS += 35;
-                if (aspectRatio >= 1.35 && topW <= 0.82) scores.BOTTOMS += 30;
-                if (aspectRatio >= 1.55) scores.BOTTOMS += 20;
+                else if (crotchSlices === 1 && aspectRatio >= 1.38 && topIsConnected) scores.BOTTOMS += 35;
+                if (aspectRatio >= 1.45 && topW <= 0.78) scores.BOTTOMS += 30;
+                if (aspectRatio >= 1.60) scores.BOTTOMS += 20;
 
-                // --- 2. TOPS（ボタンシャツ・カーディガン・パーカー・スウェット・Tシャツ・ニット） ---
-                if (aspectRatio >= 0.70 && aspectRatio <= 1.42 && crotchSlices <= 1) scores.TOPS += 35;
-                if (isCenteredSolidGarment && crotchSlices <= 1) scores.TOPS += 35;
+                // --- 2. TOPS（ボタンシャツ・デニムシャツ・カーディガン・パーカー・Tシャツ・ニット） ---
+                // 通常丈（aspectRatio <= 1.48）で連続ジッパーが無い上半身服は、基本 TOPS を優先します
+                if (aspectRatio >= 0.70 && aspectRatio <= 1.48 && crotchSlices <= 1) scores.TOPS += 42;
+                if (isCenteredSolidGarment && crotchSlices <= 1) scores.TOPS += 38;
                 if (symmetry >= 0.65 && shoulderW >= 0.55) scores.TOPS += 25;
-                if (shoulderW > bottomW + 0.08 && crotchSlices <= 1) scores.TOPS += 18;
+                if (shoulderW > bottomW + 0.08 && crotchSlices <= 1) scores.TOPS += 15;
                 if (isHoodieLikeShape && !hasContinuousZipper) scores.TOPS += 25;
-                // ジッパーではなくボタンがある服はトップスとして優先判定します
-                if (hasButtonRow) {
-                    scores.TOPS += 48;
-                    scores.OUTER -= 22;
+                // ジッパーではなくボタンがある服は確実にトップスとして扱います
+                if (hasButtonRow && aspectRatio < 1.52) {
+                    scores.TOPS += 55;
+                    scores.OUTER -= 35;
                 }
 
-                // --- 3. OUTER（ジッパー付きアウター・コート・ジャケット・ブルゾン） ---
-                if (aspectRatio >= 1.02 && aspectRatio <= 2.1 && crotchSlices <= 1) scores.OUTER += 32;
-                if (isCenteredSolidGarment && crotchSlices <= 1) scores.OUTER += 28;
-                if (symmetry >= 0.65 && shoulderW >= 0.55 && midW >= 0.58) scores.OUTER += 22;
-                if (aspectRatio >= 1.16 && bottomW >= 0.52 && crotchSlices === 0 && !hasButtonRow) scores.OUTER += 22;
+                // --- 3. OUTER（明確な連続ジッパー付きアウター・ロングコート・ブルゾン） ---
+                if (isCenteredSolidGarment && crotchSlices <= 1) scores.OUTER += 20;
+                if (aspectRatio >= 1.52 && aspectRatio <= 2.3 && crotchSlices === 0) scores.OUTER += 75; // ロングコート丈
                 // 明確な連続ジッパーがある服はアウターとして強く加点します
                 if (hasContinuousZipper) {
-                    scores.OUTER += 44;
+                    scores.OUTER += 75;
+                    scores.TOPS -= 15;
                 }
                 if (isHoodieLikeShape && hasContinuousZipper) {
-                    scores.OUTER += 22;
+                    scores.OUTER += 25;
                 }
 
                 // --- 4. SHOES（靴・スニーカー・ブーツ：横長・片側偏り・平底など明確な靴形状のみ加点し、正面の服は完全除外） ---
@@ -4094,25 +4111,25 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
                 if (sliceWidths[0] < 0.42 && sliceWidths[2] > 0.62 && symmetry >= 0.65 && aspectRatio <= 0.86) scores.HAT += 45;
                 if (aspectRatio > 0.90 || isHoodieLikeShape) scores.HAT -= 35;
 
-                // --- 6. ファイル名ヒント（ボタン系はTOPS、ジッパー・ジャケット・コート系はOUTERへ誘導） ---
+                // --- 6. ファイル名ヒント（ボタン・シャツ系はTOPS、ジッパー・ジャケット・コート系はOUTERへ誘導） ---
                 const fn = String(fileNameHint || '').toLowerCase();
                 if (fn) {
-                    if (fn.match(/button|cardigan|shirt|polo|blouse|henley|ボタン|カーディガン|シャツ|ポロ|ブラウス|ヘンリー/)) {
-                        scores.TOPS += 65;
+                    if (fn.match(/button|cardigan|shirt|polo|blouse|henley|chambray|oxford|ボタン|カーディガン|シャツ|ポロ|ブラウス|ヘンリー|オックスフォード/)) {
+                        scores.TOPS += 75;
                     } else if (fn.match(/zip|zipper|coat|jacket|outer|blouson|trench|down|vest|ジップ|チャック|コート|ジャケット|アウター|ブルゾン|ダウン|トレンチ/)) {
-                        scores.OUTER += 60;
+                        scores.OUTER += 70;
                     } else if (fn.match(/hoodie|parka|sweat|knit|sweater|tops|tshirt|t-shirt|パーカー|フーディ|スウェット|ニット|セーター|トップス|カットソー|トレーナー/)) {
-                        scores.TOPS += 60;
+                        scores.TOPS += 65;
                     } else if (fn.match(/pant|jean|denim|slack|trouser|skirt|bottom|short|chino|パンツ|ジーンズ|デニム|スラックス|スカート|ボトムス|チノ/)) {
-                        scores.BOTTOMS += 60;
+                        scores.BOTTOMS += 65;
                     } else if (fn.match(/shoe|sneaker|boot|loafer|sandal|heel|靴|シューズ|スニーカー|ブーツ|ローファー|サンダル/)) {
-                        scores.SHOES += 60;
+                        scores.SHOES += 65;
                     } else if (fn.match(/hat|cap|beanie|beret|帽子|キャップ|ハット|ニット帽/)) {
-                        scores.HAT += 60;
+                        scores.HAT += 65;
                     }
                 }
 
-                // --- 7. 白背景Canvasに対する MobileNet AI推論（各カテゴリ最大1件の最高スコアのみ採用し重複加算を防止） ---
+                // --- 7. 白背景Canvasに対する MobileNet AI推論（各カテゴリ最大1件の最高スコアのみ採用） ---
                 let isNonClothingAi = false;
                 let mnDebug = [];
                 try {
@@ -4137,7 +4154,8 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
                                 }
                             }
 
-                            // カテゴリごとの最大ブーストのみを記録（ボタン系の cardigan / shirt 等は TOPS へ分類）
+                            // ImageNetには「ボタンダウンシャツ」クラスが無く lab coat / suit / jean 等と誤判定しやすいため、
+                            // 連続ジッパーなし＆通常丈（<1.50）の場合はボタンシャツ類を TOPS として正しく保護します
                             const mnCatMax = { BOTTOMS: 0, SHOES: 0, HAT: 0, TOPS: 0, OUTER: 0 };
                             predictions.forEach((pred, idx) => {
                                 const lbl = (pred.className || '').toLowerCase();
@@ -4146,7 +4164,6 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
                                 const weight = Math.round(Math.min(75, Math.max(18, prob * 95)) * (idx === 0 ? 1.0 : 0.72));
 
                                 if (lbl.match(/running shoe|shoe|sneaker|boot|loafer|sandal|clog|cleat|slipper/)) {
-                                    // 服シルエットのときは超高確信（65%以上）でない限り靴誤爆を無視します
                                     if (!isCenteredSolidGarment || prob >= 0.65) {
                                         mnCatMax.SHOES = Math.max(mnCatMax.SHOES, weight);
                                     }
@@ -4155,13 +4172,28 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
                                         mnCatMax.HAT = Math.max(mnCatMax.HAT, weight);
                                     }
                                 } else if (lbl.match(/jean|pant|trouser|skirt|miniskirt|overskirt|shorts|swimming trunks|sarong/)) {
-                                    mnCatMax.BOTTOMS = Math.max(mnCatMax.BOTTOMS, weight);
+                                    // デニムシャツが "jean, denim" と出ても、股下なし＆通常丈ならボトムスにしません
+                                    if (crotchSlices >= 1 || aspectRatio >= 1.48) {
+                                        mnCatMax.BOTTOMS = Math.max(mnCatMax.BOTTOMS, weight);
+                                    } else {
+                                        mnCatMax.TOPS = Math.max(mnCatMax.TOPS, Math.round(weight * 0.6));
+                                    }
                                 } else if (lbl.match(/cardigan|sweatshirt|jersey|t-shirt|shirt|sweater|hoodie|pullover|polo|vest|maillot|blouse|pajama|apron|wool|velvet|gown|dress/)) {
                                     mnCatMax.TOPS = Math.max(mnCatMax.TOPS, weight);
-                                } else if (lbl.match(/trench|overcoat|fur coat|lab coat|coat|jacket|parka|windbreaker|suit|blazer|cloak|cape|poncho|bulletproof vest|kimono|abaya|academic gown/)) {
-                                    // ボタン列検出時は、コート系以外のジャケット類をトップス寄りに抑えます
-                                    const adjustedW = (hasButtonRow && aspectRatio < 1.50) ? Math.round(weight * 0.55) : weight;
-                                    mnCatMax.OUTER = Math.max(mnCatMax.OUTER, adjustedW);
+                                } else if (lbl.match(/lab coat|suit|blazer/)) {
+                                    // 襟付きボタンシャツは ImageNet で lab coat / suit になりやすいため、ジッパー無し＆通常丈なら TOPS 扱い
+                                    if (hasContinuousZipper || aspectRatio >= 1.52) {
+                                        mnCatMax.OUTER = Math.max(mnCatMax.OUTER, weight);
+                                    } else {
+                                        mnCatMax.TOPS = Math.max(mnCatMax.TOPS, Math.round(weight * 0.8));
+                                    }
+                                } else if (lbl.match(/trench|overcoat|fur coat|coat|jacket|parka|windbreaker|cloak|cape|poncho|bulletproof vest|kimono|abaya|academic gown/)) {
+                                    if (hasButtonRow && !hasContinuousZipper && aspectRatio < 1.52) {
+                                        // ボタン付き通常丈シャツは OUTER へ誤爆させない
+                                        mnCatMax.OUTER = Math.max(mnCatMax.OUTER, Math.round(weight * 0.25));
+                                    } else {
+                                        mnCatMax.OUTER = Math.max(mnCatMax.OUTER, weight);
+                                    }
                                 }
                             });
                             Object.keys(mnCatMax).forEach(k => { scores[k] += mnCatMax[k]; });
