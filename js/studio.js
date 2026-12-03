@@ -4041,12 +4041,13 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
                 }
                 if (inPeak && peakLen >= 1 && peakLen <= 8) buttonShortPeaks++;
 
-                // 連続した1本のジッパー（全高の75%以上に途切れず強い縦線があり、周囲生地の模様より明確に強い）
+                // 連続した1本の明確なジッパー（全高の85%以上に途切れず強い縦線があり、周囲生地の模様より明確に強い）
+                // ※シャツの前立て（同じ布の折り目）やボタン列をジッパーと誤認しないよう厳格化
                 const hasContinuousZipper = (
                     isCenteredSolidGarment &&
                     crotchSlices <= 1 &&
-                    zipContinuityRatio >= 0.75 &&
-                    centerPlacketScore >= Math.max(70, sideFabricTexture * 1.45)
+                    zipContinuityRatio >= 0.85 &&
+                    centerPlacketScore >= Math.max(80, sideFabricTexture * 1.6)
                 );
 
                 // ボタン列（連続ジッパーではなく、中央縦ラインに独立した2Dボタン粒が3個以上並んでいる）
