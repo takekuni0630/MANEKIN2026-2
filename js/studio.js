@@ -1131,6 +1131,86 @@ async function getTrimmedStageImageAsync(srcUrl) {
     return trimmed || srcUrl;
 }
 
+// 試着室に服を表示するとき、各服本来の縦横比（naturalWidth / naturalHeight）を絶対に崩さずに、
+// 部位ごと（帽子・アウター・トップス・ボトムス・靴）の理想的な人体バランスへ自動で幅・高さを計算して合わせます
+function applySmartSlotFit(imgElem, slot) {
+    if (!imgElem) return;
+    const nw = imgElem.naturalWidth || 0;
+    const nh = imgElem.naturalHeight || 0;
+    if (!nw || !nh) return;
+
+    const ratioWH = nw / nh; // 横幅 ÷ 高さ
+    const ratioHW = nh / nw; // 高さ ÷ 横幅
+    let targetW = 0;
+    let targetH = 0;
+
+    if (slot === 'tops') {
+        // トップス：肩〜腰の理想丈 154px を基準に縦横比厳守でサイズ決定（極端な横長袖のみ上限192px）
+        targetH = 154;
+        targetW = targetH * ratioWH;
+        if (targetW > 192) {
+            targetW = 192;
+            targetH = targetW / ratioWH;
+        } else if (targetW < 118) {
+            targetW = 118;
+            targetH = Math.min(162, targetW / ratioWH);
+            targetW = targetH * ratioWH;
+        }
+    } else if (slot === 'outer') {
+        // アウター：ショートジャケット（H/W <= 1.38）はトップスを包む 174px 丈、ロングコート（H/W > 1.38）は膝丈 268px に自動フィット！
+        if (ratioHW > 1.38) {
+            targetH = Math.min(276, Math.max(230, 152 * ratioHW));
+            targetW = targetH * ratioWH;
+            if (targetW > 206) {
+                targetW = 206;
+                targetH = targetW / ratioWH;
+            }
+        } else {
+            targetH = 174;
+            targetW = targetH * ratioWH;
+            if (targetW > 208) {
+                targetW = 208;
+                targetH = targetW / ratioWH;
+            } else if (targetW < 148) {
+                targetW = 148;
+                targetH = Math.min(210, targetW / ratioWH);
+                targetW = targetH * ratioWH;
+            }
+        }
+    } else if (slot === 'bottoms') {
+        // ボトムス：ウエスト(206px)から足首(442px)まで自然な脚長バランス（236px丈）に統一！
+        targetH = 236;
+        targetW = targetH * ratioWH;
+        if (targetW > 172) {
+            targetW = 172;
+            targetH = targetW / ratioWH;
+        }
+    } else if (slot === 'hat') {
+        // 帽子：頭部に自然に収まるコンパクトサイズ（最大幅86px × 最大高50px）
+        targetW = 86;
+        targetH = targetW / ratioWH;
+        if (targetH > 50) {
+            targetH = 50;
+            targetW = targetH * ratioWH;
+        }
+    } else if (slot === 'shoes') {
+        // 靴：足元に収まるバランス（最大幅106px × 最大高52px）
+        targetW = 106;
+        targetH = targetW / ratioWH;
+        if (targetH > 52) {
+            targetH = 52;
+            targetW = targetH * ratioWH;
+        }
+    }
+
+    if (targetW > 0 && targetH > 0) {
+        imgElem.style.width = `${Math.round(targetW)}px`;
+        imgElem.style.height = `${Math.round(targetH)}px`;
+        imgElem.style.maxWidth = 'none';
+        imgElem.style.maxHeight = 'none';
+    }
+}
+
 // 試着室上部の「基準サイズ表示バー」にマネキン基準（M=100%）と着用中アイテムごとのサイズを分かりやすく表示します
 function updateStageBaseSizeIndicator() {
     const activeSizesElem = document.getElementById('stage-active-sizes');
@@ -1205,7 +1285,11 @@ function renderMannequinStage() {
                 // キャッシュ済みの余白トリミング画像があれば即利用し、未キャッシュなら非同期トリミングして差し替えます（縦横比・サイズ感統一）
                 const originalSrc = item.image;
                 const displaySrc = _trimmedStageGarmentCache.get(originalSrc) || originalSrc;
-                layerContent.innerHTML = `<img src="${displaySrc}" alt="${item.name}" class="layer-img" data-orig-src="${originalSrc}" onerror="this.onerror=null;this.src='${fallback}';">`;
+                layerContent.innerHTML = `<img src="${displaySrc}" alt="${item.name}" class="layer-img" data-orig-src="${originalSrc}" onload="applySmartSlotFit(this, '${slot}')" onerror="this.onerror=null;this.src='${fallback}';">`;
+                const renderedImg = layerContent.querySelector('img.layer-img');
+                if (renderedImg && renderedImg.complete && renderedImg.naturalWidth > 0) {
+                    applySmartSlotFit(renderedImg, slot);
+                }
                 if (!_trimmedStageGarmentCache.has(originalSrc)) {
                     getTrimmedStageImageAsync(originalSrc).then(trimmedSrc => {
                         if (!trimmedSrc || trimmedSrc === originalSrc) return;
@@ -6148,3 +6232,4 @@ window.syncWornBrandSizesFromFavorites = syncWornBrandSizesFromFavorites;
 window.handleDirectClosetFileUpload = handleDirectClosetFileUpload;
 window.normalizeGarmentImageDataUrl = normalizeGarmentImageDataUrl;
 window.createCenterOpenOuterDataUrl = createCenterOpenOuterDataUrl;
+window.applySmartSlotFit = applySmartSlotFit;
