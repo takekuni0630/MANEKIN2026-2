@@ -3326,8 +3326,8 @@ function getMobileNetModel() {
     if (!window.mobilenet) return Promise.resolve(null);
     // 条件（!_mobilenetModelPromise）が成り立つか判定し、該当する場合の処理を実行します
     if (!_mobilenetModelPromise) {
-        // 変数・配列項目 _mobilenetModelPromise の値を更新・計算します
-        _mobilenetModelPromise = window.mobilenet.load({ version: 2, alpha: 0.5 }).catch(err => {
+        // 高精度版 MobileNet v2 (alpha: 1.0) をロードしてパーカー・ジャケット等の認識精度を最大化します
+        _mobilenetModelPromise = window.mobilenet.load({ version: 2, alpha: 1.0 }).catch(err => {
             // 開発者ツール(F12)のコンソールへデバッグ／エラーログを記録します
             console.warn('MobileNetモデルのロードをスキップしました (形状幾何学解析でフォールバック動作):', err);
             // 処理結果の基準値として null を呼び出し元へ返して関数を終了します
@@ -3665,6 +3665,58 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
                 const bottomW = (sliceWidths[8] + sliceWidths[9]) / 2;
                 const topIsConnected = !sliceHasCenterGap[1] && !sliceHasCenterGap[2];
 
+                // 1) 上部30%の水平重心（topCentroidX: 0〜1）を計測
+                //    ・パーカーのフードや服の襟元は中央付近（0.36〜0.64）に集中
+                //    ・横向き靴の履き口・かかとは左右どちらかに大きく偏る（<0.35 または >0.65）
+                let topXSum = 0;
+                let topXCnt = 0;
+                const topLimitY = Math.round(minY + boxH * 0.30);
+                for (let y = minY; y <= topLimitY; y++) {
+                    for (let x = minX; x <= maxX; x++) {
+                        if (mask[y * cw + x]) {
+                            topXSum += (x - minX) / boxW;
+                            topXCnt++;
+                        }
+                    }
+                }
+                const topCentroidX = topXCnt > 0 ? (topXSum / topXCnt) : 0.5;
+
+                // 2) 身頃中央（x: 35%〜65%, y: 25%〜75%）の詰まり率（torsoFill: 0〜1）を計測
+                //    ・パーカー・トップス・アウターは身頃中央がぎっしり布で埋まっている（0.72〜1.00）
+                //    ・左右2足の靴は中央に縦の隙間があり極端に低い（<0.45）
+                let torsoHit = 0;
+                let torsoTotal = 0;
+                const tx1 = Math.round(minX + boxW * 0.35);
+                const tx2 = Math.round(minX + boxW * 0.65);
+                const ty1 = Math.round(minY + boxH * 0.25);
+                const ty2 = Math.round(minY + boxH * 0.75);
+                for (let y = ty1; y <= ty2; y++) {
+                    for (let x = tx1; x <= tx2; x++) {
+                        torsoTotal++;
+                        if (mask[y * cw + x]) torsoHit++;
+                    }
+                }
+                const torsoFill = torsoTotal > 0 ? (torsoHit / torsoTotal) : 0;
+
+                // 正面撮影の「中央に頭/襟/フードがあり身頃がしっかり詰まった服」かを判定するガードフラグ
+                const isCenteredSolidGarment = (
+                    aspectRatio >= 0.72 &&
+                    torsoFill >= 0.68 &&
+                    topCentroidX >= 0.34 &&
+                    topCentroidX <= 0.66
+                );
+
+                // パーカー（フーディ）特有のシルエット判定：上部中央にフードの山があり、中段で肩・袖に広がり、身頃が詰まっている
+                const isHoodieLikeShape = (
+                    isCenteredSolidGarment &&
+                    crotchSlices <= 1 &&
+                    aspectRatio >= 0.78 &&
+                    aspectRatio <= 1.60 &&
+                    sliceWidths[0] < 0.60 &&
+                    midW >= 0.58 &&
+                    torsoFill >= 0.75
+                );
+
                 // アウター判定補助：身頃の中央縦ラインにジッパー・ボタン・前合わせの縦コントラストがあるか計測します
                 let centerEdgeSum = 0;
                 let centerEdgeCnt = 0;
@@ -3695,49 +3747,53 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
                 if (aspectRatio >= 1.35 && topW <= 0.82) scores.BOTTOMS += 30;
                 if (aspectRatio >= 1.55) scores.BOTTOMS += 20;
 
-                // --- 2. TOPS（Tシャツ・ニット・シャツ・スウェット） ---
-                if (aspectRatio >= 0.70 && aspectRatio <= 1.38 && crotchSlices <= 1) scores.TOPS += 35;
-                if (symmetry >= 0.68 && shoulderW >= 0.60) scores.TOPS += 30;
-                if (shoulderW > bottomW + 0.08 && crotchSlices <= 1) scores.TOPS += 20;
-                if (maxSliceIdx >= 1 && maxSliceIdx <= 5 && crotchSlices === 0) scores.TOPS += 15;
+                // --- 2. TOPS（パーカー・スウェット・Tシャツ・ニット・シャツ） ---
+                if (aspectRatio >= 0.70 && aspectRatio <= 1.42 && crotchSlices <= 1) scores.TOPS += 35;
+                if (isCenteredSolidGarment && crotchSlices <= 1) scores.TOPS += 35;
+                if (symmetry >= 0.65 && shoulderW >= 0.55) scores.TOPS += 25;
+                if (shoulderW > bottomW + 0.08 && crotchSlices <= 1) scores.TOPS += 18;
+                if (isHoodieLikeShape) scores.TOPS += 25;
 
-                // --- 3. OUTER（コート・ジャケット・ブルゾン・パーカー） ---
-                if (aspectRatio >= 1.05 && aspectRatio <= 2.1 && crotchSlices <= 1) scores.OUTER += 32;
-                if (symmetry >= 0.68 && shoulderW >= 0.58 && midW >= 0.58) scores.OUTER += 25;
-                if (aspectRatio >= 1.18 && bottomW >= 0.52 && crotchSlices === 0) scores.OUTER += 22;
-                if (centerPlacketScore > 26 && symmetry >= 0.65 && crotchSlices <= 1) scores.OUTER += 18;
+                // --- 3. OUTER（コート・ジャケット・ジップパーカー・ブルゾン） ---
+                if (aspectRatio >= 1.02 && aspectRatio <= 2.1 && crotchSlices <= 1) scores.OUTER += 32;
+                if (isCenteredSolidGarment && crotchSlices <= 1) scores.OUTER += 28;
+                if (symmetry >= 0.65 && shoulderW >= 0.55 && midW >= 0.58) scores.OUTER += 22;
+                if (aspectRatio >= 1.16 && bottomW >= 0.52 && crotchSlices === 0) scores.OUTER += 22;
+                if (centerPlacketScore > 24 && isCenteredSolidGarment && crotchSlices <= 1) scores.OUTER += 24;
+                if (isHoodieLikeShape && (centerPlacketScore > 22 || aspectRatio >= 1.15)) scores.OUTER += 22;
 
-                // --- 4. SHOES（靴・スニーカー・ブーツ：横長・非対称・平底など明確な靴形状のみ加点し、対称な服は強く除外） ---
-                if (aspectRatio <= 0.72 && bottomW >= 0.72 && topW <= 0.62) scores.SHOES += 48;
-                if (symmetry < 0.65 && aspectRatio <= 0.88 && bottomW > topW + 0.18) scores.SHOES += 38;
-                if (symmetry < 0.58 && aspectRatio <= 1.0) scores.SHOES += 20;
-                // 正面撮影の服（左右対称かつ肩幅あり・縦横比0.72以上）は靴ではないため大きく減点します
-                if (symmetry >= 0.70 && aspectRatio >= 0.72 && shoulderW >= 0.58) {
-                    scores.SHOES -= 45;
+                // --- 4. SHOES（靴・スニーカー・ブーツ：横長・片側偏り・平底など明確な靴形状のみ加点し、正面の服は完全除外） ---
+                if (!isCenteredSolidGarment) {
+                    if (aspectRatio <= 0.70 && bottomW >= 0.72 && topW <= 0.62) scores.SHOES += 52;
+                    if ((topCentroidX < 0.36 || topCentroidX > 0.64) && aspectRatio <= 0.85 && bottomW > topW + 0.16) scores.SHOES += 42;
+                    if (symmetry < 0.58 && aspectRatio <= 0.90) scores.SHOES += 22;
+                } else {
+                    // 中央にフード・襟があり身頃が詰まった服シルエットは絶対に靴ではないため強く減点します
+                    scores.SHOES -= 85;
                 }
 
                 // --- 5. HAT（キャップ・ハット・ニット帽） ---
-                if (aspectRatio >= 0.40 && aspectRatio <= 0.86 && crotchSlices === 0) scores.HAT += 25;
-                if (sliceWidths[0] < 0.42 && sliceWidths[2] > 0.62 && symmetry >= 0.65 && aspectRatio <= 0.90) scores.HAT += 45;
-                if (aspectRatio > 0.95) scores.HAT -= 25;
+                if (aspectRatio >= 0.40 && aspectRatio <= 0.85 && crotchSlices === 0) scores.HAT += 25;
+                if (sliceWidths[0] < 0.42 && sliceWidths[2] > 0.62 && symmetry >= 0.65 && aspectRatio <= 0.86) scores.HAT += 45;
+                if (aspectRatio > 0.90 || isHoodieLikeShape) scores.HAT -= 35;
 
                 // --- 6. ファイル名ヒント（ユーザーが分かりやすいファイル名で保存していた場合の補助スコア） ---
                 const fn = String(fileNameHint || '').toLowerCase();
                 if (fn) {
-                    if (fn.match(/coat|jacket|outer|parka|blouson|trench|blazer|cardigan|down|vest|コート|ジャケット|アウター|ブルゾン|パーカー|ダウン|トレンチ|カーディガン/)) {
-                        scores.OUTER += 55;
-                    } else if (fn.match(/shirt|knit|sweater|tops|hoodie|tshirt|t-shirt|sweat|polo|blouse|シャツ|ニット|セーター|トップス|スウェット|カットソー|トレーナー/)) {
-                        scores.TOPS += 55;
+                    if (fn.match(/coat|jacket|outer|blouson|trench|blazer|cardigan|down|vest|zip|コート|ジャケット|アウター|ブルゾン|ダウン|トレンチ|カーディガン|ジップ/)) {
+                        scores.OUTER += 60;
+                    } else if (fn.match(/hoodie|parka|sweat|shirt|knit|sweater|tops|tshirt|t-shirt|polo|blouse|パーカー|フーディ|スウェット|シャツ|ニット|セーター|トップス|カットソー|トレーナー/)) {
+                        scores.TOPS += 60;
                     } else if (fn.match(/pant|jean|denim|slack|trouser|skirt|bottom|short|chino|パンツ|ジーンズ|デニム|スラックス|スカート|ボトムス|チノ/)) {
-                        scores.BOTTOMS += 55;
+                        scores.BOTTOMS += 60;
                     } else if (fn.match(/shoe|sneaker|boot|loafer|sandal|heel|靴|シューズ|スニーカー|ブーツ|ローファー|サンダル/)) {
-                        scores.SHOES += 55;
+                        scores.SHOES += 60;
                     } else if (fn.match(/hat|cap|beanie|beret|帽子|キャップ|ハット|ニット帽/)) {
-                        scores.HAT += 55;
+                        scores.HAT += 60;
                     }
                 }
 
-                // --- 7. 白背景Canvasに対する MobileNet AI推論（上位5候補を確率重み付けで評価） ---
+                // --- 7. 白背景Canvasに対する MobileNet AI推論（各カテゴリ最大1件の最高スコアのみ採用し重複加算を防止） ---
                 let isNonClothingAi = false;
                 let mnDebug = [];
                 try {
@@ -3762,25 +3818,32 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
                                 }
                             }
 
-                            // 上位候補の確率に応じて該当カテゴリへ重み付け加点します
+                            // カテゴリごとの最大ブーストのみを記録（shoe/loafer/clogの重複加算で靴が暴走するのを完全防止）
+                            const mnCatMax = { BOTTOMS: 0, SHOES: 0, HAT: 0, TOPS: 0, OUTER: 0 };
                             predictions.forEach((pred, idx) => {
                                 const lbl = (pred.className || '').toLowerCase();
                                 const prob = pred.probability || 0;
-                                if (prob < 0.06) return;
-                                const weight = Math.round(Math.min(75, Math.max(18, prob * 95)) * (idx === 0 ? 1.0 : 0.7));
+                                if (prob < 0.08) return;
+                                const weight = Math.round(Math.min(75, Math.max(18, prob * 95)) * (idx === 0 ? 1.0 : 0.72));
 
                                 if (lbl.match(/running shoe|shoe|sneaker|boot|loafer|sandal|clog|cleat|slipper/)) {
-                                    scores.SHOES += weight;
+                                    // 服シルエットのときは超高確信（65%以上）でない限り靴誤爆を無視します
+                                    if (!isCenteredSolidGarment || prob >= 0.65) {
+                                        mnCatMax.SHOES = Math.max(mnCatMax.SHOES, weight);
+                                    }
                                 } else if (lbl.match(/hat|cap|bonnet|beret|helmet|sombrero|mortarboard|beanie/)) {
-                                    scores.HAT += weight;
+                                    if (!isHoodieLikeShape || prob >= 0.65) {
+                                        mnCatMax.HAT = Math.max(mnCatMax.HAT, weight);
+                                    }
                                 } else if (lbl.match(/jean|pant|trouser|skirt|miniskirt|overskirt|shorts|swimming trunks|sarong/)) {
-                                    scores.BOTTOMS += weight;
+                                    mnCatMax.BOTTOMS = Math.max(mnCatMax.BOTTOMS, weight);
                                 } else if (lbl.match(/trench|overcoat|fur coat|lab coat|coat|jacket|parka|windbreaker|suit|blazer|cardigan|cloak|cape|poncho|bulletproof vest|kimono|abaya|academic gown/)) {
-                                    scores.OUTER += weight;
-                                } else if (lbl.match(/jersey|t-shirt|shirt|sweatshirt|sweater|hoodie|pullover|polo|vest|maillot|blouse|pajama|apron|wool|velvet|gown|dress/)) {
-                                    scores.TOPS += weight;
+                                    mnCatMax.OUTER = Math.max(mnCatMax.OUTER, weight);
+                                } else if (lbl.match(/sweatshirt|jersey|t-shirt|shirt|sweater|hoodie|pullover|polo|vest|maillot|blouse|pajama|apron|wool|velvet|gown|dress/)) {
+                                    mnCatMax.TOPS = Math.max(mnCatMax.TOPS, weight);
                                 }
                             });
+                            Object.keys(mnCatMax).forEach(k => { scores[k] += mnCatMax[k]; });
                         }
                     }
                 } catch (e) {
@@ -3791,7 +3854,12 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
                     fileNameHint,
                     trueAspect: Number(aspectRatio.toFixed(2)),
                     symmetry: Number(symmetry.toFixed(2)),
+                    topCentroidX: Number(topCentroidX.toFixed(2)),
+                    torsoFill: Number(torsoFill.toFixed(2)),
+                    isCenteredSolidGarment,
+                    isHoodieLikeShape,
                     shoulderW: Number(shoulderW.toFixed(2)),
+                    midW: Number(midW.toFixed(2)),
                     bottomW: Number(bottomW.toFixed(2)),
                     crotchSlices,
                     centerPlacketScore: Math.round(centerPlacketScore),
