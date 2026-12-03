@@ -2851,9 +2851,9 @@ async function handleDirectClosetFileUpload(e) {
             bgRemovedDataUrl = originalDataUrl;
         }
 
-        // 2. 形状（カテゴリ）＆代表カラーを AI 自動判定
+        // 2. 形状（カテゴリ）＆代表カラーを AI 自動判定（ファイル名ヒントも併用）
         updateDirectClosetProgress('🔍 服の種類・カラーをAI判定中...', 'アウター・トップス・ボトムス・靴・帽子を識別しています', 60);
-        const analysis = await analyzeClothingItemShape(bgRemovedDataUrl);
+        const analysis = await analyzeClothingItemShape(bgRemovedDataUrl, file.name || '');
         if (analysis && !analysis.isValid) {
             hideDirectClosetProgress();
             showToastNotification(`⚠️ 登録できません: ${analysis.title || '服の写真を選択してください'}`);
@@ -3445,8 +3445,8 @@ function updateAiDiagnosisUI(result, isAnalyzing = false) {
 }
 
 
-// アップロード画像から背景除去後のシルエット縦横比・股下有無・幅分布 ＋ MobileNet推論で服種別と不正画像(顔/風景等)を判定します
-async function analyzeClothingItemShape(source) {
+// アップロード画像から背景除去後の「本来の縦横比を保ったシルエット」・左右対称性・股下有無・中央縫い目 ＋ 白背景MobileNet推論で服種別と不正画像を判定します
+async function analyzeClothingItemShape(source, fileNameHint = '') {
     // 非同期完了を await で待てる Promise オブジェクトを作成して返します
     return new Promise((resolve) => {
         // Canvas 画像処理・ピクセル解析を行うために画像オブジェクト Image() を作成します
@@ -3458,413 +3458,372 @@ async function analyzeClothingItemShape(source) {
         img.onload = async () => {
             // 通信失敗や処理エラーで画面が止まらないよう try ブロックで監視開始します
             try {
-                // 画像の縮小・ピクセル色解析を行うためのメモリ上お絵描き領域(Canvas)を作ります
-                const canvas = document.createElement('canvas');
-                // 定数 cw を宣言し、値（180）をセットします
-                const cw = 180;
-                // 定数 ch を宣言し、値（180）をセットします
-                const ch = 180;
-                // 変数・配列項目 canvas.width の値を更新・計算します
-                canvas.width = cw;
-                // 変数・配列項目 canvas.height の値を更新・計算します
-                canvas.height = ch;
-                // 定数 ctx を宣言し、値（canvas.getContext('2d', { willReadFreq…）をセットします
-                const ctx = canvas.getContext('2d', { willReadFrequently: true });
-                // 元の画像を圧縮用 Canvas 領域へ縮小描画します
-                ctx.drawImage(img, 0, 0, cw, ch);
+                // 画像本来の縦横比（naturalWidth / naturalHeight）を一切潰さず（正方形に引き伸ばさず）224x224 Canvas 内に収めて描画します
+                const nw = img.naturalWidth || img.width || 224;
+                const nh = img.naturalHeight || img.height || 224;
+                const cw = 224;
+                const ch = 224;
+                const fitScale = Math.min((cw - 16) / nw, (ch - 16) / nh);
+                const drawW = Math.max(1, Math.round(nw * fitScale));
+                const drawH = Math.max(1, Math.round(nh * fitScale));
+                const offsetX = Math.floor((cw - drawW) / 2);
+                const offsetY = Math.floor((ch - drawH) / 2);
 
-                // 定数 imgData を宣言し、値（ctx.getImageData(0, 0, cw, ch)）をセットします
+                const canvas = document.createElement('canvas');
+                canvas.width = cw;
+                canvas.height = ch;
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                ctx.clearRect(0, 0, cw, ch);
+                ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+
+                // MobileNet推論用には、学習データと同じ白背景（#ffffff）に合成した専用Canvasを用意します（透明=黒背景による誤判定を防止）
+                const mnCanvas = document.createElement('canvas');
+                mnCanvas.width = cw;
+                mnCanvas.height = ch;
+                const mnCtx = mnCanvas.getContext('2d');
+                mnCtx.fillStyle = '#ffffff';
+                mnCtx.fillRect(0, 0, cw, ch);
+                mnCtx.drawImage(img, offsetX, offsetY, drawW, drawH);
+
+                // ピクセル配列を取得します
                 const imgData = ctx.getImageData(0, 0, cw, ch);
-                // 定数 data を宣言し、値（imgData.data）をセットします
                 const data = imgData.data;
 
-                // 再代入可能な変数 totalAlpha を宣言し、値（0）をセットします
-                let totalAlpha = 0;
-                // 配列要素やインデックスを順番に繰り返すループ処理（for (let i = 3; i < data.length; i += 4) {）を開始します
-                for (let i = 3; i < data.length; i += 4) {
-                    // 変数・配列項目 totalAlpha の値を更新・計算します
-                    totalAlpha += data[i];
+                // 描画領域内がすでに背景透過済みかを判定します
+                let alphaSumInDraw = 0;
+                const drawPixels = drawW * drawH;
+                for (let y = offsetY; y < offsetY + drawH; y++) {
+                    for (let x = offsetX; x < offsetX + drawW; x++) {
+                        alphaSumInDraw += data[(y * cw + x) * 4 + 3];
+                    }
                 }
-                // 定数 isAlreadyTransparent を宣言し、値（(totalAlpha / (cw * ch)) < 240）をセットします
-                const isAlreadyTransparent = (totalAlpha / (cw * ch)) < 240;
+                const isAlreadyTransparent = (alphaSumInDraw / Math.max(1, drawPixels)) < 240;
 
-                // 再代入可能な変数 bgR を宣言し、値（0, bgG = 0, bgB = 0, bgSamples = 0）をセットします
-                let bgR = 0, bgG = 0, bgB = 0, bgSamples = 0;
-                // 定数 cornerCoords を宣言し、値（[）をセットします
+                // 非透過画像の場合のみ、描画領域の四隅から背景色を推定します
+                let bgR = 255, bgG = 255, bgB = 255, bgSamples = 0;
                 const cornerCoords = [
-                    // 配列要素データ（[5, 5], [cw - 5, 5], [5, ch - 5], [cw - 5,…）を定義します
-                    [5, 5], [cw - 5, 5], [5, ch - 5], [cw - 5, ch - 5],
-                    // 配列要素データ（[10, 10], [cw - 10, 10], [10, ch - 10], [c…）を定義します
-                    [10, 10], [cw - 10, 10], [10, ch - 10], [cw - 10, ch - 10]
+                    [offsetX + 3, offsetY + 3],
+                    [offsetX + drawW - 4, offsetY + 3],
+                    [offsetX + 3, offsetY + drawH - 4],
+                    [offsetX + drawW - 4, offsetY + drawH - 4]
                 ];
-                // 配列要素やインデックスを順番に繰り返すループ処理（for (const [cx, cy] of cornerCoords) {）を開始します
                 for (const [cx, cy] of cornerCoords) {
-                    // 定数 idx を宣言し、値（(cy * cw + cx) * 4）をセットします
-                    const idx = (cy * cw + cx) * 4;
-                    // 変数・配列項目 bgR の値を更新・計算します
-                    bgR += data[idx];
-                    // 変数・配列項目 bgG の値を更新・計算します
-                    bgG += data[idx + 1];
-                    // 変数・配列項目 bgB の値を更新・計算します
-                    bgB += data[idx + 2];
-                    // 変数・配列項目 bgSamples の値を更新・計算します
-                    bgSamples++;
+                    const sx = Math.max(0, Math.min(cw - 1, cx));
+                    const sy = Math.max(0, Math.min(ch - 1, cy));
+                    const idx = (sy * cw + sx) * 4;
+                    if (data[idx + 3] > 200) {
+                        bgR = (bgSamples === 0 ? 0 : bgR) + data[idx];
+                        bgG = (bgSamples === 0 ? 0 : bgG) + data[idx + 1];
+                        bgB = (bgSamples === 0 ? 0 : bgB) + data[idx + 2];
+                        bgSamples++;
+                    }
                 }
-                // 変数・配列項目 bgR の値を更新・計算します
-                bgR /= bgSamples;
-                // 変数・配列項目 bgG の値を更新・計算します
-                bgG /= bgSamples;
-                // 変数・配列項目 bgB の値を更新・計算します
-                bgB /= bgSamples;
+                if (bgSamples > 0) {
+                    bgR /= bgSamples;
+                    bgG /= bgSamples;
+                    bgB /= bgSamples;
+                }
 
-                // 定数 mask を宣言し、値（new Uint8Array(cw * ch)）をセットします
                 const mask = new Uint8Array(cw * ch);
-                // 再代入可能な変数 fgCount を宣言し、値（0）をセットします
                 let fgCount = 0;
-                // 再代入可能な変数 minX を宣言し、値（cw, maxX = 0, minY = ch, maxY = 0）をセットします
                 let minX = cw, maxX = 0, minY = ch, maxY = 0;
-                // 前景ピクセルのカラー集計用変数
                 let sumR = 0, sumG = 0, sumB = 0;
 
-                // 配列要素やインデックスを順番に繰り返すループ処理（for (let y = 0; y < ch; y++) {）を開始します
-                for (let y = 0; y < ch; y++) {
-                    // 配列要素やインデックスを順番に繰り返すループ処理（for (let x = 0; x < cw; x++) {）を開始します
-                    for (let x = 0; x < cw; x++) {
-                        // 定数 idx を宣言し、値（(y * cw + x) * 4）をセットします
+                for (let y = offsetY; y < offsetY + drawH; y++) {
+                    for (let x = offsetX; x < offsetX + drawW; x++) {
                         const idx = (y * cw + x) * 4;
-                        // 定数 r を宣言し、値（data[idx]）をセットします
                         const r = data[idx];
-                        // 定数 g を宣言し、値（data[idx + 1]）をセットします
                         const g = data[idx + 1];
-                        // 定数 b を宣言し、値（data[idx + 2]）をセットします
                         const b = data[idx + 2];
-                        // 定数 a を宣言し、値（data[idx + 3]）をセットします
                         const a = data[idx + 3];
 
-                        // 再代入可能な変数 isFg を宣言し、値（false）をセットします
                         let isFg = false;
-                        // 条件（isAlreadyTransparent）が成り立つか判定し、該当する場合の処理を実行します
                         if (isAlreadyTransparent) {
-                            // 変数・配列項目 isFg の値を更新・計算します
                             isFg = a > 35;
-                            // 上記の if 条件に当てはまらなかった場合の分岐処理です
                         } else {
-                            // 定数 diff を宣言し、値（Math.hypot(r - bgR, g - bgG, b - bgB)）をセットします
                             const diff = Math.hypot(r - bgR, g - bgG, b - bgB);
-                            // 変数・配列項目 isFg の値を更新・計算します
                             isFg = (diff > 25) || (a < 220);
                         }
 
-                        // 条件（isFg）が成り立つか判定し、該当する場合の処理を実行します
                         if (isFg) {
-                            // 変数・配列項目 mask[y * cw + x] の値を更新・計算します
                             mask[y * cw + x] = 1;
-                            // 変数・配列項目 fgCount の値を更新・計算します
                             fgCount++;
-                            // 前景ピクセルの RGB 値を集計します
                             sumR += r;
                             sumG += g;
                             sumB += b;
-                            // 条件（x < minX）が成り立つか判定し、該当する場合の処理を実行します
                             if (x < minX) minX = x;
-                            // 条件（x > maxX）が成り立つか判定し、該当する場合の処理を実行します
                             if (x > maxX) maxX = x;
-                            // 条件（y < minY）が成り立つか判定し、該当する場合の処理を実行します
                             if (y < minY) minY = y;
-                            // 条件（y > maxY）が成り立つか判定し、該当する場合の処理を実行します
                             if (y > maxY) maxY = y;
                         }
                     }
                 }
 
-                // 定数 coverage を宣言し、値（fgCount / (cw * ch)）をセットします
-                const coverage = fgCount / (cw * ch);
-
-                // 条件（coverage < 0.035 || fgCount < 200）が成り立つか判定し、該当する場合の処理を実行します
-                if (coverage < 0.035 || fgCount < 200) {
-                    // 判定・解析結果オブジェクトを resolve() に渡して Promise を完了返却します
+                const coverage = fgCount / Math.max(1, drawPixels);
+                if (coverage < 0.03 || fgCount < 180) {
                     return resolve({
-                        // 有効なファッションアイテム画像として許可するかどうかの真偽値
                         isValid: false,
-                        // 部位カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
                         category: null,
-                        // AI 形状判定の信頼度スコア（%）
                         confidence: 0,
-                        // モーダル見出しまたはコーデ保存タイトル
                         title: 'アイテムが検出できません',
-                        // 画面に表示する補足説明文
                         desc: '服や靴、帽子がはっきりと写った写真を選択してください。'
                     });
                 }
 
-                // 定数 boxW を宣言し、値（Math.max(1, maxX - minX + 1)）をセットします
+                // 本来の縦横比を保ったまま服本体のバウンディングボックスを計算します
                 const boxW = Math.max(1, maxX - minX + 1);
-                // 定数 boxH を宣言し、値（Math.max(1, maxY - minY + 1)）をセットします
                 const boxH = Math.max(1, maxY - minY + 1);
-                // 定数 aspectRatio を宣言し、値（boxH / boxW）をセットします
                 const aspectRatio = boxH / boxW;
-                // 定数 boxFillRatio を宣言し、値（fgCount / (boxW * boxH)）をセットします
                 const boxFillRatio = fgCount / (boxW * boxH);
 
-                // 条件（boxFillRatio > 0.94 && coverage > 0.85）が成り立つか判定し、該当する場合の処理を実行します
-                if (boxFillRatio > 0.94 && coverage > 0.85) {
-                    // 判定・解析結果オブジェクトを resolve() に渡して Promise を完了返却します
+                if (boxFillRatio > 0.96 && coverage > 0.90) {
                     return resolve({
-                        // 有効なファッションアイテム画像として許可するかどうかの真偽値
                         isValid: false,
-                        // 部位カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
                         category: null,
-                        // AI 形状判定の信頼度スコア（%）
                         confidence: 0,
-                        // モーダル見出しまたはコーデ保存タイトル
                         title: '服の形状が認識できません',
-                        // 画面に表示する補足説明文
                         desc: '四角い写真や背景が検出されました。アウター・トップス・ボトムス・靴・帽子の写真を選択してください。'
                     });
                 }
 
-                // 定数 sliceH を宣言し、値（boxH / 10.0）をセットします
+                // 左右対称性スコアを計算（正面撮影の服は 0.72〜0.95 と高く、横向き靴は 0.35〜0.62 と低い）
+                let symMatch = 0;
+                let symUnion = 0;
+                for (let y = minY; y <= maxY; y++) {
+                    for (let dx = 0; dx < boxW; dx++) {
+                        const lx = minX + dx;
+                        const rx = maxX - dx;
+                        const aFg = mask[y * cw + lx];
+                        const bFg = mask[y * cw + rx];
+                        if (aFg || bFg) {
+                            symUnion++;
+                            if (aFg && bFg) symMatch++;
+                        }
+                    }
+                }
+                const symmetry = symUnion > 0 ? (symMatch / symUnion) : 0.5;
+
+                // 縦10スライスで幅分布・股下（左右2脚の分離）・袖の張り出しを解析します
                 const sliceH = boxH / 10.0;
-                // 定数 sliceWidths を宣言し、値（[]）をセットします
                 const sliceWidths = [];
-                // 再代入可能な変数 crotchSlices を宣言し、値（0）をセットします
+                const sliceHasCenterGap = [];
                 let crotchSlices = 0;
-                // 再代入可能な変数 maxSliceIdx を宣言し、値（0）をセットします
                 let maxSliceIdx = 0;
-                // 再代入可能な変数 maxSliceWidth を宣言し、値（0）をセットします
                 let maxSliceWidth = 0;
 
-                // 配列要素やインデックスを順番に繰り返すループ処理（for (let s = 0; s < 10; s++) {）を開始します
                 for (let s = 0; s < 10; s++) {
-                    // 定数 sy1 を宣言し、値（Math.floor(minY + s * sliceH)）をセットします
                     const sy1 = Math.floor(minY + s * sliceH);
-                    // 定数 sy2 を宣言し、値（Math.min(ch, Math.floor(minY + (s + 1)…）をセットします
                     const sy2 = Math.min(ch, Math.floor(minY + (s + 1) * sliceH));
-                    // 再代入可能な変数 rowCount を宣言し、値（0）をセットします
                     let rowCount = 0;
-                    // 再代入可能な変数 prevWasFg を宣言し、値（false）をセットします
-                    let prevWasFg = false;
-                    // 再代入可能な変数 transitions を宣言し、値（0）をセットします
-                    let transitions = 0;
+                    const colPresent = new Uint8Array(boxW);
 
-                    // 配列要素やインデックスを順番に繰り返すループ処理（for (let x = minX; x <= maxX; x++) {）を開始します
-                    for (let x = minX; x <= maxX; x++) {
-                        // 再代入可能な変数 colHasFg を宣言し、値（false）をセットします
-                        let colHasFg = false;
-                        // 配列要素やインデックスを順番に繰り返すループ処理（for (let y = sy1; y < sy2; y++) {）を開始します
+                    for (let dx = 0; dx < boxW; dx++) {
+                        const x = minX + dx;
                         for (let y = sy1; y < sy2; y++) {
-                            // 条件（mask[y * cw + x]）が成り立つか判定し、該当する場合の処理を実行します
                             if (mask[y * cw + x]) {
-                                // 変数・配列項目 colHasFg の値を更新・計算します
-                                colHasFg = true;
-                                // 現在の case / ループ処理をここで抜けます
+                                colPresent[dx] = 1;
+                                rowCount++;
                                 break;
                             }
                         }
-                        // 条件（colHasFg）が成り立つか判定し、該当する場合の処理を実行します
-                        if (colHasFg) {
-                            // 変数・配列項目 rowCount の値を更新・計算します
-                            rowCount++;
-                            // 条件（!prevWasFg）が成り立つか判定し、該当する場合の処理を実行します
-                            if (!prevWasFg) transitions++;
-                            // 変数・配列項目 prevWasFg の値を更新・計算します
-                            prevWasFg = true;
-                            // 上記の if 条件に当てはまらなかった場合の分岐処理です
+                    }
+
+                    // 1pxのノイズを無視しつつ、中央付近にしっかりした隙間（幅の6%以上）があり左右両側に前景があるか判定します
+                    const minGapCols = Math.max(3, Math.round(boxW * 0.06));
+                    const midStart = Math.floor(boxW * 0.35);
+                    const midEnd = Math.ceil(boxW * 0.65);
+                    let maxCenterEmptyRun = 0;
+                    let curEmptyRun = 0;
+                    for (let dx = midStart; dx < midEnd; dx++) {
+                        if (!colPresent[dx]) {
+                            curEmptyRun++;
+                            if (curEmptyRun > maxCenterEmptyRun) maxCenterEmptyRun = curEmptyRun;
                         } else {
-                            // 変数・配列項目 prevWasFg の値を更新・計算します
-                            prevWasFg = false;
+                            curEmptyRun = 0;
                         }
                     }
+                    let hasLeft = false, hasRight = false;
+                    for (let dx = 0; dx < midStart; dx++) if (colPresent[dx]) { hasLeft = true; break; }
+                    for (let dx = midEnd; dx < boxW; dx++) if (colPresent[dx]) { hasRight = true; break; }
+                    const hasCrotchGap = (hasLeft && hasRight && maxCenterEmptyRun >= minGapCols);
+                    sliceHasCenterGap.push(hasCrotchGap);
 
-                    // 配列の末尾に新しい要素を追加します（sliceWidths.push(rowCount / boxW);）
-                    sliceWidths.push(rowCount / boxW);
-                    // 条件（rowCount / boxW > maxSliceWidth）が成り立つか判定し、該当する場合の処理を実行します
-                    if (rowCount / boxW > maxSliceWidth) {
-                        // 変数・配列項目 maxSliceWidth の値を更新・計算します
-                        maxSliceWidth = rowCount / boxW;
-                        // 変数・配列項目 maxSliceIdx の値を更新・計算します
+                    const wRatio = rowCount / boxW;
+                    sliceWidths.push(wRatio);
+                    if (wRatio > maxSliceWidth) {
+                        maxSliceWidth = wRatio;
                         maxSliceIdx = s;
                     }
-
-                    // 条件（transitions >= 2 && s >= 4）が成り立つか判定し、該当する場合の処理を実行します
-                    if (transitions >= 2 && s >= 4) {
-                        // 変数・配列項目 crotchSlices の値を更新・計算します
+                    if (hasCrotchGap && s >= 5) {
                         crotchSlices++;
                     }
                 }
 
-                // 定数 topW を宣言し、値（(sliceWidths[0] + sliceWidths[1]) / 2）をセットします
                 const topW = (sliceWidths[0] + sliceWidths[1]) / 2;
-                // 定数 midW を宣言し、値（(sliceWidths[4] + sliceWidths[5]) / 2）をセットします
+                const shoulderW = (sliceWidths[1] + sliceWidths[2] + sliceWidths[3]) / 3;
                 const midW = (sliceWidths[4] + sliceWidths[5]) / 2;
-                // 定数 bottomW を宣言し、値（(sliceWidths[8] + sliceWidths[9]) / 2）をセットします
                 const bottomW = (sliceWidths[8] + sliceWidths[9]) / 2;
+                const topIsConnected = !sliceHasCenterGap[1] && !sliceHasCenterGap[2];
 
-                // 定数 scores を宣言し、値（{）をセットします
+                // アウター判定補助：身頃の中央縦ラインにジッパー・ボタン・前合わせの縦コントラストがあるか計測します
+                let centerEdgeSum = 0;
+                let centerEdgeCnt = 0;
+                const centerX = Math.round(minX + boxW * 0.5);
+                const yStartP = Math.round(minY + boxH * 0.2);
+                const yEndP = Math.round(minY + boxH * 0.85);
+                for (let y = yStartP; y < yEndP; y++) {
+                    if (!mask[y * cw + centerX]) continue;
+                    const idxL = (y * cw + Math.max(minX, centerX - 2)) * 4;
+                    const idxR = (y * cw + Math.min(maxX, centerX + 2)) * 4;
+                    const diffC = Math.abs(data[idxL] - data[idxR]) + Math.abs(data[idxL + 1] - data[idxR + 1]) + Math.abs(data[idxL + 2] - data[idxR + 2]);
+                    centerEdgeSum += diffC;
+                    centerEdgeCnt++;
+                }
+                const centerPlacketScore = centerEdgeCnt > 10 ? (centerEdgeSum / centerEdgeCnt) : 0;
+
                 const scores = {
-                    // オブジェクトの 'BOTTOMS' プロパティ値を設定します
                     BOTTOMS: 10,
-                    // オブジェクトの 'SHOES' プロパティ値を設定します
                     SHOES: 10,
-                    // オブジェクトの 'HAT' プロパティ値を設定します
                     HAT: 10,
-                    // オブジェクトの 'TOPS' プロパティ値を設定します
                     TOPS: 10,
-                    // オブジェクトの 'OUTER' プロパティ値を設定します
                     OUTER: 10
                 };
 
-                // 条件（aspectRatio >= 1.25）が成り立つか判定し、該当する場合の処理を実行します
-                if (aspectRatio >= 1.25) scores.BOTTOMS += 35;
-                // 条件（aspectRatio >= 1.5）が成り立つか判定し、該当する場合の処理を実行します
-                if (aspectRatio >= 1.5) scores.BOTTOMS += 20;
-                // 条件（crotchSlices >= 2）が成り立つか判定し、該当する場合の処理を実行します
-                if (crotchSlices >= 2) scores.BOTTOMS += 45;
-                // 条件（topW < 0.8 && bottomW > 0.4 && crotchSlices >= 1）が成り立つか判定し、該当する場合の処理を実行します
-                if (topW < 0.8 && bottomW > 0.4 && crotchSlices >= 1) scores.BOTTOMS += 20;
+                // --- 1. BOTTOMS（パンツ・スラックス・スカート） ---
+                if (crotchSlices >= 2 && topIsConnected) scores.BOTTOMS += 65;
+                else if (crotchSlices === 1 && aspectRatio >= 1.35 && topIsConnected) scores.BOTTOMS += 35;
+                if (aspectRatio >= 1.35 && topW <= 0.82) scores.BOTTOMS += 30;
+                if (aspectRatio >= 1.55) scores.BOTTOMS += 20;
 
-                // 条件（aspectRatio <= 1.1）が成り立つか判定し、該当する場合の処理を実行します
-                if (aspectRatio <= 1.1) scores.SHOES += 35;
-                // 条件（aspectRatio <= 0.85）が成り立つか判定し、該当する場合の処理を実行します
-                if (aspectRatio <= 0.85) scores.SHOES += 25;
-                // 条件（bottomW >= 0.65）が成り立つか判定し、該当する場合の処理を実行します
-                if (bottomW >= 0.65) scores.SHOES += 25;
-                // 対象データが 0 件（空）だった場合の専用メッセージ／空表示ルートを判定します
-                if (crotchSlices === 0) scores.SHOES += 10;
+                // --- 2. TOPS（Tシャツ・ニット・シャツ・スウェット） ---
+                if (aspectRatio >= 0.70 && aspectRatio <= 1.38 && crotchSlices <= 1) scores.TOPS += 35;
+                if (symmetry >= 0.68 && shoulderW >= 0.60) scores.TOPS += 30;
+                if (shoulderW > bottomW + 0.08 && crotchSlices <= 1) scores.TOPS += 20;
+                if (maxSliceIdx >= 1 && maxSliceIdx <= 5 && crotchSlices === 0) scores.TOPS += 15;
 
-                // 条件（aspectRatio >= 0.55 && aspectRatio <= 1.25）が成り立つか判定し、該当する場合の処理を実行します
-                if (aspectRatio >= 0.55 && aspectRatio <= 1.25) scores.HAT += 30;
-                // 条件（sliceWidths[0] < 0.4 && sliceWidths[2] > 0.6）が成り立つか判定し、該当する場合の処理を実行します
-                if (sliceWidths[0] < 0.4 && sliceWidths[2] > 0.6) scores.HAT += 35;
-                // 対象データが 0 件（空）だった場合の専用メッセージ／空表示ルートを判定します
-                if (crotchSlices === 0) scores.HAT += 15;
+                // --- 3. OUTER（コート・ジャケット・ブルゾン・パーカー） ---
+                if (aspectRatio >= 1.05 && aspectRatio <= 2.1 && crotchSlices <= 1) scores.OUTER += 32;
+                if (symmetry >= 0.68 && shoulderW >= 0.58 && midW >= 0.58) scores.OUTER += 25;
+                if (aspectRatio >= 1.18 && bottomW >= 0.52 && crotchSlices === 0) scores.OUTER += 22;
+                if (centerPlacketScore > 26 && symmetry >= 0.65 && crotchSlices <= 1) scores.OUTER += 18;
 
-                // 条件（aspectRatio >= 0.75 && aspectRatio <= 1.45）が成り立つか判定し、該当する場合の処理を実行します
-                if (aspectRatio >= 0.75 && aspectRatio <= 1.45) scores.TOPS += 25;
-                // 条件（maxSliceIdx >= 1 && maxSliceIdx <= 3）が成り立つか判定し、該当する場合の処理を実行します
-                if (maxSliceIdx >= 1 && maxSliceIdx <= 3) scores.TOPS += 35;
-                // 条件（crotchSlices <= 1）が成り立つか判定し、該当する場合の処理を実行します
-                if (crotchSlices <= 1) scores.TOPS += 20;
+                // --- 4. SHOES（靴・スニーカー・ブーツ：横長・非対称・平底など明確な靴形状のみ加点し、対称な服は強く除外） ---
+                if (aspectRatio <= 0.72 && bottomW >= 0.72 && topW <= 0.62) scores.SHOES += 48;
+                if (symmetry < 0.65 && aspectRatio <= 0.88 && bottomW > topW + 0.18) scores.SHOES += 38;
+                if (symmetry < 0.58 && aspectRatio <= 1.0) scores.SHOES += 20;
+                // 正面撮影の服（左右対称かつ肩幅あり・縦横比0.72以上）は靴ではないため大きく減点します
+                if (symmetry >= 0.70 && aspectRatio >= 0.72 && shoulderW >= 0.58) {
+                    scores.SHOES -= 45;
+                }
 
-                // 条件（aspectRatio >= 1.15 && aspectRatio <= 2.2）が成り立つか判定し、該当する場合の処理を実行します
-                if (aspectRatio >= 1.15 && aspectRatio <= 2.2) scores.OUTER += 30;
-                // 条件（maxSliceIdx >= 1 && maxSliceIdx <= 4）が成り立つか判定し、該当する場合の処理を実行します
-                if (maxSliceIdx >= 1 && maxSliceIdx <= 4) scores.OUTER += 25;
-                // 条件（crotchSlices <= 1）が成り立つか判定し、該当する場合の処理を実行します
-                if (crotchSlices <= 1) scores.OUTER += 15;
+                // --- 5. HAT（キャップ・ハット・ニット帽） ---
+                if (aspectRatio >= 0.40 && aspectRatio <= 0.86 && crotchSlices === 0) scores.HAT += 25;
+                if (sliceWidths[0] < 0.42 && sliceWidths[2] > 0.62 && symmetry >= 0.65 && aspectRatio <= 0.90) scores.HAT += 45;
+                if (aspectRatio > 0.95) scores.HAT -= 25;
 
-                // 再代入可能な変数 isNonClothingAi を宣言し、値（false）をセットします
+                // --- 6. ファイル名ヒント（ユーザーが分かりやすいファイル名で保存していた場合の補助スコア） ---
+                const fn = String(fileNameHint || '').toLowerCase();
+                if (fn) {
+                    if (fn.match(/coat|jacket|outer|parka|blouson|trench|blazer|cardigan|down|vest|コート|ジャケット|アウター|ブルゾン|パーカー|ダウン|トレンチ|カーディガン/)) {
+                        scores.OUTER += 55;
+                    } else if (fn.match(/shirt|knit|sweater|tops|hoodie|tshirt|t-shirt|sweat|polo|blouse|シャツ|ニット|セーター|トップス|スウェット|カットソー|トレーナー/)) {
+                        scores.TOPS += 55;
+                    } else if (fn.match(/pant|jean|denim|slack|trouser|skirt|bottom|short|chino|パンツ|ジーンズ|デニム|スラックス|スカート|ボトムス|チノ/)) {
+                        scores.BOTTOMS += 55;
+                    } else if (fn.match(/shoe|sneaker|boot|loafer|sandal|heel|靴|シューズ|スニーカー|ブーツ|ローファー|サンダル/)) {
+                        scores.SHOES += 55;
+                    } else if (fn.match(/hat|cap|beanie|beret|帽子|キャップ|ハット|ニット帽/)) {
+                        scores.HAT += 55;
+                    }
+                }
+
+                // --- 7. 白背景Canvasに対する MobileNet AI推論（上位5候補を確率重み付けで評価） ---
                 let isNonClothingAi = false;
-                // 通信失敗や処理エラーで画面が止まらないよう try ブロックで監視開始します
+                let mnDebug = [];
                 try {
-                    // 定数 model を宣言し、値（await getMobileNetModel()）をセットします
                     // 【関数呼出】getMobileNetModel()：画像分類AIモデル（MobileNet）を初回のみロードして取得する
                     const model = await getMobileNetModel();
-                    // 条件（model）が成り立つか判定し、該当する場合の処理を実行します
                     if (model) {
-                        // 定数 predictions を宣言し、値（await model.classify(canvas)）をセットします
-                        const predictions = await model.classify(canvas);
-                        // 条件（predictions && predictions.length > 0）が成り立つか判定し、該当する場合の処理を実行します
+                        const predictions = await model.classify(mnCanvas, 5);
                         if (predictions && predictions.length > 0) {
-                            // 定数 top を宣言し、値（predictions[0]）をセットします
+                            mnDebug = predictions.map(p => `${p.className}(${Math.round(p.probability * 100)}%)`);
                             const top = predictions[0];
-                            // 定数 label を宣言し、値（(top.className || '').toLowerCase()）をセットします
-                            const label = (top.className || '').toLowerCase();
+                            const topLabel = (top.className || '').toLowerCase();
 
-                            // 定数 nonClothingKeywords を宣言し、値（[）をセットします
                             const nonClothingKeywords = [
-                                // 配列要素データ（'dog', 'cat', 'bird', 'animal', 'pizza', '…）を定義します
                                 'dog', 'cat', 'bird', 'animal', 'pizza', 'sandwich', 'burger', 'food',
-                                // 配列要素データ（'car', 'vehicle', 'truck', 'traffic', 'com…）を定義します
                                 'car', 'vehicle', 'truck', 'traffic', 'computer', 'laptop', 'cellular',
-                                // 配列要素データ（'phone', 'book', 'bottle', 'cup', 'mug', '…）を定義します
                                 'phone', 'book', 'bottle', 'cup', 'mug', 'desk', 'chair', 'table'
                             ];
-                            // 配列要素やインデックスを順番に繰り返すループ処理（for (const kw of nonClothingKeywords) {）を開始します
                             for (const kw of nonClothingKeywords) {
-                                // 条件（label.includes(kw) && top.probability > 0.25）が成り立つか判定し、該当する場合の処理を実行します
-                                if (label.includes(kw) && top.probability > 0.25) {
-                                    // 変数・配列項目 isNonClothingAi の値を更新・計算します
+                                if (topLabel.includes(kw) && top.probability > 0.35) {
                                     isNonClothingAi = true;
-                                    // 現在の case / ループ処理をここで抜けます
                                     break;
                                 }
                             }
 
-                            // 条件（label.match(/shoe|sneaker|boot|loafer|sandal|clog/)）が成り立つか判定し、該当する場合の処理を実行します
-                            if (label.match(/shoe|sneaker|boot|loafer|sandal|clog/)) {
-                                // 変数・配列項目 scores.SHOES の値を更新・計算します
-                                scores.SHOES += 60;
-                                // 前の if が偽で、かつ（label.match(/hat|cap|bonnet|beret|helmet/)）を満たす場合の別条件分岐です
-                            } else if (label.match(/hat|cap|bonnet|beret|helmet/)) {
-                                // 変数・配列項目 scores.HAT の値を更新・計算します
-                                scores.HAT += 60;
-                                // 前の if が偽で、かつ（label.match(/jean|pant|trouser|skirt/)）を満たす場合の別条件分岐です
-                            } else if (label.match(/jean|pant|trouser|skirt/)) {
-                                // 変数・配列項目 scores.BOTTOMS の値を更新・計算します
-                                scores.BOTTOMS += 60;
-                                // 前の if が偽で、かつ（label.match(/coat|jacket|trench|overcoat/)）を満たす場合の別条件分岐です
-                            } else if (label.match(/coat|jacket|trench|overcoat/)) {
-                                // 変数・配列項目 scores.OUTER の値を更新・計算します
-                                scores.OUTER += 60;
-                                // 前の if が偽で、かつ（label.match(/jersey|shirt|t-shirt|sweater|sweatshirt…）を満たす場合の別条件分岐です
-                            } else if (label.match(/jersey|shirt|t-shirt|sweater|sweatshirt|cardigan|vest|top/)) {
-                                // 変数・配列項目 scores.TOPS の値を更新・計算します
-                                scores.TOPS += 60;
-                            }
+                            // 上位候補の確率に応じて該当カテゴリへ重み付け加点します
+                            predictions.forEach((pred, idx) => {
+                                const lbl = (pred.className || '').toLowerCase();
+                                const prob = pred.probability || 0;
+                                if (prob < 0.06) return;
+                                const weight = Math.round(Math.min(75, Math.max(18, prob * 95)) * (idx === 0 ? 1.0 : 0.7));
+
+                                if (lbl.match(/running shoe|shoe|sneaker|boot|loafer|sandal|clog|cleat|slipper/)) {
+                                    scores.SHOES += weight;
+                                } else if (lbl.match(/hat|cap|bonnet|beret|helmet|sombrero|mortarboard|beanie/)) {
+                                    scores.HAT += weight;
+                                } else if (lbl.match(/jean|pant|trouser|skirt|miniskirt|overskirt|shorts|swimming trunks|sarong/)) {
+                                    scores.BOTTOMS += weight;
+                                } else if (lbl.match(/trench|overcoat|fur coat|lab coat|coat|jacket|parka|windbreaker|suit|blazer|cardigan|cloak|cape|poncho|bulletproof vest|kimono|abaya|academic gown/)) {
+                                    scores.OUTER += weight;
+                                } else if (lbl.match(/jersey|t-shirt|shirt|sweatshirt|sweater|hoodie|pullover|polo|vest|maillot|blouse|pajama|apron|wool|velvet|gown|dress/)) {
+                                    scores.TOPS += weight;
+                                }
+                            });
                         }
                     }
-                    // try ブロック内で通信エラーや例外が発生したときに受け止めて安全に処理する catch ブロックです
                 } catch (e) {
-                    // 開発者ツール(F12)のコンソールへデバッグ／エラーログを記録します
                     console.warn('AIモデル判定スキップ:', e);
                 }
 
-                // 条件（isNonClothingAi）が成り立つか判定し、該当する場合の処理を実行します
+                console.log('🔍 [AI形状判定]', {
+                    fileNameHint,
+                    trueAspect: Number(aspectRatio.toFixed(2)),
+                    symmetry: Number(symmetry.toFixed(2)),
+                    shoulderW: Number(shoulderW.toFixed(2)),
+                    bottomW: Number(bottomW.toFixed(2)),
+                    crotchSlices,
+                    centerPlacketScore: Math.round(centerPlacketScore),
+                    mobileNet: mnDebug,
+                    scores
+                });
+
                 if (isNonClothingAi) {
-                    // 判定・解析結果オブジェクトを resolve() に渡して Promise を完了返却します
                     return resolve({
-                        // 有効なファッションアイテム画像として許可するかどうかの真偽値
                         isValid: false,
-                        // 部位カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
                         category: null,
-                        // AI 形状判定の信頼度スコア（%）
                         confidence: 0,
-                        // モーダル見出しまたはコーデ保存タイトル
                         title: 'ファッションアイテムではありません',
-                        // 画面に表示する補足説明文
                         desc: '服や靴、帽子の写真ではありません。アウター、トップス、ボトムス、靴、帽子を撮影または選択してください。'
                     });
                 }
 
-                // 再代入可能な変数 bestCategory を宣言し、値（'TOPS'）をセットします
                 let bestCategory = 'TOPS';
-                // 再代入可能な変数 highestScore を宣言し、値（-1）をセットします
                 let highestScore = -1;
-                // 配列要素やインデックスを順番に繰り返すループ処理（for (const cat in scores) {）を開始します
                 for (const cat in scores) {
-                    // 条件（scores[cat] > highestScore）が成り立つか判定し、該当する場合の処理を実行します
                     if (scores[cat] > highestScore) {
-                        // 変数・配列項目 highestScore の値を更新・計算します
                         highestScore = scores[cat];
-                        // 変数・配列項目 bestCategory の値を更新・計算します
                         bestCategory = cat;
                     }
                 }
 
-                // 条件（highestScore < 45）が成り立つか判定し、該当する場合の処理を実行します
-                if (highestScore < 45) {
-                    // 判定・解析結果オブジェクトを resolve() に渡して Promise を完了返却します
+                if (highestScore < 40) {
                     return resolve({
-                        // 有効なファッションアイテム画像として許可するかどうかの真偽値
                         isValid: false,
-                        // 部位カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
                         category: null,
-                        // AI 形状判定の信頼度スコア（%）
                         confidence: 0,
-                        // モーダル見出しまたはコーデ保存タイトル
                         title: '服の形状が特定できません',
-                        // 画面に表示する補足説明文
                         desc: 'アウター、ボトムス、トップス、靴、帽子のいずれかの形状がはっきりわかる写真をご使用ください。'
                     });
                 }
