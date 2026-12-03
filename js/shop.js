@@ -881,6 +881,10 @@ function renderItemDetail(productId) {
             </div>
 
             <div class="detail-description-box">
+                <h3 class="detail-desc-heading">サイズ目安 (cm)</h3>
+                <div class="size-guide-list" id="detail-size-guide-list">
+                    ${buildProductSizeGuideHTML(product, currentSize, 'detail')}
+                </div>
                 <h3 class="detail-desc-heading">商品概要</h3>
                 <p class="detail-desc-text">${product.description}</p>
                 <h3 class="detail-desc-heading">素材・仕様</h3>
@@ -895,6 +899,106 @@ function renderItemDetail(productId) {
     `;
 }
 
+// 商品カテゴリ・性別に応じた「サイズ目安（男女相当表記＋実寸cm）」の配列データを返します
+function getProductSizeGuideSpecs(product) {
+    const isWomen = product && product.gender === 'WOMEN';
+    const cat = (product && product.category) ? product.category.toUpperCase() : 'TOPS';
+    const isLongCoat = !!(product && product.name && /コート|トレンチ/.test(product.name));
+
+    const equivMap = isWomen
+        ? {
+            XS: { men: 'XXS相当', women: 'XSサイズ相当' },
+            S:  { men: 'XS相当',  women: 'Sサイズ相当' },
+            M:  { men: 'S相当',   women: 'Mサイズ相当' },
+            L:  { men: 'M相当',   women: 'Lサイズ相当' },
+            XL: { men: 'L相当',   women: 'XLサイズ相当' }
+        }
+        : {
+            XS: { men: 'XS', women: 'S,Mサイズ相当' },
+            S:  { men: 'S',  women: 'M,Lサイズ相当' },
+            M:  { men: 'M',  women: 'L,XLサイズ相当' },
+            L:  { men: 'L',  women: 'XL,2XLサイズ相当' },
+            XL: { men: 'XL', women: '2XL,3XLサイズ相当' }
+        };
+
+    if (cat === 'BOTTOMS') {
+        const rows = isWomen
+            ? [
+                { size: 'XS', metrics: [['ウエスト', '60.0'], ['ヒップ', '90.0'], ['股上', '28.5'], ['股下', '65.0'], ['もも周り', '58.0']] },
+                { size: 'S',  metrics: [['ウエスト', '64.0'], ['ヒップ', '94.0'], ['股上', '29.5'], ['股下', '67.0'], ['もも周り', '60.5']] },
+                { size: 'M',  metrics: [['ウエスト', '68.0'], ['ヒップ', '98.0'], ['股上', '30.5'], ['股下', '69.0'], ['もも周り', '63.0']] },
+                { size: 'L',  metrics: [['ウエスト', '72.0'], ['ヒップ', '102.0'], ['股上', '31.5'], ['股下', '71.0'], ['もも周り', '65.5']] },
+                { size: 'XL', metrics: [['ウエスト', '76.0'], ['ヒップ', '106.0'], ['股上', '32.5'], ['股下', '73.0'], ['もも周り', '68.0']] }
+            ]
+            : [
+                { size: 'XS', metrics: [['ウエスト', '70.0'], ['ヒップ', '96.0'], ['股上', '28.0'], ['股下', '68.0'], ['もも周り', '60.0']] },
+                { size: 'S',  metrics: [['ウエスト', '74.0'], ['ヒップ', '100.0'], ['股上', '29.0'], ['股下', '70.0'], ['もも周り', '63.0']] },
+                { size: 'M',  metrics: [['ウエスト', '78.0'], ['ヒップ', '104.0'], ['股上', '30.0'], ['股下', '72.0'], ['もも周り', '66.0']] },
+                { size: 'L',  metrics: [['ウエスト', '82.0'], ['ヒップ', '108.0'], ['股上', '31.0'], ['股下', '74.0'], ['もも周り', '69.0']] },
+                { size: 'XL', metrics: [['ウエスト', '86.0'], ['ヒップ', '112.0'], ['股上', '32.0'], ['股下', '76.0'], ['もも周り', '72.0']] }
+            ];
+        return rows.map(r => ({ ...r, equiv: equivMap[r.size] }));
+    }
+
+    if (isLongCoat) {
+        const rows = [
+            { size: 'XS', metrics: [['身幅', '58.0'], ['肩幅', '48.0'], ['総丈', '110.0'], ['そで丈', '57.0']] },
+            { size: 'S',  metrics: [['身幅', '60.0'], ['肩幅', '50.0'], ['総丈', '114.0'], ['そで丈', '58.5']] },
+            { size: 'M',  metrics: [['身幅', '62.5'], ['肩幅', '52.0'], ['総丈', '118.0'], ['そで丈', '60.5']] },
+            { size: 'L',  metrics: [['身幅', '65.0'], ['肩幅', '54.0'], ['総丈', '121.0'], ['そで丈', '62.5']] },
+            { size: 'XL', metrics: [['身幅', '67.5'], ['肩幅', '56.0'], ['総丈', '124.0'], ['そで丈', '64.0']] }
+        ];
+        return rows.map(r => ({ ...r, equiv: equivMap[r.size] }));
+    }
+
+    const upperRows = isWomen
+        ? [
+            { size: 'XS', metrics: [['身幅', '48.0'], ['肩幅', '40.0'], ['総丈', '56.0'], ['そで丈', '52.0']] },
+            { size: 'S',  metrics: [['身幅', '50.5'], ['肩幅', '42.0'], ['総丈', '58.5'], ['そで丈', '54.0']] },
+            { size: 'M',  metrics: [['身幅', '53.0'], ['肩幅', '44.0'], ['総丈', '61.0'], ['そで丈', '56.0']] },
+            { size: 'L',  metrics: [['身幅', '55.5'], ['肩幅', '46.0'], ['総丈', '63.5'], ['そで丈', '57.5']] },
+            { size: 'XL', metrics: [['身幅', '58.0'], ['肩幅', '48.0'], ['総丈', '65.5'], ['そで丈', '59.0']] }
+        ]
+        : [
+            { size: 'XS', metrics: [['身幅', '53.0'], ['肩幅', '44.0'], ['総丈', '63.0'], ['そで丈', '55.0']] },
+            { size: 'S',  metrics: [['身幅', '55.0'], ['肩幅', '46.0'], ['総丈', '65.0'], ['そで丈', '56.5']] },
+            { size: 'M',  metrics: [['身幅', '57.0'], ['肩幅', '48.0'], ['総丈', '67.0'], ['そで丈', '58.5']] },
+            { size: 'L',  metrics: [['身幅', '59.0'], ['肩幅', '50.0'], ['総丈', '69.0'], ['そで丈', '60.5']] },
+            { size: 'XL', metrics: [['身幅', '61.5'], ['肩幅', '52.0'], ['総丈', '71.5'], ['そで丈', '62.0']] }
+        ];
+    return upperRows.map(r => ({ ...r, equiv: equivMap[r.size] }));
+}
+
+// ZOZOTOWN風のクリーンなサイズ目安ブロック（男女アイコン＋相当サイズ＋身幅/肩幅/総丈/そで丈 等）のHTMLを生成します
+function buildProductSizeGuideHTML(product, activeSize = 'M', mode = 'detail') {
+    const specs = getProductSizeGuideSpecs(product);
+    const manSvg = `<svg class="size-guide-gender-icon is-men" viewBox="0 0 16 24" width="12" height="17" aria-hidden="true"><circle cx="8" cy="3.2" r="2.3"/><path d="M5.2 6.8h5.6c1 0 1.7.8 1.7 1.8v5.2c0 .6-.4 1-1 1s-1-.4-1-1V9.6h-.6v12.2c0 .7-.5 1.2-1.2 1.2s-1.2-.5-1.2-1.2V15.5h-.2v6.3c0 .7-.5 1.2-1.2 1.2s-1.2-.5-1.2-1.2V9.6h-.6v4.2c0 .6-.4 1-1 1s-1-.4-1-1V8.6c0-1 .7-1.8 1.7-1.8z"/></svg>`;
+    const womanSvg = `<svg class="size-guide-gender-icon is-women" viewBox="0 0 16 24" width="12" height="17" aria-hidden="true"><circle cx="8" cy="3.2" r="2.3"/><path d="M6.2 6.8h3.6c.9 0 1.6.6 1.9 1.5l1.3 4.3c.2.5-.1 1.1-.6 1.2-.5.2-1.1-.1-1.2-.6l-.9-2.8-.5.2 1.6 6.2H9.6v5c0 .7-.5 1.2-1.1 1.2s-1.1-.5-1.1-1.2v-5H6.6v5c0 .7-.5 1.2-1.1 1.2s-1.1-.5-1.1-1.2v-5H2.6l1.6-6.2-.5-.2-.9 2.8c-.2.5-.7.8-1.2.6-.5-.2-.8-.7-.6-1.2l1.3-4.3c.3-.9 1-1.5 1.9-1.5z"/></svg>`;
+
+    return specs.map(row => {
+        const isCurrent = row.size === activeSize;
+        const clickHandler = mode === 'modal'
+            ? `confirmFavoriteWithSize('${row.size}')`
+            : `selectDetailSize(${product.id}, '${row.size}')`;
+        const metricsHtml = row.metrics
+            .map(([k, v]) => `<span class="size-guide-metric">${k}：${v}</span>`)
+            .join('<span class="size-guide-sep">/</span>');
+        const equivHtml = product.gender === 'WOMEN'
+            ? `(${womanSvg}<span>${row.equiv.women}</span><span class="size-guide-equiv-gap"></span>${manSvg}<span>${row.equiv.men}</span>)`
+            : `(${manSvg}<span>${row.equiv.men}</span><span class="size-guide-equiv-gap"></span>${womanSvg}<span>${row.equiv.women}</span>)`;
+
+        return `
+            <div class="size-guide-item ${isCurrent ? 'is-selected' : ''}" data-guide-size="${row.size}" onclick="${clickHandler}" role="button" tabindex="0">
+                <div class="size-guide-head">
+                    <span class="size-guide-code">${row.size}</span>
+                    <span class="size-guide-equiv">${equivHtml}</span>
+                </div>
+                <div class="size-guide-metrics">${metricsHtml}</div>
+            </div>
+        `;
+    }).join('');
+}
+
 // 商品詳細画面のサイズチップ押下時の処理（お気に入り登録済みならそのまま登録サイズと試着室サイズも更新します）
 function selectDetailSize(productId, size) {
     const validSize = ['XS', 'S', 'M', 'L', 'XL'].includes(String(size).toUpperCase()) ? String(size).toUpperCase() : 'M';
@@ -903,6 +1007,9 @@ function selectDetailSize(productId, size) {
     if (label) label.textContent = validSize;
     document.querySelectorAll('#detail-size-chips .detail-size-chip').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-size') === validSize);
+    });
+    document.querySelectorAll('#detail-size-guide-list .size-guide-item').forEach(item => {
+        item.classList.toggle('is-selected', item.getAttribute('data-guide-size') === validSize);
     });
     const isFav = Array.isArray(AppState.favorites) && AppState.favorites.some(f => Number(f) === Number(productId));
     if (isFav) {
@@ -4039,6 +4146,17 @@ function openFavoriteSizeModal(productId, isEditMode = false) {
     document.querySelectorAll('#fav-size-grid .fav-size-choice-btn').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-fav-size') === activeSize);
     });
+
+    // モーダル内にも該当商品のサイズ目安（身幅・肩幅・総丈・そで丈 等）を表示します
+    const guideWrap = document.getElementById('fav-size-guide-wrap');
+    if (guideWrap) {
+        guideWrap.innerHTML = `
+            <div class="fav-size-guide-title">サイズ目安 (cm) — 行をタップしても選べます</div>
+            <div class="size-guide-list is-compact">
+                ${buildProductSizeGuideHTML(product, activeSize, 'modal')}
+            </div>
+        `;
+    }
 
     if (modal) {
         modal.classList.add('open', 'active');

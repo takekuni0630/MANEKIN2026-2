@@ -4828,3 +4828,131 @@
     color: #ffffff;
     border-color: #1d4ed8;
 }
+
+/* ==========================================================================
+   サイズ目安リスト（ZOZO風：男女相当サイズアイコン＋実寸cm表示）
+   ========================================================================== */
+.size-guide-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 10px 0 24px;
+    padding: 14px 16px;
+    background: #fafafa;
+    border: 1px solid #edf0f3;
+    border-radius: 10px;
+}
+
+.size-guide-list.is-compact {
+    gap: 10px;
+    margin: 6px 0 0;
+    padding: 10px 12px;
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.size-guide-item {
+    padding: 8px 10px;
+    border-radius: 8px;
+    border-left: 3px solid transparent;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.size-guide-item:hover {
+    background: #f1f5f9;
+}
+
+.size-guide-item.is-selected {
+    background: #ffffff;
+    border-left-color: #111827;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+}
+
+.size-guide-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 5px;
+}
+
+.size-guide-code {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: #1e293b;
+    letter-spacing: 0.02em;
+    min-width: 20px;
+}
+
+.size-guide-equiv {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.84rem;
+    color: #94a3b8;
+    font-weight: 400;
+}
+
+.size-guide-equiv-gap {
+    display: inline-block;
+    width: 6px;
+}
+
+.size-guide-gender-icon {
+    display: inline-block;
+    vertical-align: -3px;
+    flex-shrink: 0;
+}
+
+.size-guide-gender-icon.is-men {
+    fill: #0070c9;
+}
+
+.size-guide-gender-icon.is-women {
+    fill: #ef5b6c;
+}
+
+.size-guide-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    font-size: 0.9rem;
+    color: #1e293b;
+    line-height: 1.55;
+    letter-spacing: 0.01em;
+}
+
+.size-guide-list.is-compact .size-guide-code {
+    font-size: 0.92rem;
+}
+
+.size-guide-list.is-compact .size-guide-equiv {
+    font-size: 0.76rem;
+}
+
+.size-guide-list.is-compact .size-guide-metrics {
+    font-size: 0.78rem;
+}
+
+.size-guide-sep {
+    color: #cbd5e1;
+    margin: 0 2px;
+    user-select: none;
+}
+
+.fav-size-guide-wrap {
+    margin-top: 14px;
+}
+
+.fav-size-guide-title {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #64748b;
+    margin-bottom: 4px;
+}
+
+.fav-size-dialog {
+    max-width: 500px !important;
+}
