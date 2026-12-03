@@ -14,6 +14,10 @@
 const AppState = {
     // ハートを押してお気に入りにした商品のID一覧（例: [1, 5, 8]）
     favorites: [],
+    // お気に入り登録時に商品ごとに選択したサイズマップ（例: { "1": "L", "5": "M" }）
+    favoriteSizes: {},
+    // 商品詳細ページで選択中のサイズ（初期値はマネキン標準基準 'M'）
+    selectedDetailSize: 'M',
     // いまログインしている会員の情報（名前やメールアドレスなど。未ログイン時は null）
     currentUser: null,
     // ショッピングカートに入っている商品リスト
@@ -741,6 +745,14 @@ function setupEventListeners() {
 //         HTMLのボタン（onclick="〇〇()" など）から動かせるようにします
 // ==========================================================================
 window.openAddClosetModal = openAddClosetModal;
+// モーダル無しのダイレクト手持ち服AI自動登録ハンドラを公開します
+window.handleDirectClosetFileUpload = handleDirectClosetFileUpload;
+// お気に入り登録時のサイズ選択モーダル制御関数を公開します
+window.openFavoriteSizeModal = openFavoriteSizeModal;
+window.closeFavoriteSizeModal = closeFavoriteSizeModal;
+window.confirmFavoriteWithSize = confirmFavoriteWithSize;
+window.selectDetailSize = selectDetailSize;
+window.getFavoriteProductSize = getFavoriteProductSize;
 // クローゼット追加モーダルを閉じる関数をグローバル公開します
 window.closeAddClosetModal = closeAddClosetModal;
 // クローゼット新規登録処理関数をグローバル公開します

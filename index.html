@@ -19,7 +19,7 @@ index.html
     <!-- 検索エンジンやSNSシェア時に使われるサイト概要文を設定します -->
     <meta name="description" content="MANEKIN FASHION - 研ぎ澄まされたシンプルを日常に。20代〜30代に向けたモダンで洗練されたアパレルブランドのECサイト。">
     <!-- ブラウザのタブやブックマークに表示されるページタイトル「MANEKIN FASHION | 公式オンラインストア」を設定します -->
-    <title>MANEKIN FASHION | 公式オンラインストア</title>
+    <title>ONLINE SHOP | 公式オンラインストア</title>
     <!-- ブラウザが古いJSやHTMLをキャッシュして画面遷移が効かなくなるのを防ぐキャッシュ禁止設定です -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -54,9 +54,9 @@ index.html
                 <!-- spanはdivとほぼ同じタグの意味
                  　　span → 改行が入らない
                  　　div  → 前後に改行が入る  -->
-                <span class="logo-text">MANEKIN</span>
+                <span class="logo-text">ONLINE</span>
                 <!-- インライン装飾／グルーピング用の <span> 要素（.logo-subtext FASHION）です -->
-                <span class="logo-subtext">FASHION</span>
+                <span class="logo-subtext">SHOP</span>
             </a>
 
             <!-- ナビゲーションメニュー群をまとめる <nav> コンテナです（メインナビゲーション） -->
@@ -1123,7 +1123,8 @@ index.html
                         <button type="submit" class="btn btn-primary btn-block">ログインする</button>
 
                         <!-- クリック操作用ボタン「demo-login-btn」です -->
-                        <button type="button" class="btn btn-secondary btn-block demo-login-btn" id="demo-login-btn" title="データベース接続なしで全機能をご利用いただけます">
+                        <button type="button" class="btn btn-secondary btn-block demo-login-btn" id="demo-login-btn"
+                            title="データベース接続なしで全機能をご利用いただけます">
                             テストアカウントで簡単ログイン
                         </button>
                     </form>
@@ -1349,7 +1350,8 @@ index.html
                                 <!-- JavaScript で値や文言を動的に書き換えるインライン表示枠（#mysql-status-pill: PC未ログイン初期値は未接続）です -->
                                 <span id="mysql-status-pill"
                                     style="font-size: 0.72rem; font-weight: 600; padding: 3px 10px; border-radius: 12px; background: #fee2e2; color: #b91c1c;"
-                                    title="Pythonサーバー(app.py)とXAMPPのMySQLが起動しているか確認してください">🔴 MySQL未接続 (Pythonサーバー/MySQLを確認してください)</span>
+                                    title="Pythonサーバー(app.py)とXAMPPのMySQLが起動しているか確認してください">🔴 MySQL未接続
+                                    (Pythonサーバー/MySQLを確認してください)</span>
                             </h3>
                             <!-- 段落テキスト（.orders-info-text: 購入手続きが完了した注文が即座に反映されます（MySQLデータベ…）を表示します -->
                             <p class="orders-info-text">購入手続きが完了した注文が即座に反映されます（購入者名・明細・クーポン・合計金額を保存）。</p>
@@ -1794,9 +1796,14 @@ index.html
                             <div class="mannequin-toolbar"
                                 style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px;">
                                 <!-- 【toolbar-left】画面のレイアウトや配置を整えるブロック要素（<div class="toolbar-left">）を開始します -->
-                                <div class="toolbar-left" style="width: 100%;">
+                                <div class="toolbar-left" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
                                     <!-- インライン装飾／グルーピング用の <span> 要素（.stage-tag 2. 試着室）です -->
                                     <span class="stage-tag">2. 試着室</span>
+                                    <!-- マネキン試着室の基準サイズと現在着用中アイテムのサイズ表示バー -->
+                                    <div class="stage-base-size-bar" id="stage-base-size-bar" title="マネキンはMサイズ(100%)を基準にサイズ差を反映しています">
+                                        <span class="base-size-pill">📏 基準サイズ: <strong>M</strong> (100%)</span>
+                                        <span class="stage-active-sizes" id="stage-active-sizes">お気に入り登録時のサイズで自動反映</span>
+                                    </div>
                                 </div>
                                 <!-- 【toolbar-right】画面のレイアウトや配置を整えるブロック要素（<div class="toolbar-right">）を開始します -->
                                 <div class="toolbar-right"
@@ -2338,358 +2345,61 @@ index.html
         </div>
     </div>
 
-    <!-- 【modal-backdrop】ポップアップが開いたときに画面の奥を薄暗くブロックする半透明の背景オーバーレイ枠（<div id="modal-add-closet" class="modal-backdrop">）を開始します -->
-    <div class="modal-backdrop" id="modal-add-closet" role="dialog" aria-modal="true"
-        aria-labelledby="modal-add-closet-title">
-        <!-- 【modal-dialog】画面の中央に浮かび上がる白いポップアップウィンドウ本体ブロック（<div class="modal-dialog modal-dialog-closet">）を開始します -->
-        <div class="modal-dialog modal-dialog-closet">
-            <!-- 【modal-header】ポップアップのタイトルと右上の「×（閉じる）」ボタンを配置するヘッダー枠（<div class="modal-header">）を開始します -->
-            <div class="modal-header">
-                <!-- インライン装飾／グルーピング用の <span> 要素（.modal-badge MY CLOSET）です -->
-                <span class="modal-badge">MY CLOSET</span>
-                <!-- 押すと関数 closeAddClosetModal() を実行する操作ボタン「×」です -->
-                <button class="modal-close-btn" onclick="closeAddClosetModal()" aria-label="閉じる">&times;</button>
+    <!-- モーダル不要のダイレクト手持ち服アップロード入力欄（ボタン押下で即ファイル選択→AI背景削除・形状/色判定→即登録） -->
+    <input type="file" id="direct-closet-upload-input" accept="image/*" style="display: none;"
+        onchange="handleDirectClosetFileUpload(event)">
+
+    <!-- AI自動解析・クローゼット即時登録中のフローティング進捗バナー -->
+    <div id="closet-ai-progress-banner" class="closet-ai-progress-banner" style="display: none;" aria-live="polite">
+        <div class="closet-ai-progress-inner">
+            <div class="ai-spinner closet-ai-spinner-sm"></div>
+            <div class="closet-ai-progress-text-wrap">
+                <div class="closet-ai-progress-title" id="closet-ai-progress-title">🪄 AIが服を解析・背景削除しています...</div>
+                <div class="closet-ai-progress-sub" id="closet-ai-progress-sub">形状・カラー・サイズを自動判定してすぐ登録します</div>
+                <div class="closet-ai-progress-track">
+                    <div class="closet-ai-progress-fill" id="closet-ai-progress-fill" style="width: 10%;"></div>
+                </div>
             </div>
-            <!-- 【modal-body】ポップアップ内の入力フォームやリスト一覧がスクロールできる本体コンテンツ枠（<div class="modal-body">）を開始します -->
+            <span class="closet-ai-progress-pct" id="closet-ai-progress-pct">10%</span>
+        </div>
+    </div>
+
+    <!-- お気に入り登録時の1タップサイズ選択モーダル（選択したサイズがそのままコーデ作成時のサイズになります） -->
+    <div class="modal-backdrop" id="fav-size-modal" role="dialog" aria-modal="true" aria-labelledby="fav-size-modal-title">
+        <div class="modal-dialog fav-size-dialog">
+            <div class="modal-header">
+                <span class="modal-badge">FAVORITE SIZE</span>
+                <button type="button" class="modal-close-btn" onclick="closeFavoriteSizeModal()" aria-label="閉じる">&times;</button>
+            </div>
             <div class="modal-body">
-                <!-- セクションの見出し（<h2>: 手持ちの服を登録する）を表示します -->
-                <h2 class="modal-title" id="modal-add-closet-title">手持ちの服を登録する</h2>
-                <!-- 段落テキスト（.modal-subtext: 登録した服は、マネキン試着スタジオでいつでもブランド商品と組み合…）を表示します -->
-                <p class="modal-subtext">登録した服は、マネキン試着スタジオでいつでもブランド商品と組み合わせられます。</p>
-
-                <!-- 入力内容をまとめて送信するフォーム（#form-add-closet / submit=JSリスナー）です -->
-                <form id="form-add-closet" novalidate>
-                    <!-- 【form-group】入力項目の「見出しラベル」と「テキスト入力ボックス」を1セットにする入力フォーム枠（<div class="form-group">）を開始します -->
-                    <div class="form-group">
-                        <!-- 対応する入力欄（for=form-label）の見出しラベル「服の写真（画像） *」です -->
-                        <label class="form-label">服の写真（画像） <span class="required">*</span></label>
-                        <!-- 【closet-upload-box】画面のレイアウトや配置を整えるブロック要素（<div id="closet-upload-box" class="closet-upload-box">）を開始します -->
-                        <div class="closet-upload-box" id="closet-upload-box"
-                            onclick="document.getElementById('closet-file-input').click()">
-                            <!-- パソコン・スマホから画像ファイルを選択するアップロード欄（#closet-file-input）です -->
-                            <input type="file" id="closet-file-input" accept="image/*" style="display: none;"
-                                onchange="handleClosetImageSelect(event)">
-                            <!-- 【closet-img-preview】画面のレイアウトや配置を整えるブロック要素（<div id="closet-img-preview" class="upload-preview">）を開始します -->
-                            <div class="upload-preview" id="closet-img-preview" style="display: none;">
-                                <!-- 画像ファイルを表示する img 要素（#closet-preview-img / src=）です -->
-                                <img src="" alt="プレビュー" id="closet-preview-img">
-                                <!-- JavaScript で値や文言を動的に書き換えるインライン表示枠（#preview-badge-transparent: 初期値 '<span class="preview-badge-trans…'）です -->
-                                <span class="preview-badge-transparent" id="preview-badge-transparent"
-                                    style="display: none;">
-                                    ✨ 背景透過済み
-                                </span>
-                                <!-- インライン装飾／グルーピング用の <span> 要素（.upload-change-text タップして写真を変更）です -->
-                                <span class="upload-change-text">タップして写真を変更</span>
-                            </div>
-                            <!-- 【closet-img-placeholder】画面のレイアウトや配置を整えるブロック要素（<div id="closet-img-placeholder" class="upload-placeholder">）を開始します -->
-                            <div class="upload-placeholder" id="closet-img-placeholder">
-                                <!-- 拡大してもぼやけないベクター形式の SVG アイコン（upload-icon）を描画します -->
-                                <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="1.5">
-                                    <!-- SVG で長方形（スタンド支柱やカレンダーアイコン枠など）を描く要素です -->
-                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                                    <!-- SVG で丸図形（アイコンの丸やカート車輪・頭など）を描く要素です -->
-                                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                                    <!-- SVG で折れ線を描く要素です -->
-                                    <polyline points="21 15 16 10 5 21"></polyline>
-                                </svg>
-                                <!-- インライン装飾／グルーピング用の <span> 要素（.upload-main-text 写真を選択・撮影する）です -->
-                                <span class="upload-main-text">写真を選択・撮影する</span>
-                                <!-- インライン装飾／グルーピング用の <span> 要素（.upload-sub-text または、以下のクイック写真から選ぶこともできます）です -->
-                                <span class="upload-sub-text">または、以下のクイック写真から選ぶこともできます</span>
-                            </div>
-
-                            <!-- 【ai-processing-overlay】画面のレイアウトや配置を整えるブロック要素（<div id="ai-processing-overlay" class="ai-processing-overlay">）を開始します -->
-                            <div class="ai-processing-overlay" id="ai-processing-overlay" style="display: none;"
-                                onclick="event.stopPropagation()">
-                                <!-- 【ai-spinner】画面のレイアウトや配置を整えるブロック要素（<div class="ai-spinner">）を開始します -->
-                                <div class="ai-spinner"></div>
-                                <!-- インライン装飾／グルーピング用の <span> 要素（.ai-status-title 🪄 AIが服の背景を透過中...）です -->
-                                <span class="ai-status-title">🪄 AIが服の背景を透過中...</span>
-                                <!-- JavaScript で値や文言を動的に書き換えるインライン表示枠（#ai-status-subtitle: 初期値 '服の輪郭を解析しています'）です -->
-                                <span class="ai-status-subtitle" id="ai-status-subtitle">服の輪郭を解析しています</span>
-                                <!-- 【ai-progress-track】画面のレイアウトや配置を整えるブロック要素（<div class="ai-progress-track">）を開始します -->
-                                <div class="ai-progress-track">
-                                    <!-- 【ai-progress-fill】画面のレイアウトや配置を整えるブロック要素（<div id="ai-progress-fill" class="ai-progress-fill">）を開始します -->
-                                    <div class="ai-progress-fill" id="ai-progress-fill"></div>
-                                </div>
-                                <!-- JavaScript で値や文言を動的に書き換えるインライン表示枠（#ai-progress-percent: 初期値 '0%'）です -->
-                                <span class="ai-progress-percent" id="ai-progress-percent">0%</span>
-                                <!-- インライン装飾／グルーピング用の <span> 要素（.ai-hint-small ※完全無料・端末内AI（ブラウザ完結）で高速処理）です -->
-                                <span class="ai-hint-small">※完全無料・端末内AI（ブラウザ完結）で高速処理</span>
-                            </div>
-                        </div>
-
-                        <!-- 【ai-cutout-toolbar】「✨ AIで背景を自動透過する」チェックや「🪄 背景を透過」「↺ 元写真に戻す」ボタンを並べるAI操作バー枠（<div class="ai-cutout-toolbar">）を開始します -->
-                        <div class="ai-cutout-toolbar">
-                            <!-- 対応する入力欄（for=ai-toggle-label）の見出しラベル「」です -->
-                            <label class="ai-toggle-label" title="写真選択時に自動で背景を透明にします（完全無料・ブラウザ完結型AI）">
-                                <!-- ON/OFF を切り替えるチェックボックス（#check-auto-remove-bg）です -->
-                                <input type="checkbox" id="check-auto-remove-bg" checked>
-                                <!-- インライン装飾／グルーピング用の <span> 要素（.ai-toggle-text ✨ AIで背景を自動透過する <span）です -->
-                                <span class="ai-toggle-text">✨ <strong>AIで背景を自動透過する</strong> <span
-                                        class="ai-free-badge">無料・端末内AI</span></span>
-                            </label>
-                            <!-- 【ai-action-btns】画面のレイアウトや配置を整えるブロック要素（<div id="ai-action-btns" class="ai-action-btns">）を開始します -->
-                            <div class="ai-action-btns" id="ai-action-btns" style="display: none;">
-                                <!-- 押すと関数 triggerManualBgRemoval() を実行する操作ボタン「<button type="button" class="btn…」です -->
-                                <button type="button" class="btn-ai-action" id="btn-re-remove-bg"
-                                    onclick="triggerManualBgRemoval()" title="現在の写真をAIで背景透過する">
-                                    🪄 背景を透過
-                                </button>
-                                <!-- チャックの隙間や首元・襟元を透明化する専用エディタを開くボタンです -->
-                                <button type="button" class="btn-ai-action" id="btn-open-cutout"
-                                    onclick="openZipperCutoutEditor()" title="チャックの隙間や首元を透明にしてインナーが見えるようにする">
-                                    ✂️ チャック・襟の隙間くり抜き
-                                </button>
-                                <!-- 押すと関数 restoreOriginalUploadImage() を実行する操作ボタン「<button type="button" class="btn…」です -->
-                                <button type="button" class="btn-ai-action" id="btn-restore-original"
-                                    onclick="restoreOriginalUploadImage()" title="元の写真に戻す">
-                                    ↺ 元写真に戻す
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- ========================================================== -->
-                        <!--  チャック隙間・襟元くり抜きエディタパネル（手動で服の隙間を透明にするブロック） -->
-                        <!-- ========================================================== -->
-                        <!-- 【zipper-cutout-panel】チャックの隙間や襟元を手動でなぞって透明化しインナーが見えるようにする「チャック・襟元の隙間くり抜きツール」枠（<div id="zipper-cutout-panel" class="zipper-cutout-panel">）を開始します -->
-                        <div id="zipper-cutout-panel" class="zipper-cutout-panel" style="display: none;">
-                            <!-- エディタ上部のヘッダーバー（タイトルと完了ボタン）を表すブロック要素です -->
-                            <div class="cutout-panel-header">
-                                <!-- インライン装飾／タイトル用の <span> 要素（✂️ チャック・襟元の隙間くり抜きツール）です -->
-                                <span class="cutout-title">✂️ チャック・襟元の隙間くり抜きツール</span>
-                                <!-- 押すと編集を確定して閉じる操作ボタン（closeZipperCutoutEditor(true)）です -->
-                                <button type="button" class="btn-cutout-done"
-                                    onclick="closeZipperCutoutEditor(true)">完了（反映する）</button>
-                            </div>
-                            <!-- 使い方をわかりやすく教える案内テキスト（段落 <p>）です -->
-                            <p class="cutout-guide-text">
-                                💡 チャックの隙間や襟元を透明にすると、試着室でインナー（トップス）が隙間からのぞいて見えます！
-                            </p>
-                            <!-- 消しゴムや定規などのツール切り替えボタンを並べるツールバーを表すブロック要素です -->
-                            <div class="cutout-tools-bar">
-                                <!-- ツールボタンを横一列に並べる行ブロック要素（消しゴム／直線消し定規）です -->
-                                <div class="cutout-tools-row">
-                                    <button type="button" class="tool-btn active" id="tool-eraser"
-                                        onclick="setCutoutTool('eraser')" title="なぞった部分を透明に消す">
-                                        🧹 消しゴム
-                                    </button>
-                                    <button type="button" class="tool-btn" id="tool-line-eraser"
-                                        onclick="setCutoutTool('line-eraser')" title="定規を当てたように始点から終点まで一直線にまっすぐ消す">
-                                        📏 直線消し (定規)
-                                    </button>
-                                </div>
-                                <!-- 操作補助ボタンを横一列に並べる行ブロック要素（1手戻す／初期化）です -->
-                                <div class="cutout-tools-row">
-                                    <button type="button" class="tool-btn" onclick="undoCutoutAction()" title="1手戻す">
-                                        ↺ 戻す
-                                    </button>
-                                    <button type="button" class="tool-btn" onclick="resetCutoutCanvas()" title="元の状態に戻す">
-                                        初期化
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- 消しゴムの太さ（半径）を調整するスライダー操作ブロック要素です -->
-                            <div class="cutout-size-slider-box" id="cutout-size-slider-box">
-                                <label>消しゴムサイズ: <span id="eraser-size-val">24px</span></label>
-                                <input type="range" id="eraser-size-range" min="6" max="70" value="24"
-                                    oninput="updateEraserSize(this.value)">
-                            </div>
-                            <!-- 服の画像を直接なぞって消すためのキャンバス表示エリアを表すブロック要素です -->
-                            <div class="cutout-canvas-container">
-                                <!-- 描画用キャンバスとガイド用キャンバスを重ねて配置するラッパーブロック要素です -->
-                                <div class="cutout-canvas-wrapper" id="cutout-canvas-wrapper">
-                                    <!-- ユーザーがなぞって透明化を描き込むメイン Canvas 要素です -->
-                                    <canvas id="cutout-canvas"></canvas>
-                                    <!-- 直線定規の引き心地を画面にプレビュー表示するガイド用 Canvas 要素です -->
-                                    <canvas id="cutout-guide-canvas"></canvas>
-                                </div>
-                            </div>
-                            <!-- パネル下部の操作エリア（ステータス案内とキャンセル閉じるボタン）を表すブロック要素です -->
-                            <div class="cutout-footer-actions">
-                                <span class="cutout-status-hint" id="cutout-status-hint">ドラッグまたはなぞって隙間を消せます</span>
-                                <button type="button" class="btn-cutout-cancel"
-                                    onclick="closeZipperCutoutEditor(false)">閉じる</button>
-                            </div>
-                        </div>
-
-                        <!-- 【ai-diagnosis-card】AIが写真の形やシルエットを分析して服のカテゴリ（シャツ、ズボン等）を自動判定して知らせる診断カード枠（<div id="ai-diagnosis-card" class="ai-diagnosis-card">）を開始します -->
-                        <div class="ai-diagnosis-card" id="ai-diagnosis-card" style="display: none;">
-                            <!-- 【ai-diagnosis-header】画面のレイアウトや配置を整えるブロック要素（<div class="ai-diagnosis-header">）を開始します -->
-                            <div class="ai-diagnosis-header">
-                                <!-- JavaScript で値や文言を動的に書き換えるインライン表示枠（#ai-diag-badge: 初期値 ''）です -->
-                                <span class="ai-diagnosis-badge" id="ai-diag-badge">
-                                    <!-- JavaScript で値や文言を動的に書き換えるインライン表示枠（#ai-diag-spinner: 初期値 ''）です -->
-                                    <span class="ai-diag-spinner" id="ai-diag-spinner"></span>
-                                    <!-- JavaScript で値や文言を動的に書き換えるインライン表示枠（#ai-diag-badge-text: 初期値 'AI形状診断中...'）です -->
-                                    <span id="ai-diag-badge-text">AI形状診断中...</span>
-                                </span>
-                                <!-- JavaScript で値や文言を動的に書き換えるインライン表示枠（#ai-diag-confidence: 初期値 ''）です -->
-                                <span class="ai-diag-confidence" id="ai-diag-confidence"></span>
-                            </div>
-                            <!-- 【ai-diagnosis-body】画面のレイアウトや配置を整えるブロック要素（<div class="ai-diagnosis-body">）を開始します -->
-                            <div class="ai-diagnosis-body">
-                                <!-- 段落テキスト（.ai-diag-title: ai-diag-title）を表示します -->
-                                <p class="ai-diag-title" id="ai-diag-title"></p>
-                                <!-- 段落テキスト（.ai-diag-desc: ai-diag-desc）を表示します -->
-                                <p class="ai-diag-desc" id="ai-diag-desc"></p>
-                            </div>
-                        </div>
-
-                        <!-- 【preset-img-selector】画面のレイアウトや配置を整えるブロック要素（<div class="preset-img-selector">）を開始します -->
-                        <div class="preset-img-selector">
-                            <!-- インライン装飾／グルーピング用の <span> 要素（.preset-label クイック写真:）です -->
-                            <span class="preset-label">クイック写真:</span>
-                            <!-- 今回作成したチェック柄パディングジャケット（チャック全開）のプリセットボタンです -->
-                            <button type="button" class="preset-img-btn highlight-preset"
-                                onclick="selectPresetImage('check_puff_jacket', 'チェックパディングジャケット（チャック全開）')">
-                                🧥 チェックダウン (全開)
-                            </button>
-                            <!-- チャック開きアウターをすぐ試せるプリセットボタンです -->
-                            <button type="button" class="preset-img-btn highlight-preset"
-                                onclick="selectPresetImage('zipper_jacket', 'ハーフジップ ナイロンジャケット（チャック開き）')">
-                                ✨ ジップジャケット (チャック開き)
-                            </button>
-                            <!-- 押すと関数 selectPresetImage('black_cap', 'クラシック ベースボールキャップ') を実行する操作ボタン「<button type="button" class="pre…」です -->
-                            <button type="button" class="preset-img-btn"
-                                onclick="selectPresetImage('black_cap', 'クラシック ベースボールキャップ')">黒キャップ</button>
-                            <!-- 押すと関数 selectPresetImage('black_pants', '黒ワイドスラックス') を実行する操作ボタン「<button type="button" class="pre…」です -->
-                            <button type="button" class="preset-img-btn"
-                                onclick="selectPresetImage('black_pants', '黒ワイドスラックス')">黒ボトムス</button>
-                            <!-- 押すと関数 selectPresetImage('white_sneakers', '白レザースニーカー') を実行する操作ボタン「<button type="button" class="pre…」です -->
-                            <button type="button" class="preset-img-btn"
-                                onclick="selectPresetImage('white_sneakers', '白レザースニーカー')">白スニーカー</button>
-                            <!-- 押すと関数 selectPresetImage('grey_hoodie', 'ヘビーウェイト グレーパーカー') を実行する操作ボタン「<button type="button" class="pre…」です -->
-                            <button type="button" class="preset-img-btn"
-                                onclick="selectPresetImage('grey_hoodie', 'ヘビーウェイト グレーパーカー')">グレーパーカー</button>
-                            <!-- 押すと関数 selectPresetImage('white_tshirt', 'リラックス 白Tシャツ') を実行する操作ボタン「<button type="button" class="pre…」です -->
-                            <button type="button" class="preset-img-btn"
-                                onclick="selectPresetImage('white_tshirt', 'リラックス 白Tシャツ')">白Tシャツ</button>
-                            <!-- 押すと関数 selectPresetImage('denim_jacket', 'オーバーサイズ デニムジャケット') を実行する操作ボタン「<button type="button" class="pre…」です -->
-                            <button type="button" class="preset-img-btn"
-                                onclick="selectPresetImage('denim_jacket', 'オーバーサイズ デニムジャケット')">デニムジャケット</button>
-                        </div>
-                    </div>
-
-                    <!-- 【form-group】入力項目の「見出しラベル」と「テキスト入力ボックス」を1セットにする入力フォーム枠（<div class="form-group">）を開始します -->
-                    <div class="form-group">
-                        <!-- 対応する入力欄（for=closet-item-name）の見出しラベル「服の名前・ブランド <span」です -->
-                        <label class="form-label" for="closet-item-name">服の名前・ブランド <span
-                                class="required">*</span></label>
-                        <!-- ユーザー入力欄（type=text / #closet-item-name / 例: 黒ワイドタックスラックス、白スニーカー）です -->
-                        <input type="text" id="closet-item-name" class="form-input" placeholder="例: 黒ワイドタックスラックス、白スニーカー"
-                            required>
-                    </div>
-
-                    <!-- 【form-group】入力項目の「見出しラベル」と「テキスト入力ボックス」を1セットにする入力フォーム枠（<div class="form-group">）を開始します -->
-                    <div class="form-group">
-                        <!-- 対応する入力欄（for=form-label）の見出しラベル「カテゴリ *」です -->
-                        <label class="form-label">カテゴリ <span class="required">*</span></label>
-                        <!-- 【category-radio-grid】画面のレイアウトや配置を整えるブロック要素（<div class="category-radio-grid">）を開始します -->
-                        <div class="category-radio-grid">
-                            <!-- 対応する入力欄（for=cat-radio-label）の見出しラベル「」です -->
-                            <label class="cat-radio-label">
-                                <!-- 複数候補から 1 つだけを選ぶラジオボタン（name=closet_category / value=HAT）です -->
-                                <input type="radio" name="closet_category" value="HAT" required>
-                                <!-- インライン装飾／グルーピング用の <span> 要素（. 帽子 (キャップ/ハット/ニット帽)）です -->
-                                <span>帽子 (キャップ/ハット/ニット帽)</span>
-                            </label>
-                            <!-- 対応する入力欄（for=cat-radio-label）の見出しラベル「」です -->
-                            <label class="cat-radio-label">
-                                <!-- 複数候補から 1 つだけを選ぶラジオボタン（name=closet_category / value=TOPS）です -->
-                                <input type="radio" name="closet_category" value="TOPS" required>
-                                <!-- インライン装飾／グルーピング用の <span> 要素（. トップス (Tシャツ/ニット/パーカー)）です -->
-                                <span>トップス (Tシャツ/ニット/パーカー)</span>
-                            </label>
-                            <!-- 対応する入力欄（for=cat-radio-label）の見出しラベル「」です -->
-                            <label class="cat-radio-label">
-                                <!-- 複数候補から 1 つだけを選ぶラジオボタン（name=closet_category / value=BOTTOMS）です -->
-                                <input type="radio" name="closet_category" value="BOTTOMS" required checked>
-                                <!-- インライン装飾／グルーピング用の <span> 要素（. ボトムス (スラックス/デニム/スウェット)）です -->
-                                <span>ボトムス (スラックス/デニム/スウェット)</span>
-                            </label>
-                            <!-- 対応する入力欄（for=cat-radio-label）の見出しラベル「」です -->
-                            <label class="cat-radio-label">
-                                <!-- 複数候補から 1 つだけを選ぶラジオボタン（name=closet_category / value=OUTER）です -->
-                                <input type="radio" name="closet_category" value="OUTER" required>
-                                <!-- インライン装飾／グルーピング用の <span> 要素（. アウター (コート/ジャケット)）です -->
-                                <span>アウター (コート/ジャケット)</span>
-                            </label>
-                            <!-- 対応する入力欄（for=cat-radio-label）の見出しラベル「」です -->
-                            <label class="cat-radio-label">
-                                <!-- 複数候補から 1 つだけを選ぶラジオボタン（name=closet_category / value=SHOES）です -->
-                                <input type="radio" name="closet_category" value="SHOES" required>
-                                <!-- インライン装飾／グルーピング用の <span> 要素（. 靴 (スニーカー/革靴/ブーツ)）です -->
-                                <span>靴 (スニーカー/革靴/ブーツ)</span>
-                            </label>
-                        </div>
-                    </div>
-
-                    <!-- 【form-row】入力欄を横並び（郵便番号と都道府県など）で綺麗に2分割・3分割して配置する行ブロック（<div class="form-row">）を開始します -->
-                    <div class="form-row">
-                        <!-- 【form-group】入力項目の「見出しラベル」と「テキスト入力ボックス」を1セットにする入力フォーム枠（<div class="form-group flex-1">）を開始します -->
-                        <div class="form-group flex-1">
-                            <!-- 対応する入力欄（for=closet-item-color）の見出しラベル「メインの色 <span」です -->
-                            <label class="form-label" for="closet-item-color">メインの色 <span
-                                    class="required">*</span></label>
-                            <!-- ドロップダウンリスト選択欄（#closet-item-color）を開始します -->
-                            <select id="closet-item-color" class="form-input" required>
-                                <!-- ドロップダウン内の選択肢「BLACK (ブラック・黒)」（値: BLACK）です -->
-                                <option value="BLACK" selected>BLACK (ブラック・黒)</option>
-                                <!-- ドロップダウン内の選択肢「WHITE (ホワイト・白)」（値: WHITE）です -->
-                                <option value="WHITE">WHITE (ホワイト・白)</option>
-                                <!-- ドロップダウン内の選択肢「CHARCOAL (チャコール・濃灰)」（値: CHARCOAL）です -->
-                                <option value="CHARCOAL">CHARCOAL (チャコール・濃灰)</option>
-                                <!-- ドロップダウン内の選択肢「GREY (グレー・灰)」（値: GREY）です -->
-                                <option value="GREY">GREY (グレー・灰)</option>
-                                <!-- ドロップダウン内の選択肢「NAVY (ネイビー・紺)」（値: NAVY）です -->
-                                <option value="NAVY">NAVY (ネイビー・紺)</option>
-                                <!-- ドロップダウン内の選択肢「BEIGE (ベージュ・生成)」（値: BEIGE）です -->
-                                <option value="BEIGE">BEIGE (ベージュ・生成)</option>
-                                <!-- ドロップダウン内の選択肢「BROWN (ブラウン・茶)」（値: BROWN）です -->
-                                <option value="BROWN">BROWN (ブラウン・茶)</option>
-                                <!-- ドロップダウン内の選択肢「BLUE (ブルー・青・デニム)」（値: BLUE）です -->
-                                <option value="BLUE">BLUE (ブルー・青・デニム)</option>
-                                <!-- ドロップダウン内の選択肢「OTHER (その他)」（値: OTHER）です -->
-                                <option value="OTHER">OTHER (その他)</option>
-                            </select>
-                        </div>
-
-                        <!-- 【form-group】入力項目の「見出しラベル」と「テキスト入力ボックス」を1セットにする入力フォーム枠（<div class="form-group flex-1">）を開始します -->
-                        <div class="form-group flex-1">
-                            <!-- 対応する入力欄（for=closet-item-season）の見出しラベル「着用季節 <span」です -->
-                            <label class="form-label" for="closet-item-season">着用季節 <span
-                                    class="required">*</span></label>
-                            <!-- ドロップダウンリスト選択欄（#closet-item-season）を開始します -->
-                            <select id="closet-item-season" class="form-input" required>
-                                <!-- ドロップダウン内の選択肢「通年 (オールシーズン)」（値: 通年）です -->
-                                <option value="通年" selected>通年 (オールシーズン)</option>
-                                <!-- ドロップダウン内の選択肢「春 (Spring)」（値: 春）です -->
-                                <option value="春">春 (Spring)</option>
-                                <!-- ドロップダウン内の選択肢「夏 (Summer)」（値: 夏）です -->
-                                <option value="夏">夏 (Summer)</option>
-                                <!-- ドロップダウン内の選択肢「秋 (Autumn)」（値: 秋）です -->
-                                <option value="秋">秋 (Autumn)</option>
-                                <!-- ドロップダウン内の選択肢「冬 (Winter)」（値: 冬）です -->
-                                <option value="冬">冬 (Winter)</option>
-                                <!-- ドロップダウン内の選択肢「秋冬 (Fall/Winter)」（値: 秋冬）です -->
-                                <option value="秋冬">秋冬 (Fall/Winter)</option>
-                                <!-- ドロップダウン内の選択肢「春夏 (Spring/Summer)」（値: 春夏）です -->
-                                <option value="春夏">春夏 (Spring/Summer)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- 【modal-actions】「保存する」「キャンセル」「登録する」などの決定ボタンを並べるフッター操作枠（<div class="modal-actions">）を開始します -->
-                    <div class="modal-actions">
-                        <!-- 押すと関数 closeAddClosetModal() を実行する操作ボタン「キャンセル」です -->
-                        <button type="button" class="btn btn-secondary" onclick="closeAddClosetModal()">キャンセル</button>
-                        <!-- クリック操作用ボタン「クローゼットに登録する」です -->
-                        <button type="submit" class="btn btn-primary" id="btn-closet-submit">クローゼットに登録する</button>
-                    </div>
-                </form>
+                <h2 class="modal-title" id="fav-size-modal-title">お気に入り登録のサイズを選択</h2>
+                <p class="modal-subtext">選んだサイズが、そのままマネキン試着（コーデ作成）の服サイズとして反映されます（基準サイズ: <strong>M = 100%</strong>）。</p>
+                <div class="fav-size-product-preview" id="fav-size-product-preview"></div>
+                <div class="fav-size-grid" id="fav-size-grid">
+                    <button type="button" class="fav-size-choice-btn" data-fav-size="XS" onclick="confirmFavoriteWithSize('XS')">
+                        <span class="fav-size-label">XS</span>
+                        <span class="fav-size-scale">88%</span>
+                    </button>
+                    <button type="button" class="fav-size-choice-btn" data-fav-size="S" onclick="confirmFavoriteWithSize('S')">
+                        <span class="fav-size-label">S</span>
+                        <span class="fav-size-scale">94%</span>
+                    </button>
+                    <button type="button" class="fav-size-choice-btn is-recommended" data-fav-size="M" onclick="confirmFavoriteWithSize('M')">
+                        <span class="fav-size-label">M</span>
+                        <span class="fav-size-scale">基準 100%</span>
+                    </button>
+                    <button type="button" class="fav-size-choice-btn" data-fav-size="L" onclick="confirmFavoriteWithSize('L')">
+                        <span class="fav-size-label">L</span>
+                        <span class="fav-size-scale">106%</span>
+                    </button>
+                    <button type="button" class="fav-size-choice-btn" data-fav-size="XL" onclick="confirmFavoriteWithSize('XL')">
+                        <span class="fav-size-label">XL</span>
+                        <span class="fav-size-scale">112%</span>
+                    </button>
+                </div>
+                <div class="modal-actions" style="margin-top: 16px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeFavoriteSizeModal()">キャンセル</button>
+                </div>
             </div>
         </div>
     </div>

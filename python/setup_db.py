@@ -122,6 +122,14 @@ def setup_database():
             except Exception:
                 pass
 
+        # favorites テーブルにお気に入り登録時の選択サイズ（XS〜XL）を保存する size カラムを追加します
+        cursor.execute("SHOW COLUMNS FROM `favorites` LIKE 'size';")
+        if not cursor.fetchone():
+            try:
+                cursor.execute("ALTER TABLE `favorites` ADD COLUMN `size` varchar(10) NOT NULL DEFAULT 'M' AFTER `product_id`;")
+            except Exception:
+                pass
+
         # UPDATE / DELETE の変更をすべてデータベースへ保存確定（commit）します
         conn.commit()
         # 使い終わったカーソルを閉じます

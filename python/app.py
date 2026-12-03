@@ -197,6 +197,13 @@ def ensure_account_tables():
                     cursor.execute("ALTER TABLE `orders` ADD COLUMN `coupon_discount` int(11) NOT NULL DEFAULT 0 AFTER `coupon_code`;")
                 except Exception:
                     pass
+            # favorites テーブルにお気に入り登録時の選択サイズ（XS〜XL）を保存する size カラムが無ければ自動追加します
+            cursor.execute("SHOW COLUMNS FROM `favorites` LIKE 'size';")
+            if not cursor.fetchone():
+                try:
+                    cursor.execute("ALTER TABLE `favorites` ADD COLUMN `size` varchar(10) NOT NULL DEFAULT 'M' AFTER `product_id`;")
+                except Exception:
+                    pass
             # HttpOnly Cookie 認証用セッション管理テーブル `user_sessions` が無ければ自動作成します
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS `user_sessions` (
@@ -1363,7 +1370,7 @@ def sync_user_data():
 # ==============================================================================
 # URL パス「/api/favorites」（HTTP メソッド: GET）へのリクエストを下の関数へ割り当てます
 @app.route('/api/favorites', methods=['GET'])
-# 指定 user_id がお気に入り登録している商品ID一覧を MySQL favorites から取得します
+# 指定 user_id がお気に入り登録している商品ID一覧と商品ごとの選択サイズを MySQL favorites から取得します
 def get_favorites():
     # 受信データから取り出したユーザーIDを「1以上の整数」に検証・変換します
     # 【関数呼出】parse_user_id()：受け取ったユーザーIDが「1以上の正しい整数」か検証して数値変換する
@@ -1371,7 +1378,7 @@ def get_favorites():
     # 有効な数値ユーザーIDが指定されていない場合のチェックです
     if not user_id:
         # 処理成功を示す HTTP ステータス 200 (OK) と共に JSON データをクライアントへ返却します
-        return jsonify({"status": "success", "favorites": []}), 200
+        return jsonify({"status": "success", "favorites": [], "favorite_sizes": {}}), 200
 
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
     # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
@@ -1385,14 +1392,21 @@ def get_favorites():
     try:
         # MySQL に SQL 命令を送るためのカーソルを取得します（with ブロック終了時に自動解放されます）
         with conn.cursor() as cursor:
-            # favorites テーブルからお気に入り登録済みのレコード・商品IDを取得します
-            cursor.execute("SELECT `product_id` FROM `favorites` WHERE `user_id` = %s;", (user_id,))
+            # favorites テーブルからお気に入り登録済みのレコード・商品ID・登録サイズを取得します
+            cursor.execute("SELECT `product_id`, `size` FROM `favorites` WHERE `user_id` = %s;", (user_id,))
             # SQL 検索で見つかった全行データを辞書のリストとして変数 rows に受け取ります
             rows = cursor.fetchall()
             # 右辺の結果（list(set(r['product_id'] for r in rows))）を変数 fav_ids に代入して以降の処理で使います
             fav_ids = list(set(r['product_id'] for r in rows))
+            # 商品IDごとの登録サイズ辞書（例: {"1": "L", "3": "M"}）を組み立てます
+            fav_sizes = {}
+            for r in rows:
+                sz = (r.get('size') or 'M').strip().upper()
+                if sz not in ('XS', 'S', 'M', 'L', 'XL'):
+                    sz = 'M'
+                fav_sizes[str(r['product_id'])] = sz
         # 処理成功を示す HTTP ステータス 200 (OK) と共に JSON データをクライアントへ返却します
-        return jsonify({"status": "success", "favorites": fav_ids}), 200
+        return jsonify({"status": "success", "favorites": fav_ids, "favorite_sizes": fav_sizes}), 200
     # try ブロック内で例外エラーが発生したときに安全にエラー応答へ切り替える受け皿です
     except Exception as e:
         # サーバー内部エラーまたは DB エラー（HTTP 500 Internal Server Error）を JSON で返します
@@ -1404,7 +1418,7 @@ def get_favorites():
 
 # URL パス「/api/favorites/toggle」（HTTP メソッド: POST）へのリクエストを下の関数へ割り当てます
 @app.route('/api/favorites/toggle', methods=['POST'])
-# お気に入り登録が「あれば削除 / 無ければ追加」をトグル切り替えして保存する POST API 関数です
+# お気に入り登録の「追加（サイズ付き）／サイズ変更／解除」を保存する POST API 関数です
 def toggle_favorite():
     # フロントエンドから送られた JSON リクエストボディを辞書で受け取ります（空なら空辞書 {}）
     req = request.get_json() or {}
@@ -1413,6 +1427,11 @@ def toggle_favorite():
     # 受信データから取り出したユーザーIDを「1以上の整数」に検証・変換します
     # 【関数呼出】parse_user_id()：受け取ったユーザーIDが「1以上の正しい整数」か検証して数値変換する
     user_id = parse_user_id(req.get('user_id'))
+    # クライアント指定のアクション（'add' / 'remove' / 'update_size' / None）と選択サイズを取得します
+    req_action = (req.get('action') or '').strip().lower()
+    size = str(req.get('size') or 'M').strip().upper()
+    if size not in ('XS', 'S', 'M', 'L', 'XL'):
+        size = 'M'
 
     # 有効な数値ユーザーIDが指定されていない場合のチェックです
     if not product_id or not user_id:
@@ -1437,20 +1456,28 @@ def toggle_favorite():
             existing = cursor.fetchone()
             # すでに同じデータのレコードがデータベースに存在しているか分岐チェックします
             if existing:
-                # 既に登録済みだったので、そのお気に入りレコードを favorites テーブルから削除（解除）します
-                cursor.execute("DELETE FROM `favorites` WHERE `id` = %s;", (existing['id'],))
-                # 右辺の結果（"removed"）を変数 action に代入して以降の処理で使います
-                action = "removed"
+                if req_action in ('update_size', 'add'):
+                    # 既に登録済みでサイズ更新または再指定の場合は、サイズ列を上書き更新します
+                    cursor.execute("UPDATE `favorites` SET `size` = %s WHERE `id` = %s;", (size, existing['id']))
+                    action = "updated"
+                else:
+                    # 既に登録済みだったので、そのお気に入りレコードを favorites テーブルから削除（解除）します
+                    cursor.execute("DELETE FROM `favorites` WHERE `id` = %s;", (existing['id'],))
+                    # 右辺の結果（"removed"）を変数 action に代入して以降の処理で使います
+                    action = "removed"
             # 上記の if / elif 条件に当てはまらなかった場合の分岐処理です
             else:
-                # 指定の商品IDをユーザーのお気に入りとして favorites テーブルへ新規追加します
-                cursor.execute("INSERT INTO `favorites` (`user_id`, `product_id`, `created_at`) VALUES (%s, %s, NOW());", (user_id, product_id))
-                # 右辺の結果（"added"）を変数 action に代入して以降の処理で使います
-                action = "added"
+                if req_action == 'remove':
+                    action = "removed"
+                else:
+                    # 指定の商品IDと選択サイズをユーザーのお気に入りとして favorites テーブルへ新規追加します
+                    cursor.execute("INSERT INTO `favorites` (`user_id`, `product_id`, `size`, `created_at`) VALUES (%s, %s, %s, NOW());", (user_id, product_id, size))
+                    # 右辺の結果（"added"）を変数 action に代入して以降の処理で使います
+                    action = "added"
         # ここまでの INSERT / UPDATE / DELETE 変更を MySQL へ正式に確定保存（コミット）します
         conn.commit()
         # 処理成功を示す HTTP ステータス 200 (OK) と共に JSON データをクライアントへ返却します
-        return jsonify({"status": "success", "action": action, "product_id": product_id}), 200
+        return jsonify({"status": "success", "action": action, "product_id": product_id, "size": size}), 200
     # try ブロック内で例外エラーが発生したときに安全にエラー応答へ切り替える受け皿です
     except Exception as e:
         # 途中でエラーが起きたため途中の変更をすべて取り消し（ロールバック）、データ不整合を防ぎます
@@ -1464,7 +1491,7 @@ def toggle_favorite():
 
 # URL パス「/api/favorites/sync」（HTTP メソッド: POST）へのリクエストを下の関数へ割り当てます
 @app.route('/api/favorites/sync', methods=['POST'])
-# 複数のお気に入り商品IDを重複無視(INSERT IGNORE)でまとめて MySQL favorites へ登録します
+# 複数のお気に入り商品IDとサイズを重複時はサイズ更新でまとめて MySQL favorites へ登録します
 def sync_favorites():
     # フロントエンドから送られた JSON リクエストボディを辞書で受け取ります（空なら空辞書 {}）
     req = request.get_json() or {}
@@ -1477,6 +1504,7 @@ def sync_favorites():
         return jsonify({"status": "error", "message": "有効なuser_idが必要です。"}), 400
     # 右辺の結果（req.get('product_ids', [])）を変数 product_ids に代入して以降の処理で使います
     product_ids = req.get('product_ids', [])
+    favorite_sizes = req.get('favorite_sizes', {}) or {}
 
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
     # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
@@ -1500,8 +1528,14 @@ def sync_favorites():
             added = 0
             # リスト・配列から要素を 1 件ずつ順番に取り出してループ処理します（for pid in product_ids）
             for pid in product_ids:
-                # 指定の商品IDをユーザーのお気に入りとして favorites テーブルへ新規追加します
-                cursor.execute("INSERT IGNORE INTO `favorites` (`user_id`, `product_id`, `created_at`) VALUES (%s, %s, NOW());", (user_id, int(pid)))
+                sz = str(favorite_sizes.get(str(pid), 'M')).strip().upper()
+                if sz not in ('XS', 'S', 'M', 'L', 'XL'):
+                    sz = 'M'
+                # 指定の商品IDとサイズをユーザーのお気に入りとして favorites テーブルへ新規追加します
+                cursor.execute(
+                    "INSERT INTO `favorites` (`user_id`, `product_id`, `size`, `created_at`) VALUES (%s, %s, %s, NOW()) ON DUPLICATE KEY UPDATE `size` = VALUES(`size`);",
+                    (user_id, int(pid), sz)
+                )
                 # 変数 added に右辺の値（cursor.rowcount）を累計加算します
                 added += cursor.rowcount
         # ここまでの INSERT / UPDATE / DELETE 変更を MySQL へ正式に確定保存（コミット）します

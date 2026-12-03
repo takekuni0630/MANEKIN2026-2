@@ -1895,60 +1895,70 @@
 
 /* セレクタ「.layer-shoes」に対するスタイル定義を開始します（対象: .layer-shoes） */
 .layer-shoes {
-    /* 基準位置の上端からの縦位置を 410px に指定します */
-    top: 410px;
-    /* 横幅を 140px に設定します */
-    width: 140px;
-    /* 高さを 65px に設定します */
-    height: 65px;
+    /* 基準位置の上端からの縦位置を 408px に指定します */
+    top: 408px;
+    /* 横幅を 132px に設定します */
+    width: 132px;
+    /* 高さを 64px に設定します */
+    height: 64px;
+    /* 足元基準でスケール変化するよう下端中央を基準点にします */
+    transform-origin: center bottom;
     /* 重なり順（奥行き）の優先度を 3 に設定し、大きい値ほど手前に表示します */
     z-index: 3;
 }
 
 /* セレクタ「.layer-bottoms」に対するスタイル定義を開始します（対象: .layer-bottoms） */
 .layer-bottoms {
-    /* 基準位置の上端からの縦位置を 230px に指定します */
-    top: 230px;
-    /* 横幅を 180px に設定します */
-    width: 180px;
-    /* 高さを 230px に設定します */
-    height: 230px;
+    /* 基準位置の上端からの縦位置を 228px に指定します（ウエスト位置揃え） */
+    top: 228px;
+    /* 横幅を 168px に設定します */
+    width: 168px;
+    /* 高さを 205px に設定します */
+    height: 205px;
+    /* ウエスト位置を固定してサイズ差を自然に広げるため上端中央を基準点にします */
+    transform-origin: center top;
     /* 重なり順（奥行き）の優先度を 4 に設定し、大きい値ほど手前に表示します */
     z-index: 4;
 }
 
 /* セレクタ「.layer-tops」に対するスタイル定義を開始します（対象: .layer-tops） */
 .layer-tops {
-    /* 基準位置の上端からの縦位置を 80px に指定します */
-    top: 80px;
-    /* 横幅を 200px に設定します */
-    width: 200px;
-    /* 高さを 200px に設定します */
-    height: 200px;
+    /* 基準位置の上端からの縦位置を 82px に指定します（肩ライン揃え） */
+    top: 82px;
+    /* 横幅を 185px に設定します */
+    width: 185px;
+    /* 高さを 185px に設定します */
+    height: 185px;
+    /* 肩ラインを固定してサイズ差（XS〜XL）を自然に広げるため上端中央を基準点にします */
+    transform-origin: center top;
     /* 重なり順（奥行き）の優先度を 5 に設定し、大きい値ほど手前に表示します */
     z-index: 5;
 }
 
 /* セレクタ「.layer-outer」に対するスタイル定義を開始します（対象: .layer-outer） */
 .layer-outer {
-    /* 基準位置の上端からの縦位置を 70px に指定します */
-    top: 70px;
-    /* 横幅を 230px に設定します */
-    width: 230px;
-    /* 高さを 250px に設定します */
-    height: 250px;
+    /* 基準位置の上端からの縦位置を 76px に指定します（肩ライン揃え） */
+    top: 76px;
+    /* 横幅を 215px に設定します */
+    width: 215px;
+    /* 高さを 220px に設定します */
+    height: 220px;
+    /* 肩ラインを固定してサイズ差（XS〜XL）を自然に広げるため上端中央を基準点にします */
+    transform-origin: center top;
     /* 重なり順（奥行き）の優先度を 6 に設定し、大きい値ほど手前に表示します */
     z-index: 6;
 }
 
 /* セレクタ「.layer-hat」に対するスタイル定義を開始します（対象: .layer-hat） */
 .layer-hat {
-    /* 基準位置の上端からの縦位置を 40px に指定します */
-    top: 40px;
-    /* 横幅を 125px に設定します */
-    width: 125px;
-    /* 高さを 75px に設定します */
-    height: 75px;
+    /* 基準位置の上端からの縦位置を 22px に指定します（頭頂位置揃え） */
+    top: 22px;
+    /* 横幅を 112px に設定します */
+    width: 112px;
+    /* 高さを 68px に設定します */
+    height: 68px;
+    /* 頭頂基準でスケール変化するよう下端中央を基準点にします */
+    transform-origin: center bottom;
     /* 重なり順（奥行き）の優先度を 7 に設定し、大きい値ほど手前に表示します */
     z-index: 7;
 }
@@ -1969,14 +1979,31 @@
     justify-content: center;
 }
 
+/* アウター・トップス・ボトムスは上端（肩／ウエスト）基準で位置を自動揃えします */
+.layer-outer .layer-content,
+.layer-tops .layer-content,
+.layer-bottoms .layer-content {
+    align-items: flex-start;
+}
+
+/* 帽子・靴は下端（頭頂／足元）基準で位置を自動揃えします */
+.layer-hat .layer-content,
+.layer-shoes .layer-content {
+    align-items: flex-end;
+}
+
 /* セレクタ「.layer-img」に対するスタイル定義を開始します（対象: .layer-img） */
 .layer-img {
+    /* 元の縦横比（アスペクト比）を絶対に崩さず枠内に収めます */
+    width: auto;
+    height: auto;
     /* 横幅の最大上限を 100%（親要素いっぱい） に制限し、はみ出しを防ぎます */
     max-width: 100%;
     /* 縦方向の最大高さを 100%（親要素いっぱい） に制限します */
     max-height: 100%;
-    /* 画像全体が見切れないように枠内に収めます（contain） */
+    /* 画像全体が見切れないように縦横比維持で枠内に収めます（contain） */
     object-fit: contain;
+    display: block;
     /* プロパティ filter を drop-shadow(0 8px 18px rgba(0, 0, 0, 0.16)) に設定します */
     filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.16));
     /* 四角形の角の丸み（角丸半径）を 6px に設定します */
@@ -4493,4 +4520,311 @@
 /* 直線定規ツール選択時のカーソル */
 .cutout-canvas-wrapper.mode-line-eraser #cutout-canvas {
     cursor: crosshair;
+}
+
+/* ==========================================================================
+   試着室 基準サイズ表示バー・AIダイレクト登録進捗バナー・お気に入りサイズ選択UI
+   ========================================================================== */
+.stage-base-size-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.72rem;
+    color: #334155;
+    line-height: 1.3;
+}
+
+.base-size-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: #0f172a;
+    color: #ffffff;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-weight: 600;
+    font-size: 0.7rem;
+    white-space: nowrap;
+}
+
+.stage-active-sizes {
+    color: #475569;
+    font-weight: 500;
+    font-size: 0.7rem;
+}
+
+/* ダイレクトAI登録フローティング進捗バナー */
+.closet-ai-progress-banner {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    z-index: 9999;
+    width: min(92vw, 440px);
+    background: rgba(15, 23, 42, 0.96);
+    color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 14px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    padding: 14px 16px;
+    backdrop-filter: blur(8px);
+}
+
+.closet-ai-progress-inner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.closet-ai-spinner-sm {
+    width: 28px !important;
+    height: 28px !important;
+    flex-shrink: 0;
+}
+
+.closet-ai-progress-text-wrap {
+    flex: 1;
+    min-width: 0;
+}
+
+.closet-ai-progress-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 2px;
+}
+
+.closet-ai-progress-sub {
+    font-size: 0.72rem;
+    color: #cbd5e1;
+    margin-bottom: 6px;
+}
+
+.closet-ai-progress-track {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.closet-ai-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #38bdf8, #818cf8);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+}
+
+.closet-ai-progress-pct {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #38bdf8;
+    min-width: 36px;
+    text-align: right;
+}
+
+/* お気に入り登録サイズ選択モーダル */
+.fav-size-dialog {
+    max-width: 440px !important;
+}
+
+.fav-size-product-preview {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+}
+
+.fav-size-preview-img {
+    width: 60px;
+    height: 68px;
+    object-fit: contain;
+    background: #ffffff;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+    flex-shrink: 0;
+}
+
+.fav-size-preview-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.fav-size-preview-cat {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #64748b;
+    letter-spacing: 0.05em;
+}
+
+.fav-size-preview-name {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 2px 0;
+}
+
+.fav-size-preview-price {
+    font-size: 0.8rem;
+    color: #334155;
+    font-weight: 600;
+}
+
+.fav-size-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+}
+
+.fav-size-choice-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 12px 6px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+
+.fav-size-choice-btn:hover {
+    border-color: #0f172a;
+    background: #f1f5f9;
+    transform: translateY(-2px);
+}
+
+.fav-size-choice-btn.active,
+.fav-size-choice-btn.is-recommended:hover {
+    border-color: #0f172a;
+    background: #0f172a;
+    color: #ffffff;
+}
+
+.fav-size-choice-btn.active .fav-size-scale {
+    color: #cbd5e1;
+}
+
+.fav-size-label {
+    font-size: 0.95rem;
+    font-weight: 800;
+}
+
+.fav-size-scale {
+    font-size: 0.62rem;
+    color: #64748b;
+    white-space: nowrap;
+}
+
+/* 商品カードの登録サイズバッジ */
+.card-fav-size-badge {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    z-index: 4;
+    background: rgba(15, 23, 42, 0.88);
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.card-fav-size-badge:hover {
+    background: #e11d48;
+    transform: scale(1.04);
+}
+
+/* 商品詳細ページのサイズ選択ブロック */
+.detail-size-selector {
+    margin: 16px 0 18px;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.detail-size-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.detail-size-label {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.detail-size-note {
+    font-size: 0.7rem;
+    color: #64748b;
+}
+
+.detail-size-chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.detail-size-chip {
+    min-width: 48px;
+    padding: 8px 12px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.detail-size-chip:hover {
+    border-color: #0f172a;
+}
+
+.detail-size-chip.active {
+    background: #0f172a;
+    border-color: #0f172a;
+    color: #ffffff;
+}
+
+/* スタジオ右カラム・ブランドカードのサイズバッジ */
+.studio-brand-size-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    border-radius: 999px;
+    padding: 1px 7px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.studio-brand-size-pill:hover {
+    background: #1d4ed8;
+    color: #ffffff;
+    border-color: #1d4ed8;
 }

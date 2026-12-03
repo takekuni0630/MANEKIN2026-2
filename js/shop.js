@@ -209,6 +209,9 @@ function ensureMobileUserInitialized(user) {
         // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
         lsSetJson(`manekin_ls_favorites_${uid}`, []);
     }
+    if (lsGetJson(`manekin_ls_favorite_sizes_${uid}`, null) === null) {
+        lsSetJson(`manekin_ls_favorite_sizes_${uid}`, {});
+    }
     // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
     if (lsGetJson(`manekin_ls_outfits_${uid}`, null) === null) {
         // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
@@ -466,6 +469,8 @@ async function applyAccountSession(user, options = {}) {
     AppState.orderHistory = [];
     // アプリ全体状態 AppState.favorites を最新値（[]）に更新します
     AppState.favorites = [];
+    // 商品ごとのお気に入り選択サイズマップも初期化します
+    AppState.favoriteSizes = {};
     // アプリ全体状態 AppState.cart を最新値（[]）に更新します
     AppState.cart = [];
     // アプリ全体状態 AppState.myCloset を最新値（[]）に更新します
@@ -604,6 +609,8 @@ async function applyAccountSession(user, options = {}) {
 function createProductCardHTML(product) {
     // 定数 isFav を宣言し、値（AppState.favorites.includes(product.id…）をセットします
     const isFav = Array.isArray(AppState.favorites) && AppState.favorites.some(f => Number(f) === Number(product.id));
+    // お気に入り登録済みの場合は登録サイズ（未設定なら 'M'）を取得します
+    const favSize = (typeof getFavoriteProductSize === 'function') ? getFavoriteProductSize(product.id) : 'M';
     // 定数 formattedPrice を宣言し、値（"¥" + product.price.toLocaleString()）をセットします
     const formattedPrice = "¥" + product.price.toLocaleString();
 
@@ -616,6 +623,7 @@ function createProductCardHTML(product) {
         <article class="product-card" data-id="${product.id}">
             <div class="product-img-wrapper" onclick="navigateToDetail(${product.id})">
                 ${product.isNew ? '<span class="badge-new">NEW</span>' : ''}
+                ${isFav ? `<button type="button" class="card-fav-size-badge" onclick="event.stopPropagation(); openFavoriteSizeModal(${product.id}, true)" title="お気に入り登録サイズを変更（コーデ作成に反映）">♥ ${favSize}サイズ</button>` : ''}
                 <img src="${product.image}" alt="${product.name}" class="product-img" loading="lazy" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%22600%22%20height%3D%22800%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%20800%22%3E%3Crect%20fill%3D%22%23f3f4f6%22%20width%3D%22600%22%20height%3D%22800%22%2F%3E%3Cpath%20d%3D%22M250%20320%20L350%20320%20L370%20420%20L230%20420%20Z%22%20fill%3D%22none%22%20stroke%3D%22%239ca3af%22%20stroke-width%3D%223%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%22480%22%20text-anchor%3D%22middle%22%20fill%3D%22%236b7280%22%20font-family%3D%22sans-serif%22%20font-size%3D%2220%22%20letter-spacing%3D%222%22%3EMANEKIN%20COLLECTION%3C%2Ftext%3E%3C%2Fsvg%3E'">
                 <button class="fav-btn ${isFav ? 'is-favorite' : ''}" 
                         onclick="event.stopPropagation(); handleToggleFavorite(${product.id})" 
@@ -819,6 +827,10 @@ function renderItemDetail(productId) {
 
     // 定数 isFav を宣言し、値（AppState.favorites.includes(product.id…）をセットします
     const isFav = Array.isArray(AppState.favorites) && AppState.favorites.some(f => Number(f) === Number(product.id));
+    // お気に入り登録済みのサイズ（未登録なら基準の M）を選択状態の初期値にします
+    const currentSize = isFav ? getFavoriteProductSize(product.id) : (AppState.selectedDetailSize || 'M');
+    AppState.selectedDetailSize = currentSize;
+    const sizeOptions = ['XS', 'S', 'M', 'L', 'XL'];
     // 定数 formattedPrice を宣言し、値（"¥" + product.price.toLocaleString()）をセットします
     const formattedPrice = "¥" + product.price.toLocaleString();
     // 定数 initialImgUrl を宣言し、値（product.image）をセットします
@@ -841,6 +853,18 @@ function renderItemDetail(productId) {
                 <span class="detail-tax">(税込)</span>
             </div>
 
+            <div class="detail-size-selector">
+                <div class="detail-size-header">
+                    <span class="detail-size-label">サイズ選択 <strong id="detail-selected-size-label">${currentSize}</strong></span>
+                    <span class="detail-size-note">※お気に入り登録＆試着室の服サイズに反映（基準: M）</span>
+                </div>
+                <div class="detail-size-chips" id="detail-size-chips">
+                    ${sizeOptions.map(sz => `
+                        <button type="button" class="detail-size-chip ${sz === currentSize ? 'active' : ''}" data-size="${sz}" onclick="selectDetailSize(${product.id}, '${sz}')">${sz}</button>
+                    `).join('')}
+                </div>
+            </div>
+
             <div class="detail-actions">
                 <button type="button" class="btn btn-buy-now btn-block" onclick="handleBuyNow(${product.id})">
                     今すぐ購入する (ご注文手続きへ) &rarr;
@@ -848,11 +872,11 @@ function renderItemDetail(productId) {
                 <button type="button" class="btn btn-secondary btn-block" onclick="handleAddToCartFromDetail(${product.id})">
                     ショッピングバッグに追加する
                 </button>
-                <button type="button" class="btn-detail-fav ${isFav ? 'is-favorite' : ''}" id="detail-fav-btn" onclick="handleToggleFavorite(${product.id})">
+                <button type="button" class="btn-detail-fav ${isFav ? 'is-favorite' : ''}" id="detail-fav-btn" onclick="handleToggleFavorite(${product.id}, AppState.selectedDetailSize || 'M')">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
                         <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                     </svg>
-                    ${isFav ? 'お気に入り解除' : 'お気に入りに追加'}
+                    ${isFav ? `お気に入り解除 (${currentSize}サイズ登録中)` : `${currentSize}サイズでお気に入りに追加`}
                 </button>
             </div>
 
@@ -869,6 +893,32 @@ function renderItemDetail(productId) {
             </div>
         </div>
     `;
+}
+
+// 商品詳細画面のサイズチップ押下時の処理（お気に入り登録済みならそのまま登録サイズと試着室サイズも更新します）
+function selectDetailSize(productId, size) {
+    const validSize = ['XS', 'S', 'M', 'L', 'XL'].includes(String(size).toUpperCase()) ? String(size).toUpperCase() : 'M';
+    AppState.selectedDetailSize = validSize;
+    const label = document.getElementById('detail-selected-size-label');
+    if (label) label.textContent = validSize;
+    document.querySelectorAll('#detail-size-chips .detail-size-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-size') === validSize);
+    });
+    const isFav = Array.isArray(AppState.favorites) && AppState.favorites.some(f => Number(f) === Number(productId));
+    if (isFav) {
+        // 既にお気に入り登録済みなら、登録サイズを即時更新してマネキン試着サイズにも反映します
+        handleToggleFavorite(productId, validSize, { forceUpdateSize: true });
+    } else {
+        const detailFavBtn = document.getElementById('detail-fav-btn');
+        if (detailFavBtn) {
+            detailFavBtn.innerHTML = `
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+                ${validSize}サイズでお気に入りに追加
+            `;
+        }
+    }
 }
 
 // ==========================================================================
@@ -1202,11 +1252,13 @@ async function handleAddToCartFromDetail(productId) {
 
     // 定数 currentImg を宣言し、値（product.image）をセットします
     const currentImg = product.image;
+    // 詳細画面で選択中のサイズ（未設定時はお気に入りサイズまたは基準M）を取得します
+    const chosenSize = AppState.selectedDetailSize || (typeof getFavoriteProductSize === 'function' ? getFavoriteProductSize(product.id) : 'M') || 'M';
 
     // 定数 existingIndex を宣言し、値（AppState.cart.findIndex(）をセットします
     const existingIndex = AppState.cart.findIndex(
         // 変数・配列項目 item の値を更新・計算します
-        item => item.id === product.id
+        item => item.id === product.id && (item.size || 'M') === chosenSize
     );
 
     // 条件（existingIndex > -1）が成り立つか判定し、該当する場合の処理を実行します
@@ -1226,6 +1278,8 @@ async function handleAddToCartFromDetail(productId) {
             name: product.name,
             // 部位カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
             category: product.category || 'TOPS',
+            // 選択サイズ
+            size: chosenSize,
             // 単価・価格（円）
             price: product.price,
             // 数量
@@ -3809,6 +3863,10 @@ async function syncFavoritesFromBackend() {
             if (Array.isArray(guestFavs)) {
                 AppState.favorites = guestFavs.map(id => Number(id));
             }
+            const guestFavSizes = JSON.parse(localStorage.getItem('manekin_guest_favorite_sizes') || '{}');
+            if (guestFavSizes && typeof guestFavSizes === 'object') {
+                AppState.favoriteSizes = guestFavSizes;
+            }
         } catch (_) { }
         // ヘッダーやナビのお気に入りバッジ件数を更新します
         // 【関数呼出】updateFavoriteBadges()：ヘッダーやマイページのお気に入り件数バッジの数字を最新に更新する
@@ -3825,8 +3883,11 @@ async function syncFavoritesFromBackend() {
         // localStorageからこの会員専用のお気に入り配列を取り出します
         // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
         const savedFavs = lsGetJson(`manekin_ls_favorites_${targetUserId}`, []);
+        const savedFavSizes = lsGetJson(`manekin_ls_favorite_sizes_${targetUserId}`, {});
         // 数値型に変換してお気に入り一覧にセットします
         AppState.favorites = Array.isArray(savedFavs) ? savedFavs.map(id => Number(id)) : [];
+        AppState.favoriteSizes = (savedFavSizes && typeof savedFavSizes === 'object') ? savedFavSizes : {};
+        if (typeof syncWornBrandSizesFromFavorites === 'function') syncWornBrandSizesFromFavorites();
         // お気に入り件数バッジを更新します
         // 【関数呼出】updateFavoriteBadges()：ヘッダーやマイページのお気に入り件数バッジの数字を最新に更新する
         updateFavoriteBadges();
@@ -3895,6 +3956,9 @@ async function syncFavoritesFromBackend() {
             if (Array.isArray(data.favorites)) {
                 // アプリ全体状態 AppState.favorites を最新値（data.favorites）に更新します
                 AppState.favorites = data.favorites.map(id => Number(id));
+                // 商品ごとの登録サイズ辞書も最新値に更新します
+                AppState.favoriteSizes = (data.favorite_sizes && typeof data.favorite_sizes === 'object') ? data.favorite_sizes : {};
+                if (typeof syncWornBrandSizesFromFavorites === 'function') syncWornBrandSizesFromFavorites();
                 // 【関数呼出】updateFavoriteBadges()：ヘッダーやマイページのお気に入り件数バッジの数字を最新に更新する
                 updateFavoriteBadges();
                 // 条件（AppState.currentDetailId && typeof syncAllFavoriteBu…）が成り立つか判定し、該当する場合の処理を実行します
@@ -3933,50 +3997,140 @@ async function syncFavoritesFromBackend() {
     }
 }
 
+// お気に入り登録時のサイズ選択モーダルで現在対象にしている商品IDとモード
+let _pendingFavSizeProductId = null;
+let _pendingFavSizeEditMode = false;
+
+// 商品IDに対してお気に入り登録されているサイズ（未登録・未設定時は基準 'M'）を返します
+function getFavoriteProductSize(productId) {
+    if (!AppState || !AppState.favoriteSizes) return 'M';
+    const raw = AppState.favoriteSizes[String(productId)];
+    const sz = raw ? String(raw).toUpperCase() : 'M';
+    return ['XS', 'S', 'M', 'L', 'XL'].includes(sz) ? sz : 'M';
+}
+
+// お気に入り登録（または登録済みサイズ変更）用の1タップサイズ選択モーダルを開きます
+function openFavoriteSizeModal(productId, isEditMode = false) {
+    const numId = Number(productId);
+    const product = SAMPLE_PRODUCTS.find(p => Number(p.id) === numId);
+    if (!product) return;
+
+    _pendingFavSizeProductId = numId;
+    _pendingFavSizeEditMode = !!isEditMode;
+
+    const modal = document.getElementById('fav-size-modal');
+    const title = document.getElementById('fav-size-modal-title');
+    const preview = document.getElementById('fav-size-product-preview');
+    if (title) {
+        title.textContent = isEditMode ? '登録サイズを変更' : 'お気に入り登録のサイズを選択';
+    }
+    if (preview) {
+        preview.innerHTML = `
+            <img src="${product.image}" alt="${product.name}" class="fav-size-preview-img">
+            <div class="fav-size-preview-info">
+                <div class="fav-size-preview-cat">${product.category}</div>
+                <div class="fav-size-preview-name">${product.name}</div>
+                <div class="fav-size-preview-price">¥${product.price.toLocaleString()}</div>
+            </div>
+        `;
+    }
+
+    const activeSize = getFavoriteProductSize(numId);
+    document.querySelectorAll('#fav-size-grid .fav-size-choice-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-fav-size') === activeSize);
+    });
+
+    if (modal) {
+        modal.classList.add('open', 'active');
+        modal.onclick = function (e) {
+            if (e.target === modal) closeFavoriteSizeModal();
+        };
+    }
+}
+
+// お気に入りサイズ選択モーダルを閉じます
+function closeFavoriteSizeModal() {
+    const modal = document.getElementById('fav-size-modal');
+    if (modal) {
+        modal.classList.remove('open', 'active');
+    }
+    _pendingFavSizeProductId = null;
+    _pendingFavSizeEditMode = false;
+}
+
+// モーダルでサイズボタンが押されたとき、そのサイズでお気に入り登録（またはサイズ更新）を実行します
+async function confirmFavoriteWithSize(size) {
+    const productId = _pendingFavSizeProductId;
+    const isEditMode = _pendingFavSizeEditMode;
+    closeFavoriteSizeModal();
+    if (!productId) return;
+    await handleToggleFavorite(productId, size, { forceUpdateSize: isEditMode });
+}
+
 // ==========================================================================
-// 【関数】handleToggleFavorite(productId)
-// 【役割】服のカードの「ハート」ボタンが押されたときに、お気に入りの追加と解除をパチパチ切り替えるハート係
+// 【関数】handleToggleFavorite(productId, selectedSize, options)
+// 【役割】服のカードの「ハート」ボタンが押されたときに、サイズを選んでお気に入り追加・解除を切り替えるハート係
 // 【具体的な処理内容】
-//   ・お気に入りに入っていなければ追加、すでに入っていれば解除して、
-//     サーバーに保存しハートの見た目を切り替えます
+//   ・未登録かつサイズ未指定ならサイズ選択ポップアップを表示してサイズを決めてから登録します
+//   ・登録済みなら解除（または forceUpdateSize 指定時はサイズ変更）してサーバーへ保存し、
+//     コーデ作成（マネキン試着）のサイズにも即座に連動させます
 // ==========================================================================
-async function handleToggleFavorite(productId) {
+async function handleToggleFavorite(productId, selectedSize = null, options = {}) {
     // 引数の商品IDを数値型に変換します
     const numId = Number(productId);
     // 正しい数値でない場合または数値として扱えない場合は処理を中止します
     if (!numId || isNaN(numId)) return;
 
-    // お気に入り一覧が配列でなければ空配列で初期化します
+    // お気に入り一覧・サイズマップが初期化されていなければ初期化します
     if (!Array.isArray(AppState.favorites)) {
         AppState.favorites = [];
     }
+    if (!AppState.favoriteSizes || typeof AppState.favoriteSizes !== 'object') {
+        AppState.favoriteSizes = {};
+    }
+
+    // すでにお気に入り配列に含まれているかを検索します
+    const existingIndex = AppState.favorites.findIndex(f => Number(f) === numId);
+    const forceUpdateSize = !!(options && options.forceUpdateSize);
+
+    // 未登録のカードハートを押したときは、まずサイズ選択モーダルを開いてサイズを決めます
+    if (existingIndex === -1 && !selectedSize) {
+        openFavoriteSizeModal(numId, false);
+        return;
+    }
+
+    const normalizedSize = selectedSize && ['XS', 'S', 'M', 'L', 'XL'].includes(String(selectedSize).toUpperCase())
+        ? String(selectedSize).toUpperCase()
+        : (AppState.favoriteSizes[String(numId)] || 'M');
 
     // _favoritesMutationSeq（お気に入りデータが追加・解除された回数のバージョン番号）を +1 して、操作前の古いお気に入り取得通信の結果でハート状態が元に戻されるのを防ぎます
     _favoritesMutationSeq++;
 
-    // 1. 即座にUIを楽観的更新（色を即座に反転、バッジ更新）
-    // すでにお気に入り配列に含まれているかを検索します
-    const existingIndex = AppState.favorites.findIndex(f => Number(f) === numId);
-    // 追加したか解除したかを保持するフラグ変数です
+    // 1. 即座にUIを楽観的更新（色を即座に反転、バッジ・サイズ更新）
     let isAdded = false;
-    // まだお気に入りに入っていなかった場合（追加処理）
+    let apiAction = 'remove';
     if (existingIndex === -1) {
-        // お気に入り配列の末尾に商品IDを追加します
+        // 新規お気に入り追加（サイズ付き）
         AppState.favorites.push(numId);
-        // 追加フラグをtrueにします
+        AppState.favoriteSizes[String(numId)] = normalizedSize;
         isAdded = true;
-        // すでにお気に入りに入っていた場合（解除処理）
+        apiAction = 'add';
+    } else if (forceUpdateSize) {
+        // 既存お気に入りのサイズ変更
+        AppState.favoriteSizes[String(numId)] = normalizedSize;
+        isAdded = true;
+        apiAction = 'update_size';
     } else {
-        // お気に入り配列からその商品IDを削除します
+        // お気に入り解除
         AppState.favorites.splice(existingIndex, 1);
-        // 追加フラグをfalse（解除）にします
+        delete AppState.favoriteSizes[String(numId)];
         isAdded = false;
+        apiAction = 'remove';
     }
-    // コンソールで
-    // お気に入り登録・解除した結果　どの商品IDを登録・解除したのか、とそれをした結果のお気に入り一覧に登録されている配列を商品IDで確認できる
-    console.log(`❤️ [Favorite] トグル実行: productId=${numId}, isAdded=${isAdded}, 現在のお気に入り一覧=`, AppState.favorites);
 
-    // ボタンの見た目（赤ハート・解除）とバッジを即座に同期します
+    console.log(`❤️ [Favorite] 実行: productId=${numId}, action=${apiAction}, size=${normalizedSize}, 一覧=`, AppState.favorites);
+
+    // ボタンの見た目（赤ハート・解除・サイズ表示）とバッジを即座に同期します
     // 【関数呼出】syncAllFavoriteButtons()：画面内にある同じ商品のハートボタン（赤／白抜き）を一斉に揃える
     syncAllFavoriteButtons(numId, isAdded);
     // ヘッダーやナビのお気に入りバッジ数を更新します
@@ -3984,9 +4138,15 @@ async function handleToggleFavorite(productId) {
     updateFavoriteBadges();
     // スタジオのお気に入りバッジを更新します
     if (typeof updateStudioBadges === 'function') updateStudioBadges();
+    // 現在マネキンが着用しているブランド商品のサイズも即座に同期します
+    if (typeof syncWornBrandSizesFromFavorites === 'function') syncWornBrandSizesFromFavorites();
     // スタジオのブランド一覧画面を更新します
     // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
     if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
+    // 商品カードのサイズバッジも最新化します
+    if (typeof renderHomeProducts === 'function') renderHomeProducts();
+    if (typeof renderCatalogProducts === 'function') renderCatalogProducts();
+    if (typeof renderNewItems === 'function') renderNewItems();
     // お気に入り一覧画面を開いている場合は一覧を再描画します
     // 【関数呼出】renderFavoriteProducts()：お気に入り一覧画面（#favorites）にハート登録済みの服を並べて描き直す
     if (window.location.hash === '#favorites') renderFavoriteProducts();
@@ -3994,19 +4154,21 @@ async function handleToggleFavorite(productId) {
     // 【関数呼出】renderMyPage()：マイページ画面（会員情報・ポイント・注文履歴・クーポン枚数等）を描き直す
     if (typeof renderMyPage === 'function') renderMyPage();
 
+    const successToastMsg = apiAction === 'update_size'
+        ? `お気に入りサイズを「${normalizedSize}」に変更しました（試着室にも反映）`
+        : (isAdded ? `${normalizedSize}サイズでお気に入りに追加しました（試着室の服サイズに反映されます）` : 'お気に入りから解除しました');
+
     // 2. ログイン状態に応じた永続化処理
     // 未ログインの場合の処理
     // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (!AppState.currentUser || !isServerUserId(AppState.currentUser.id)) {
         try {
-            // ゲスト用のlocalStorageにお気に入り配列をJSON文字列として保存します
-            // ゲスト用のお気に入りをlocalStorageに保存する
+            // ゲスト用のlocalStorageにお気に入り配列とサイズマップをJSON文字列として保存します
             localStorage.setItem('manekin_guest_favorites', JSON.stringify(AppState.favorites));
+            localStorage.setItem('manekin_guest_favorite_sizes', JSON.stringify(AppState.favoriteSizes));
         } catch (_) { }
-        // 画面に「お気に入りに追加/解除しました」とトースト通知を表示します
         // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
-        showToast(isAdded ? 'お気に入りに追加しました（ログインすると会員データに保存されます）' : 'お気に入りから解除しました');
-        // 未ログイン時はここで終了します
+        showToast(isAdded ? `${successToastMsg}（ログインで会員データに保存）` : 'お気に入りから解除しました');
         return;
     }
 
@@ -4016,53 +4178,42 @@ async function handleToggleFavorite(productId) {
     // スマホ版 localStorage モードの場合
     // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (isMobileLocalStorageMode()) {
-        // localStorageのこの会員のお気に入りデータを保存します
         // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
         lsSetJson(`manekin_ls_favorites_${targetUserId}`, AppState.favorites);
-        // 画面にトースト通知を表示します
+        lsSetJson(`manekin_ls_favorite_sizes_${targetUserId}`, AppState.favoriteSizes);
         // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
-        showToast(isAdded ? 'お気に入りに追加しました' : 'お気に入りから解除しました');
-        // スマホ版の処理をここで終了します
+        showToast(successToastMsg);
         return;
     }
 
     // PC版 MySQL モード（Pythonサーバーへリクエスト送信）
     try {
-        // バックエンドAPI（/api/favorites/toggle）へPOST送信してお気に入りをMySQLに保存します
+        // バックエンドAPI（/api/favorites/toggle）へPOST送信してお気に入りとサイズをMySQLに保存します
         // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
         const res = await fetch(`${getApiBaseUrl()}/api/favorites/toggle`, {
-            // POSTメソッドを指定します
             method: 'POST',
-            // 送信形式をJSONに指定します
             headers: { 'Content-Type': 'application/json' },
-            // ログインCookieを一緒に送信します
             credentials: 'include',
-            // 送信ボディに商品ID、会員ID、追加/解除アクションをセットします
             body: JSON.stringify({
                 product_id: numId,
                 user_id: targetUserId,
-                action: isAdded ? 'add' : 'remove'
+                action: apiAction,
+                size: normalizedSize
             })
         });
-        // サーバー通信がエラーなら例外を投げます
         if (!res.ok) throw new Error('Favorite toggle API response not ok');
-        // レスポンスのJSONデータを受け取ります
-        const data = await res.json().catch(() => ({}));
-        // 画面にトースト通知を表示します
+        await res.json().catch(() => ({}));
         // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
-        showToast(isAdded ? 'お気に入りに追加しました' : 'お気に入りから解除しました');
-        // 通信エラー時のフォールバック処理
+        showToast(successToastMsg);
     } catch (e) {
-        // コンソールにエラー警告を出力します
         console.warn('MySQLお気に入り更新エラー (フォールバック保存):', e);
         try {
-            // サーバーエラー時でも端末のlocalStorageに保存して保護します
             // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
             lsSetJson(`manekin_ls_favorites_${targetUserId}`, AppState.favorites);
+            lsSetJson(`manekin_ls_favorite_sizes_${targetUserId}`, AppState.favoriteSizes);
         } catch (_) { }
-        // 画面にトースト通知を表示します
         // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
-        showToast(isAdded ? 'お気に入りに追加しました' : 'お気に入りから解除しました');
+        showToast(successToastMsg);
     }
 }
 
@@ -4134,27 +4285,28 @@ function syncAllFavoriteButtons(productId, isFavorite) {
     const detailFavBtn = document.getElementById('detail-fav-btn');
     // 詳細画面のお気に入りボタンが存在し、かつ現在開いている商品IDと一致するか判定します
     if (detailFavBtn && Number(AppState.currentDetailId) === numId) {
+        const activeFavSize = isFavorite ? getFavoriteProductSize(numId) : (AppState.selectedDetailSize || 'M');
         // お気に入り状態がON（追加）の場合の処理です
         if (isFavorite) {
             // 詳細ボタンに is-favorite クラスを付与します
             detailFavBtn.classList.add('is-favorite');
-            // 赤色に塗りつぶしたハートと「お気に入り解除」の文字HTMLをセットします
+            // 赤色に塗りつぶしたハートと「お気に入り解除（登録サイズ）」の文字HTMLをセットします
             detailFavBtn.innerHTML = `
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="#e53935" stroke="#e53935" stroke-width="2">
                     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                 </svg>
-                お気に入り解除
+                お気に入り解除 (${activeFavSize}サイズ登録中)
             `;
             // お気に入り状態がOFF（解除）の場合の処理です
         } else {
             // 詳細ボタンから is-favorite クラスを削除します
             detailFavBtn.classList.remove('is-favorite');
-            // 白抜きのハートと「お気に入りに追加」の文字HTMLをセットします
+            // 白抜きのハートと「サイズでお気に入りに追加」の文字HTMLをセットします
             detailFavBtn.innerHTML = `
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                 </svg>
-                お気に入りに追加
+                ${activeFavSize}サイズでお気に入りに追加
             `;
         }
     }
