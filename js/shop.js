@@ -166,9 +166,9 @@ function getDefaultMobileClosetItems() {
         },
         {
             id: 'c2',
-            name: '白オックスフォードシャツ',
+            name: 'スカイオックスフォードシャツ',
             category: 'TOPS',
-            color: 'WHITE',
+            color: 'BLUE',
             season: '春・秋',
             image: 'assets/images/men/スカイオックスフォードシャツ.png',
             isOwned: true,
@@ -189,10 +189,24 @@ function ensureMobileUserInitialized(user) {
     if (!isMobileLocalStorageMode() || !user || !user.id) return;
     const uid = String(user.id);
     // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
-    if (lsGetJson(`manekin_ls_closet_${uid}`, null) === null) {
+    const existingCloset = lsGetJson(`manekin_ls_closet_${uid}`, null);
+    if (existingCloset === null) {
         // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
-        // 【関数呼出】getDefaultMobileClosetItems()：スマホ版の初回起動時に入れるサンプル手持ち服3点セットを返す
+        // 【関数呼出】getDefaultMobileClosetItems()：スマホ版の初回起動時に入れるサンプル手持ち服セットを返す
         lsSetJson(`manekin_ls_closet_${uid}`, getDefaultMobileClosetItems());
+    } else if (Array.isArray(existingCloset)) {
+        // 既存のテストログイン初期データで青いスカイオックスフォードシャツが誤って WHITE になっていた場合は自動補正します
+        let fixedColor = false;
+        existingCloset.forEach(item => {
+            if (item && item.image && item.image.includes('スカイオックスフォードシャツ') && (item.color === 'WHITE' || item.name === '白オックスフォードシャツ')) {
+                item.color = 'BLUE';
+                if (item.name === '白オックスフォードシャツ') item.name = 'スカイオックスフォードシャツ';
+                fixedColor = true;
+            }
+        });
+        if (fixedColor) {
+            lsSetJson(`manekin_ls_closet_${uid}`, existingCloset);
+        }
     }
     // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
     if (lsGetJson(`manekin_ls_cart_${uid}`, null) === null) {

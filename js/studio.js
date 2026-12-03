@@ -64,11 +64,11 @@ const PRESET_CLOSET_PRESETS = {
     // オブジェクトの 'white_tshirt' プロパティ値を設定します
     'white_tshirt': {
         // 商品名またはアイテム名称
-        name: 'プレミアム リラックス 白Tシャツ',
+        name: 'スカイオックスフォードシャツ',
         // 部位カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
         category: 'TOPS',
         // カラー名
-        color: 'WHITE',
+        color: 'BLUE',
         // 着用シーズン
         season: '春夏',
         // 画像ファイルパスまたは DataURL
@@ -2945,7 +2945,7 @@ let editingClosetItemId = null;
 // ==========================================================================
 //  6. モーダル無しのダイレクトAI手持ち服登録（背景透過・形状/色判定・アウター2種自動生成・即時表示）
 // ==========================================================================
-// 色コード（BLACK / NAVY等）を自動命名用の日本語名へ変換します
+// 色コード（BLACK / NAVY / BLUE / GREEN / RED 等）を自動命名用の日本語名へ変換します
 function getColorNameJP(colorCode) {
     const map = {
         BLACK: 'ブラック',
@@ -2956,6 +2956,11 @@ function getColorNameJP(colorCode) {
         BLUE: 'ブルー',
         BEIGE: 'ベージュ',
         BROWN: 'ブラウン',
+        GREEN: 'グリーン',
+        RED: 'レッド',
+        PINK: 'ピンク',
+        PURPLE: 'パープル',
+        YELLOW: 'イエロー',
         OTHER: 'カラー'
     };
     return map[String(colorCode || 'BLACK').toUpperCase()] || 'カラー';
@@ -4146,65 +4151,106 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
                 // 定数 confidence を宣言し、値（Math.min(99, Math.max(82, Math.round(h…）をセットします
                 const confidence = Math.min(99, Math.max(82, Math.round(highestScore * 0.95)));
 
-                // 前景ピクセルから代表カラーをAI検出（RGB -> HSL判定）
-                const avgR = fgCount > 0 ? Math.round(sumR / fgCount) : 0;
-                const avgG = fgCount > 0 ? Math.round(sumG / fgCount) : 0;
-                const avgB = fgCount > 0 ? Math.round(sumB / fgCount) : 0;
+                // 前景ピクセルごとの色相・彩度・クロマ（RGB差）投票で代表カラーを高精度検出します
+                // （単純なRGB平均だと水色シャツや柄物・白いハイライト混在の服が白やグレーに誤判定されるため、ピクセル単位で投票集計します）
+                const colorVotes = {
+                    BLACK: 0, WHITE: 0, CHARCOAL: 0, GREY: 0,
+                    NAVY: 0, BLUE: 0, BEIGE: 0, BROWN: 0,
+                    GREEN: 0, RED: 0, PINK: 0, PURPLE: 0, YELLOW: 0
+                };
+                const colorLabelMap = {
+                    BLACK: 'BLACK (ブラック・黒)',
+                    WHITE: 'WHITE (ホワイト・白)',
+                    CHARCOAL: 'CHARCOAL (チャコール・濃灰)',
+                    GREY: 'GREY (グレー・灰)',
+                    NAVY: 'NAVY (ネイビー・紺)',
+                    BLUE: 'BLUE (ブルー・青・水色)',
+                    BEIGE: 'BEIGE (ベージュ・生成)',
+                    BROWN: 'BROWN (ブラウン・茶)',
+                    GREEN: 'GREEN (グリーン・カーキ)',
+                    RED: 'RED (レッド・ワイン)',
+                    PINK: 'PINK (ピンク)',
+                    PURPLE: 'PURPLE (パープル・紫)',
+                    YELLOW: 'YELLOW (イエロー・黄)'
+                };
 
-                const rf = avgR / 255, gf = avgG / 255, bf = avgB / 255;
-                const cMax = Math.max(rf, gf, bf), cMin = Math.min(rf, gf, bf);
-                let h = 0, s = 0, l = (cMax + cMin) / 2;
-                if (cMax !== cMin) {
-                    const d = cMax - cMin;
-                    s = l > 0.5 ? d / (2 - cMax - cMin) : d / (cMax + cMin);
-                    if (cMax === rf) h = ((gf - bf) / d + (gf < bf ? 6 : 0)) / 6;
-                    else if (cMax === gf) h = ((bf - rf) / d + 2) / 6;
-                    else h = ((rf - gf) / d + 4) / 6;
+                for (let y = minY; y <= maxY; y++) {
+                    for (let x = minX; x <= maxX; x++) {
+                        if (!mask[y * cw + x]) continue;
+                        const pIdx = (y * cw + x) * 4;
+                        const pa = data[pIdx + 3];
+                        // 半透明のエッジにじみピクセルは色誤差の原因になるため除外します
+                        if (isAlreadyTransparent && pa < 120) continue;
+
+                        const pr = data[pIdx];
+                        const pg = data[pIdx + 1];
+                        const pb = data[pIdx + 2];
+                        const maxC = Math.max(pr, pg, pb);
+                        const minC = Math.min(pr, pg, pb);
+                        const chroma = maxC - minC; // 0〜255 の色味強さ
+
+                        const rf = pr / 255, gf = pg / 255, bf = pb / 255;
+                        const cMax = maxC / 255, cMin = minC / 255;
+                        let h = 0, s = 0, l = (cMax + cMin) / 2;
+                        if (cMax !== cMin) {
+                            const d = cMax - cMin;
+                            s = l > 0.5 ? d / (2 - cMax - cMin) : d / (cMax + cMin);
+                            if (cMax === rf) h = ((gf - bf) / d + (gf < bf ? 6 : 0)) / 6;
+                            else if (cMax === gf) h = ((bf - rf) / d + 2) / 6;
+                            else h = ((rf - gf) / d + 4) / 6;
+                        }
+                        const hue = h * 360;
+                        const sat = s * 100;
+                        const light = l * 100;
+
+                        let bucket = 'GREY';
+                        let voteWeight = 1.0;
+
+                        if (light < 16 || maxC < 42) {
+                            bucket = 'BLACK';
+                        } else if (chroma < 16 && !(pb - pr >= 12 && hue >= 180 && hue <= 255)) {
+                            // ほぼ無彩色（R≒G≒B）のピクセルのみ白・グレー・チャコールへ投票
+                            if (light >= 82) {
+                                bucket = 'WHITE';
+                                voteWeight = 0.85; // 白い光沢・ボタンに引っ張られすぎないよう少し抑える
+                            } else if (light >= 44) {
+                                bucket = 'GREY';
+                            } else {
+                                bucket = 'CHARCOAL';
+                            }
+                        } else {
+                            // 有彩色（淡い水色・ベージュ・カーキ・ワイン等も確実に色として認識します）
+                            voteWeight = 1.35;
+                            if (hue >= 175 && hue <= 258) {
+                                bucket = (light < 32) ? 'NAVY' : 'BLUE';
+                            } else if (hue >= 75 && hue < 175) {
+                                bucket = 'GREEN';
+                            } else if (hue >= 45 && hue < 75) {
+                                if (light > 68 && sat < 55) bucket = 'BEIGE';
+                                else if (light < 42) bucket = 'BROWN';
+                                else bucket = (sat >= 42) ? 'YELLOW' : 'BEIGE';
+                            } else if (hue >= 14 && hue < 45) {
+                                bucket = (light <= 46) ? 'BROWN' : 'BEIGE';
+                            } else if (hue >= 325 || hue < 14) {
+                                bucket = (light > 68 && sat < 75) ? 'PINK' : 'RED';
+                            } else {
+                                bucket = 'PURPLE';
+                            }
+                        }
+                        colorVotes[bucket] += voteWeight;
+                    }
                 }
-                const hue = Math.round(h * 360);
-                const sat = Math.round(s * 100);
-                const light = Math.round(l * 100);
 
                 let detectedColor = 'BLACK';
-                let detectedColorLabel = 'BLACK (ブラック・黒)';
-
-                if (light < 18) {
-                    detectedColor = 'BLACK';
-                    detectedColorLabel = 'BLACK (ブラック・黒)';
-                } else if (light > 80 && sat < 18) {
-                    detectedColor = 'WHITE';
-                    detectedColorLabel = 'WHITE (ホワイト・白)';
-                } else if (sat < 14) {
-                    if (light < 45) {
-                        detectedColor = 'CHARCOAL';
-                        detectedColorLabel = 'CHARCOAL (チャコール・濃灰)';
-                    } else {
-                        detectedColor = 'GREY';
-                        detectedColorLabel = 'GREY (グレー・灰)';
+                let bestColorVotes = -1;
+                Object.keys(colorVotes).forEach(cKey => {
+                    if (colorVotes[cKey] > bestColorVotes) {
+                        bestColorVotes = colorVotes[cKey];
+                        detectedColor = cKey;
                     }
-                } else if (hue >= 170 && hue <= 260) {
-                    if (light < 35) {
-                        detectedColor = 'NAVY';
-                        detectedColorLabel = 'NAVY (ネイビー・紺)';
-                    } else {
-                        detectedColor = 'BLUE';
-                        detectedColorLabel = 'BLUE (ブルー・青・デニム)';
-                    }
-                } else if (hue >= 15 && hue <= 50) {
-                    if (light > 62 && sat < 50) {
-                        detectedColor = 'BEIGE';
-                        detectedColorLabel = 'BEIGE (ベージュ・生成)';
-                    } else if (light <= 48) {
-                        detectedColor = 'BROWN';
-                        detectedColorLabel = 'BROWN (ブラウン・茶)';
-                    } else {
-                        detectedColor = 'BEIGE';
-                        detectedColorLabel = 'BEIGE (ベージュ・生成)';
-                    }
-                } else {
-                    detectedColor = 'OTHER';
-                    detectedColorLabel = 'OTHER (その他)';
-                }
+                });
+                const detectedColorLabel = colorLabelMap[detectedColor] || 'OTHER (その他)';
+                console.log('🎨 [AIカラー判定]', { detectedColor, detectedColorLabel, colorVotes });
 
                 // 最終結果を resolve() に渡して非同期 Promise を完了させます
                 resolve({
@@ -6372,7 +6418,12 @@ function getColorHex(colorName) {
         // 値が 'BROWN' 系だった場合、対応値 '#593822' を即返却します
         case 'BROWN': case 'DARK BROWN': return '#593822';
         // 値が 'BLUE' 系だった場合、対応値 '#2b5876' を即返却します
-        case 'BLUE': case 'VINTAGE BLUE': return '#2b5876';
+        case 'BLUE': case 'VINTAGE BLUE': return '#3b82f6';
+        case 'GREEN': case 'KHAKI': case 'OLIVE': return '#4b6043';
+        case 'RED': case 'WINE': case 'BURGUNDY': return '#b91c1c';
+        case 'PINK': return '#ec7aa0';
+        case 'PURPLE': return '#7c5cbf';
+        case 'YELLOW': return '#eab308';
         // オブジェクトの 'default' プロパティ値を設定します
         default: return '#666666';
     }
