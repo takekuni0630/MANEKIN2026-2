@@ -32,8 +32,8 @@ index.html
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap"
         rel="stylesheet">
-    <!-- メインのスタイルシート「css/style.css?v=20261204_v12」を読み込み、全CSSをサイトへ適用します -->
-    <link rel="stylesheet" href="css/style.css?v=20261204_v12">
+    <!-- メインのスタイルシート「css/style.css?v=20261204_v13」を読み込み、全CSSをサイトへ適用します -->
+    <link rel="stylesheet" href="css/style.css?v=20261204_v13">
     <!-- ここまで <head>（裏方設定・CSS読込エリア）の終了です -->
 </head>
 
@@ -1792,8 +1792,8 @@ index.html
                                                 <button type="button" class="btn-step"
                                                     onclick="stepAdjust('y', -2)">▲</button>
                                                 <!-- 左右にドラッグして数値を連続調整できるスライダー（#slider-adjust-y / handleAdjustInput('y', this.value)）です -->
-                                                <input type="range" class="adjust-range" id="slider-adjust-y" min="-60"
-                                                    max="60" value="0" step="1"
+                                                <input type="range" class="adjust-range" id="slider-adjust-y" min="-120"
+                                                    max="120" value="0" step="1"
                                                     oninput="handleAdjustInput('y', this.value)">
                                                 <!-- 押すと関数 stepAdjust('y', 2) を実行する操作ボタン「<button type="button" class="btn…」です -->
                                                 <button type="button" class="btn-step"
@@ -1816,8 +1816,8 @@ index.html
                                                 <button type="button" class="btn-step"
                                                     onclick="stepAdjust('x', -2)">◀</button>
                                                 <!-- 左右にドラッグして数値を連続調整できるスライダー（#slider-adjust-x / handleAdjustInput('x', this.value)）です -->
-                                                <input type="range" class="adjust-range" id="slider-adjust-x" min="-40"
-                                                    max="40" value="0" step="1"
+                                                <input type="range" class="adjust-range" id="slider-adjust-x" min="-120"
+                                                    max="120" value="0" step="1"
                                                     oninput="handleAdjustInput('x', this.value)">
                                                 <!-- 押すと関数 stepAdjust('x', 2) を実行する操作ボタン「<button type="button" class="btn…」です -->
                                                 <button type="button" class="btn-step"
@@ -2236,7 +2236,7 @@ index.html
     <!-- 2番目にEC機能・会員認証・MySQL同期ロジック（shop.js）を読み込みます -->
     <script src="js/shop.js?v=20261204_v6"></script>
     <!-- 3番目にAI試着マネキンスタジオ機能（studio.js）を読み込みます -->
-    <script src="js/studio.js?v=20261204_v12"></script>
+    <script src="js/studio.js?v=20261204_v13"></script>
     <!-- 最後にアプリ起動初期化と画面ルーター（app.js）を読み込みます -->
     <script src="js/app.js?v=20261204_v5"></script>
     <!-- ここまで画面表示本体 </body> の終了です -->

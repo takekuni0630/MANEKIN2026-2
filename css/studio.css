@@ -1428,16 +1428,29 @@
 
 /* セレクタ「.layer-slot.has-item」に対するスタイル定義を開始します（対象: .layer-slot.has-item） */
 .layer-slot.has-item {
-    /* マウスカーソルを乗せたときの見た目（指マーク pointer）を指定します */
-    cursor: pointer;
+    /* 試着室内でドラッグ移動できることを示すグラブカーソルを表示します */
+    cursor: grab;
     /* マウスイベント受付設定（auto）を指定します */
     pointer-events: auto;
+    /* スマホで服をドラッグ中にページスクロールが誤作動しないよう防止します */
+    touch-action: none;
 }
 
 /* セレクタ「.layer-slot.has-item:hover」のマウスを乗せたとき(hover)に対するスタイル定義を開始します（対象: .layer-slot.has-item:hover） */
 .layer-slot.has-item:hover {
     /* プロパティ filter を brightness(1.03) に設定します */
     filter: brightness(1.03);
+}
+
+/* ドラッグ中の服レイヤーは追従ラグをなくし、つかんでいることが分かる視覚フィードバックを付けます */
+.layer-slot.has-item.is-dragging {
+    cursor: grabbing;
+    transition: none !important;
+    z-index: 15;
+}
+
+.layer-slot.has-item.is-dragging .layer-img {
+    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.24));
 }
 
 /* セレクタ「.layer-bottoms」に対するスタイル定義を開始します（対象: .layer-bottoms） */

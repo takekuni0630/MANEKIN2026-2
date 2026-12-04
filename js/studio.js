@@ -1005,7 +1005,7 @@ function renderMannequinStage() {
                 // キャッシュ済みの余白トリミング画像があれば即利用し、未キャッシュなら非同期トリミングして差し替えます（縦横比・サイズ感統一）
                 const originalSrc = item.image;
                 const displaySrc = _trimmedStageGarmentCache.get(originalSrc) || originalSrc;
-                layerContent.innerHTML = `<img src="${displaySrc}" alt="${item.name}" class="layer-img" data-orig-src="${originalSrc}" onload="applySmartSlotFit(this, '${slot}')" onerror="this.onerror=null;this.src='${fallback}';">`;
+                layerContent.innerHTML = `<img src="${displaySrc}" alt="${item.name}" class="layer-img" draggable="false" data-orig-src="${originalSrc}" onload="applySmartSlotFit(this, '${slot}')" onerror="this.onerror=null;this.src='${fallback}';">`;
                 const renderedImg = layerContent.querySelector('img.layer-img');
                 if (renderedImg && renderedImg.complete && renderedImg.naturalWidth > 0) {
                     applySmartSlotFit(renderedImg, slot);
@@ -1154,6 +1154,117 @@ function applyFittingOffsets() {
         layerElem.style.setProperty('--scale', effectiveScale / 100);
     });
 
+}
+
+
+// 試着室内の服レイヤーをマウス／タッチのドラッグ＆ドロップで直接移動・微調整できるように初期化します
+function initStageGarmentDrag() {
+    const slots = ['outer', 'tops', 'bottoms'];
+    const MIN_X = -120;
+    const MAX_X = 120;
+    const MIN_Y = -120;
+    const MAX_Y = 120;
+
+    slots.forEach(slot => {
+        const slotElem = document.getElementById(`layer-${slot}`);
+        if (!slotElem || slotElem.dataset.dragBound === '1') return;
+        slotElem.dataset.dragBound = '1';
+
+        let activePointerId = null;
+        let startClientX = 0;
+        let startClientY = 0;
+        let startOffX = 0;
+        let startOffY = 0;
+        let stageScale = 1;
+        let moved = false;
+
+        slotElem.addEventListener('pointerdown', (e) => {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            const outfit = AppState.currentOutfit || {};
+            if (!outfit[slot] || !outfit[slot].image) return;
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            if (!AppState.fittingOffsets[slot]) {
+                AppState.fittingOffsets[slot] = { x: 0, y: 0, scale: 100, brandSize: 'M', customScale: 100 };
+            }
+
+            const modelWrap = document.getElementById('mannequin-model-wrap');
+            if (modelWrap && modelWrap.offsetWidth > 0) {
+                stageScale = modelWrap.getBoundingClientRect().width / modelWrap.offsetWidth || 1;
+            } else {
+                stageScale = 1;
+            }
+
+            activePointerId = e.pointerId;
+            startClientX = e.clientX;
+            startClientY = e.clientY;
+            startOffX = Number(AppState.fittingOffsets[slot].x) || 0;
+            startOffY = Number(AppState.fittingOffsets[slot].y) || 0;
+            moved = false;
+
+            slotElem.classList.add('is-dragging');
+            try { slotElem.setPointerCapture(e.pointerId); } catch (err) { }
+
+            AppState.activeAdjustSlot = slot;
+            const adjustPanel = document.getElementById('fitting-adjust-panel');
+            if (adjustPanel && adjustPanel.style.display !== 'none') {
+                syncAdjustPanelUI();
+            }
+        });
+
+        slotElem.addEventListener('pointermove', (e) => {
+            if (activePointerId !== e.pointerId) return;
+            e.preventDefault();
+
+            const dx = (e.clientX - startClientX) / stageScale;
+            const dy = (e.clientY - startClientY) / stageScale;
+            if (Math.abs(dx) >= 2 || Math.abs(dy) >= 2) {
+                moved = true;
+            }
+
+            const nextX = Math.max(MIN_X, Math.min(MAX_X, Math.round(startOffX + dx)));
+            const nextY = Math.max(MIN_Y, Math.min(MAX_Y, Math.round(startOffY + dy)));
+
+            AppState.fittingOffsets[slot].x = nextX;
+            AppState.fittingOffsets[slot].y = nextY;
+
+            applyFittingOffsets();
+
+            const adjustPanel = document.getElementById('fitting-adjust-panel');
+            if (adjustPanel && adjustPanel.style.display !== 'none' && AppState.activeAdjustSlot === slot) {
+                const sliderX = document.getElementById('slider-adjust-x');
+                const sliderY = document.getElementById('slider-adjust-y');
+                const valX = document.getElementById('val-adjust-x');
+                const valY = document.getElementById('val-adjust-y');
+                if (sliderX) sliderX.value = nextX;
+                if (sliderY) sliderY.value = nextY;
+                if (valX) valX.textContent = `${nextX > 0 ? '+' : ''}${nextX}px`;
+                if (valY) valY.textContent = `${nextY > 0 ? '+' : ''}${nextY}px`;
+            }
+        });
+
+        const finishDrag = (e) => {
+            if (activePointerId !== e.pointerId) return;
+            activePointerId = null;
+            slotElem.classList.remove('is-dragging');
+            try { slotElem.releasePointerCapture(e.pointerId); } catch (err) { }
+
+            if (moved) {
+                syncStudioStateToBackend({ immediate: true });
+            }
+        };
+
+        slotElem.addEventListener('pointerup', finishDrag);
+        slotElem.addEventListener('pointercancel', finishDrag);
+    });
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initStageGarmentDrag);
+} else {
+    initStageGarmentDrag();
 }
 
 
