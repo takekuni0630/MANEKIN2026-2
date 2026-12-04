@@ -4441,10 +4441,14 @@ async function handleLogout(e) {
 //     ページ最上部へスクロールします
 // ==========================================================================
 async function redirectToHome(user, options = {}) {
-    // ログイン前に一時保持していたリダイレクト先（購入画面など）を初期化してクリアします
+    // MANEKIN AI からログインした場合のみ、ホームに戻らず MANEKIN AI STUDIO へ遷移させます
+    const destHash = (user && options.targetHash === '#manekin-studio') ? '#manekin-studio' : '#home';
+    const destViewId = (destHash === '#manekin-studio') ? 'view-manekin-studio' : 'view-home';
+    const destNavKey = (destHash === '#manekin-studio') ? 'manekin-studio' : 'home';
+
+    // ログイン前に一時保持していたリダイレクト先（購入画面・MANEKIN AIなど）を初期化してクリアします
     AppState.pendingAuthTarget = null;
     try {
-        // 画面が何も選択されていない状態にする
         // セッション(MySQL)ストレージの一時リダイレクト先を削除します
         sessionStorage.removeItem('manekin_pending_auth_target');
         // ローカル(スマホ)ストレージの一時リダイレクト先を削除します
@@ -4453,36 +4457,25 @@ async function redirectToHome(user, options = {}) {
 
     // 1. 画面上の全ページ要素（.page-view）から active クラスを外して非表示にします
     const allViews = document.querySelectorAll('.page-view');
-    // 全ページ要素を1つずつ巡回して active クラスを削除します
     allViews.forEach(v => v.classList.remove('active'));
-    // トップ画面要素（#view-home）を取得します
-    const homeView = document.getElementById('view-home');
-    // トップ画面に active クラスを付与して画面に表示させます
-    if (homeView) homeView.classList.add('active');
+    const destView = document.getElementById(destViewId);
+    if (destView) destView.classList.add('active');
 
-    // 2. メニューバーの全リンクから active クラスを外します
-    // PC版とスマホ版のナビゲーションのボタンとハンバーガーメニューのボタンが何も選ばれてない状態にする
+    // 2. メニューバーの全リンクから active クラスを外し、遷移先ナビを強調します
     const allNavs = document.querySelectorAll('.nav-link, .mobile-nav-link');
-    // 全ナビゲーションリンクを1つずつ巡回して選択状態を解除します
     allNavs.forEach(n => n.classList.remove('active'));
-    // HOMEメニューのリンク要素を取得します
-    // ナビゲーションの中からhomeを選択してナビゲーションのタグに下線をつける
-    const homeNav = document.querySelector('.nav-link[data-nav="home"]');
-    // HOMEメニューに active クラスを付けて下線や色を強調します
-    if (homeNav) homeNav.classList.add('active');
+    const destNav = document.querySelector(`.nav-link[data-nav="${destNavKey}"]`);
+    if (destNav) destNav.classList.add('active');
 
-    // 3. ブラウザのアドレスバーURLを #home に更新して履歴を同期します
+    // 3. ブラウザのアドレスバーURLを遷移先ハッシュに更新して履歴を同期します
     try {
-        // 現在のハッシュが #home 以外なら #home に書き換えます
-        if (window.location.hash !== '#home') {
-            window.location.hash = '#home';
+        if (window.location.hash !== destHash) {
+            window.location.hash = destHash;
         }
     } catch (e) { }
 
-    // 4. HOME画面のおすすめ商品カードを最新データで再描画します
-    if (typeof renderHomeProducts === 'function') {
-        // 商品描画関数を実行します（エラー時も安全に握りつぶします）
-        // 【関数呼出】renderHomeProducts()：トップ画面（HOME）のおすすめ商品・新着商品一覧を描き直す
+    // 4. HOME画面へ遷移する場合のみおすすめ商品カードを再描画します
+    if (destHash === '#home' && typeof renderHomeProducts === 'function') {
         try { renderHomeProducts(); } catch (err) { console.error(err); }
     }
 
@@ -4490,28 +4483,20 @@ async function redirectToHome(user, options = {}) {
     try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { }
 
     // 6. ログインした会員へのウェルカムトースト通知を表示します
-    // ユーザーがいる　かつ　Toastが表示される状態　かつ　Toastを表示する関数が動いてたら
     if (user && !options.silentToast && typeof showToast === 'function') {
-        // ようこそメッセージを画面右下に通知します
-        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast(`🎉 ログインしました！ようこそ、${user.name || '会員'} 様`);
     }
 
-    // 7. ルーティング関数を呼び出して全体の状態を #home と完全に同期させます
+    // 7. ルーティング関数を呼び出して全体の状態を遷移先と完全に同期させます
     if (typeof handleRouting === 'function') {
-        // #home のルート処理を実行します
-        // 【関数呼出】handleRouting()：URLのハッシュ（#homeや#mypage等）に合わせて表示する画面を切り替える
-        try { await handleRouting('#home'); } catch (e) { }
+        try { await handleRouting(destHash); } catch (e) { }
     }
 
-    // 8. 念押しで最上部スクロール＆#view-homeアクティブ保証を行います
-    if (homeView && !homeView.classList.contains('active')) {
-        // 全ページから active を再度外します
+    // 8. 念押しで最上部スクロール＆遷移先ビューアクティブ保証を行います
+    if (destView && !destView.classList.contains('active')) {
         allViews.forEach(v => v.classList.remove('active'));
-        // トップ画面を確実に active にします
-        homeView.classList.add('active');
+        destView.classList.add('active');
     }
-    // 念押しでスクロール最上部へ戻します
     try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { }
 }
 
@@ -4584,23 +4569,19 @@ async function handleDemoLogin(e) {
 
     // ログイン中のユーザーとしてAppStateにセットします
     AppState.currentUser = demoUser;
-    // ログインした瞬間に即座にHOME画面へ切り替えます
-    // 【関数呼出】redirectToHome()：ログイン・ログアウト後に確実にHOME画面（#home）の最上部へ安全に戻す
-    await redirectToHome(demoUser);
+    const postLoginTargetHash = (target === 'manekin') ? '#manekin-studio' : '#home';
+    // ログインした瞬間に即座に遷移先（MANEKIN AI経由なら試着スタジオ、それ以外はHOME）へ切り替えます
+    await redirectToHome(demoUser, { targetHash: postLoginTargetHash });
 
     // ログイン成功アラートを表示します
     alert('ログインされました（テストアカウント）\n※データベース接続なしで全機能をご利用いただけます');
 
-    // アラートOK直後にも確実にHOME画面表示を維持します
-    // 【関数呼出】redirectToHome()：ログイン・ログアウト後に確実にHOME画面（#home）の最上部へ安全に戻す
-    await redirectToHome(demoUser, { silentToast: true });
+    // アラートOK直後にも確実に遷移先表示を維持します
+    await redirectToHome(demoUser, { silentToast: true, targetHash: postLoginTargetHash });
 
-    // 関連処理 applyAccountSession() を呼び出してデータを復元し、再度HOME画面を保証します
-    // 【関数呼出】applyAccountSession()：ログイン・ログアウトに合わせて会員のカート・お気に入り・注文等を丸ごと入れ替える
+    // 関連処理 applyAccountSession() を呼び出してデータを復元し、再度遷移先画面を保証します
     await applyAccountSession(demoUser, { preserveGuestCart });
-    // 確実にHOME画面を表示した状態にします
-    // 【関数呼出】redirectToHome()：ログイン・ログアウト後に確実にHOME画面（#home）の最上部へ安全に戻す
-    await redirectToHome(demoUser, { silentToast: true });
+    await redirectToHome(demoUser, { silentToast: true, targetHash: postLoginTargetHash });
 }
 
 // ==========================================================================
@@ -4763,23 +4744,20 @@ async function handleLogin(e) {
         // 条件（passEl）が成り立つか判定し、該当する場合の処理を実行します
         if (passEl) passEl.value = '';
 
-        // ログインした瞬間に即座にHOMEへ切り替える
+        // ログインした瞬間に即座に遷移先（MANEKIN AI経由なら試着スタジオ、それ以外はHOME）へ切り替える
         AppState.currentUser = loggedInUser;
-        // 【関数呼出】redirectToHome()：ログイン・ログアウト後に確実にHOME画面（#home）の最上部へ安全に戻す
-        await redirectToHome(loggedInUser);
+        const postLoginTargetHash = (target === 'manekin') ? '#manekin-studio' : '#home';
+        await redirectToHome(loggedInUser, { targetHash: postLoginTargetHash });
 
         // ログイン成功アラートを表示
         alert('ログインされました');
 
-        // アラートOK直後にも確実にHOME画面表示を維持
-        // 【関数呼出】redirectToHome()：ログイン・ログアウト後に確実にHOME画面（#home）の最上部へ安全に戻す
-        await redirectToHome(loggedInUser, { silentToast: true });
+        // アラートOK直後にも確実に遷移先表示を維持
+        await redirectToHome(loggedInUser, { silentToast: true, targetHash: postLoginTargetHash });
 
-        // 関連処理 applyAccountSession() を呼び出してデータを復元し、再度HOME画面を保証します
-        // 【関数呼出】applyAccountSession()：ログイン・ログアウトに合わせて会員のカート・お気に入り・注文等を丸ごと入れ替える
+        // 関連処理 applyAccountSession() を呼び出してデータを復元し、再度遷移先画面を保証します
         await applyAccountSession(loggedInUser, { preserveGuestCart });
-        // 【関数呼出】redirectToHome()：ログイン・ログアウト後に確実にHOME画面（#home）の最上部へ安全に戻す
-        await redirectToHome(loggedInUser, { silentToast: true });
+        await redirectToHome(loggedInUser, { silentToast: true, targetHash: postLoginTargetHash });
     }
 }
 
@@ -4977,23 +4955,20 @@ async function handleRegister(e) {
         // 条件（passEl）が成り立つか判定し、該当する場合の処理を実行します
         if (passEl) passEl.value = '';
 
-        // 登録・ログインした瞬間に即座にHOMEへ切り替える
+        // 登録・ログインした瞬間に即座に遷移先（MANEKIN AI経由なら試着スタジオ、それ以外はHOME）へ切り替える
         AppState.currentUser = newUser;
-        // 【関数呼出】redirectToHome()：ログイン・ログアウト後に確実にHOME画面（#home）の最上部へ安全に戻す
-        await redirectToHome(newUser);
+        const postLoginTargetHash = (target === 'manekin') ? '#manekin-studio' : '#home';
+        await redirectToHome(newUser, { targetHash: postLoginTargetHash });
 
         // 会員登録・ログイン成功アラートを表示
         alert('ログインされました');
 
-        // アラートOK直後にも確実にHOME画面表示を維持
-        // 【関数呼出】redirectToHome()：ログイン・ログアウト後に確実にHOME画面（#home）の最上部へ安全に戻す
-        await redirectToHome(newUser, { silentToast: true });
+        // アラートOK直後にも確実に遷移先表示を維持
+        await redirectToHome(newUser, { silentToast: true, targetHash: postLoginTargetHash });
 
-        // 関連処理 applyAccountSession() を呼び出してデータを復元し、再度HOME画面を保証します
-        // 【関数呼出】applyAccountSession()：ログイン・ログアウトに合わせて会員のカート・お気に入り・注文等を丸ごと入れ替える
+        // 関連処理 applyAccountSession() を呼び出してデータを復元し、再度遷移先画面を保証します
         await applyAccountSession(newUser, { preserveGuestCart });
-        // 【関数呼出】redirectToHome()：ログイン・ログアウト後に確実にHOME画面（#home）の最上部へ安全に戻す
-        await redirectToHome(newUser, { silentToast: true });
+        await redirectToHome(newUser, { silentToast: true, targetHash: postLoginTargetHash });
     }
 }
 

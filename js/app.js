@@ -188,6 +188,19 @@ async function handleRouting(forcedRoute) {
         paramId = parseInt(parts[1], 10);
     }
 
+    // 認証画面（#login / #register）や MANEKIN AI 以外へ移動したときは、
+    // 以前の MANEKIN AI 誘導フラグを引き継がないようクリアします
+    if (routeName !== '#login' && routeName !== '#register' && routeName !== '#manekin' && routeName !== '#manekin-studio') {
+        if (AppState.pendingAuthTarget === 'manekin') {
+            AppState.pendingAuthTarget = null;
+        }
+        try {
+            if (sessionStorage.getItem('manekin_pending_auth_target') === 'manekin') {
+                sessionStorage.removeItem('manekin_pending_auth_target');
+            }
+        } catch (e) { }
+    }
+
     // HTML内のすべての画面コンテナ（.page-view）を取得します
     const allViews = document.querySelectorAll('.page-view');
     // いったんすべての画面から .active クラスを外して非表示に戻します
@@ -381,6 +394,9 @@ async function handleRouting(forcedRoute) {
         case '#manekin-studio':
             // まだログインしていない（AppState.currentUser が null）かチェックするアクセス制御です
             if (!AppState.currentUser) {
+                // ログイン完了後にホームではなく MANEKIN AI STUDIO へ遷移させるための誘導元を記録します
+                AppState.pendingAuthTarget = 'manekin';
+                try { sessionStorage.setItem('manekin_pending_auth_target', 'manekin'); } catch (e) { }
                 // ログインが必要なことを右下のトースト通知で案内します
                 // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
                 showToast('⚠️ MANEKIN機能のご利用にはログインまたは会員登録が必要です');
@@ -493,8 +509,8 @@ function updateAuthNoticeBanner() {
         if (regAlert) regAlert.style.display = 'block';
         // AI試着スタジオ利用にはアカウントが必要である見出し文言を用意します
         const titleText = '⚠️ MANEKIN AIスタジオのご利用には会員登録またはログインが必要です';
-        // ログイン後にホームへ戻る旨の案内HTML文言を用意します
-        const descText = 'バーチャル試着やAIコーデ診断機能をご利用いただくにはアカウントが必要となります。<br>ログインまたは新規会員登録が完了すると、ホーム画面へ戻ります。';
+        // ログイン後に MANEKIN AI STUDIO へ移動する旨の案内HTML文言を用意します
+        const descText = 'バーチャル試着やAIコーデ診断機能をご利用いただくにはアカウントが必要となります。<br>ログインまたは新規会員登録が完了すると、MANEKIN AI STUDIO画面へ移動します。';
         // ログイン画面側アラートの見出しを書き換えます
         if (loginTitle) loginTitle.textContent = titleText;
         // ログイン画面側アラートの本文をHTMLとして反映します
@@ -587,6 +603,9 @@ function setupEventListeners() {
             // 【関数呼出】preventDefault()：ブラウザ標準のリンク移動動作を止める組み込み関数（未ログイン時はログイン画面へ誘導するため）
             e.preventDefault();
             if (!AppState.currentUser) {
+                // ログイン完了後にホームではなく MANEKIN AI STUDIO へ遷移させるための誘導元を記録します
+                AppState.pendingAuthTarget = 'manekin';
+                try { sessionStorage.setItem('manekin_pending_auth_target', 'manekin'); } catch (e) { }
                 // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
                 showToast('⚠️ MANEKIN機能のご利用にはログインまたは会員登録が必要です');
                 window.location.hash = '#login';
