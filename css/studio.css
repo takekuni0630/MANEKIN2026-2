@@ -231,276 +231,69 @@
 
 
 /* -------------------------------------------------------------------------- */
-/* 2. ホームタブ（登録点数サマリー・おすすめバナー・クイックカード） */
+/* 2. コーデ作成上部 TODAY'S AI STYLING コンパクトバー */
 /* -------------------------------------------------------------------------- */
-/* MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-stats-grid） */
-.studio-stats-grid {
-    /* CSS Grid を有効にし、格子状（行と列のグリッド）に子要素を並べます */
-    display: grid;
-    /* Grid の横方向の列数と幅の割り振り（repeat(3, 1fr)）を定義します */
-    grid-template-columns: repeat(3, 1fr);
-    /* Flexbox や Grid で並べた要素どうしの間隔を 20px に設定します */
-    gap: 20px;
-    /* 要素の下側の外側余白を 28px に設定します */
-    margin-bottom: 28px;
-}
-
-/* MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-stat-card） */
-.studio-stat-card {
-    /* 背景の色・グラデーション・画像を一括で（#ffffff）に設定します */
-    background: #ffffff;
-    /* 要素周囲の枠線（太さ・線種・色）を 1px solid var(--color-gray-light) に設定します */
-    border: 1px solid var(--color-gray-light);
-    /* 四角形の角の丸み（角丸半径）を 8px に設定します */
-    border-radius: 8px;
-    /* 枠の内側余白（padding）を「上下 20px・左右 24px」に設定します */
-    padding: 20px 24px;
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
-    display: flex;
-    /* 交差軸（通常は上下方向）の揃え位置を center に設定します */
-    align-items: center;
-    /* Flexbox や Grid で並べた要素どうしの間隔を 18px に設定します */
-    gap: 18px;
-    /* 立体感を出す影や内枠リング（var(--shadow-subtle)）を付けます */
-    box-shadow: var(--shadow-subtle);
-}
-
-/* セレクタ「.stat-icon-wrap」に対するスタイル定義を開始します（対象: .stat-icon-wrap） */
-.stat-icon-wrap {
-    /* 文字の大きさ（フォントサイズ）を 1.8rem に設定します */
-    font-size: 1.8rem;
-    /* 横幅を 52px に設定します */
-    width: 52px;
-    /* 高さを 52px に設定します */
-    height: 52px;
-    /* 背景の色・グラデーション・画像を一括で（var(--color-gray-bg)）に設定します */
-    background: var(--color-gray-bg);
-    /* 四角形の角の丸み（角丸半径）を 12px に設定します */
-    border-radius: 12px;
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
-    display: flex;
-    /* 交差軸（通常は上下方向）の揃え位置を center に設定します */
-    align-items: center;
-    /* 主軸（通常は横方向）の配置・間隔揃えを center に設定します */
-    justify-content: center;
-}
-
-/* セレクタ「.stat-card-label」に対するスタイル定義を開始します（対象: .stat-card-label） */
-.stat-card-label {
-    /* 横いっぱいに広がるブロック要素として表示します（非表示からの表示復帰にも使用） */
-    display: block;
-    /* 文字の大きさ（フォントサイズ）を 0.82rem に設定します */
-    font-size: 0.82rem;
-    /* 文字色（テキストカラー）を var(--color-gray-medium) に設定します */
-    color: var(--color-gray-medium);
-    /* 要素の下側の外側余白を 2px に設定します */
-    margin-bottom: 2px;
-}
-
-/* セレクタ「.stat-card-val」に対するスタイル定義を開始します（対象: .stat-card-val） */
-.stat-card-val {
-    /* 文字の大きさ（フォントサイズ）を 1.6rem に設定します */
-    font-size: 1.6rem;
-    /* 文字の太さ（700＝太字、500〜600＝中太、400＝標準）を 700 に設定します */
-    font-weight: 700;
-    /* 文字色（テキストカラー）を var(--color-black) に設定します */
-    color: var(--color-black);
-}
-
-/* セレクタ「.stat-card-val small」に対するスタイル定義を開始します（対象: .stat-card-val small） */
-.stat-card-val small {
-    /* 文字の大きさ（フォントサイズ）を 0.9rem に設定します */
-    font-size: 0.9rem;
-    /* 文字の太さ（700＝太字、500〜600＝中太、400＝標準）を 500 に設定します */
-    font-weight: 500;
-    /* 文字色（テキストカラー）を var(--color-gray-medium) に設定します */
-    color: var(--color-gray-medium);
-    /* 要素の左側の外側余白を 2px に設定します */
-    margin-left: 2px;
-}
-
-/* MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-recommend-banner） */
 .studio-recommend-banner {
-    /* 背景の色・グラデーション・画像を一括で（linear-gradient(135deg, #111111 0%, #2a2a2a 100%)）に設定します */
-    background: linear-gradient(135deg, #111111 0%, #2a2a2a 100%);
-    /* 文字色（テキストカラー）を #ffffff に設定します */
+    background: linear-gradient(135deg, #111111 0%, #262626 100%);
     color: #ffffff;
-    /* 四角形の角の丸み（角丸半径）を 12px に設定します */
-    border-radius: 12px;
-    /* 枠の内側余白（padding）を「上下 36px・左右 40px」に設定します */
-    padding: 36px 40px;
-    /* 要素の下側の外側余白を 30px に設定します */
-    margin-bottom: 30px;
-    /* 立体感を出す影や内枠リング（var(--shadow-card)）を付けます */
-    box-shadow: var(--shadow-card);
-}
-
-/* セレクタ「.banner-badge」に対するスタイル定義を開始します（対象: .banner-badge） */
-.banner-badge {
-    /* 横に並べられるインライン性質と、幅・高さ・上下余白を持てる性質を両立させます */
-    display: inline-block;
-    /* 文字の大きさ（フォントサイズ）を 0.72rem に設定します */
-    font-size: 0.72rem;
-    /* 文字の太さ（700＝太字、500〜600＝中太、400＝標準）を 700 に設定します */
-    font-weight: 700;
-    /* 文字どうしの横間隔（トラッキング）を 0.1em に調整します */
-    letter-spacing: 0.1em;
-    /* 背景の色・グラデーション・画像を一括で（rgba(255, 255, 255, 0.18)）に設定します */
-    background: rgba(255, 255, 255, 0.18);
-    /* 要素周囲の枠線（太さ・線種・色）を 1px solid rgba(255, 255, 255, 0.3) に設定します */
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    /* 枠の内側余白（padding）を「上下 4px・左右 12px」に設定します */
-    padding: 4px 12px;
-    /* 四角形の角の丸み（角丸半径）を 20px に設定します */
-    border-radius: 20px;
-    /* 要素の下側の外側余白を 12px に設定します */
-    margin-bottom: 12px;
-}
-
-/* セレクタ「.banner-title」に対するスタイル定義を開始します（対象: .banner-title） */
-.banner-title {
-    /* 文字の大きさ（フォントサイズ）を 1.45rem に設定します */
-    font-size: 1.45rem;
-    /* 文字の太さ（700＝太字、500〜600＝中太、400＝標準）を 700 に設定します */
-    font-weight: 700;
-    /* 要素の下側の外側余白を 10px に設定します */
-    margin-bottom: 10px;
-    /* 文字色（テキストカラー）を #ffffff に設定します */
-    color: #ffffff;
-}
-
-/* セレクタ「.banner-desc」に対するスタイル定義を開始します（対象: .banner-desc） */
-.banner-desc {
-    /* 文字の大きさ（フォントサイズ）を 0.95rem に設定します */
-    font-size: 0.95rem;
-    /* 1行あたりの高さ（行間・1.7）を設定して文章の読みやすさを調整します */
-    line-height: 1.7;
-    /* 文字色（テキストカラー）を #cccccc に設定します */
-    color: #cccccc;
-    /* 横幅の最大上限を 820px に制限し、はみ出しを防ぎます */
-    max-width: 820px;
-    /* 要素の下側の外側余白を 22px に設定します */
-    margin-bottom: 22px;
-}
-
-/* セレクタ「.banner-actions」に対するスタイル定義を開始します（対象: .banner-actions） */
-.banner-actions {
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
+    border-radius: 10px;
+    padding: 12px 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-subtle);
     display: flex;
-    /* Flexbox や Grid で並べた要素どうしの間隔を 14px に設定します */
-    gap: 14px;
-    /* 子要素が収まりきらない場合に「次の行へ折り返す(wrap)」よう指定します */
-    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
 }
 
-/* ボタンパーツに対するスタイル定義を開始します（対象: .banner-actions .btn-primary） */
-.banner-actions .btn-primary {
-    /* 背景の色・グラデーション・画像を一括で（#ffffff）に設定します */
-    background: #ffffff;
-    /* 文字色（テキストカラー）を #111111 に設定します */
-    color: #111111;
+.banner-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
 }
 
-/* ボタンパーツのマウスを乗せたとき(hover)に対するスタイル定義を開始します（対象: .banner-actions .btn-primary:hover） */
-.banner-actions .btn-primary:hover {
-    /* 背景の色・グラデーション・画像を一括で（#f0f0f0）に設定します */
-    background: #f0f0f0;
-}
-
-/* ボタンパーツに対するスタイル定義を開始します（対象: .banner-actions .btn-outline） */
-.banner-actions .btn-outline {
-    /* 要素周囲の枠線（太さ・線種・色）を 1px solid rgba(255, 255, 255, 0.5) に設定します */
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    /* 文字色（テキストカラー）を #ffffff に設定します */
-    color: #ffffff;
-    /* 背景の色・グラデーション・画像を一括で（transparent）に設定します */
-    background: transparent;
-    /* 枠の内側余白（padding）を「上下 10px・左右 20px」に設定します */
-    padding: 10px 20px;
-    /* 四角形の角の丸み（角丸半径）を 4px に設定します */
-    border-radius: 4px;
-    /* 文字の太さ（700＝太字、500〜600＝中太、400＝標準）を 600 に設定します */
-    font-weight: 600;
-    /* マウスカーソルを乗せたときの見た目（指マーク pointer）を指定します */
-    cursor: pointer;
-    /* 色や位置などの数値変化をアニメーション化して滑らかに繋ぎます（all var(--transition-fast)） */
-    transition: all var(--transition-fast);
-}
-
-/* ボタンパーツのマウスを乗せたとき(hover)に対するスタイル定義を開始します（対象: .banner-actions .btn-outline:hover） */
-.banner-actions .btn-outline:hover {
-    /* 背景の色・グラデーション・画像を一括で（rgba(255, 255, 255, 0.1)）に設定します */
-    background: rgba(255, 255, 255, 0.1);
-    /* 枠線の色だけを #ffffff に変更します（主に選択・ホバー強調用） */
-    border-color: #ffffff;
-}
-
-/* MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-quick-cards） */
-.studio-quick-cards {
-    /* CSS Grid を有効にし、格子状（行と列のグリッド）に子要素を並べます */
-    display: grid;
-    /* Grid の横方向の列数と幅の割り振り（repeat(3, 1fr)）を定義します */
-    grid-template-columns: repeat(3, 1fr);
-    /* Flexbox や Grid で並べた要素どうしの間隔を 20px に設定します */
-    gap: 20px;
-}
-
-/* セレクタ「.quick-card」に対するスタイル定義を開始します（対象: .quick-card） */
-.quick-card {
-    /* 背景の色・グラデーション・画像を一括で（#ffffff）に設定します */
-    background: #ffffff;
-    /* 要素周囲の枠線（太さ・線種・色）を 1px solid var(--color-gray-light) に設定します */
-    border: 1px solid var(--color-gray-light);
-    /* 四角形の角の丸み（角丸半径）を 8px に設定します */
-    border-radius: 8px;
-    /* 枠の内側余白（padding）を全方向一律で 24px に設定します */
-    padding: 24px;
-    /* マウスカーソルを乗せたときの見た目（指マーク pointer）を指定します */
-    cursor: pointer;
-    /* 色や位置などの数値変化をアニメーション化して滑らかに繋ぎます（all var(--transition-normal)） */
-    transition: all var(--transition-normal);
-}
-
-/* セレクタ「.quick-card:hover」のマウスを乗せたとき(hover)に対するスタイル定義を開始します（対象: .quick-card:hover） */
-.quick-card:hover {
-    /* 枠線の色だけを var(--color-black) に変更します（主に選択・ホバー強調用） */
-    border-color: var(--color-black);
-    /* 要素の位置移動・拡大縮小・回転などの変形演出を行います（translateY(-3px)） */
-    transform: translateY(-3px);
-    /* 立体感を出す影や内枠リング（var(--shadow-card)）を付けます */
-    box-shadow: var(--shadow-card);
-}
-
-/* セレクタ「.quick-card-icon」に対するスタイル定義を開始します（対象: .quick-card-icon） */
-.quick-card-icon {
-    /* 文字の大きさ（フォントサイズ）を 1.8rem に設定します */
-    font-size: 1.8rem;
-    /* 要素の下側の外側余白を 12px に設定します */
-    margin-bottom: 12px;
-}
-
-/* セレクタ「.quick-card h4」に対するスタイル定義を開始します（対象: .quick-card h4） */
-.quick-card h4 {
-    /* 文字の大きさ（フォントサイズ）を 1.05rem に設定します */
-    font-size: 1.05rem;
-    /* 文字の太さ（700＝太字、500〜600＝中太、400＝標準）を 700 に設定します */
+.banner-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    font-size: 0.68rem;
     font-weight: 700;
-    /* 要素の下側の外側余白を 6px に設定します */
-    margin-bottom: 6px;
-    /* 文字色（テキストカラー）を var(--color-black) に設定します */
-    color: var(--color-black);
+    letter-spacing: 0.06em;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    padding: 2px 10px;
+    border-radius: 20px;
+    color: #f3f4f6;
 }
 
-/* セレクタ「.quick-card p」に対するスタイル定義を開始します（対象: .quick-card p） */
-.quick-card p {
-    /* 文字の大きさ（フォントサイズ）を 0.85rem に設定します */
-    font-size: 0.85rem;
-    /* 文字色（テキストカラー）を var(--color-gray-medium) に設定します */
-    color: var(--color-gray-medium);
-    /* 要素の外側余白（margin）を全方向一律で 0（余白なし） に設定します */
+.banner-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    line-height: 1.4;
     margin: 0;
-    /* 1行あたりの高さ（行間・1.5）を設定して文章の読みやすさを調整します */
-    line-height: 1.5;
+    color: #ffffff;
+}
+
+.banner-actions {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.banner-actions .btn-primary {
+    background: #ffffff;
+    color: #111111;
+    padding: 8px 16px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+.banner-actions .btn-primary:hover {
+    background: #eeeeee;
 }
 
 

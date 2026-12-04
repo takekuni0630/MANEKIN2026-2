@@ -7,7 +7,7 @@
 // ==========================================================================
 //  1. 定数・アップロード一時状態・スタジオタブ切り替え制御
 // ==========================================================================
-// MANEKIN AIスタジオ上部のメインタブ（ホーム / クローゼット / コーデ作成 / 保存済み）を切り替えます
+// MANEKIN AIスタジオ上部のメインタブ（クローゼット / コーデ作成 / 保存済み）を切り替えます
 function switchStudioTab(tabKey) {
     // アプリ全体状態 AppState.studioActiveTab を最新値（tabKey）に更新します
     AppState.studioActiveTab = tabKey;
@@ -58,50 +58,8 @@ function renderManekinStudio(activeTab = 'create') {
     // 条件（mobBrandFavCnt）が成り立つか判定し、該当する場合の処理を実行します
     if (mobBrandFavCnt) mobBrandFavCnt.textContent = AppState.favorites.length;
 
-    // HTML 要素 #home-stat-closet を取得して変数 homeCloset に格納します
-    const homeCloset = document.getElementById('home-stat-closet');
-    // 条件（homeCloset）が成り立つか判定し、該当する場合の処理を実行します
-    if (homeCloset) homeCloset.innerHTML = `${AppState.myCloset.length} <small>点</small>`;
-
-    // HTML 要素 #home-stat-saved を取得して変数 homeSaved に格納します
-    const homeSaved = document.getElementById('home-stat-saved');
-    // 条件（homeSaved）が成り立つか判定し、該当する場合の処理を実行します
-    if (homeSaved) homeSaved.innerHTML = `${AppState.savedOutfits.length} <small>組</small>`;
-
-    // HTML 要素 #home-stat-fav を取得して変数 homeFav に格納します
-    const homeFav = document.getElementById('home-stat-fav');
-    // 条件（homeFav）が成り立つか判定し、該当する場合の処理を実行します
-    if (homeFav) homeFav.innerHTML = `${AppState.favorites.length} <small>点</small>`;
-
-    // HTML 要素 #prof-display-name を取得して変数 profName に格納します
-    const profName = document.getElementById('prof-display-name');
-    // HTML 要素 #prof-display-email を取得して変数 profEmail に格納します
-    const profEmail = document.getElementById('prof-display-email');
-    // 条件（AppState.currentUser）が成り立つか判定し、該当する場合の処理を実行します
-    if (AppState.currentUser) {
-        // 条件（profName）が成り立つか判定し、該当する場合の処理を実行します
-        if (profName) profName.textContent = AppState.currentUser.name || '会員 様';
-        // 条件（profEmail）が成り立つか判定し、該当する場合の処理を実行します
-        if (profEmail) profEmail.textContent = AppState.currentUser.email || '';
-        // 上記の if 条件に当てはまらなかった場合の分岐処理です
-    } else {
-        // 条件（profName）が成り立つか判定し、該当する場合の処理を実行します
-        if (profName) profName.textContent = 'ゲスト 様';
-        // 条件（profEmail）が成り立つか判定し、該当する場合の処理を実行します
-        if (profEmail) profEmail.textContent = '未ログイン（ログインが必要です）';
-    }
-
     // 値（activeTab)）に応じて処理ケースを分岐する switch 文を開始します
     switch (activeTab) {
-        // 値が 'home' だった場合の専用処理ルートです
-        case 'home':
-            // 本日の気温・季節に連動した TODAY'S AI STYLING を動的更新します
-            if (typeof updateTodaySeasonalStyling === 'function') {
-                // 【関数呼出】updateTodaySeasonalStyling()：気象庁の気温を取得して本日のAIスタイリング提案バナーを最新化する
-                updateTodaySeasonalStyling();
-            }
-            // 現在の case / ループ処理をここで抜けます
-            break;
         // 値が 'closet' だった場合の専用処理ルートです
         case 'closet':
             // 【関数呼出】renderPaneClosetGrid()：スタジオ「マイクローゼット」タブの手持ち服カード一覧を描き直す
@@ -110,6 +68,10 @@ function renderManekinStudio(activeTab = 'create') {
             break;
         // 値が 'create' だった場合の専用処理ルートです
         case 'create':
+            // 本日の気温・季節に連動した TODAY'S AI STYLING コンパクトバーを更新します
+            if (typeof updateTodaySeasonalStyling === 'function') {
+                updateTodaySeasonalStyling();
+            }
             // 【関数呼出】renderStudioClosetList()：3列試着画面の左カラム「手持ちの服」一覧カードを描き直す
             renderStudioClosetList();
             // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
@@ -122,10 +84,6 @@ function renderManekinStudio(activeTab = 'create') {
         case 'saved':
             // 【関数呼出】renderSavedOutfitsGrid()：「保存したコーデ」タブに保存済みコーデ一覧カードを描き直す
             renderSavedOutfitsGrid();
-            // 現在の case / ループ処理をここで抜けます
-            break;
-        // 値が 'profile' だった場合の専用処理ルートです
-        case 'profile':
             // 現在の case / ループ処理をここで抜けます
             break;
     }
@@ -2060,8 +2018,6 @@ async function syncOutfitsFromBackend() {
         AppState.savedOutfits = Array.isArray(savedOutfits) ? savedOutfits : [];
         const savedBadge = document.getElementById('studio-saved-badge');
         if (savedBadge) savedBadge.textContent = AppState.savedOutfits.length;
-        const homeSaved = document.getElementById('home-stat-saved');
-        if (homeSaved) homeSaved.innerHTML = `${AppState.savedOutfits.length} <small>組</small>`;
         if (AppState.studioActiveTab === 'saved') {
             // 【関数呼出】renderSavedOutfitsGrid()：「保存したコーデ」タブに保存済みコーデ一覧カードを描き直す
             renderSavedOutfitsGrid();
@@ -2103,10 +2059,6 @@ async function syncOutfitsFromBackend() {
                 const savedBadge = document.getElementById('studio-saved-badge');
                 // 条件（savedBadge）が成り立つか判定し、該当する場合の処理を実行します
                 if (savedBadge) savedBadge.textContent = data.outfits.length;
-                // HTML 要素 #home-stat-saved を取得して変数 homeSaved に格納します
-                const homeSaved = document.getElementById('home-stat-saved');
-                // 条件（homeSaved）が成り立つか判定し、該当する場合の処理を実行します
-                if (homeSaved) homeSaved.innerHTML = `${data.outfits.length} <small>組</small>`;
                 // 条件（AppState.studioActiveTab === 'saved'）が成り立つか判定し、該当する場合の処理を実行します
                 if (AppState.studioActiveTab === 'saved') {
                     // 【関数呼出】renderSavedOutfitsGrid()：「保存したコーデ」タブに保存済みコーデ一覧カードを描き直す
@@ -3502,8 +3454,6 @@ async function syncClosetFromBackend() {
         if (closetBadge) closetBadge.textContent = AppState.myCloset.length;
         const mobClosetCnt = document.getElementById('mob-closet-cnt');
         if (mobClosetCnt) mobClosetCnt.textContent = AppState.myCloset.length;
-        const homeCloset = document.getElementById('home-stat-closet');
-        if (homeCloset) homeCloset.innerHTML = `${AppState.myCloset.length} <small>点</small>`;
         // 【関数呼出】renderStudioClosetList()：3列試着画面の左カラム「手持ちの服」一覧カードを描き直す
         if (typeof renderStudioClosetList === 'function') renderStudioClosetList();
         if (AppState.studioActiveTab === 'closet' && typeof renderPaneClosetGrid === 'function') {
@@ -3580,10 +3530,6 @@ async function syncClosetFromBackend() {
                 const mobClosetCnt = document.getElementById('mob-closet-cnt');
                 // 条件（mobClosetCnt）が成り立つか判定し、該当する場合の処理を実行します
                 if (mobClosetCnt) mobClosetCnt.textContent = AppState.myCloset.length;
-                // HTML 要素 #home-stat-closet を取得して変数 homeCloset に格納します
-                const homeCloset = document.getElementById('home-stat-closet');
-                // 条件（homeCloset）が成り立つか判定し、該当する場合の処理を実行します
-                if (homeCloset) homeCloset.innerHTML = `${AppState.myCloset.length} <small>点</small>`;
 
                 // 条件（typeof renderStudioClosetList === 'function'）が成り立つか判定し、該当する場合の処理を実行します
                 // 【関数呼出】renderStudioClosetList()：3列試着画面の左カラム「手持ちの服」一覧カードを描き直す
@@ -3785,11 +3731,10 @@ function getCurrentSeasonInfo(date = new Date()) {
     }
 }
 
-// 季節ごとのAI提案コーデデータ（アイテム・タイトル・説明文）
+// 季節ごとのAI提案コーデデータ（アイテム・簡潔なタイトル）
 const SEASONAL_STYLING_PLANS = {
     spring: {
-        title: (temp, w) => `気温${temp}℃・爽やかな春風に映える「スカイオックスフォードシャツ」スタイル`,
-        desc: (temp) => `過ごしやすい気温${temp}℃の春風に合わせて、清潔感溢れる「スカイ オックス フォードシャツ」を主役に。手持ちの軽快なスラックスと合わせることで、好印象な大人のスマートカジュアルが完成します。`,
+        title: () => `爽やかな春風に映える「スカイオックスフォードシャツ」スタイル`,
         outfit: {
             outerId: null,
             topsId: 7, // スカイ オックス フォードシャツ
@@ -3797,8 +3742,7 @@ const SEASONAL_STYLING_PLANS = {
         }
     },
     summer: {
-        title: (temp, w) => `気温${temp}℃・夏の暑さを涼しく乗り切る「軽快アンクルスラックス」コーデ`,
-        desc: (temp) => `気温${temp}℃の夏日でも涼しく快適に。「スマートアンクルテーパードイージースラックス」ですっきりとした足元を演出し、シンプルながら洗練された都会的サマーカジュアルに。`,
+        title: () => `夏の暑さを涼しく乗り切る「軽快アンクルスラックス」コーデ`,
         outfit: {
             outerId: null,
             topsId: 7, // スカイオックスフォードシャツ
@@ -3806,8 +3750,7 @@ const SEASONAL_STYLING_PLANS = {
         }
     },
     autumn: {
-        title: (temp, w) => `気温${temp}℃・深まる秋の寒暖差に映える「手持ち黒ボトムス × ダブルトレンチコート」`,
-        desc: (temp) => `肌寒さを感じる気温${temp}℃に最適。ブランド人気No.1の「オーバードレープ ダブルトレンチコート」にチャコールニットを重ね着。手持ちの黒ボトムスと合わせるだけで、こなれ感のある都会的な秋冬スマートカジュアルが完成します。`,
+        title: () => `秋の寒暖差に映える「手持ち黒ボトムス × ダブルトレンチコート」`,
         outfit: {
             outerId: 1, // オーバードレープ ダブルトレンチコート
             topsId: 6,  // チャコール ブーク ニット
@@ -3815,8 +3758,7 @@ const SEASONAL_STYLING_PLANS = {
         }
     },
     winter: {
-        title: (temp, w) => `気温${temp}℃・真冬の冷え込みもおしゃれに包む「暖かボアジャケット × ニット」`,
-        desc: (temp) => `冷え込む気温${temp}℃の冬を乗り切る、保温性抜群の「バッファローチェックボアジップジャケット」とニットのレイヤード。手持ちのパンツと合わせるだけで季節感あふれるトレンド防寒スタイルに。`,
+        title: () => `冷え込みをおしゃれに包む「暖かボアジャケット × ニット」`,
         outfit: {
             outerId: 4, // バッファローチェックボアジップジャケット
             topsId: 6, // チャコール ブーク ニット
@@ -3825,45 +3767,29 @@ const SEASONAL_STYLING_PLANS = {
     }
 };
 
-// バナー描画用内部ヘルパー
-function renderTodayStylingBanner(temp, weatherText, seasonInfo, month, date, locationName = '愛知・名古屋', tempMin = null, tempMax = null, provider = '気象庁(JMA)') {
+// コーデ作成上部の簡略版 TODAY'S AI STYLING バー描画用内部ヘルパー
+function renderTodayStylingBanner(temp, weatherText, seasonInfo, month, date, locationName = '名古屋', tempMin = null, tempMax = null) {
     const badgeElem = document.getElementById('today-styling-badge');
     const titleElem = document.getElementById('today-styling-title');
-    const descElem = document.getElementById('today-styling-desc');
     const btnElem = document.getElementById('btn-apply-today-styling');
-    if (!titleElem || !descElem) return;
+    if (!titleElem) return;
 
     const plan = SEASONAL_STYLING_PLANS[seasonInfo.key] || SEASONAL_STYLING_PLANS.autumn;
-
     const hasMinMax = (tempMin !== null && tempMax !== null);
-    const minMaxLabel = hasMinMax ? `最低${tempMin}℃ / 最高${tempMax}℃ (現在${temp}℃)` : `気温${temp}℃`;
+    const shortLoc = locationName.replace(/^愛知・/, '');
+    const tempLabel = hasMinMax ? `${tempMin}℃〜${tempMax}℃` : `${temp}℃`;
 
     if (badgeElem) {
-        badgeElem.innerHTML = `TODAY'S AI STYLING ・ <span>${seasonInfo.name}（${month}月${date}日 ${locationName} ${minMaxLabel} / ${weatherText} 【${provider}】）</span>`;
+        badgeElem.innerHTML = `TODAY'S AI STYLING ・ <span>${month}/${date} ${shortLoc} ${tempLabel} ${weatherText}</span>`;
     }
-    const rawTitle = plan.title(tempMin !== null ? tempMin : temp, weatherText);
-    const cleanTitle = rawTitle.replace(/^気温\d+℃・/, '');
-    const titlePrefix = hasMinMax ? `【${locationName} 最低${tempMin}℃ / 最高${tempMax}℃】` : `【${locationName} 気温${temp}℃】`;
-    titleElem.textContent = `${titlePrefix}${cleanTitle}`;
-
-    // 最低気温と朝晩の寒暖差に合わせたアドバイス文
-    let adviceText = '';
-    if (hasMinMax) {
-        const diff = tempMax - tempMin;
-        if (diff >= 7) {
-            adviceText = `【気象庁予報：最低${tempMin}℃ / 最高${tempMax}℃】寒暖差が${diff}℃と大きいため、朝晩の冷え込みに備えて羽織れるアウターが快適です。`;
-        } else {
-            adviceText = `【気象庁予報：最低${tempMin}℃ / 最高${tempMax}℃】肌寒さを防ぎ快適に過ごせるコーデです。`;
-        }
-    }
-    descElem.textContent = adviceText ? `${adviceText} ${plan.desc(tempMin !== null ? tempMin : temp)}` : plan.desc(temp);
+    titleElem.textContent = plan.title();
 
     if (btnElem) {
-        btnElem.textContent = `最低${tempMin !== null ? tempMin : temp}℃対応の${seasonInfo.name}おすすめを試着する`;
+        btnElem.textContent = `${seasonInfo.name}おすすめを試着する`;
     }
 }
 
-// TODAY'S AI STYLING バナーの気温と提案テキストを更新（気象庁JMAの愛知・名古屋最低気温と連動）
+// TODAY'S AI STYLING コンパクトバーの気温と提案テキストを更新（気象庁JMAの愛知・名古屋気温と連動）
 async function updateTodaySeasonalStyling() {
     const now = new Date();
     const month = now.getMonth() + 1;
@@ -3871,18 +3797,28 @@ async function updateTodaySeasonalStyling() {
     // 【関数呼出】getCurrentSeasonInfo()：現在の日付から季節（春・夏・秋・冬）と季節ラベルを判定する
     const seasonInfo = getCurrentSeasonInfo(now);
 
-    // 1. まず即座に愛知の推定気温で仮描画（待たずに即時表示）
-    // 【関数呼出】calculateEstimatedTemperature()：気象庁APIが使えない時の代用として現在月・時間帯から名古屋の推定気温を計算する
-    const initialTemp = calculateEstimatedTemperature(now);
-    // 【関数呼出】renderTodayStylingBanner()：ホーム画面の「TODAY'S AI STYLING」バナーに気温とコーデ提案を描画する
-    renderTodayStylingBanner(initialTemp, '穏やか', seasonInfo, month, date, '愛知・名古屋', Math.max(initialTemp - 5, 0), initialTemp + 4, '気象庁(JMA)推定');
+    // 1. 5分以内のキャッシュがあれば即描画、なければ推定気温で先行表示
+    if (_todayStylingWeatherCache.temp !== null && (Date.now() - _todayStylingWeatherCache.fetchedAt < 300000)) {
+        renderTodayStylingBanner(
+            _todayStylingWeatherCache.temp,
+            _todayStylingWeatherCache.weatherText,
+            seasonInfo,
+            month,
+            date,
+            _todayStylingWeatherCache.locationName || '愛知・名古屋',
+            _todayStylingWeatherCache.tempMin,
+            _todayStylingWeatherCache.tempMax
+        );
+        return;
+    }
 
-    // 2. 非同期で気象庁（JMA）公式から名古屋の最低気温・最高気温・現在気温を取得してスムーズに更新
+    const initialTemp = calculateEstimatedTemperature(now);
+    renderTodayStylingBanner(initialTemp, '穏やか', seasonInfo, month, date, '愛知・名古屋', Math.max(initialTemp - 5, 0), initialTemp + 4);
+
+    // 2. 非同期で気象庁（JMA）公式から名古屋の最低・最高・現在気温を取得して更新
     try {
-        // 【関数呼出】fetchCurrentTemperature()：気象庁APIから愛知県（名古屋）の最低・最高・現在気温と天候を取得する
         const weather = await fetchCurrentTemperature();
         if (weather && weather.temp !== null) {
-            // 【関数呼出】renderTodayStylingBanner()：ホーム画面の「TODAY'S AI STYLING」バナーに気温とコーデ提案を描画する
             renderTodayStylingBanner(
                 weather.temp,
                 weather.weatherText,
@@ -3891,8 +3827,7 @@ async function updateTodaySeasonalStyling() {
                 date,
                 weather.locationName || '愛知・名古屋',
                 weather.tempMin,
-                weather.tempMax,
-                weather.provider || '気象庁(JMA)'
+                weather.tempMax
             );
         }
     } catch (e) {

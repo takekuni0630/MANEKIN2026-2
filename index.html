@@ -32,8 +32,8 @@ index.html
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap"
         rel="stylesheet">
-    <!-- メインのスタイルシート「css/style.css?v=20261204_v9」を読み込み、全CSSをサイトへ適用します -->
-    <link rel="stylesheet" href="css/style.css?v=20261204_v9">
+    <!-- メインのスタイルシート「css/style.css?v=20261204_v10」を読み込み、全CSSをサイトへ適用します -->
+    <link rel="stylesheet" href="css/style.css?v=20261204_v10">
     <!-- ここまで <head>（裏方設定・CSS読込エリア）の終了です -->
 </head>
 
@@ -1464,18 +1464,6 @@ index.html
 
                 <!-- ナビゲーションメニュー群をまとめる <nav> コンテナです（スタジオナビゲーション） -->
                 <nav class="studio-nav-tabs" aria-label="スタジオナビゲーション">
-                    <!-- 押すと関数 switchStudioTab('home') を実行する操作ボタン「ボタン」です -->
-                    <button class="studio-tab-btn" data-studio-tab="home" onclick="switchStudioTab('home')">
-                        <!-- 拡大してもぼやけないベクター形式の SVG アイコン（tab-svg）を描画します -->
-                        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <!-- アイコンやイラストの輪郭線を座標データ(d属性)で描く SVG パス要素です -->
-                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                            <!-- SVG で折れ線を描く要素です -->
-                            <polyline points="9 22 9 12 15 12 15 22"></polyline>
-                        </svg>
-                        <!-- インライン装飾／グルーピング用の <span> 要素（. ホーム）です -->
-                        <span>ホーム</span>
-                    </button>
                     <!-- 押すと関数 switchStudioTab('closet') を実行する操作ボタン「ボタン」です -->
                     <button class="studio-tab-btn" data-studio-tab="closet" onclick="switchStudioTab('closet')">
                         <!-- 拡大してもぼやけないベクター形式の SVG アイコン（tab-svg）を描画します -->
@@ -1524,101 +1512,6 @@ index.html
                     <!-- ここまでナビゲーションブロック </nav> の終了です -->
                 </nav>
 
-                <!-- 【studio-pane-home】画面のレイアウトや配置を整えるブロック要素（<div id="studio-pane-home" class="studio-pane">）を開始します -->
-                <div class="studio-pane" id="studio-pane-home">
-                    <!-- 【studio-stats-grid】画面のレイアウトや配置を整えるブロック要素（<div class="studio-stats-grid">）を開始します -->
-                    <div class="studio-stats-grid">
-                        <!-- 【カード型表示枠】関連する情報や画像・ボタンを1つにまとめたカードブロック（<div class="studio-stat-card">）を開始します -->
-                        <div class="studio-stat-card">
-                            <!-- インライン装飾／グルーピング用の <span> 要素（.stat-icon-wrap 👕）です -->
-                            <span class="stat-icon-wrap">👕</span>
-                            <!-- レイアウト用のブロックグループ <div> を開始します -->
-                            <div>
-                                <!-- インライン装飾／グルーピング用の <span> 要素（.stat-card-label 登録中の手持ち服）です -->
-                                <span class="stat-card-label">登録中の手持ち服</span>
-                                <!-- JavaScript で値や文言を動的に書き換えるインライン表示枠（#home-stat-closet: 初期値 '0 点'）です -->
-                                <span class="stat-card-val" id="home-stat-closet">0 <small>点</small></span>
-                            </div>
-                        </div>
-                        <!-- 【カード型表示枠】関連する情報や画像・ボタンを1つにまとめたカードブロック（<div class="studio-stat-card">）を開始します -->
-                        <div class="studio-stat-card">
-                            <!-- インライン装飾／グルーピング用の <span> 要素（.stat-icon-wrap ✨）です -->
-                            <span class="stat-icon-wrap">✨</span>
-                            <!-- レイアウト用のブロックグループ <div> を開始します -->
-                            <div>
-                                <!-- インライン装飾／グルーピング用の <span> 要素（.stat-card-label 保存したコーデ）です -->
-                                <span class="stat-card-label">保存したコーデ</span>
-                                <!-- JavaScript で値や文言を動的に書き換えるインライン表示枠（#home-stat-saved: 初期値 '0 組'）です -->
-                                <span class="stat-card-val" id="home-stat-saved">0 <small>組</small></span>
-                            </div>
-                        </div>
-                        <!-- 【カード型表示枠】関連する情報や画像・ボタンを1つにまとめたカードブロック（<div class="studio-stat-card">）を開始します -->
-                        <div class="studio-stat-card">
-                            <!-- インライン装飾／グルーピング用の <span> 要素（.stat-icon-wrap ♥）です -->
-                            <span class="stat-icon-wrap">♥</span>
-                            <!-- レイアウト用のブロックグループ <div> を開始します -->
-                            <div>
-                                <!-- インライン装飾／グルーピング用の <span> 要素（.stat-card-label お気に入りブランド服）です -->
-                                <span class="stat-card-label">お気に入りブランド服</span>
-                                <!-- JavaScript で値や文言を動的に書き換えるインライン表示枠（#home-stat-fav: 初期値 '0 点'）です -->
-                                <span class="stat-card-val" id="home-stat-fav">0 <small>点</small></span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 【studio-recommend-banner】画面のレイアウトや配置を整えるブロック要素（<div class="studio-recommend-banner">）を開始します -->
-                    <div class="studio-recommend-banner">
-                        <!-- 【banner-badge】画面のレイアウトや配置を整えるブロック要素（<div class="banner-badge">）を開始します -->
-                        <div class="banner-badge" id="today-styling-badge">TODAY'S AI STYLING</div>
-                        <!-- セクションの見出し（<h3>: 気温20℃・秋晴れに映える「手持ち黒ボトムス × ダブルトレンチ…）を表示します -->
-                        <h3 class="banner-title" id="today-styling-title">気温20℃・秋晴れに映える「手持ち黒ボトムス × ダブルトレンチコート」</h3>
-                        <!-- 段落テキスト（.banner-desc: あなたのマイクローゼット「黒ワイドボトムス」に…）を表示します -->
-                        <p class="banner-desc" id="today-styling-desc">
-                            あなたのマイクローゼット「黒ワイドボトムス」に、ブランド人気No.1の「オーバードレープ
-                            ダブルトレンチコート」を羽織るだけで、こなれ感のある都会的なスマートカジュアルが完成します。</p>
-                        <!-- 【banner-actions】画面のレイアウトや配置を整えるブロック要素（<div class="banner-actions">）を開始します -->
-                        <div class="banner-actions">
-                            <!-- 押すと関数 applyTodaySeasonalPresetLook() を実行する操作ボタンです -->
-                            <button class="btn btn-primary" id="btn-apply-today-styling"
-                                onclick="applyTodaySeasonalPresetLook()">このおすすめをマネキンで試着する</button>
-                            <!-- 押すと関数 switchStudioTab('create') を実行する操作ボタン「自由にコーデを作成する」です -->
-                            <button class="btn btn-outline" onclick="switchStudioTab('create')">自由にコーデを作成する</button>
-                        </div>
-                    </div>
-
-                    <!-- 【カード型表示枠】関連する情報や画像・ボタンを1つにまとめたカードブロック（<div class="studio-quick-cards">）を開始します -->
-                    <div class="studio-quick-cards">
-                        <!-- 【カード型表示枠】関連する情報や画像・ボタンを1つにまとめたカードブロック（<div class="quick-card">）を開始します -->
-                        <div class="quick-card" onclick="openAddClosetModal()">
-                            <!-- 【カード型表示枠】関連する情報や画像・ボタンを1つにまとめたカードブロック（<div class="quick-card-icon">）を開始します -->
-                            <div class="quick-card-icon">➕</div>
-                            <!-- セクションの見出し（<h4>: 手持ちの服を新しく登録）を表示します -->
-                            <h4>手持ちの服を新しく登録</h4>
-                            <!-- 段落テキスト（.p: 写真やメモを追加して、クローゼットをデジタル化しましょう。）を表示します -->
-                            <p>写真やメモを追加して、クローゼットをデジタル化しましょう。</p>
-                        </div>
-                        <!-- 【カード型表示枠】関連する情報や画像・ボタンを1つにまとめたカードブロック（<div class="quick-card">）を開始します -->
-                        <div class="quick-card" onclick="switchStudioTab('create')">
-                            <!-- 【カード型表示枠】関連する情報や画像・ボタンを1つにまとめたカードブロック（<div class="quick-card-icon">）を開始します -->
-                            <div class="quick-card-icon">🪞</div>
-                            <!-- セクションの見出し（<h4>: マネキン試着スタジオを開く）を表示します -->
-                            <h4>マネキン試着スタジオを開く</h4>
-                            <!-- 段落テキスト（.p: 3カラムのシミュレーターで、手持ち服とブランド服を着せ替え試着。）を表示します -->
-                            <p>3カラムのシミュレーターで、手持ち服とブランド服を着せ替え試着。</p>
-                        </div>
-                        <!-- 【カード型表示枠】関連する情報や画像・ボタンを1つにまとめたカードブロック（<div class="quick-card">）を開始します -->
-                        <div class="quick-card" onclick="switchStudioTab('saved')">
-                            <!-- 【カード型表示枠】関連する情報や画像・ボタンを1つにまとめたカードブロック（<div class="quick-card-icon">）を開始します -->
-                            <div class="quick-card-icon">📖</div>
-                            <!-- セクションの見出し（<h4>: 保存したコーデ（ルックブック））を表示します -->
-                            <h4>保存したコーデ（ルックブック）</h4>
-                            <!-- 段落テキスト（.p: 通学・デート・冬コーデなど、保存したスタイルをいつでも再現。）を表示します -->
-                            <p>通学・デート・冬コーデなど、保存したスタイルをいつでも再現。</p>
-                        </div>
-                    </div>
-                </div>
-
-
                 <!-- 【studio-pane-closet】画面のレイアウトや配置を整えるブロック要素（<div id="studio-pane-closet" class="studio-pane">）を開始します -->
                 <div class="studio-pane" id="studio-pane-closet">
                     <!-- 【pane-action-bar】画面のレイアウトや配置を整えるブロック要素（<div class="pane-action-bar">）を開始します -->
@@ -1664,6 +1557,18 @@ index.html
 
                 <!-- 【studio-pane-create】画面のレイアウトや配置を整えるブロック要素（<div id="studio-pane-create" class="studio-pane active">）を開始します -->
                 <div class="studio-pane active" id="studio-pane-create">
+                    <!-- 簡略化した TODAY'S AI STYLING コンパクトバー（気象庁の気温連動おすすめを1クリック試着） -->
+                    <div class="studio-recommend-banner">
+                        <div class="banner-info">
+                            <div class="banner-badge" id="today-styling-badge">TODAY'S AI STYLING</div>
+                            <h3 class="banner-title" id="today-styling-title">季節に合わせたおすすめコーデ</h3>
+                        </div>
+                        <div class="banner-actions">
+                            <button type="button" class="btn btn-primary" id="btn-apply-today-styling"
+                                onclick="applyTodaySeasonalPresetLook()">おすすめを試着する</button>
+                        </div>
+                    </div>
+
                     <!-- 【studio-mobile-tabs】画面のレイアウトや配置を整えるブロック要素（<div id="studio-mobile-tabs" class="studio-mobile-tabs">）を開始します -->
                     <div class="studio-mobile-tabs" id="studio-mobile-tabs">
                         <!-- 押すと関数 switchMobileStudioView('mannequin') を実行する操作ボタン「<button class="mobile-tab-btn ac…」です -->
@@ -2331,7 +2236,7 @@ index.html
     <!-- 2番目にEC機能・会員認証・MySQL同期ロジック（shop.js）を読み込みます -->
     <script src="js/shop.js?v=20261204_v5"></script>
     <!-- 3番目にAI試着マネキンスタジオ機能（studio.js）を読み込みます -->
-    <script src="js/studio.js?v=20261204_v9"></script>
+    <script src="js/studio.js?v=20261204_v10"></script>
     <!-- 最後にアプリ起動初期化と画面ルーター（app.js）を読み込みます -->
     <script src="js/app.js?v=20261204_v4"></script>
     <!-- ここまで画面表示本体 </body> の終了です -->

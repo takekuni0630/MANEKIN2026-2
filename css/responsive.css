@@ -1131,76 +1131,27 @@
         white-space: nowrap;
     }
 
-    /* MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-stats-grid） */
-    .studio-stats-grid {
-        /* Grid の横方向の列数と幅の割り振り（1fr）を定義します（!important で優先上書き） */
-        grid-template-columns: 1fr !important;
-        /* Flexbox や Grid で並べた要素どうしの間隔を 12px に設定します（!important で優先上書き） */
-        gap: 12px !important;
-        /* 要素の下側の外側余白を 18px に設定します（!important で優先上書き） */
-        margin-bottom: 18px !important;
-    }
-
     /* MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-recommend-banner） */
     .studio-recommend-banner {
-        /* 枠の内側余白（padding）を「上下 22px・左右 18px」に設定します */
-        padding: 22px 18px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 12px 14px;
+        margin-bottom: 12px;
+    }
+
+    .banner-title {
+        font-size: 0.84rem;
+    }
+
+    .banner-actions .btn-primary {
+        width: 100%;
     }
 
     /* セレクタ「.category-radio-grid」に対するスタイル定義を開始します（対象: .category-radio-grid） */
     .category-radio-grid {
         /* Grid の横方向の列数と幅の割り振り（1fr）を定義します */
         grid-template-columns: 1fr;
-    }
-
-    /* MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-quick-cards） */
-    .studio-quick-cards {
-        /* Grid の横方向の列数と幅の割り振り（1fr）を定義します（!important で優先上書き） */
-        grid-template-columns: 1fr !important;
-        /* Flexbox や Grid で並べた要素どうしの間隔を 12px に設定します（!important で優先上書き） */
-        gap: 12px !important;
-    }
-
-    /* セレクタ「.quick-card」に対するスタイル定義を開始します（対象: .quick-card） */
-    .quick-card {
-        /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
-        display: flex;
-        /* 交差軸（通常は上下方向）の揃え位置を center に設定します */
-        align-items: center;
-        /* 文字やインライン要素の水平揃え（left / center / right）を left に設定します */
-        text-align: left;
-        /* 枠の内側余白（padding）を「上下 16px・左右 18px」に設定します */
-        padding: 16px 18px;
-        /* Flexbox や Grid で並べた要素どうしの間隔を 16px に設定します */
-        gap: 16px;
-    }
-
-    /* セレクタ「.quick-card-icon」に対するスタイル定義を開始します（対象: .quick-card-icon） */
-    .quick-card-icon {
-        /* 文字の大きさ（フォントサイズ）を 1.6rem に設定します */
-        font-size: 1.6rem;
-        /* 要素の下側の外側余白を 0（余白なし） に設定します */
-        margin-bottom: 0;
-        /* スペースが足りないときに縮める倍率（0 なら縮小禁止・現在 0）を指定します */
-        flex-shrink: 0;
-    }
-
-    /* セレクタ「.quick-card-title」に対するスタイル定義を開始します（対象: .quick-card-title） */
-    .quick-card-title {
-        /* 文字の大きさ（フォントサイズ）を 0.95rem に設定します */
-        font-size: 0.95rem;
-        /* 要素の下側の外側余白を 4px に設定します */
-        margin-bottom: 4px;
-    }
-
-    /* セレクタ「.quick-card-desc」に対するスタイル定義を開始します（対象: .quick-card-desc） */
-    .quick-card-desc {
-        /* 文字の大きさ（フォントサイズ）を 0.78rem に設定します */
-        font-size: 0.78rem;
-        /* 1行あたりの高さ（行間・1.45）を設定して文章の読みやすさを調整します */
-        line-height: 1.45;
-        /* 要素の外側余白（margin）を全方向一律で 0（余白なし） に設定します */
-        margin: 0;
     }
 
     /* MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-workspace-grid） */
