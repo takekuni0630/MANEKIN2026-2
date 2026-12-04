@@ -202,8 +202,7 @@ function renderStudioClosetList() {
         // テンプレートリテラルで組み立てた HTML を要素 list 内に書き込んで画面を更新します
         list.innerHTML = `
             <div style="text-align: center; padding: 30px 10px; color: var(--color-gray-medium);">
-                <p style="font-size: 0.85rem; margin-bottom: 12px;">該当する手持ち服がありません</p>
-                <button class="btn btn-outline-xs" onclick="openAddClosetModal()">+ 手持ち服を登録</button>
+                <p style="font-size: 0.85rem; margin-bottom: 0;">該当する手持ち服がありません</p>
             </div>
         `;
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
@@ -308,8 +307,7 @@ function renderStudioBrandList() {
             <div style="text-align: center; padding: 40px 16px; color: var(--color-gray-medium);">
                 <div style="font-size: 2rem; margin-bottom: 8px; color: var(--color-accent); opacity: 0.85;">♥</div>
                 <p style="font-size: 0.88rem; font-weight: 600; color: var(--color-black); margin-bottom: 6px;">お気に入りの服がありません</p>
-                <p style="font-size: 0.78rem; line-height: 1.5; margin-bottom: 14px;">商品一覧でハート（♥）を押してお気に入り登録すると、ここに表示されてマネキンに試着できます。</p>
-                <a href="#items" class="btn btn-outline-xs" style="display: inline-block; padding: 6px 16px; font-size: 0.75rem;">商品一覧を見に行く</a>
+                <p style="font-size: 0.78rem; line-height: 1.5; margin-bottom: 0;">商品一覧でハート（♥）を押してお気に入り登録すると、ここに表示されてマネキンに試着できます。</p>
             </div>
         `;
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
