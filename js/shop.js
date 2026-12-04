@@ -3629,9 +3629,6 @@ function renderMyPage() {
     // HTML 要素 #mypage-order-count を取得して変数 orderCountEl に格納します
     // 注文回数
     const orderCountEl = document.getElementById('mypage-order-count');
-    // HTML 要素 #mypage-fav-count を取得して変数 mypageFavCount に格納します
-    // お気に入り商品の個数
-    const mypageFavCount = document.getElementById('mypage-fav-count');
     // HTML 要素 #orders-table-body を取得して変数 ordersTbody に格納します
     // 注文履歴の中の注文データが配列として表示される部分の骨組み
     const ordersTbody = document.getElementById('orders-table-body');
@@ -4292,17 +4289,12 @@ function updateFavoriteBadges() {
     // HTML 要素 #icon-fav-badge を取得して変数 iconBadge に格納します
     // お気に入り件数をカウントしている赤い丸です
     const iconBadge = document.getElementById('icon-fav-badge');
-    // HTML 要素 #mypage-fav-count を取得して変数 mypageFavCount に格納します
-    // マイページのお気に入りアイテムの個数が何点かカウントするところ
-    const mypageFavCount = document.getElementById('mypage-fav-count');
     // HTML 要素 #mob-brand-fav-cnt を取得して変数 mobBrandFavCnt に格納します
     // スマホ版のコーデ作成のブランド商品一覧の数
     const mobBrandFavCnt = document.getElementById('mob-brand-fav-cnt');
 
     // 条件（iconBadge）が成り立つか判定し、該当する場合の処理を実行します
     if (iconBadge) iconBadge.textContent = count;
-    // 条件（mypageFavCount）が成り立つか判定し、該当する場合の処理を実行します
-    if (mypageFavCount) mypageFavCount.innerHTML = `${count} <span class="stat-unit">点</span>`;
     // 条件（mobBrandFavCnt）が成り立つか判定し、該当する場合の処理を実行します
     if (mobBrandFavCnt) mobBrandFavCnt.textContent = count;
 }

@@ -32,8 +32,8 @@ index.html
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap"
         rel="stylesheet">
-    <!-- メインのスタイルシート「css/style.css?v=20261204_v18」を読み込み、全CSSをサイトへ適用します -->
-    <link rel="stylesheet" href="css/style.css?v=20261204_v18">
+    <!-- メインのスタイルシート「css/style.css?v=20261204_v19」を読み込み、全CSSをサイトへ適用します -->
+    <link rel="stylesheet" href="css/style.css?v=20261204_v19">
     <!-- ここまで <head>（裏方設定・CSS読込エリア）の終了です -->
 </head>
 
@@ -1310,13 +1310,6 @@ index.html
                     </div>
                     <!-- 【stat-card】「保有ポイント: 500pt」「保有クーポン: 2枚」などの数字を大きく見せるステータスカード枠（<div class="stat-card">）を開始します -->
                     <div class="stat-card">
-                        <!-- インライン装飾／グルーピング用の <span> 要素（.stat-label お気に入りアイテム）です -->
-                        <span class="stat-label">お気に入りアイテム</span>
-                        <!-- JavaScript で値や文言を動的に書き換えるインライン表示枠（#mypage-fav-count: 初期値 '0 点'）です -->
-                        <span class="stat-value" id="mypage-fav-count">0 <span class="stat-unit">点</span></span>
-                    </div>
-                    <!-- 【stat-card】「保有ポイント: 500pt」「保有クーポン: 2枚」などの数字を大きく見せるステータスカード枠（<div class="stat-card">）を開始します -->
-                    <div class="stat-card">
                         <!-- インライン装飾／グルーピング用の <span> 要素（.stat-label ご注文回数）です -->
                         <span class="stat-label">ご注文回数</span>
                         <!-- JavaScript で値や文言を動的に書き換えるインライン表示枠（#mypage-order-count: 初期値 '0 回'）です -->
@@ -1328,8 +1321,6 @@ index.html
                 <div class="mypage-tabs">
                     <!-- クリック操作用ボタン「購入履歴 (MySQL連携)」です -->
                     <button class="mypage-tab-btn active" data-tab="orders">購入履歴 (MySQL連携)</button>
-                    <!-- クリック操作用ボタン「Python & MySQL連携機能」です -->
-                    <button class="mypage-tab-btn" data-tab="python-features">Python & MySQL連携機能</button>
                 </div>
 
                 <!-- 【tab-orders】画面のレイアウトや配置を整えるブロック要素（<div id="tab-orders" class="mypage-tab-content active">）を開始します -->
@@ -1390,57 +1381,6 @@ index.html
                                 </tr>
                             </tbody>
                         </table>
-                    </div>
-                </div>
-
-                <!-- 【tab-python-features】画面のレイアウトや配置を整えるブロック要素（<div id="tab-python-features" class="mypage-tab-content">）を開始します -->
-                <div class="mypage-tab-content" id="tab-python-features">
-                    <!-- 【カード型表示枠】関連する情報や画像・ボタンを1つにまとめたカードブロック（<div class="python-features-card">）を開始します -->
-                    <div class="python-features-card">
-                        <!-- セクションの見出し（<h3>: 【稼働中】Python & MySQL バックエンド連携機能）を表示します -->
-                        <h3 class="python-card-title">【稼働中】Python & MySQL バックエンド連携機能</h3>
-                        <!-- 段落テキスト（.python-card-desc: MANEKIN FASHIONでは、MySQLデータベースとPy…）を表示します -->
-                        <p class="python-card-desc">MANEKIN FASHIONでは、MySQLデータベースとPython
-                            API（Flask）により以下の機能がシームレスに連動しています。</p>
-                        <!-- 【ロードマップ項目】開発計画や機能追加の進捗を案内する項目枠（<div class="python-roadmap-list">）を開始します -->
-                        <div class="python-roadmap-list">
-                            <!-- 【ロードマップ項目】開発計画や機能追加の進捗を案内する項目枠（<div class="roadmap-item">）を開始します -->
-                            <div class="roadmap-item">
-                                <!-- インライン装飾／グルーピング用の <span> 要素（.roadmap-badge Active DB）です -->
-                                <span class="roadmap-badge">Active DB</span>
-                                <!-- セクションの見出し（<h4>: MySQL 注文管理トランザクション）を表示します -->
-                                <h4>MySQL 注文管理トランザクション</h4>
-                                <!-- 段落テキスト（.p: チェックアウト画面で確定したご注文は、MySQLの `order…）を表示します -->
-                                <p>チェックアウト画面で確定したご注文は、MySQLの `orders` および `order_items` テーブルへ安全に永続保存されます。</p>
-                            </div>
-                            <!-- 【ロードマップ項目】開発計画や機能追加の進捗を案内する項目枠（<div class="roadmap-item">）を開始します -->
-                            <div class="roadmap-item">
-                                <!-- インライン装飾／グルーピング用の <span> 要素（.roadmap-badge Feature 01）です -->
-                                <span class="roadmap-badge">Feature 01</span>
-                                <!-- セクションの見出し（<h4>: MANEKIN機能 (バーチャルマネキン試着)）を表示します -->
-                                <h4>MANEKIN機能 (バーチャルマネキン試着)</h4>
-                                <!-- 段落テキスト（.p: ご自身の体型比率を反映した3Dマネキンを生成し、全アイテムの着用…）を表示します -->
-                                <p>ご自身の体型比率を反映した全アイテムの着用シルエットを事前に確認できる機能です。</p>
-                            </div>
-                            <!-- 【ロードマップ項目】開発計画や機能追加の進捗を案内する項目枠（<div class="roadmap-item">）を開始します -->
-                            <div class="roadmap-item">
-                                <!-- インライン装飾／グルーピング用の <span> 要素（.roadmap-badge Feature 02）です -->
-                                <span class="roadmap-badge">Feature 02</span>
-                                <!-- セクションの見出し（<h4>: マイクローゼット機能 (手持ち服管理)）を表示します -->
-                                <h4>マイクローゼット機能 (手持ち服管理)</h4>
-                                <!-- 段落テキスト（.p: 写真一枚で手持ちの服をデジタルクローゼット化。ブランドアイテムと…）を表示します -->
-                                <p>写真一枚で手持ちの服をデジタルクローゼット化。ブランドアイテムとの組み合わせシミュレーションが可能です。</p>
-                            </div>
-                            <!-- 【ロードマップ項目】開発計画や機能追加の進捗を案内する項目枠（<div class="roadmap-item">）を開始します -->
-                            <div class="roadmap-item">
-                                <!-- インライン装飾／グルーピング用の <span> 要素（.roadmap-badge Feature 03）です -->
-                                <span class="roadmap-badge">Feature 03</span>
-                                <!-- セクションの見出し（<h4>: AIコーデ提案機能 (スマートスタイリスト)）を表示します -->
-                                <h4>AIコーデ提案機能 (スマートスタイリスト)</h4>
-                                <!-- 段落テキスト（.p: 本日の天気・気温・着用シーン（オフィス、デート、カフェ）に合わせ…）を表示します -->
-                                <p>本日の天気・気温・着用シーン（オフィス、デート、カフェ）に合わせた最適なコーディネートをAIが毎朝提案します。</p>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -2063,7 +2003,7 @@ index.html
     <!-- 最初に全24着の商品マスター配列（SAMPLE_PRODUCTS）を読み込みます -->
     <script src="js/products-data.js?v=20261204_v2"></script>
     <!-- 2番目にEC機能・会員認証・MySQL同期ロジック（shop.js）を読み込みます -->
-    <script src="js/shop.js?v=20261204_v7"></script>
+    <script src="js/shop.js?v=20261204_v8"></script>
     <!-- 3番目にAI試着マネキンスタジオ機能（studio.js）を読み込みます -->
     <script src="js/studio.js?v=20261204_v19"></script>
     <!-- 最後にアプリ起動初期化と画面ルーター（app.js）を読み込みます -->
