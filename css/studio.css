@@ -1342,47 +1342,6 @@
     align-items: center;
 }
 
-/* ボタンパーツ・位置・サイズ微調整操作に対するスタイル定義を開始します（対象: .btn-toolbar-adjust） */
-.btn-toolbar-adjust {
-    /* 横並びインラインサイズでありつつ内部で Flexbox 配置を使えるようにします */
-    display: inline-flex;
-    /* 交差軸（通常は上下方向）の揃え位置を center に設定します */
-    align-items: center;
-    /* Flexbox や Grid で並べた要素どうしの間隔を 4px に設定します */
-    gap: 4px;
-    /* 文字の大きさ（フォントサイズ）を 0.72rem に設定します */
-    font-size: 0.72rem;
-    /* 文字の太さ（700＝太字、500〜600＝中太、400＝標準）を 600 に設定します */
-    font-weight: 600;
-    /* 文字色（テキストカラー）を var(--color-black) に設定します */
-    color: var(--color-black);
-    /* 背景の色・グラデーション・画像を一括で（#ffffff）に設定します */
-    background: #ffffff;
-    /* 要素周囲の枠線（太さ・線種・色）を 1px solid var(--color-gray-dark) に設定します */
-    border: 1px solid var(--color-gray-dark);
-    /* 四角形の角の丸み（角丸半径）を 4px に設定します */
-    border-radius: 4px;
-    /* 枠の内側余白（padding）を「上下 4px・左右 7px」に設定します */
-    padding: 4px 7px;
-    /* マウスカーソルを乗せたときの見た目（指マーク pointer）を指定します */
-    cursor: pointer;
-    /* 色や位置などの数値変化をアニメーション化して滑らかに繋ぎます（all var(--transition-fast)） */
-    transition: all var(--transition-fast);
-    /* テキストの自動折り返しを禁止（nowrap）して1行のままにします */
-    white-space: nowrap;
-    /* スペースが足りないときに縮める倍率（0 なら縮小禁止・現在 0）を指定します */
-    flex-shrink: 0;
-}
-
-/* ボタンパーツ・位置・サイズ微調整操作のマウスを乗せたとき(hover) / 選択中(.active)に対するスタイル定義を開始します（対象: .btn-toolbar-adjust:hover, .btn-toolbar-adjust.active） */
-.btn-toolbar-adjust:hover,
-.btn-toolbar-adjust.active {
-    /* 背景の色・グラデーション・画像を一括で（var(--color-black)）に設定します */
-    background: var(--color-black);
-    /* 文字色（テキストカラー）を #ffffff に設定します */
-    color: #ffffff;
-}
-
 /* セレクタ「.layer-slot」に対するスタイル定義を開始します（対象: .layer-slot） */
 .layer-slot {
     /* 親の基準枠（relative 等）に対して top/left などで自由な絶対座標へ重ね配置します */
@@ -1616,518 +1575,157 @@
 
 
 /* -------------------------------------------------------------------------- */
-/* 6. フィッティング位置・サイズ微調整パネル */
+/* 6. 試着室内ダイレクト選択・ドラッグリサイズハンドル・コンパクトサイズバー */
 /* -------------------------------------------------------------------------- */
-/* 位置・サイズ微調整パネル・位置・サイズ微調整操作に対するスタイル定義を開始します（対象: .fitting-adjust-panel） */
-.fitting-adjust-panel {
-    /* 横幅を 100%（親要素いっぱい） に設定します */
-    width: 100%;
-    /* 背景の色・グラデーション・画像を一括で（#ffffff）に設定します */
-    background: #ffffff;
-    /* 要素周囲の枠線（太さ・線種・色）を 1px solid var(--color-gray-medium) に設定します */
-    border: 1px solid var(--color-gray-medium);
-    /* 四角形の角の丸み（角丸半径）を 8px に設定します */
-    border-radius: 8px;
-    /* 要素の上側の外側余白を 14px に設定します */
-    margin-top: 14px;
-    /* 枠の内側余白（padding）を「上下 12px・左右 14px」に設定します */
-    padding: 12px 14px;
-    /* 立体感を出す影や内枠リング（0 4px 16px rgba(0, 0, 0, 0.08)）を付けます */
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-    /* @keyframes で定義した動きのアニメーション（fadeIn 0.2s ease-in-out）を再生させます */
-    animation: fadeIn 0.2s ease-in-out;
-    /* 重なり順（奥行き）の優先度を 10 に設定し、大きい値ほど手前に表示します */
-    z-index: 10;
+.layer-slot.has-item.is-selected {
+    outline: 1.5px dashed rgba(17, 17, 17, 0.45);
+    outline-offset: 4px;
+    z-index: 12;
 }
 
-/* ヘッダー・位置・サイズ微調整操作に対するスタイル定義を開始します（対象: .adjust-panel-header） */
-.adjust-panel-header {
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
-    display: flex;
-    /* 主軸（通常は横方向）の配置・間隔揃えを space-between に設定します */
-    justify-content: space-between;
-    /* 交差軸（通常は上下方向）の揃え位置を center に設定します */
-    align-items: center;
-    /* 要素の下側の外側余白を 10px に設定します */
-    margin-bottom: 10px;
-    /* 下側の内側余白を 6px に設定します */
-    padding-bottom: 6px;
-    /* 下辺だけの境界線を 1px solid #f0f0f0 に設定します */
-    border-bottom: 1px solid #f0f0f0;
-}
-
-/* ヘッダー・位置・サイズ微調整操作に対するスタイル定義を開始します（対象: .adjust-header-title） */
-.adjust-header-title {
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
-    display: flex;
-    /* 交差軸（通常は上下方向）の揃え位置を center に設定します */
-    align-items: center;
-    /* Flexbox や Grid で並べた要素どうしの間隔を 6px に設定します */
-    gap: 6px;
-    /* 文字の大きさ（フォントサイズ）を 0.82rem に設定します */
-    font-size: 0.82rem;
-    /* 文字の太さ（700＝太字、500〜600＝中太、400＝標準）を 700 に設定します */
-    font-weight: 700;
-    /* 文字色（テキストカラー）を var(--color-black) に設定します */
-    color: var(--color-black);
-}
-
-/* ヘッダー・ボタンパーツに対するスタイル定義を開始します（対象: .adjust-header-btns） */
-.adjust-header-btns {
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
-    display: flex;
-    /* 交差軸（通常は上下方向）の揃え位置を center に設定します */
-    align-items: center;
-    /* Flexbox や Grid で並べた要素どうしの間隔を 6px に設定します */
-    gap: 6px;
-}
-
-/* ボタンパーツ・位置・サイズ微調整操作に対するスタイル定義を開始します（対象: .btn-adjust-reset） */
-.btn-adjust-reset {
-    /* 背景の色・グラデーション・画像を一括で（transparent）に設定します */
-    background: transparent;
-    /* 要素周囲の枠線（太さ・線種・色）を 1px solid var(--color-gray-light) に設定します */
-    border: 1px solid var(--color-gray-light);
-    /* 四角形の角の丸み（角丸半径）を 4px に設定します */
-    border-radius: 4px;
-    /* 文字の大きさ（フォントサイズ）を 0.7rem に設定します */
-    font-size: 0.7rem;
-    /* 文字色（テキストカラー）を var(--color-gray-dark) に設定します */
-    color: var(--color-gray-dark);
-    /* 枠の内側余白（padding）を「上下 2px・左右 8px」に設定します */
-    padding: 2px 8px;
-    /* マウスカーソルを乗せたときの見た目（指マーク pointer）を指定します */
-    cursor: pointer;
-    /* 色や位置などの数値変化をアニメーション化して滑らかに繋ぎます（background 0.15s） */
-    transition: background 0.15s;
-}
-
-/* ボタンパーツ・位置・サイズ微調整操作のマウスを乗せたとき(hover)に対するスタイル定義を開始します（対象: .btn-adjust-reset:hover） */
-.btn-adjust-reset:hover {
-    /* 背景の色・グラデーション・画像を一括で（#f3f4f6）に設定します */
-    background: #f3f4f6;
-    /* 文字色（テキストカラー）を var(--color-black) に設定します */
-    color: var(--color-black);
-}
-
-/* ボタンパーツ・位置・サイズ微調整操作に対するスタイル定義を開始します（対象: .btn-adjust-close） */
-.btn-adjust-close {
-    /* 背景の色・グラデーション・画像を一括で（transparent）に設定します */
-    background: transparent;
-    /* 要素を囲む枠線（太さ 0px の none なら枠線消し）を指定します */
-    border: none;
-    /* 文字の大きさ（フォントサイズ）を 1.1rem に設定します */
-    font-size: 1.1rem;
-    /* 1行あたりの高さ（行間・1）を設定して文章の読みやすさを調整します */
-    line-height: 1;
-    /* 文字色（テキストカラー）を var(--color-gray-medium) に設定します */
-    color: var(--color-gray-medium);
-    /* マウスカーソルを乗せたときの見た目（指マーク pointer）を指定します */
-    cursor: pointer;
-    /* 枠の内側余白（padding）を「上下 0（余白なし）・左右 4px」に設定します */
-    padding: 0 4px;
-}
-
-/* 部位スロット(頭/アウター/トップス/ボトムス/靴)・位置・サイズ微調整操作に対するスタイル定義を開始します（対象: .adjust-slot-tabs） */
-.adjust-slot-tabs {
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
-    display: flex;
-    /* Flexbox や Grid で並べた要素どうしの間隔を 4px に設定します */
-    gap: 4px;
-    /* 要素の下側の外側余白を 12px に設定します */
-    margin-bottom: 12px;
-}
-
-/* ボタンパーツ・位置・サイズ微調整操作に対するスタイル定義を開始します（対象: .adjust-tab-btn） */
-.adjust-tab-btn {
-    /* Flexアイテムの伸び縮み・基準幅比率を一括で 1 に設定します */
-    flex: 1;
-    /* 枠の内側余白（padding）を「上下 5px・左右 1px」に設定します */
-    padding: 5px 1px;
-    /* 背景の色・グラデーション・画像を一括で（#f8fafc）に設定します */
-    background: #f8fafc;
-    /* 要素周囲の枠線（太さ・線種・色）を 1px solid #e2e8f0 に設定します */
-    border: 1px solid #e2e8f0;
-    /* 四角形の角の丸み（角丸半径）を 4px に設定します */
-    border-radius: 4px;
-    /* 文字の大きさ（フォントサイズ）を 0.70rem に設定します */
-    font-size: 0.70rem;
-    /* 文字の太さ（700＝太字、500〜600＝中太、400＝標準）を 600 に設定します */
-    font-weight: 600;
-    /* 文字色（テキストカラー）を #64748b に設定します */
-    color: #64748b;
-    /* マウスカーソルを乗せたときの見た目（指マーク pointer）を指定します */
-    cursor: pointer;
-    /* 文字やインライン要素の水平揃え（left / center / right）を center に設定します */
-    text-align: center;
-    /* 色や位置などの数値変化をアニメーション化して滑らかに繋ぎます（all 0.15s） */
-    transition: all 0.15s;
-    /* テキストの自動折り返しを禁止（nowrap）して1行のままにします */
-    white-space: nowrap;
-}
-
-/* ボタンパーツ・位置・サイズ微調整操作の選択中(.active)に対するスタイル定義を開始します（対象: .adjust-tab-btn.active） */
-.adjust-tab-btn.active {
-    /* 背景の色・グラデーション・画像を一括で（var(--color-black)）に設定します */
+.layer-resize-handle {
+    display: none;
+    position: absolute;
+    right: -12px;
+    bottom: -12px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid #ffffff;
     background: var(--color-black);
-    /* 文字色（テキストカラー）を #ffffff に設定します */
     color: #ffffff;
-    /* 枠線の色だけを var(--color-black) に変更します（主に選択・ホバー強調用） */
-    border-color: var(--color-black);
-}
-
-/* 位置・サイズ微調整操作に対するスタイル定義を開始します（対象: .adjust-sliders-body） */
-.adjust-sliders-body {
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
-    display: flex;
-    /* Flexbox の並べる向きを「縦方向（上から下）」に設定します */
-    flex-direction: column;
-    /* Flexbox や Grid で並べた要素どうしの間隔を 8px に設定します */
-    gap: 8px;
-}
-
-/* 位置・サイズ微調整操作に対するスタイル定義を開始します（対象: .adjust-slider-row） */
-.adjust-slider-row {
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
-    display: flex;
-    /* 交差軸（通常は上下方向）の揃え位置を center に設定します */
-    align-items: center;
-    /* 主軸（通常は横方向）の配置・間隔揃えを space-between に設定します */
-    justify-content: space-between;
-    /* Flexbox や Grid で並べた要素どうしの間隔を 8px に設定します */
-    gap: 8px;
-}
-
-/* セレクタ「.slider-meta」に対するスタイル定義を開始します（対象: .slider-meta） */
-.slider-meta {
-    /* 横幅を 96px に設定します */
-    width: 96px;
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
-    display: flex;
-    /* 主軸（通常は横方向）の配置・間隔揃えを space-between に設定します */
-    justify-content: space-between;
-    /* 交差軸（通常は上下方向）の揃え位置を center に設定します */
-    align-items: center;
-    /* 文字の大きさ（フォントサイズ）を 0.72rem に設定します */
-    font-size: 0.72rem;
-    /* 文字色（テキストカラー）を var(--color-gray-dark) に設定します */
-    color: var(--color-gray-dark);
-}
-
-/* セレクタ「.slider-name」に対するスタイル定義を開始します（対象: .slider-name） */
-.slider-name {
-    /* 文字の太さ（700＝太字、500〜600＝中太、400＝標準）を 600 に設定します */
-    font-weight: 600;
-}
-
-/* セレクタ「.slider-val」に対するスタイル定義を開始します（対象: .slider-val） */
-.slider-val {
-    /* 数字の幅を等幅（tabular-nums）にして、金額や数値変化時にガタつかないようにします */
-    font-variant-numeric: tabular-nums;
-    /* 文字の太さ（700＝太字、500〜600＝中太、400＝標準）を 700 に設定します */
+    font-size: 0.78rem;
     font-weight: 700;
-    /* 文字色（テキストカラー）を var(--color-black) に設定します */
+    line-height: 1;
+    align-items: center;
+    justify-content: center;
+    cursor: nwse-resize;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    z-index: 20;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: transform var(--transition-fast);
+}
+
+.layer-slot.has-item.is-selected .layer-resize-handle {
+    display: inline-flex;
+}
+
+.layer-resize-handle:hover,
+.layer-resize-handle:active {
+    transform: scale(1.12);
+}
+
+.stage-size-bar {
+    position: relative;
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 6px 10px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--color-gray-light);
+    border-radius: 999px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    max-width: 100%;
+    animation: fadeIn 0.16s ease-out;
+}
+
+.stage-size-slot-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--color-black);
+    padding: 2px 8px;
+    background: var(--color-gray-bg);
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.stage-size-pills {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.stage-size-pill {
+    border: 1px solid var(--color-gray-light);
+    background: #ffffff;
+    color: var(--color-dark);
+    font-size: 0.72rem;
+    font-weight: 700;
+    min-width: 28px;
+    height: 26px;
+    padding: 0 7px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.stage-size-pill:hover {
+    border-color: var(--color-black);
     color: var(--color-black);
 }
 
-/* セレクタ「.slider-input-wrap」に対するスタイル定義を開始します（対象: .slider-input-wrap） */
-.slider-input-wrap {
-    /* Flexアイテムの伸び縮み・基準幅比率を一括で 1 に設定します */
-    flex: 1;
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
-    display: flex;
-    /* 交差軸（通常は上下方向）の揃え位置を center に設定します */
-    align-items: center;
-    /* Flexbox や Grid で並べた要素どうしの間隔を 6px に設定します */
-    gap: 6px;
-}
-
-/* ボタンパーツに対するスタイル定義を開始します（対象: .btn-step） */
-.btn-step {
-    /* 横幅を 22px に設定します */
-    width: 22px;
-    /* 高さを 22px に設定します */
-    height: 22px;
-    /* 枠の内側余白（padding）を全方向一律で 0（余白なし） に設定します */
-    padding: 0;
-    /* 横並びインラインサイズでありつつ内部で Flexbox 配置を使えるようにします */
-    display: inline-flex;
-    /* 交差軸（通常は上下方向）の揃え位置を center に設定します */
-    align-items: center;
-    /* 主軸（通常は横方向）の配置・間隔揃えを center に設定します */
-    justify-content: center;
-    /* 背景の色・グラデーション・画像を一括で（#f1f5f9）に設定します */
-    background: #f1f5f9;
-    /* 要素周囲の枠線（太さ・線種・色）を 1px solid #cbd5e1 に設定します */
-    border: 1px solid #cbd5e1;
-    /* 四角形の角の丸み（角丸半径）を 4px に設定します */
-    border-radius: 4px;
-    /* 文字の大きさ（フォントサイズ）を 0.65rem に設定します */
-    font-size: 0.65rem;
-    /* 文字の太さ（700＝太字、500〜600＝中太、400＝標準）を 700 に設定します */
-    font-weight: 700;
-    /* 文字色（テキストカラー）を #334155 に設定します */
-    color: #334155;
-    /* マウスカーソルを乗せたときの見た目（指マーク pointer）を指定します */
-    cursor: pointer;
-    /* 色や位置などの数値変化をアニメーション化して滑らかに繋ぎます（all 0.1s） */
-    transition: all 0.1s;
-}
-
-/* ボタンパーツのマウスを乗せたとき(hover)に対するスタイル定義を開始します（対象: .btn-step:hover） */
-.btn-step:hover {
-    /* 背景の色・グラデーション・画像を一括で（#e2e8f0）に設定します */
-    background: #e2e8f0;
-    /* 文字色（テキストカラー）を #0f172a に設定します */
-    color: #0f172a;
-}
-
-/* 位置・サイズ微調整操作に対するスタイル定義を開始します（対象: .adjust-range） */
-.adjust-range {
-    /* Flexアイテムの伸び縮み・基準幅比率を一括で 1 に設定します */
-    flex: 1;
-    /* 高さを 4px に設定します */
-    height: 4px;
-    /* 背景の色・グラデーション・画像を一括で（#cbd5e1）に設定します */
-    background: #cbd5e1;
-    /* 四角形の角の丸み（角丸半径）を 2px に設定します */
-    border-radius: 2px;
-    /* フォーカス時などにブラウザ標準で出る青い外枠を無効化します */
-    outline: none;
-    /* マウスカーソルを乗せたときの見た目（指マーク pointer）を指定します */
-    cursor: pointer;
-    /* チェックボックスやラジオボタン・スライダー等の強調カラーを var(--color-black) に揃えます */
-    accent-color: var(--color-black);
-}
-
-/* 位置・サイズ微調整操作・サイト下部フッターに対するスタイル定義を開始します（対象: .adjust-panel-footer） */
-.adjust-panel-footer {
-    /* 要素の上側の外側余白を 10px に設定します */
-    margin-top: 10px;
-    /* 上側の内側余白を 6px に設定します */
-    padding-top: 6px;
-    /* 上辺だけの境界線を 1px dashed #f0f0f0 に設定します */
-    border-top: 1px dashed #f0f0f0;
-    /* 文字やインライン要素の水平揃え（left / center / right）を center に設定します */
-    text-align: center;
-}
-
-/* 位置・サイズ微調整操作に対するスタイル定義を開始します（対象: .adjust-hint） */
-.adjust-hint {
-    /* 文字の大きさ（フォントサイズ）を 0.65rem に設定します */
-    font-size: 0.65rem;
-    /* 文字色（テキストカラー）を #94a3b8 に設定します */
-    color: #94a3b8;
-}
-
-/* 位置・サイズ微調整操作に対するスタイル定義を開始します（対象: .adjust-item-status） */
-.adjust-item-status {
-    /* 背景の色・グラデーション・画像を一括で（#f8fafc）に設定します */
-    background: #f8fafc;
-    /* 要素周囲の枠線（太さ・線種・色）を 1px solid #e2e8f0 に設定します */
-    border: 1px solid #e2e8f0;
-    /* 四角形の角の丸み（角丸半径）を 6px に設定します */
-    border-radius: 6px;
-    /* 枠の内側余白（padding）を「上下 6px・左右 10px」に設定します */
-    padding: 6px 10px;
-    /* 要素の下側の外側余白を 10px に設定します */
-    margin-bottom: 10px;
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
-    display: flex;
-    /* 交差軸（通常は上下方向）の揃え位置を center に設定します */
-    align-items: center;
-    /* 主軸（通常は横方向）の配置・間隔揃えを space-between に設定します */
-    justify-content: space-between;
-    /* 文字の大きさ（フォントサイズ）を 0.75rem に設定します */
-    font-size: 0.75rem;
-}
-
-/* 位置・サイズ微調整操作に対するスタイル定義を開始します（対象: .adjust-item-meta-left） */
-.adjust-item-meta-left {
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
-    display: flex;
-    /* 交差軸（通常は上下方向）の揃え位置を center に設定します */
-    align-items: center;
-    /* Flexbox や Grid で並べた要素どうしの間隔を 6px に設定します */
-    gap: 6px;
-    /* 領域からはみ出した中身の扱い（hidden で切り取り／auto でスクロール: hidden）を設定します */
-    overflow: hidden;
-}
-
-/* 位置・サイズ微調整操作に対するスタイル定義を開始します（対象: .adjust-item-tag） */
-.adjust-item-tag {
-    /* 横に並べられるインライン性質と、幅・高さ・上下余白を持てる性質を両立させます */
-    display: inline-block;
-    /* 枠の内側余白（padding）を「上下 1px・左右 6px」に設定します */
-    padding: 1px 6px;
-    /* 四角形の角の丸み（角丸半径）を 4px に設定します */
-    border-radius: 4px;
-    /* 文字の大きさ（フォントサイズ）を 0.62rem に設定します */
-    font-size: 0.62rem;
-    /* 文字の太さ（700＝太字、500〜600＝中太、400＝標準）を 700 に設定します */
-    font-weight: 700;
-    /* 文字どうしの横間隔（トラッキング）を 0.5px に調整します */
-    letter-spacing: 0.5px;
-    /* テキストの自動折り返しを禁止（nowrap）して1行のままにします */
-    white-space: nowrap;
-}
-
-/* 位置・サイズ微調整操作に対するスタイル定義を開始します（対象: .adjust-item-tag.brand） */
-.adjust-item-tag.brand {
-    /* 背景の色・グラデーション・画像を一括で（#e0f2fe）に設定します */
-    background: #e0f2fe;
-    /* 文字色（テキストカラー）を #0284c7 に設定します */
-    color: #0284c7;
-    /* 要素周囲の枠線（太さ・線種・色）を 1px solid #bae6fd に設定します */
-    border: 1px solid #bae6fd;
-}
-
-/* マイクローゼット棚・位置・サイズ微調整操作に対するスタイル定義を開始します（対象: .adjust-item-tag.closet） */
-.adjust-item-tag.closet {
-    /* 背景の色・グラデーション・画像を一括で（#fef3c7）に設定します */
-    background: #fef3c7;
-    /* 文字色（テキストカラー）を #d97706 に設定します */
-    color: #d97706;
-    /* 要素周囲の枠線（太さ・線種・色）を 1px solid #fde68a に設定します */
-    border: 1px solid #fde68a;
-}
-
-/* 位置・サイズ微調整操作に対するスタイル定義を開始します（対象: .adjust-item-tag.empty） */
-.adjust-item-tag.empty {
-    /* 背景の色・グラデーション・画像を一括で（#f1f5f9）に設定します */
-    background: #f1f5f9;
-    /* 文字色（テキストカラー）を #64748b に設定します */
-    color: #64748b;
-    /* 要素周囲の枠線（太さ・線種・色）を 1px solid #cbd5e1 に設定します */
-    border: 1px solid #cbd5e1;
-}
-
-/* 位置・サイズ微調整操作に対するスタイル定義を開始します（対象: .adjust-item-name） */
-.adjust-item-name {
-    /* 文字の太さ（700＝太字、500〜600＝中太、400＝標準）を 600 に設定します */
-    font-weight: 600;
-    /* 文字色（テキストカラー）を #1e293b に設定します */
-    color: #1e293b;
-    /* 領域からはみ出した中身の扱い（hidden で切り取り／auto でスクロール: hidden）を設定します */
-    overflow: hidden;
-    /* 枠からはみ出たテキスト末尾を「...」で自動省略表示させます */
-    text-overflow: ellipsis;
-    /* テキストの自動折り返しを禁止（nowrap）して1行のままにします */
-    white-space: nowrap;
-    /* 横幅の最大上限を 130px に制限し、はみ出しを防ぎます */
-    max-width: 130px;
-}
-
-/* 位置・サイズ微調整操作に対するスタイル定義を開始します（対象: .adjust-item-type-desc） */
-.adjust-item-type-desc {
-    /* 文字の大きさ（フォントサイズ）を 0.65rem に設定します */
-    font-size: 0.65rem;
-    /* 文字色（テキストカラー）を #64748b に設定します */
-    color: #64748b;
-    /* テキストの自動折り返しを禁止（nowrap）して1行のままにします */
-    white-space: nowrap;
-}
-
-/* 位置・サイズ微調整操作に対するスタイル定義を開始します（対象: .adjust-slider-row-brand .brand-slider-container） */
-.adjust-slider-row-brand .brand-slider-container {
-    /* Flexアイテムの伸び縮み・基準幅比率を一括で 1 に設定します */
-    flex: 1;
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
-    display: flex;
-    /* Flexbox の並べる向きを「縦方向（上から下）」に設定します */
-    flex-direction: column;
-    /* 主軸（通常は横方向）の配置・間隔揃えを center に設定します */
-    justify-content: center;
-    /* 元の位置を保ったまま、内部の子要素（absolute）が位置計算する基準点にします */
-    position: relative;
-    /* 上側の内側余白を 2px に設定します */
-    padding-top: 2px;
-}
-
-/* セレクタ「.brand-size-ticks」に対するスタイル定義を開始します（対象: .brand-size-ticks） */
-.brand-size-ticks {
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
-    display: flex;
-    /* 主軸（通常は横方向）の配置・間隔揃えを space-between に設定します */
-    justify-content: space-between;
-    /* 枠の内側余白（padding）を「上下 0（余白なし）・左右 4px」に設定します */
-    padding: 0 4px;
-    /* 要素の上側の外側余白を 4px に設定します */
-    margin-top: 4px;
-}
-
-/* セレクタ「.brand-size-tick」に対するスタイル定義を開始します（対象: .brand-size-tick） */
-.brand-size-tick {
-    /* 文字の大きさ（フォントサイズ）を 0.68rem に設定します */
-    font-size: 0.68rem;
-    /* 文字の太さ（700＝太字、500〜600＝中太、400＝標準）を 600 に設定します */
-    font-weight: 600;
-    /* 文字色（テキストカラー）を #94a3b8 に設定します */
-    color: #94a3b8;
-    /* マウスカーソルを乗せたときの見た目（指マーク pointer）を指定します */
-    cursor: pointer;
-    /* ドラッグ操作やボタン連続クリック時に誤って文字選択されないようにします */
-    user-select: none;
-    /* 色や位置などの数値変化をアニメーション化して滑らかに繋ぎます（all 0.15s ease） */
-    transition: all 0.15s ease;
-    /* 文字やインライン要素の水平揃え（left / center / right）を center に設定します */
-    text-align: center;
-    /* 横幅を 24px に設定します */
-    width: 24px;
-    /* 枠の内側余白（padding）を「上下 1px・左右 0（余白なし）」に設定します */
-    padding: 1px 0;
-    /* 四角形の角の丸み（角丸半径）を 3px に設定します */
-    border-radius: 3px;
-}
-
-/* セレクタ「.brand-size-tick:hover」のマウスを乗せたとき(hover)に対するスタイル定義を開始します（対象: .brand-size-tick:hover） */
-.brand-size-tick:hover {
-    /* 文字色（テキストカラー）を #0f172a に設定します */
-    color: #0f172a;
-    /* 背景の色・グラデーション・画像を一括で（#f1f5f9）に設定します */
-    background: #f1f5f9;
-}
-
-/* セレクタ「.brand-size-tick.active」の選択中(.active)に対するスタイル定義を開始します（対象: .brand-size-tick.active） */
-.brand-size-tick.active {
-    /* 文字色（テキストカラー）を #ffffff に設定します */
+.stage-size-pill.active {
+    background: var(--color-black);
+    border-color: var(--color-black);
     color: #ffffff;
-    /* 背景の色・グラデーション・画像を一括で（#0f172a）に設定します */
-    background: #0f172a;
-    /* 文字の太さ（700＝太字、500〜600＝中太、400＝標準）を 700 に設定します */
-    font-weight: 700;
-    /* 要素の位置移動・拡大縮小・回転などの変形演出を行います（scale(1.05)） */
-    transform: scale(1.05);
 }
 
-/* セレクタ「.brand-size-badge」に対するスタイル定義を開始します（対象: .brand-size-badge） */
-.brand-size-badge {
-    /* 背景の色・グラデーション・画像を一括で（#0f172a）に設定します */
-    background: #0f172a;
-    /* 文字色（テキストカラー）を #ffffff に設定します（!important で優先上書き） */
-    color: #ffffff !important;
-    /* 枠の内側余白（padding）を「上下 1px・左右 8px」に設定します */
-    padding: 1px 8px;
-    /* 四角形の角の丸み（角丸半径）を 12px に設定します */
-    border-radius: 12px;
-    /* 文字の大きさ（フォントサイズ）を 0.7rem に設定します */
-    font-size: 0.7rem;
-    /* 文字の太さ（700＝太字、500〜600＝中太、400＝標準）を 700 に設定します */
+.stage-scale-btn {
+    width: 28px;
+    height: 26px;
+    border-radius: 999px;
+    border: 1px solid var(--color-gray-light);
+    background: #ffffff;
+    color: var(--color-black);
+    font-size: 0.85rem;
     font-weight: 700;
-    /* 横に並べられるインライン性質と、幅・高さ・上下余白を持てる性質を両立させます */
-    display: inline-block;
-    /* どんなに画面が狭くても最低 26px の横幅を保つ（0 の場合はフレックス縮みバグ防止）ようにします */
-    min-width: 26px;
-    /* 文字やインライン要素の水平揃え（left / center / right）を center に設定します */
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.stage-scale-btn:hover {
+    background: var(--color-black);
+    border-color: var(--color-black);
+    color: #ffffff;
+}
+
+.stage-scale-val {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--color-black);
+    min-width: 40px;
     text-align: center;
 }
 
-/* 位置・サイズ微調整操作に対するスタイル定義を開始します（対象: .adjust-sliders-body.disabled-mode） */
-.adjust-sliders-body.disabled-mode {
-    /* 要素全体の不透明度を 0.5（0＝完全に透明、1＝くっきり不透明）に設定します */
-    opacity: 0.5;
-    /* クリックやマウス操作をこの要素に反応させず、背後の要素へ透過させます（none） */
-    pointer-events: none;
+.stage-size-reset-btn {
+    border: 1px solid var(--color-gray-light);
+    background: var(--color-gray-bg);
+    color: var(--color-gray-medium);
+    font-size: 0.7rem;
+    font-weight: 600;
+    height: 26px;
+    padding: 0 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    white-space: nowrap;
+}
+
+.stage-size-reset-btn:hover {
+    border-color: var(--color-black);
+    color: var(--color-black);
+    background: #ffffff;
 }
 
 /* セレクタ「.wearing-slots-bar」に対するスタイル定義を開始します（対象: .wearing-slots-bar） */

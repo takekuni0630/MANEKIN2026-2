@@ -1096,13 +1096,8 @@ function renderMannequinStage() {
     // 【関数呼出】applyFittingOffsets()：服の上下左右位置・ブランドサイズ・拡大率をCSS transformで即座に反映する
     applyFittingOffsets();
 
-    // HTML 要素 #fitting-adjust-panel を取得して変数 adjustPanel に格納します
-    const adjustPanel = document.getElementById('fitting-adjust-panel');
-    // 条件（adjustPanel && adjustPanel.style.display !== 'none'）が成り立つか判定し、該当する場合の処理を実行します
-    if (adjustPanel && adjustPanel.style.display !== 'none') {
-        // 【関数呼出】syncAdjustPanelUI()：選択部位の服に合わせて調整スライダーやサイズ数値を画面へ同期表示する
-        syncAdjustPanelUI();
-    }
+    // 選択中の服に対する試着室内ダイレクトサイズバー・選択枠を同期します
+    syncStageSelectionUI();
 }
 
 
@@ -1157,7 +1152,193 @@ function applyFittingOffsets() {
 }
 
 
-// 試着室内の服レイヤーをマウス／スマホタッチのドラッグ＆ドロップで直接移動・微調整できるように初期化します
+// 試着室内で現在選択している服スロット（未選択時は null）
+let _selectedStageSlot = null;
+
+
+// 試着室内の服を選択（または解除）し、選択枠・リサイズハンドル・下部コンパクトサイズバーを同期します
+function selectStageSlot(slotKey) {
+    const outfit = AppState.currentOutfit || {};
+    if (slotKey && outfit[slotKey] && outfit[slotKey].image) {
+        _selectedStageSlot = slotKey;
+        AppState.activeAdjustSlot = slotKey;
+    } else {
+        _selectedStageSlot = null;
+    }
+    syncStageSelectionUI();
+}
+
+
+// 選択中の服に合わせて試着室内の選択枠とコンパクトサイズバーを描画します
+function syncStageSelectionUI() {
+    const outfit = AppState.currentOutfit || {};
+    const slots = ['outer', 'tops', 'bottoms'];
+
+    if (_selectedStageSlot && (!outfit[_selectedStageSlot] || !outfit[_selectedStageSlot].image)) {
+        _selectedStageSlot = null;
+    }
+
+    slots.forEach(slot => {
+        const slotElem = document.getElementById(`layer-${slot}`);
+        if (slotElem) {
+            slotElem.classList.toggle('is-selected', slot === _selectedStageSlot);
+        }
+    });
+
+    const bar = document.getElementById('stage-size-bar');
+    if (!bar) return;
+
+    if (!_selectedStageSlot) {
+        bar.style.display = 'none';
+        bar.innerHTML = '';
+        return;
+    }
+
+    const slot = _selectedStageSlot;
+    const item = outfit[slot];
+    const offsets = AppState.fittingOffsets || {};
+    const off = offsets[slot] || { x: 0, y: 0, scale: 100, brandSize: 'M', customScale: 100 };
+    const slotLabel = getCategoryNameJP(slot.toUpperCase());
+
+    if (!item.isOwned) {
+        const favSize = (typeof getFavoriteProductSize === 'function' && item.id)
+            ? getFavoriteProductSize(item.id)
+            : null;
+        const currentSize = favSize || item.size || off.brandSize || 'M';
+        const pillsHtml = BRAND_SIZE_LIST.map(sz => (
+            `<button type="button" class="stage-size-pill${sz === currentSize ? ' active' : ''}" onclick="setStageBrandSize('${slot}', '${sz}')">${sz}</button>`
+        )).join('');
+        bar.innerHTML = `
+            <span class="stage-size-slot-label">${slotLabel}</span>
+            <div class="stage-size-pills">${pillsHtml}</div>
+            <button type="button" class="stage-size-reset-btn" onclick="resetFittingOffsets('${slot}')" title="位置とサイズを初期化">↺</button>
+        `;
+    } else {
+        const currentScale = Math.round((off.customScale !== undefined) ? off.customScale : (off.scale || 100));
+        bar.innerHTML = `
+            <span class="stage-size-slot-label">${slotLabel}</span>
+            <button type="button" class="stage-scale-btn" onclick="stepStageCustomScale('${slot}', -5)" aria-label="小さくする">－</button>
+            <span class="stage-scale-val">${currentScale}%</span>
+            <button type="button" class="stage-scale-btn" onclick="stepStageCustomScale('${slot}', 5)" aria-label="大きくする">＋</button>
+            <button type="button" class="stage-size-reset-btn" onclick="resetFittingOffsets('${slot}')" title="位置とサイズを初期化">↺</button>
+        `;
+    }
+
+    bar.style.display = 'inline-flex';
+}
+
+
+// ブランド商品の規格サイズ（XS〜XL）を試着室内から直接切り替えて即時反映・保存します
+function setStageBrandSize(slotKey, sizeName, options = {}) {
+    const slot = slotKey || _selectedStageSlot || AppState.activeAdjustSlot || 'outer';
+    const validSize = BRAND_SIZE_LIST.includes(sizeName) ? sizeName : 'M';
+    const immediateSave = options.immediateSave !== false;
+
+    if (!AppState.fittingOffsets) {
+        AppState.fittingOffsets = (typeof getDefaultFittingOffsets === 'function')
+            ? getDefaultFittingOffsets()
+            : { outer: { x: 0, y: 0, scale: 100, brandSize: 'M', customScale: 100 }, tops: { x: 0, y: 0, scale: 100, brandSize: 'M', customScale: 100 }, bottoms: { x: 0, y: 0, scale: 100, brandSize: 'M', customScale: 100 }, _autoFitV2: true };
+    }
+    if (!AppState.fittingOffsets[slot]) {
+        AppState.fittingOffsets[slot] = { x: 0, y: 0, scale: 100, brandSize: 'M', customScale: 100 };
+    }
+
+    AppState.fittingOffsets[slot].brandSize = validSize;
+    AppState.fittingOffsets[slot].scale = BRAND_SIZE_SCALES[validSize] || 100;
+    AppState.fittingOffsets._autoFitV2 = true;
+
+    const worn = AppState.currentOutfit && AppState.currentOutfit[slot];
+    if (worn && !worn.isOwned) {
+        worn.size = validSize;
+        if (worn.id && AppState.favoriteSizes) {
+            AppState.favoriteSizes[String(worn.id)] = validSize;
+            if (typeof lsSetJson === 'function' && AppState.currentUser && AppState.currentUser.id && typeof isMobileLocalStorageMode === 'function' && isMobileLocalStorageMode()) {
+                lsSetJson(`manekin_ls_favorite_sizes_${AppState.currentUser.id}`, AppState.favoriteSizes);
+            }
+        }
+    }
+
+    applyFittingOffsets();
+    syncStageSelectionUI();
+    if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
+    syncStudioStateToBackend({ immediate: immediateSave });
+}
+
+
+// 手持ち服の見た目拡大率（60%〜140%）を試着室内から直接更新します
+function applyStageCustomScale(slotKey, nextPct, options = {}) {
+    const slot = slotKey || _selectedStageSlot || AppState.activeAdjustSlot || 'outer';
+    const clamped = Math.max(60, Math.min(140, Math.round(Number(nextPct) || 100)));
+    const immediateSave = !!options.immediateSave;
+
+    if (!AppState.fittingOffsets) {
+        AppState.fittingOffsets = (typeof getDefaultFittingOffsets === 'function')
+            ? getDefaultFittingOffsets()
+            : { outer: { x: 0, y: 0, scale: 100, brandSize: 'M', customScale: 100 }, tops: { x: 0, y: 0, scale: 100, brandSize: 'M', customScale: 100 }, bottoms: { x: 0, y: 0, scale: 100, brandSize: 'M', customScale: 100 }, _autoFitV2: true };
+    }
+    if (!AppState.fittingOffsets[slot]) {
+        AppState.fittingOffsets[slot] = { x: 0, y: 0, scale: 100, brandSize: 'M', customScale: 100 };
+    }
+
+    AppState.fittingOffsets[slot].scale = clamped;
+    AppState.fittingOffsets[slot].customScale = clamped;
+    AppState.fittingOffsets._autoFitV2 = true;
+
+    applyFittingOffsets();
+    syncStageSelectionUI();
+    syncStudioStateToBackend({ immediate: immediateSave });
+}
+
+
+// コンパクトバーの「－」「＋」ボタンで手持ち服サイズをステップ変更します
+function stepStageCustomScale(slotKey, delta) {
+    const slot = slotKey || _selectedStageSlot || AppState.activeAdjustSlot || 'outer';
+    const off = (AppState.fittingOffsets && AppState.fittingOffsets[slot]) || {};
+    const current = (off.customScale !== undefined) ? off.customScale : (off.scale || 100);
+    applyStageCustomScale(slot, current + delta, { immediateSave: true });
+}
+
+
+// ドラッグやピンチの倍率から、ブランド商品なら最寄りの XS〜XL へ、手持ち服なら自由%へ適用します
+function applyScaleByRatio(slot, startScale, ratio) {
+    const item = AppState.currentOutfit && AppState.currentOutfit[slot];
+    if (!item) return;
+    const rawScale = startScale * ratio;
+
+    if (!item.isOwned) {
+        let bestSize = 'M';
+        let bestDiff = Infinity;
+        BRAND_SIZE_LIST.forEach(sz => {
+            const diff = Math.abs((BRAND_SIZE_SCALES[sz] || 100) - rawScale);
+            if (diff < bestDiff) {
+                bestDiff = diff;
+                bestSize = sz;
+            }
+        });
+        const curSize = item.size || (AppState.fittingOffsets[slot] && AppState.fittingOffsets[slot].brandSize) || 'M';
+        if (bestSize !== curSize) {
+            setStageBrandSize(slot, bestSize, { immediateSave: false });
+        }
+    } else {
+        applyStageCustomScale(slot, rawScale, { immediateSave: false });
+    }
+}
+
+
+// 現在のスロットの基準拡大率(%)を返します
+function getCurrentSlotScalePct(slot) {
+    const item = AppState.currentOutfit && AppState.currentOutfit[slot];
+    const off = (AppState.fittingOffsets && AppState.fittingOffsets[slot]) || {};
+    if (item && !item.isOwned) {
+        const favSize = (typeof getFavoriteProductSize === 'function' && item.id) ? getFavoriteProductSize(item.id) : null;
+        const bSize = favSize || item.size || off.brandSize || 'M';
+        return BRAND_SIZE_SCALES[bSize] || 100;
+    }
+    return (off.customScale !== undefined) ? off.customScale : (off.scale || 100);
+}
+
+
+// 試着室内の服レイヤーを「ドラッグで移動」「右下ハンドル／2本指ピンチでサイズ変更」できるように初期化します
 function initStageGarmentDrag() {
     const slots = ['outer', 'tops', 'bottoms'];
     const MIN_X = -120;
@@ -1165,11 +1346,184 @@ function initStageGarmentDrag() {
     const MIN_Y = -120;
     const MAX_Y = 120;
 
+    // 1. 試着室の空きスペースをクリック／タップしたら選択解除します
+    const stageBox = document.getElementById('mannequin-stage-box');
+    if (stageBox && stageBox.dataset.stageInteractBound !== '1') {
+        stageBox.dataset.stageInteractBound = '1';
+
+        stageBox.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('.layer-slot.has-item') ||
+                e.target.closest('#stage-size-bar') ||
+                e.target.closest('#stage-save-popover') ||
+                e.target.closest('#btn-stage-save-outfit') ||
+                e.target.closest('#wearing-slots-bar')) {
+                return;
+            }
+            selectStageSlot(null);
+        });
+
+        // 2. スマホ2本指ピンチイン／ピンチアウトで選択中の服サイズを直接調整します
+        let pinchSlot = null;
+        let pinchStartDist = 0;
+        let pinchStartScale = 100;
+        let pinchChanged = false;
+
+        stageBox.addEventListener('touchstart', (e) => {
+            if (!e.touches || e.touches.length !== 2) return;
+            const t1 = e.touches[0];
+            const t2 = e.touches[1];
+            const hitSlotEl = (e.target && e.target.closest) ? e.target.closest('.layer-slot.has-item') : null;
+            let targetSlot = hitSlotEl ? hitSlotEl.id.replace('layer-', '') : _selectedStageSlot;
+            const outfit = AppState.currentOutfit || {};
+            if (!targetSlot || !outfit[targetSlot] || !outfit[targetSlot].image) {
+                targetSlot = slots.find(k => outfit[k] && outfit[k].image) || null;
+            }
+            if (!targetSlot) return;
+
+            e.preventDefault();
+            pinchSlot = targetSlot;
+            pinchStartDist = Math.max(20, Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY));
+            pinchStartScale = getCurrentSlotScalePct(targetSlot);
+            pinchChanged = false;
+            selectStageSlot(targetSlot);
+        }, { passive: false });
+
+        stageBox.addEventListener('touchmove', (e) => {
+            if (!pinchSlot || !e.touches || e.touches.length !== 2) return;
+            e.preventDefault();
+            const t1 = e.touches[0];
+            const t2 = e.touches[1];
+            const curDist = Math.max(12, Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY));
+            const ratio = curDist / pinchStartDist;
+            if (Math.abs(ratio - 1) >= 0.02) pinchChanged = true;
+            applyScaleByRatio(pinchSlot, pinchStartScale, ratio);
+        }, { passive: false });
+
+        const endPinch = (e) => {
+            if (!pinchSlot) return;
+            if (e.touches && e.touches.length >= 2) return;
+            const finishedSlot = pinchSlot;
+            pinchSlot = null;
+            if (pinchChanged && finishedSlot) {
+                syncStudioStateToBackend({ immediate: true });
+            }
+        };
+        stageBox.addEventListener('touchend', endPinch);
+        stageBox.addEventListener('touchcancel', endPinch);
+    }
+
     slots.forEach(slot => {
         const slotElem = document.getElementById(`layer-${slot}`);
         if (!slotElem || slotElem.dataset.dragBound === '1') return;
         slotElem.dataset.dragBound = '1';
 
+        // 3. 右下リサイズハンドル（PCマウス＆スマホ1本指ドラッグ両対応）
+        const resizeHandle = slotElem.querySelector('.layer-resize-handle');
+        if (resizeHandle) {
+            let isResizing = false;
+            let resizePointerId = null;
+            let resizeTouchId = null;
+            let centerX = 0;
+            let centerY = 0;
+            let startDist = 1;
+            let startScale = 100;
+            let resized = false;
+
+            const beginResize = (clientX, clientY) => {
+                const outfit = AppState.currentOutfit || {};
+                if (!outfit[slot] || !outfit[slot].image) return false;
+                const rect = slotElem.getBoundingClientRect();
+                centerX = rect.left + rect.width / 2;
+                centerY = rect.top + rect.height / 2;
+                startDist = Math.max(24, Math.hypot(clientX - centerX, clientY - centerY));
+                startScale = getCurrentSlotScalePct(slot);
+                isResizing = true;
+                resized = false;
+                slotElem.classList.add('is-dragging');
+                selectStageSlot(slot);
+                return true;
+            };
+
+            const updateResize = (clientX, clientY) => {
+                if (!isResizing) return;
+                const curDist = Math.max(12, Math.hypot(clientX - centerX, clientY - centerY));
+                const ratio = curDist / startDist;
+                if (Math.abs(ratio - 1) >= 0.02) resized = true;
+                applyScaleByRatio(slot, startScale, ratio);
+            };
+
+            const endResize = () => {
+                if (!isResizing) return;
+                isResizing = false;
+                const pid = resizePointerId;
+                resizePointerId = null;
+                resizeTouchId = null;
+                slotElem.classList.remove('is-dragging');
+                if (pid !== null) {
+                    try { resizeHandle.releasePointerCapture(pid); } catch (err) { }
+                }
+                if (resized) {
+                    syncStudioStateToBackend({ immediate: true });
+                }
+            };
+
+            resizeHandle.addEventListener('pointerdown', (e) => {
+                if (e.pointerType === 'touch') return;
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                if (!beginResize(e.clientX, e.clientY)) return;
+                e.preventDefault();
+                e.stopPropagation();
+                resizePointerId = e.pointerId;
+                try { resizeHandle.setPointerCapture(e.pointerId); } catch (err) { }
+            });
+
+            window.addEventListener('pointermove', (e) => {
+                if (!isResizing || resizePointerId === null || resizePointerId !== e.pointerId) return;
+                e.preventDefault();
+                updateResize(e.clientX, e.clientY);
+            }, { passive: false });
+
+            window.addEventListener('pointerup', (e) => {
+                if (resizePointerId !== null && resizePointerId === e.pointerId) endResize();
+            });
+            window.addEventListener('pointercancel', (e) => {
+                if (resizePointerId !== null && resizePointerId === e.pointerId) endResize();
+            });
+
+            resizeHandle.addEventListener('touchstart', (e) => {
+                if (!e.touches || e.touches.length !== 1) return;
+                const touch = e.touches[0];
+                if (!beginResize(touch.clientX, touch.clientY)) return;
+                e.preventDefault();
+                e.stopPropagation();
+                resizeTouchId = touch.identifier;
+            }, { passive: false });
+
+            window.addEventListener('touchmove', (e) => {
+                if (!isResizing || resizeTouchId === null || !e.touches) return;
+                for (let i = 0; i < e.touches.length; i++) {
+                    if (e.touches[i].identifier === resizeTouchId) {
+                        e.preventDefault();
+                        updateResize(e.touches[i].clientX, e.touches[i].clientY);
+                        break;
+                    }
+                }
+            }, { passive: false });
+
+            const finishResizeTouch = (e) => {
+                if (resizeTouchId === null || !e.changedTouches) return;
+                for (let i = 0; i < e.changedTouches.length; i++) {
+                    if (e.changedTouches[i].identifier === resizeTouchId) {
+                        endResize();
+                        break;
+                    }
+                }
+            };
+            window.addEventListener('touchend', finishResizeTouch);
+            window.addEventListener('touchcancel', finishResizeTouch);
+        }
+
+        // 4. 服本体のドラッグ移動（PCマウス＆スマホ1本指タッチ両対応）
         let isDragging = false;
         let activePointerId = null;
         let activeTouchId = null;
@@ -1209,11 +1563,7 @@ function initStageGarmentDrag() {
             moved = false;
 
             slotElem.classList.add('is-dragging');
-            AppState.activeAdjustSlot = slot;
-            const adjustPanel = document.getElementById('fitting-adjust-panel');
-            if (adjustPanel && adjustPanel.style.display !== 'none') {
-                syncAdjustPanelUI();
-            }
+            selectStageSlot(slot);
             return true;
         };
 
@@ -1233,18 +1583,6 @@ function initStageGarmentDrag() {
             AppState.fittingOffsets._autoFitV2 = true;
 
             applyFittingOffsets();
-
-            const adjustPanel = document.getElementById('fitting-adjust-panel');
-            if (adjustPanel && adjustPanel.style.display !== 'none' && AppState.activeAdjustSlot === slot) {
-                const sliderX = document.getElementById('slider-adjust-x');
-                const sliderY = document.getElementById('slider-adjust-y');
-                const valX = document.getElementById('val-adjust-x');
-                const valY = document.getElementById('val-adjust-y');
-                if (sliderX) sliderX.value = nextX;
-                if (sliderY) sliderY.value = nextY;
-                if (valX) valX.textContent = `${nextX > 0 ? '+' : ''}${nextX}px`;
-                if (valY) valY.textContent = `${nextY > 0 ? '+' : ''}${nextY}px`;
-            }
         };
 
         const endDrag = () => {
@@ -1262,9 +1600,9 @@ function initStageGarmentDrag() {
             }
         };
 
-        // 1. PCマウス＆対応ブラウザ向け Pointer Events（window監視で高速ドラッグ時も途切れない）
         slotElem.addEventListener('pointerdown', (e) => {
-            if (e.pointerType === 'touch') return; // タッチは下の専用Touchハンドラで確実にiOS/Androidスクロール抑止
+            if (e.target && e.target.closest && e.target.closest('.layer-resize-handle')) return;
+            if (e.pointerType === 'touch') return;
             if (e.pointerType === 'mouse' && e.button !== 0) return;
             if (!beginDrag(e.clientX, e.clientY)) return;
             e.preventDefault();
@@ -1287,8 +1625,8 @@ function initStageGarmentDrag() {
             if (activePointerId !== null && activePointerId === e.pointerId) endDrag();
         });
 
-        // 2. iPhone / Android 実機向け Touch Events（passive: false で縦スクロールと画像長押しを完全防止）
         slotElem.addEventListener('touchstart', (e) => {
+            if (e.target && e.target.closest && e.target.closest('.layer-resize-handle')) return;
             if (!e.touches || e.touches.length !== 1) return;
             const touch = e.touches[0];
             if (!beginDrag(touch.clientX, touch.clientY)) return;
@@ -1299,6 +1637,10 @@ function initStageGarmentDrag() {
 
         window.addEventListener('touchmove', (e) => {
             if (!isDragging || activeTouchId === null || !e.touches) return;
+            if (e.touches.length >= 2) {
+                endDrag();
+                return;
+            }
             for (let i = 0; i < e.touches.length; i++) {
                 if (e.touches[i].identifier === activeTouchId) {
                     e.preventDefault();
@@ -1330,441 +1672,30 @@ if (document.readyState === 'loading') {
 }
 
 
-// ツールバー「位置・サイズ微調整」パネルの表示／非表示を切り替えます
-function toggleFittingAdjustPanel() {
-    // HTML 要素 #fitting-adjust-panel を取得して変数 panel に格納します
-    const panel = document.getElementById('fitting-adjust-panel');
-    // HTML 要素 #btn-toggle-adjust-mode を取得して変数 btn に格納します
-    const btn = document.getElementById('btn-toggle-adjust-mode');
-    // 条件（!panel）が成り立つか判定し、該当する場合の処理を実行します
-    if (!panel) return;
+// 現在選択中の部位（位置・拡大・サイズ）を初期値へリセットします
+function resetFittingOffsets(slotArg) {
+    const slotKey = slotArg || _selectedStageSlot || AppState.activeAdjustSlot || 'outer';
 
-    // 定数 isHidden を宣言し、値（panel.style.display === 'none' || pane…）をセットします
-    const isHidden = panel.style.display === 'none' || panel.style.display === '';
-    // JavaScript から直接 CSS インラインスタイルを変更して見た目を更新します（panel.style.display = isHidden ? 'block' :…）
-    panel.style.display = isHidden ? 'block' : 'none';
-    // 条件（btn）が成り立つか判定し、該当する場合の処理を実行します
-    if (btn) btn.classList.toggle('active', isHidden);
-
-    // 条件（isHidden）が成り立つか判定し、該当する場合の処理を実行します
-    if (isHidden) {
-        // 試着室内のコーデ保存ポップオーバーが開いていれば閉じます
-        closeStageSavePopover();
-        // 【関数呼出】syncAdjustPanelUI()：選択部位の服に合わせて調整スライダーやサイズ数値を画面へ同期表示する
-        syncAdjustPanelUI();
+    if (!AppState.fittingOffsets) {
+        AppState.fittingOffsets = (typeof getDefaultFittingOffsets === 'function') ? getDefaultFittingOffsets() : {};
     }
-}
-
-
-// 調整パネル内の部位タブ(アウター/トップス/ボトムス)を切り替えます
-function switchAdjustSlot(slotKey) {
-    // アプリ全体状態 AppState.activeAdjustSlot を最新値（slotKey）に更新します
-    AppState.activeAdjustSlot = slotKey;
-    // 配列の中の要素を 1 件ずつ取り出して順番にコールバック処理を実行します
-    document.querySelectorAll('#adjust-slot-tabs .adjust-tab-btn').forEach(btn => {
-        // 条件に応じて要素の CSS クラスを ON / OFF 切り替えします（btn.classList.toggle('active', btn.getAttr…）
-        btn.classList.toggle('active', btn.getAttribute('data-adjust-slot') === slotKey);
-    });
-    // 【関数呼出】syncAdjustPanelUI()：選択部位の服に合わせて調整スライダーやサイズ数値を画面へ同期表示する
-    syncAdjustPanelUI();
-}
-
-
-// 現在選択中の部位が「販売商品(XS〜XL)」か「手持ち服(%自由拡大)」かに合わせて調整スライダーと数値を同期表示します
-function syncAdjustPanelUI() {
-    // 定数 slotKey を宣言し、値（AppState.activeAdjustSlot || 'outer'）をセットします
-    const slotKey = AppState.activeAdjustSlot || 'outer';
-    // 配列の中の要素を 1 件ずつ取り出して順番にコールバック処理を実行します
-    document.querySelectorAll('#adjust-slot-tabs .adjust-tab-btn').forEach(btn => {
-        // 条件に応じて要素の CSS クラスを ON / OFF 切り替えします（btn.classList.toggle('active', btn.getAttr…）
-        btn.classList.toggle('active', btn.getAttribute('data-adjust-slot') === slotKey);
-    });
-    // 定数 offsets を宣言し、値（AppState.fittingOffsets || {}）をセットします
-    const offsets = AppState.fittingOffsets || {};
-    // 定数 off を宣言し、値（offsets[slotKey] || { x: 0, y: 0, scal…）をセットします
-    const off = offsets[slotKey] || { x: 0, y: 0, scale: 100, brandSize: 'M', customScale: 100 };
-    // 定数 outfit を宣言し、値（AppState.currentOutfit || {}）をセットします
-    const outfit = AppState.currentOutfit || {};
-    // 定数 item を宣言し、値（outfit[slotKey]）をセットします
-    const item = outfit[slotKey];
-
-    // HTML 要素 #slider-adjust-y を取得して変数 sliderY に格納します
-    const sliderY = document.getElementById('slider-adjust-y');
-    // HTML 要素 #slider-adjust-x を取得して変数 sliderX に格納します
-    const sliderX = document.getElementById('slider-adjust-x');
-    // HTML 要素 #val-adjust-y を取得して変数 valY に格納します
-    const valY = document.getElementById('val-adjust-y');
-    // HTML 要素 #val-adjust-x を取得して変数 valX に格納します
-    const valX = document.getElementById('val-adjust-x');
-
-    // HTML 要素 #adjust-item-badge を取得して変数 badgeElem に格納します
-    const badgeElem = document.getElementById('adjust-item-badge');
-    // HTML 要素 #adjust-item-name を取得して変数 nameElem に格納します
-    const nameElem = document.getElementById('adjust-item-name');
-    // HTML 要素 #adjust-item-type-desc を取得して変数 descElem に格納します
-    const descElem = document.getElementById('adjust-item-type-desc');
-    // HTML 要素 #adjust-row-scale-brand を取得して変数 rowBrand に格納します
-    const rowBrand = document.getElementById('adjust-row-scale-brand');
-    // HTML 要素 #adjust-row-scale-free を取得して変数 rowFree に格納します
-    const rowFree = document.getElementById('adjust-row-scale-free');
-    // HTML 要素 #.adjust-hint を取得して変数 hintElem に格納します
-    const hintElem = document.querySelector('.adjust-hint') || document.getElementById('adjust-hint-text');
-
-    // HTML 要素 #slider-adjust-brand-size を取得して変数 sliderBrandSize に格納します
-    const sliderBrandSize = document.getElementById('slider-adjust-brand-size');
-    // HTML 要素 #val-adjust-brand-size を取得して変数 valBrandSize に格納します
-    const valBrandSize = document.getElementById('val-adjust-brand-size');
-    // HTML 要素 #btn-brand-size-minus を取得して変数 btnBrandMinus に格納します
-    const btnBrandMinus = document.getElementById('btn-brand-size-minus');
-    // HTML 要素 #btn-brand-size-plus を取得して変数 btnBrandPlus に格納します
-    const btnBrandPlus = document.getElementById('btn-brand-size-plus');
-
-    // HTML 要素 #slider-adjust-scale を取得して変数 sliderScale に格納します
-    const sliderScale = document.getElementById('slider-adjust-scale');
-    // HTML 要素 #val-adjust-scale を取得して変数 valScale に格納します
-    const valScale = document.getElementById('val-adjust-scale');
-
-    // 条件（sliderY）が成り立つか判定し、該当する場合の処理を実行します
-    if (sliderY) sliderY.value = off.y || 0;
-    // 条件（sliderX）が成り立つか判定し、該当する場合の処理を実行します
-    if (sliderX) sliderX.value = off.x || 0;
-    // 条件（valY）が成り立つか判定し、該当する場合の処理を実行します
-    if (valY) valY.textContent = `${off.y > 0 ? '+' : ''}${off.y || 0}px`;
-    // 条件（valX）が成り立つか判定し、該当する場合の処理を実行します
-    if (valX) valX.textContent = `${off.x > 0 ? '+' : ''}${off.x || 0}px`;
-
-    // 条件（!item）が成り立つか判定し、該当する場合の処理を実行します
-    if (!item) {
-        // 条件（badgeElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (badgeElem) {
-            // 変数・配列項目 badgeElem.className の値を更新・計算します
-            badgeElem.className = 'adjust-item-tag empty';
-            // 文字要素 badgeElem の表示テキストを新しい値へ書き換えます（HTML解釈なし・XSS安全）
-            badgeElem.textContent = '未着用';
-        }
-        // 条件（nameElem）が成り立つか判定し、該当する場合の処理を実行します
-        // 【関数呼出】getCategoryNameJP()：英語のカテゴリ名（TOPS等）を日本語名（トップス等）に変換する
-        if (nameElem) nameElem.textContent = `${getCategoryNameJP(slotKey.toUpperCase())}（未着用）`;
-        // 条件（descElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (descElem) descElem.textContent = '試着すると調整可能';
-
-        // 条件（sliderY）が成り立つか判定し、該当する場合の処理を実行します
-        if (sliderY) sliderY.disabled = true;
-        // 条件（sliderX）が成り立つか判定し、該当する場合の処理を実行します
-        if (sliderX) sliderX.disabled = true;
-
-        // 条件（rowBrand）が成り立つか判定し、該当する場合の処理を実行します
-        if (rowBrand) rowBrand.style.display = 'flex';
-        // 条件（rowFree）が成り立つか判定し、該当する場合の処理を実行します
-        if (rowFree) rowFree.style.display = 'none';
-        // 条件（sliderBrandSize）が成り立つか判定し、該当する場合の処理を実行します
-        if (sliderBrandSize) sliderBrandSize.disabled = true;
-        // 条件（btnBrandMinus）が成り立つか判定し、該当する場合の処理を実行します
-        if (btnBrandMinus) btnBrandMinus.disabled = true;
-        // 条件（btnBrandPlus）が成り立つか判定し、該当する場合の処理を実行します
-        if (btnBrandPlus) btnBrandPlus.disabled = true;
-        // 条件（hintElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (hintElem) hintElem.textContent = '💡 クローゼットまたは商品一覧から服を選んでマネキンに試着してください';
-        // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
-        return;
-    }
-
-    // 条件（sliderY）が成り立つか判定し、該当する場合の処理を実行します
-    if (sliderY) sliderY.disabled = false;
-    // 条件（sliderX）が成り立つか判定し、該当する場合の処理を実行します
-    if (sliderX) sliderX.disabled = false;
-    // 条件（sliderBrandSize）が成り立つか判定し、該当する場合の処理を実行します
-    if (sliderBrandSize) sliderBrandSize.disabled = false;
-    // 条件（sliderScale）が成り立つか判定し、該当する場合の処理を実行します
-    if (sliderScale) sliderScale.disabled = false;
-
-    // 条件（!item.isOwned）が成り立つか判定し、該当する場合の処理を実行します
-    if (!item.isOwned) {
-        // 条件（badgeElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (badgeElem) {
-            // 変数・配列項目 badgeElem.className の値を更新・計算します
-            badgeElem.className = 'adjust-item-tag brand';
-            // 文字要素 badgeElem の表示テキストを新しい値へ書き換えます（HTML解釈なし・XSS安全）
-            badgeElem.textContent = '🏷️ 販売商品';
-        }
-        // 条件（nameElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (nameElem) nameElem.textContent = item.name;
-        // 条件（descElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (descElem) descElem.textContent = '規格サイズ（XS〜XL）';
-
-        // 条件（rowBrand）が成り立つか判定し、該当する場合の処理を実行します
-        if (rowBrand) rowBrand.style.display = 'flex';
-        // 条件（rowFree）が成り立つか判定し、該当する場合の処理を実行します
-        if (rowFree) rowFree.style.display = 'none';
-
-        // 定数 currentSize を宣言し、値（off.brandSize || item.size || 'M'）をセットします
-        const currentSize = off.brandSize || item.size || 'M';
-        // 定数 sizeIdx を宣言し、値（BRAND_SIZE_LIST.indexOf(currentSize)）をセットします
-        const sizeIdx = BRAND_SIZE_LIST.indexOf(currentSize);
-        // 定数 validIdx を宣言し、値（(sizeIdx >= 0) ? sizeIdx : 2）をセットします
-        const validIdx = (sizeIdx >= 0) ? sizeIdx : 2;
-
-        // 条件（sliderBrandSize）が成り立つか判定し、該当する場合の処理を実行します
-        if (sliderBrandSize) sliderBrandSize.value = validIdx;
-        // 条件（valBrandSize）が成り立つか判定し、該当する場合の処理を実行します
-        if (valBrandSize) valBrandSize.textContent = BRAND_SIZE_LIST[validIdx];
-
-        // 配列の中の要素を 1 件ずつ取り出して順番にコールバック処理を実行します
-        document.querySelectorAll('#brand-size-ticks .brand-size-tick').forEach(tick => {
-            // 定数 tIdx を宣言し、値（parseInt(tick.getAttribute('data-size-…）をセットします
-            const tIdx = parseInt(tick.getAttribute('data-size-idx'), 10);
-            // 条件に応じて要素の CSS クラスを ON / OFF 切り替えします（tick.classList.toggle('active', tIdx === v…）
-            tick.classList.toggle('active', tIdx === validIdx);
-        });
-
-        // 条件（btnBrandMinus）が成り立つか判定し、該当する場合の処理を実行します
-        if (btnBrandMinus) btnBrandMinus.disabled = (validIdx <= 0);
-        // 条件（btnBrandPlus）が成り立つか判定し、該当する場合の処理を実行します
-        if (btnBrandPlus) btnBrandPlus.disabled = (validIdx >= BRAND_SIZE_LIST.length - 1);
-
-        // 条件（hintElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (hintElem) hintElem.textContent = '💡 販売商品はXS〜XLのサイズ規格でマネキン上の表示サイズが変わります（自動保存）';
-
-        // 上記の if 条件に当てはまらなかった場合の分岐処理です
-    } else {
-        // 条件（badgeElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (badgeElem) {
-            // 変数・配列項目 badgeElem.className の値を更新・計算します
-            badgeElem.className = 'adjust-item-tag closet';
-            // 文字要素 badgeElem の表示テキストを新しい値へ書き換えます（HTML解釈なし・XSS安全）
-            badgeElem.textContent = '👕 マイクローゼット';
-        }
-        // 条件（nameElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (nameElem) nameElem.textContent = item.name;
-        // 条件（descElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (descElem) descElem.textContent = '自由サイズ調整（見た目補正）';
-
-        // 条件（rowBrand）が成り立つか判定し、該当する場合の処理を実行します
-        if (rowBrand) rowBrand.style.display = 'none';
-        // 条件（rowFree）が成り立つか判定し、該当する場合の処理を実行します
-        if (rowFree) rowFree.style.display = 'flex';
-
-        // 定数 currentScale を宣言し、値（(off.customScale !== undefined) ? off.…）をセットします
-        const currentScale = (off.customScale !== undefined) ? off.customScale : (off.scale || 100);
-        // 条件（sliderScale）が成り立つか判定し、該当する場合の処理を実行します
-        if (sliderScale) sliderScale.value = currentScale;
-        // 条件（valScale）が成り立つか判定し、該当する場合の処理を実行します
-        if (valScale) valScale.textContent = `${currentScale}%`;
-
-        // 条件（hintElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (hintElem) hintElem.textContent = '💡 手持ちの服はブランドによって実寸が異なるため、見た目の大きさを自由に調整できます（自動保存）';
-    }
-}
-
-
-// ブランド商品の規格サイズスライダー(0〜4)またはタグ押下時に XS〜XL サイズ設定を更新し、MySQL保存します
-function handleBrandSizeInput(val) {
-    // 定数 slotKey を宣言し、値（AppState.activeAdjustSlot || 'outer'）をセットします
-    const slotKey = AppState.activeAdjustSlot || 'outer';
-
-    // 条件（!AppState.fittingOffsets[slotKey]）が成り立つか判定し、該当する場合の処理を実行します
-    if (!AppState.fittingOffsets[slotKey]) {
-        // 変数・配列項目 AppState.fittingOffsets[slotKey] の値を更新・計算します
-        AppState.fittingOffsets[slotKey] = { x: 0, y: 0, scale: 100, brandSize: 'M', customScale: 100 };
-    }
-
-    // 定数 idx を宣言し、値（parseInt(val, 10)）をセットします
-    const idx = parseInt(val, 10);
-    // 定数 clampedIdx を宣言し、値（Math.max(0, Math.min(BRAND_SIZE_LIST.l…）をセットします
-    const clampedIdx = Math.max(0, Math.min(BRAND_SIZE_LIST.length - 1, idx));
-    // 定数 sizeName を宣言し、値（BRAND_SIZE_LIST[clampedIdx]）をセットします
-    const sizeName = BRAND_SIZE_LIST[clampedIdx];
-    // 定数 targetScale を宣言し、値（BRAND_SIZE_SCALES[sizeName] || 100）をセットします
-    const targetScale = BRAND_SIZE_SCALES[sizeName] || 100;
-
-    // 変数・配列項目 AppState.fittingOffsets[slotKey]… の値を更新・計算します
-    AppState.fittingOffsets[slotKey].brandSize = sizeName;
-    // 変数・配列項目 AppState.fittingOffsets[slotKey]… の値を更新・計算します
-    AppState.fittingOffsets[slotKey].scale = targetScale;
-
-    // 条件（AppState.currentOutfit && AppState.currentOutfit[slo…）が成り立つか判定し、該当する場合の処理を実行します
-    if (AppState.currentOutfit && AppState.currentOutfit[slotKey]) {
-        // 変数・配列項目 AppState.currentOutfit[slotKey].… の値を更新・計算します
-        AppState.currentOutfit[slotKey].size = sizeName;
-        // ブランド商品の場合はお気に入り登録サイズマップにも連動反映します
-        const worn = AppState.currentOutfit[slotKey];
-        if (!worn.isOwned && worn.id && AppState.favoriteSizes) {
-            AppState.favoriteSizes[String(worn.id)] = sizeName;
-        }
-    }
-
-    // HTML 要素 #slider-adjust-brand-size を取得して変数 slider に格納します
-    const slider = document.getElementById('slider-adjust-brand-size');
-    // 条件（slider）が成り立つか判定し、該当する場合の処理を実行します
-    if (slider) slider.value = clampedIdx;
-
-    // HTML 要素 #val-adjust-brand-size を取得して変数 valElem に格納します
-    const valElem = document.getElementById('val-adjust-brand-size');
-    // 条件（valElem）が成り立つか判定し、該当する場合の処理を実行します
-    if (valElem) valElem.textContent = sizeName;
-
-    // 配列の中の要素を 1 件ずつ取り出して順番にコールバック処理を実行します
-    document.querySelectorAll('#brand-size-ticks .brand-size-tick').forEach(tick => {
-        // 定数 tIdx を宣言し、値（parseInt(tick.getAttribute('data-size-…）をセットします
-        const tIdx = parseInt(tick.getAttribute('data-size-idx'), 10);
-        // 条件に応じて要素の CSS クラスを ON / OFF 切り替えします（tick.classList.toggle('active', tIdx === c…）
-        tick.classList.toggle('active', tIdx === clampedIdx);
-    });
-
-    // HTML 要素 #btn-brand-size-minus を取得して変数 btnMinus に格納します
-    const btnMinus = document.getElementById('btn-brand-size-minus');
-    // HTML 要素 #btn-brand-size-plus を取得して変数 btnPlus に格納します
-    const btnPlus = document.getElementById('btn-brand-size-plus');
-    // 条件（btnMinus）が成り立つか判定し、該当する場合の処理を実行します
-    if (btnMinus) btnMinus.disabled = (clampedIdx <= 0);
-    // 条件（btnPlus）が成り立つか判定し、該当する場合の処理を実行します
-    if (btnPlus) btnPlus.disabled = (clampedIdx >= BRAND_SIZE_LIST.length - 1);
-
-    // 【関数呼出】applyFittingOffsets()：服の上下左右位置・ブランドサイズ・拡大率をCSS transformで即座に反映する
-    applyFittingOffsets();
-
-    // メモリ上の最新変更をバックエンド API 経由で MySQL へ同期保存します
-    // 【関数呼出】syncStudioStateToBackend()：試着や微調整の連続操作を220msまとめてMySQLへ自動保存予約する
-    syncStudioStateToBackend({ immediate: false });
-}
-
-
-// ブランドサイズの「＋／－」ボタンで 1 段階サイズを上下させます
-function stepBrandSize(delta) {
-    // 定数 slotKey を宣言し、値（AppState.activeAdjustSlot || 'outer'）をセットします
-    const slotKey = AppState.activeAdjustSlot || 'outer';
-
-    // 定数 off を宣言し、値（(AppState.fittingOffsets && AppState.f…）をセットします
-    const off = (AppState.fittingOffsets && AppState.fittingOffsets[slotKey]) || {};
-    // 定数 outfit を宣言し、値（AppState.currentOutfit || {}）をセットします
-    const outfit = AppState.currentOutfit || {};
-    // 定数 item を宣言し、値（outfit[slotKey]）をセットします
-    const item = outfit[slotKey];
-    // 定数 currentSize を宣言し、値（off.brandSize || (item && item.size) |…）をセットします
-    const currentSize = off.brandSize || (item && item.size) || 'M';
-    // 定数 currentIdx を宣言し、値（BRAND_SIZE_LIST.indexOf(currentSize)）をセットします
-    const currentIdx = BRAND_SIZE_LIST.indexOf(currentSize);
-    // 定数 baseIdx を宣言し、値（(currentIdx >= 0) ? currentIdx : 2）をセットします
-    const baseIdx = (currentIdx >= 0) ? currentIdx : 2;
-    // 【関数呼出】handleBrandSizeInput()：ブランド商品のサイズ（XS〜XL）変更をマネキン表示とDBへ反映する
-    handleBrandSizeInput(baseIdx + delta);
-}
-
-
-// 上下Y・左右X・自由拡大率%スライダーが動いたとき、即座にマネキン表示へ反映して MySQL 自動保存を予約します
-function handleAdjustInput(prop, val) {
-    // 定数 slotKey を宣言し、値（AppState.activeAdjustSlot || 'outer'）をセットします
-    const slotKey = AppState.activeAdjustSlot || 'outer';
-
-    // 条件（!AppState.fittingOffsets[slotKey]）が成り立つか判定し、該当する場合の処理を実行します
-    if (!AppState.fittingOffsets[slotKey]) {
-        // 変数・配列項目 AppState.fittingOffsets[slotKey] の値を更新・計算します
-        AppState.fittingOffsets[slotKey] = { x: 0, y: 0, scale: 100, brandSize: 'M', customScale: 100 };
-    }
-
-    // 定数 numVal を宣言し、値（parseInt(val, 10)）をセットします
-    const numVal = parseInt(val, 10);
-    // 変数・配列項目 AppState.fittingOffsets[slotKey]… の値を更新・計算します
-    AppState.fittingOffsets[slotKey][prop] = numVal;
-    // 条件（prop === 'scale'）が成り立つか判定し、該当する場合の処理を実行します
-    if (prop === 'scale') {
-        // 変数・配列項目 AppState.fittingOffsets[slotKey]… の値を更新・計算します
-        AppState.fittingOffsets[slotKey].customScale = numVal;
-    }
-
-    // 条件（prop === 'y'）が成り立つか判定し、該当する場合の処理を実行します
-    if (prop === 'y') {
-        // HTML 要素 #val-adjust-y を取得して変数 valElem に格納します
-        const valElem = document.getElementById('val-adjust-y');
-        // 条件（valElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (valElem) valElem.textContent = `${numVal > 0 ? '+' : ''}${numVal}px`;
-        // 前の if が偽で、かつ（prop === 'x'）を満たす場合の別条件分岐です
-    } else if (prop === 'x') {
-        // HTML 要素 #val-adjust-x を取得して変数 valElem に格納します
-        const valElem = document.getElementById('val-adjust-x');
-        // 条件（valElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (valElem) valElem.textContent = `${numVal > 0 ? '+' : ''}${numVal}px`;
-        // 前の if が偽で、かつ（prop === 'scale'）を満たす場合の別条件分岐です
-    } else if (prop === 'scale') {
-        // HTML 要素 #val-adjust-scale を取得して変数 valElem に格納します
-        const valElem = document.getElementById('val-adjust-scale');
-        // 条件（valElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (valElem) valElem.textContent = `${numVal}%`;
-    }
-
-    // 【関数呼出】applyFittingOffsets()：服の上下左右位置・ブランドサイズ・拡大率をCSS transformで即座に反映する
-    applyFittingOffsets();
-
-    // メモリ上の最新変更をバックエンド API 経由で MySQL へ同期保存します
-    // 【関数呼出】syncStudioStateToBackend()：試着や微調整の連続操作を220msまとめてMySQLへ自動保存予約する
-    syncStudioStateToBackend({ immediate: false });
-}
-
-
-// X/Y/拡大率の micro 微調整ボタン（▲▼◀▶＋－）押下時に値を指定刻みで変更します
-function stepAdjust(prop, delta) {
-    // 定数 slotKey を宣言し、値（AppState.activeAdjustSlot || 'outer'）をセットします
-    const slotKey = AppState.activeAdjustSlot || 'outer';
-
-    // 条件（!AppState.fittingOffsets[slotKey]）が成り立つか判定し、該当する場合の処理を実行します
-    if (!AppState.fittingOffsets[slotKey]) {
-        // 変数・配列項目 AppState.fittingOffsets[slotKey] の値を更新・計算します
-        AppState.fittingOffsets[slotKey] = { x: 0, y: 0, scale: 100, brandSize: 'M', customScale: 100 };
-    }
-
-    // 再代入可能な変数 current を宣言し、値（AppState.fittingOffsets[slotKey][prop]）をセットします
-    let current = AppState.fittingOffsets[slotKey][prop];
-    // 条件（current === undefined）が成り立つか判定し、該当する場合の処理を実行します
-    if (current === undefined) {
-        // 変数・配列項目 current の値を更新・計算します
-        current = (prop === 'scale') ? 100 : 0;
-    }
-    // 定数 nextVal を宣言し、値（current + delta）をセットします
-    const nextVal = current + delta;
-    // 【関数呼出】handleAdjustInput()：位置（X/Y）や拡大率スライダーの変更をマネキンへ反映し自動保存を予約する
-    handleAdjustInput(prop, nextVal);
-
-    // HTML 要素 #対象ID を取得して変数 slider に格納します
-    const slider = document.getElementById(`slider-adjust-${prop}`);
-    // 条件（slider）が成り立つか判定し、該当する場合の処理を実行します
-    if (slider) slider.value = nextVal;
-}
-
-
-// 現在調整中の部位（位置・拡大・サイズ）を初期値へリセットします
-function resetFittingOffsets() {
-    // 定数 slotKey を宣言し、値（AppState.activeAdjustSlot || 'outer'）をセットします
-    const slotKey = AppState.activeAdjustSlot || 'outer';
-
-    // 変数・配列項目 AppState.fittingOffsets[slotKey] の値を更新・計算します
     AppState.fittingOffsets[slotKey] = {
-        // 左右位置ズレ量 X（初期値 0）
         x: 0,
-        // 上下位置ズレ量 Y（初期値 0）
         y: 0,
-        // 拡大率 %（初期値 100）
         scale: 100,
-        // ブランド商品用の規格サイズ（初期値 'M'）
         brandSize: 'M',
-        // 手持ち登録服用の拡大率 %（初期値 100）
         customScale: 100
     };
+    AppState.fittingOffsets._autoFitV2 = true;
 
-    // 条件（AppState.currentOutfit && AppState.currentOutfit[slo…）が成り立つか判定し、該当する場合の処理を実行します
     if (AppState.currentOutfit && AppState.currentOutfit[slotKey] && !AppState.currentOutfit[slotKey].isOwned) {
-        // 変数・配列項目 AppState.currentOutfit[slotKey].… の値を更新・計算します
         AppState.currentOutfit[slotKey].size = 'M';
     }
 
-    // 【関数呼出】syncAdjustPanelUI()：選択部位の服に合わせて調整スライダーやサイズ数値を画面へ同期表示する
-    syncAdjustPanelUI();
-    // 【関数呼出】applyFittingOffsets()：服の上下左右位置・ブランドサイズ・拡大率をCSS transformで即座に反映する
     applyFittingOffsets();
-    // メモリ上の最新変更をバックエンド API 経由で MySQL へ同期保存します
-    // 【関数呼出】syncStudioStateToBackend()：試着や微調整の連続操作を220msまとめてMySQLへ自動保存予約する
+    syncStageSelectionUI();
+    if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
     syncStudioStateToBackend({ immediate: true });
-    // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-    // 【関数呼出】getCategoryNameJP()：英語のカテゴリ名（TOPS等）を日本語名（トップス等）に変換する
     showToastNotification(`「${getCategoryNameJP(slotKey.toUpperCase())}」の位置とサイズをリセットしました`);
 }
 
@@ -1835,12 +1766,7 @@ function toggleStageSavePopover() {
         return;
     }
 
-    const adjustPanel = document.getElementById('fitting-adjust-panel');
-    const adjustBtn = document.getElementById('btn-toggle-adjust-mode');
-    if (adjustPanel && adjustPanel.style.display !== 'none') {
-        adjustPanel.style.display = 'none';
-        if (adjustBtn) adjustBtn.classList.remove('active');
-    }
+    selectStageSlot(null);
 
     popover.style.display = 'block';
     if (btn) {

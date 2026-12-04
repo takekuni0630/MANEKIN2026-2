@@ -1290,26 +1290,6 @@
         width: 100% !important;
     }
 
-    /* ボタンパーツ・位置・サイズ微調整操作に対するスタイル定義を開始します（対象: .btn-toolbar-adjust） */
-    .btn-toolbar-adjust {
-        /* 文字の大きさ（フォントサイズ）を 0.68rem に設定します */
-        font-size: 0.68rem;
-        /* 枠の内側余白（padding）を「上下 4px・左右 6px」に設定します */
-        padding: 4px 6px;
-        /* Flexbox や Grid で並べた要素どうしの間隔を 3px に設定します */
-        gap: 3px;
-        /* テキストの自動折り返しを禁止（nowrap）して1行のままにします */
-        white-space: nowrap;
-    }
-
-    /* ボタンパーツ・位置・サイズ微調整操作に対するスタイル定義を開始します（対象: .btn-toolbar-adjust svg） */
-    .btn-toolbar-adjust svg {
-        /* 横幅を 12px に設定します */
-        width: 12px;
-        /* 高さを 12px に設定します */
-        height: 12px;
-    }
-
     /* ボタンパーツに対するスタイル定義を開始します（対象: .btn-toolbar-clear） */
     .btn-toolbar-clear {
         /* 文字の大きさ（フォントサイズ）を 0.68rem に設定します */

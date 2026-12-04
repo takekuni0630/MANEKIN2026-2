@@ -32,8 +32,8 @@ index.html
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap"
         rel="stylesheet">
-    <!-- メインのスタイルシート「css/style.css?v=20261204_v14」を読み込み、全CSSをサイトへ適用します -->
-    <link rel="stylesheet" href="css/style.css?v=20261204_v14">
+    <!-- メインのスタイルシート「css/style.css?v=20261204_v15」を読み込み、全CSSをサイトへ適用します -->
+    <link rel="stylesheet" href="css/style.css?v=20261204_v15">
     <!-- ここまで <head>（裏方設定・CSS読込エリア）の終了です -->
 </head>
 
@@ -1635,20 +1635,7 @@ index.html
                                 </div>
                                 <!-- 【toolbar-right】画面のレイアウトや配置を整えるブロック要素（<div class="toolbar-right">）を開始します -->
                                 <div class="toolbar-right"
-                                    style="display: flex; align-items: center; justify-content: flex-start; gap: 6px; flex-wrap: wrap; width: 100%;">
-                                    <!-- 押すと関数 toggleFittingAdjustPanel() を実行する操作ボタン「<button class="btn-toolbar-adjus…」です -->
-                                    <button class="btn-toolbar-adjust" id="btn-toggle-adjust-mode"
-                                        onclick="toggleFittingAdjustPanel()" title="服の位置やサイズを微調整する">
-                                        <!-- 拡大してもぼやけないベクター形式の SVG アイコン（24x24）を描画します -->
-                                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none"
-                                            stroke="currentColor" stroke-width="2">
-                                            <!-- アイコンやイラストの輪郭線を座標データ(d属性)で描く SVG パス要素です -->
-                                            <path d="M12 20h9"></path>
-                                            <!-- アイコンやイラストの輪郭線を座標データ(d属性)で描く SVG パス要素です -->
-                                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-                                        </svg>
-                                        位置・サイズ微調整
-                                    </button>
+                                    style="display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: wrap; width: 100%;">
                                     <!-- 押すと関数 clearMannequin() を実行する操作ボタン「着用中の服をすべて脱がせる」です -->
                                     <button class="btn-toolbar-clear" onclick="clearMannequin()" title="着用中の服をすべて脱がせる">
                                         <!-- 拡大してもぼやけないベクター形式の SVG アイコン（24x24）を描画します -->
@@ -1715,195 +1702,27 @@ index.html
                                     <div class="layer-slot layer-bottoms" id="layer-bottoms">
                                         <!-- レイアウト容器または JS が HTML カードを動的挿入するコンテナ枠（#layer-content-bottoms）です -->
                                         <div class="layer-content" id="layer-content-bottoms"></div>
+                                        <button type="button" class="layer-resize-handle" data-resize-slot="bottoms"
+                                            aria-label="ドラッグでボトムスのサイズを変更" title="ドラッグでサイズ変更">⤢</button>
                                     </div>
                                     <!-- 【layer-tops】画面のレイアウトや配置を整えるブロック要素（<div id="layer-tops" class="layer-slot layer-tops">）を開始します -->
                                     <div class="layer-slot layer-tops" id="layer-tops">
                                         <!-- レイアウト容器または JS が HTML カードを動的挿入するコンテナ枠（#layer-content-tops）です -->
                                         <div class="layer-content" id="layer-content-tops"></div>
+                                        <button type="button" class="layer-resize-handle" data-resize-slot="tops"
+                                            aria-label="ドラッグでトップスのサイズを変更" title="ドラッグでサイズ変更">⤢</button>
                                     </div>
                                     <!-- 【layer-outer】画面のレイアウトや配置を整えるブロック要素（<div id="layer-outer" class="layer-slot layer-outer">）を開始します -->
                                     <div class="layer-slot layer-outer" id="layer-outer">
                                         <!-- レイアウト容器または JS が HTML カードを動的挿入するコンテナ枠（#layer-content-outer）です -->
                                         <div class="layer-content" id="layer-content-outer"></div>
+                                        <button type="button" class="layer-resize-handle" data-resize-slot="outer"
+                                            aria-label="ドラッグでアウターのサイズを変更" title="ドラッグでサイズ変更">⤢</button>
                                     </div>
                                 </div>
-                                <!-- 【fitting-adjust-panel】着ている服の上下位置(Y軸)・左右位置(X軸)・拡大縮小率をスライダーでミリ単位で動かす微調整パネル枠（<div id="fitting-adjust-panel" class="fitting-adjust-panel">）を開始します -->
-                                <div class="fitting-adjust-panel" id="fitting-adjust-panel" style="display: none;">
-                                    <!-- 【adjust-panel-header】画面のレイアウトや配置を整えるブロック要素（<div class="adjust-panel-header">）を開始します -->
-                                    <div class="adjust-panel-header">
-                                        <!-- 【adjust-header-title】画面のレイアウトや配置を整えるブロック要素（<div class="adjust-header-title">）を開始します -->
-                                        <div class="adjust-header-title">
-                                            <!-- インライン装飾／グルーピング用の <span> 要素（.adjust-icon 📐）です -->
-                                            <span class="adjust-icon">📐</span>
-                                            <!-- インライン装飾／グルーピング用の <span> 要素（.adjust-title-text 服の位置・サイズ微調整）です -->
-                                            <span class="adjust-title-text">服の位置・サイズ微調整</span>
-                                        </div>
-                                        <!-- 【adjust-header-btns】画面のレイアウトや配置を整えるブロック要素（<div class="adjust-header-btns">）を開始します -->
-                                        <div class="adjust-header-btns">
-                                            <!-- 押すと関数 resetFittingOffsets() を実行する操作ボタン「<button type="button" class="btn…」です -->
-                                            <button type="button" class="btn-adjust-reset"
-                                                onclick="resetFittingOffsets()" title="初期値に戻す">リセット</button>
-                                            <!-- 押すと関数 toggleFittingAdjustPanel() を実行する操作ボタン「<button type="button" class="btn…」です -->
-                                            <button type="button" class="btn-adjust-close"
-                                                onclick="toggleFittingAdjustPanel()" title="パネルを閉じる">×</button>
-                                        </div>
-                                    </div>
 
-                                    <!-- 【adjust-slot-tabs】画面のレイアウトや配置を整えるブロック要素（<div id="adjust-slot-tabs" class="adjust-slot-tabs">）を開始します -->
-                                    <div class="adjust-slot-tabs" id="adjust-slot-tabs">
-                                        <!-- 押すと関数 switchAdjustSlot('outer') を実行する操作ボタン「<button type="button" class="adj…」です -->
-                                        <button type="button" class="adjust-tab-btn active" data-adjust-slot="outer"
-                                            onclick="switchAdjustSlot('outer')">アウター</button>
-                                        <!-- 押すと関数 switchAdjustSlot('tops') を実行する操作ボタン「<button type="button" class="adj…」です -->
-                                        <button type="button" class="adjust-tab-btn" data-adjust-slot="tops"
-                                            onclick="switchAdjustSlot('tops')">トップス</button>
-                                        <!-- 押すと関数 switchAdjustSlot('bottoms') を実行する操作ボタン「<button type="button" class="adj…」です -->
-                                        <button type="button" class="adjust-tab-btn" data-adjust-slot="bottoms"
-                                            onclick="switchAdjustSlot('bottoms')">ボトムス</button>
-                                    </div>
-
-                                    <!-- 【adjust-item-status】画面のレイアウトや配置を整えるブロック要素（<div id="adjust-item-status" class="adjust-item-status">）を開始します -->
-                                    <div class="adjust-item-status" id="adjust-item-status">
-                                        <!-- 【adjust-item-meta-left】画面のレイアウトや配置を整えるブロック要素（<div class="adjust-item-meta-left">）を開始します -->
-                                        <div class="adjust-item-meta-left">
-                                            <!-- JavaScript で値や文言を動的に書き換えるインライン表示枠（#adjust-item-badge: 初期値 '販売商品'）です -->
-                                            <span class="adjust-item-tag brand" id="adjust-item-badge">販売商品</span>
-                                            <!-- JavaScript で値や文言を動的に書き換えるインライン表示枠（#adjust-item-name: 初期値 '未着用'）です -->
-                                            <span class="adjust-item-name" id="adjust-item-name">未着用</span>
-                                        </div>
-                                        <!-- JavaScript で値や文言を動的に書き換えるインライン表示枠（#adjust-item-type-desc: 初期値 'XS〜XL規格サイズ'）です -->
-                                        <span class="adjust-item-type-desc" id="adjust-item-type-desc">XS〜XL規格サイズ</span>
-                                    </div>
-
-                                    <!-- 【スライダー操作枠】数値や位置を調整するスライダー入力枠（<div class="adjust-sliders-body">）を開始します -->
-                                    <div class="adjust-sliders-body">
-                                        <!-- 【adjust-slider-row】1つの調整項目（上下、左右、サイズ）のスライダーと＋/－微動ボタンを横並びにする行ブロック（<div class="adjust-slider-row">）を開始します -->
-                                        <div class="adjust-slider-row">
-                                            <!-- 【スライダー操作枠】数値や位置を調整するスライダー入力枠（<div class="slider-meta">）を開始します -->
-                                            <div class="slider-meta">
-                                                <!-- インライン装飾／グルーピング用の <span> 要素（.slider-name 上下位置 (Y)）です -->
-                                                <span class="slider-name">上下位置 (Y)</span>
-                                                <!-- JavaScript で値や文言を動的に書き換えるインライン表示枠（#val-adjust-y: 初期値 '0px'）です -->
-                                                <span class="slider-val" id="val-adjust-y">0px</span>
-                                            </div>
-                                            <!-- 【スライダー操作枠】数値や位置を調整するスライダー入力枠（<div class="slider-input-wrap">）を開始します -->
-                                            <div class="slider-input-wrap">
-                                                <!-- 押すと関数 stepAdjust('y', -2) を実行する操作ボタン「<button type="button" class="btn…」です -->
-                                                <button type="button" class="btn-step"
-                                                    onclick="stepAdjust('y', -2)">▲</button>
-                                                <!-- 左右にドラッグして数値を連続調整できるスライダー（#slider-adjust-y / handleAdjustInput('y', this.value)）です -->
-                                                <input type="range" class="adjust-range" id="slider-adjust-y" min="-120"
-                                                    max="120" value="0" step="1"
-                                                    oninput="handleAdjustInput('y', this.value)">
-                                                <!-- 押すと関数 stepAdjust('y', 2) を実行する操作ボタン「<button type="button" class="btn…」です -->
-                                                <button type="button" class="btn-step"
-                                                    onclick="stepAdjust('y', 2)">▼</button>
-                                            </div>
-                                        </div>
-
-                                        <!-- 【adjust-slider-row】1つの調整項目（上下、左右、サイズ）のスライダーと＋/－微動ボタンを横並びにする行ブロック（<div class="adjust-slider-row">）を開始します -->
-                                        <div class="adjust-slider-row">
-                                            <!-- 【スライダー操作枠】数値や位置を調整するスライダー入力枠（<div class="slider-meta">）を開始します -->
-                                            <div class="slider-meta">
-                                                <!-- インライン装飾／グルーピング用の <span> 要素（.slider-name 左右位置 (X)）です -->
-                                                <span class="slider-name">左右位置 (X)</span>
-                                                <!-- JavaScript で値や文言を動的に書き換えるインライン表示枠（#val-adjust-x: 初期値 '0px'）です -->
-                                                <span class="slider-val" id="val-adjust-x">0px</span>
-                                            </div>
-                                            <!-- 【スライダー操作枠】数値や位置を調整するスライダー入力枠（<div class="slider-input-wrap">）を開始します -->
-                                            <div class="slider-input-wrap">
-                                                <!-- 押すと関数 stepAdjust('x', -2) を実行する操作ボタン「<button type="button" class="btn…」です -->
-                                                <button type="button" class="btn-step"
-                                                    onclick="stepAdjust('x', -2)">◀</button>
-                                                <!-- 左右にドラッグして数値を連続調整できるスライダー（#slider-adjust-x / handleAdjustInput('x', this.value)）です -->
-                                                <input type="range" class="adjust-range" id="slider-adjust-x" min="-120"
-                                                    max="120" value="0" step="1"
-                                                    oninput="handleAdjustInput('x', this.value)">
-                                                <!-- 押すと関数 stepAdjust('x', 2) を実行する操作ボタン「<button type="button" class="btn…」です -->
-                                                <button type="button" class="btn-step"
-                                                    onclick="stepAdjust('x', 2)">▶</button>
-                                            </div>
-                                        </div>
-
-                                        <!-- 【adjust-slider-row】1つの調整項目（上下、左右、サイズ）のスライダーと＋/－微動ボタンを横並びにする行ブロック（<div id="adjust-row-scale-brand" class="adjust-slider-row adjust-slider-row-brand">）を開始します -->
-                                        <div class="adjust-slider-row adjust-slider-row-brand"
-                                            id="adjust-row-scale-brand">
-                                            <!-- 【スライダー操作枠】数値や位置を調整するスライダー入力枠（<div class="slider-meta">）を開始します -->
-                                            <div class="slider-meta">
-                                                <!-- インライン装飾／グルーピング用の <span> 要素（.slider-name 商品サイズ）です -->
-                                                <span class="slider-name">商品サイズ</span>
-                                                <!-- JavaScript で値や文言を動的に書き換えるインライン表示枠（#val-adjust-brand-size: 初期値 '<span class="slider-val brand-si…'）です -->
-                                                <span class="slider-val brand-size-badge"
-                                                    id="val-adjust-brand-size">M</span>
-                                            </div>
-                                            <!-- 【スライダー操作枠】数値や位置を調整するスライダー入力枠（<div class="slider-input-wrap slider-brand-wrap">）を開始します -->
-                                            <div class="slider-input-wrap slider-brand-wrap">
-                                                <!-- 押すと関数 stepBrandSize(-1) を実行する操作ボタン「<button type="button" class="btn…」です -->
-                                                <button type="button" class="btn-step" id="btn-brand-size-minus"
-                                                    onclick="stepBrandSize(-1)" title="1サイズ小さく">－</button>
-                                                <!-- 【スライダー操作枠】数値や位置を調整するスライダー入力枠（<div class="brand-slider-container">）を開始します -->
-                                                <div class="brand-slider-container">
-                                                    <!-- 左右にドラッグして数値を連続調整できるスライダー（#slider-adjust-brand-size / handleBrandSizeInput(this.value)）です -->
-                                                    <input type="range" class="adjust-range adjust-range-brand"
-                                                        id="slider-adjust-brand-size" min="0" max="4" value="2" step="1"
-                                                        oninput="handleBrandSizeInput(this.value)">
-                                                    <!-- 【brand-size-ticks】画面のレイアウトや配置を整えるブロック要素（<div id="brand-size-ticks" class="brand-size-ticks">）を開始します -->
-                                                    <div class="brand-size-ticks" id="brand-size-ticks">
-                                                        <!-- インライン装飾／グルーピング用の <span> 要素（.brand-size-tick <span class="brand-size-tick" da…）です -->
-                                                        <span class="brand-size-tick" data-size-idx="0"
-                                                            onclick="handleBrandSizeInput(0)">XS</span>
-                                                        <!-- インライン装飾／グルーピング用の <span> 要素（.brand-size-tick <span class="brand-size-tick" da…）です -->
-                                                        <span class="brand-size-tick" data-size-idx="1"
-                                                            onclick="handleBrandSizeInput(1)">S</span>
-                                                        <!-- インライン装飾／グルーピング用の <span> 要素（.brand-size-tick active <span class="brand-size-tick act…）です -->
-                                                        <span class="brand-size-tick active" data-size-idx="2"
-                                                            onclick="handleBrandSizeInput(2)">M</span>
-                                                        <!-- インライン装飾／グルーピング用の <span> 要素（.brand-size-tick <span class="brand-size-tick" da…）です -->
-                                                        <span class="brand-size-tick" data-size-idx="3"
-                                                            onclick="handleBrandSizeInput(3)">L</span>
-                                                        <!-- インライン装飾／グルーピング用の <span> 要素（.brand-size-tick <span class="brand-size-tick" da…）です -->
-                                                        <span class="brand-size-tick" data-size-idx="4"
-                                                            onclick="handleBrandSizeInput(4)">XL</span>
-                                                    </div>
-                                                </div>
-                                                <!-- 押すと関数 stepBrandSize(1) を実行する操作ボタン「<button type="button" class="btn…」です -->
-                                                <button type="button" class="btn-step" id="btn-brand-size-plus"
-                                                    onclick="stepBrandSize(1)" title="1サイズ大きく">＋</button>
-                                            </div>
-                                        </div>
-
-                                        <!-- 【adjust-slider-row】1つの調整項目（上下、左右、サイズ）のスライダーと＋/－微動ボタンを横並びにする行ブロック（<div id="adjust-row-scale-free" class="adjust-slider-row adjust-slider-row-free">）を開始します -->
-                                        <div class="adjust-slider-row adjust-slider-row-free" id="adjust-row-scale-free"
-                                            style="display: none;">
-                                            <!-- 【スライダー操作枠】数値や位置を調整するスライダー入力枠（<div class="slider-meta">）を開始します -->
-                                            <div class="slider-meta">
-                                                <!-- インライン装飾／グルーピング用の <span> 要素（.slider-name 見た目サイズ）です -->
-                                                <span class="slider-name">見た目サイズ</span>
-                                                <!-- JavaScript で値や文言を動的に書き換えるインライン表示枠（#val-adjust-scale: 初期値 '100%'）です -->
-                                                <span class="slider-val" id="val-adjust-scale">100%</span>
-                                            </div>
-                                            <!-- 【スライダー操作枠】数値や位置を調整するスライダー入力枠（<div class="slider-input-wrap">）を開始します -->
-                                            <div class="slider-input-wrap">
-                                                <!-- 押すと関数 stepAdjust('scale', -3) を実行する操作ボタン「<button type="button" class="btn…」です -->
-                                                <button type="button" class="btn-step"
-                                                    onclick="stepAdjust('scale', -3)">－</button>
-                                                <!-- 左右にドラッグして数値を連続調整できるスライダー（#slider-adjust-scale / handleAdjustInput('scale', this.value)）です -->
-                                                <input type="range" class="adjust-range" id="slider-adjust-scale"
-                                                    min="70" max="140" value="100" step="1"
-                                                    oninput="handleAdjustInput('scale', this.value)">
-                                                <!-- 押すと関数 stepAdjust('scale', 3) を実行する操作ボタン「<button type="button" class="btn…」です -->
-                                                <button type="button" class="btn-step"
-                                                    onclick="stepAdjust('scale', 3)">＋</button>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- 【adjust-panel-footer】画面のレイアウトや配置を整えるブロック要素（<div class="adjust-panel-footer">）を開始します -->
-                                    <div class="adjust-panel-footer">
-                                        <!-- インライン装飾／グルーピング用の <span> 要素（.adjust-hint 💡 スライダーやボタンでリアルタイムに位置を合わせられます（自動…）です -->
-                                        <span class="adjust-hint">💡 スライダーやボタンでリアルタイムに位置を合わせられます（自動保存）</span>
-                                    </div>
-                                </div>
+                                <!-- 服を選択したときに試着室内に表示されるコンパクトなインラインサイズ調整バーです -->
+                                <div class="stage-size-bar" id="stage-size-bar" style="display: none;"></div>
 
                                 <!-- レイアウト容器または JS が HTML カードを動的挿入するコンテナ枠（#wearing-slots-bar）です -->
                                 <div class="wearing-slots-bar" id="wearing-slots-bar">
@@ -2236,9 +2055,9 @@ index.html
     <!-- 2番目にEC機能・会員認証・MySQL同期ロジック（shop.js）を読み込みます -->
     <script src="js/shop.js?v=20261204_v7"></script>
     <!-- 3番目にAI試着マネキンスタジオ機能（studio.js）を読み込みます -->
-    <script src="js/studio.js?v=20261204_v14"></script>
+    <script src="js/studio.js?v=20261204_v15"></script>
     <!-- 最後にアプリ起動初期化と画面ルーター（app.js）を読み込みます -->
-    <script src="js/app.js?v=20261204_v5"></script>
+    <script src="js/app.js?v=20261204_v6"></script>
     <!-- ここまで画面表示本体 </body> の終了です -->
 </body>
 

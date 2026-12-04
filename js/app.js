@@ -786,22 +786,12 @@ window.handlePaneClosetFilter = handlePaneClosetFilter;
 window.handleStudioClosetFilter = handleStudioClosetFilter;
 // ブランド商品リストの部位絞り込み関数を公開します
 window.handleStudioBrandFilter = handleStudioBrandFilter;
-// 位置・サイズ微調整パネルの開閉関数を公開します
-window.toggleFittingAdjustPanel = toggleFittingAdjustPanel;
-// 位置調整対象スロット切替関数を公開します
-window.switchAdjustSlot = switchAdjustSlot;
-// スライダー入力による微調整値反映関数を公開します
-window.handleAdjustInput = handleAdjustInput;
-// 微調整＋／－ボタン刻み変更関数を公開します
-window.stepAdjust = stepAdjust;
-// 調整中スロットの位置・拡大率初期化関数を公開します
+// 試着室内ダイレクトサイズ調整・リセット関数を公開します
+window.setStageBrandSize = setStageBrandSize;
+window.stepStageCustomScale = stepStageCustomScale;
 window.resetFittingOffsets = resetFittingOffsets;
 // 微調整値の確定保存関数を公開します
 window.applyFittingOffsets = applyFittingOffsets;
-// ブランドサイズ（S〜XL 等）入力変更関数を公開します
-window.handleBrandSizeInput = handleBrandSizeInput;
-// ブランドサイズのステップ変更関数を公開します
-window.stepBrandSize = stepBrandSize;
 // カテゴリ別のフォールバック画像取得関数を公開します
 window.getCategoryFallbackImage = getCategoryFallbackImage;
 // 旧画像パスを現行パスへ補正する関数を公開します
