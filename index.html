@@ -32,8 +32,8 @@ index.html
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap"
         rel="stylesheet">
-    <!-- メインのスタイルシート「css/style.css?v=20261204_v20」を読み込み、全CSSをサイトへ適用します -->
-    <link rel="stylesheet" href="css/style.css?v=20261204_v20">
+    <!-- メインのスタイルシート「css/style.css?v=20261204_v21」を読み込み、全CSSをサイトへ適用します -->
+    <link rel="stylesheet" href="css/style.css?v=20261204_v21">
     <!-- ここまで <head>（裏方設定・CSS読込エリア）の終了です -->
 </head>
 
@@ -1283,17 +1283,15 @@ index.html
                             <p class="user-display-email" id="mypage-user-email">ログインしていません</p>
                         </div>
                     </div>
-                    <!-- 【mypage-header-stats】保有ポイント・保有クーポンを会員ヘッダーカード内にコンパクト表示します -->
+                    <!-- 【mypage-header-stats】保有ポイント・保有クーポンを会員ヘッダーに溶け込むヘアライン区切りで表示します -->
                     <div class="mypage-header-stats">
                         <div class="stat-card">
                             <span class="stat-label">保有ポイント</span>
                             <span class="stat-value" id="mypage-points">0 <span class="stat-unit">pt</span></span>
                         </div>
                         <div class="stat-card stat-card-clickable" id="mypage-coupon-card"
-                            onclick="openMyPageCouponsModal()" title="タップして保有クーポンを確認">
-                            <span class="stat-label">保有クーポン <span
-                                    style="font-size: 0.72rem; color: #15803d; font-weight: normal; margin-left: 2px;">(タップで確認
-                                    👆)</span></span>
+                            onclick="openMyPageCouponsModal()" title="クリックして保有クーポンを確認">
+                            <span class="stat-label">保有クーポン <span class="stat-chevron">›</span></span>
                             <span class="stat-value" id="mypage-coupon-count">0 <span class="stat-unit">枚</span></span>
                         </div>
                     </div>

@@ -935,17 +935,25 @@
         font-size: 1.25rem;
     }
 
-    /* マイページ会員ヘッダー内のポイント・クーポン2枚をスマホで綺麗に横並び表示します */
+    /* マイページ会員ヘッダー内のポイント・クーポンをスマホでも枠線なしのヘアライン区切りで自然に統合します */
     .mypage-header-stats {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         width: 100%;
-        gap: 10px;
+        margin: 4px 0 0;
+        padding-top: 14px;
+        border-top: 1px solid var(--color-gray-light);
+        gap: 0;
     }
 
     .mypage-header-stats .stat-card {
         min-width: 0;
-        padding: 10px 12px;
+        padding: 4px 12px;
+        border-left: none;
+    }
+
+    .mypage-header-stats .stat-card + .stat-card {
+        border-left: 1px solid var(--color-gray-light);
     }
 
     /* マイページ画面に対するスタイル定義を開始します（対象: .mypage-tabs） */

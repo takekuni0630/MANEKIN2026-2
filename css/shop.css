@@ -2187,39 +2187,71 @@
     color: var(--color-gray-medium);
 }
 
-/* マイページ会員ヘッダー内の保有ポイント・保有クーポン横並びエリア */
+/* マイページ会員ヘッダー内の保有ポイント・保有クーポン（枠線なし・縦ヘアライン区切りで自然に統合） */
 .mypage-header-stats {
     display: flex;
-    align-items: stretch;
-    gap: 12px;
-    flex-wrap: wrap;
+    align-items: center;
+    gap: 0;
+    margin-left: auto;
+    margin-right: 12px;
 }
 
 /* セレクタ「.stat-card」に対するスタイル定義を開始します（対象: .stat-card） */
 .stat-card {
-    padding: 12px 18px;
-    min-width: 140px;
-    border-radius: 6px;
-    background-color: var(--color-white);
-    border: 1px solid var(--color-gray-light);
+    padding: 4px 24px;
+    background-color: transparent;
+    border: none;
+    border-left: 1px solid var(--color-gray-light);
+    border-radius: 0;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 4px;
+    gap: 2px;
 }
 
-/* クリック可能な統計カード（保有クーポンなど） */
+.stat-card .stat-label {
+    font-size: 0.72rem;
+    color: var(--color-gray-medium);
+    letter-spacing: 0.03em;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.stat-card .stat-value {
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--color-black);
+    white-space: nowrap;
+}
+
+.stat-chevron {
+    font-size: 0.9rem;
+    line-height: 1;
+    color: var(--color-gray-medium);
+    transition: transform 0.18s ease, color 0.18s ease;
+}
+
+/* クリック可能な統計項目（保有クーポン） */
 .stat-card-clickable {
     cursor: pointer;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    border-radius: 6px;
+    transition: background-color 0.18s ease;
 }
+
 .stat-card-clickable:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
-    border-color: #22c55e;
+    background-color: rgba(0, 0, 0, 0.04);
 }
-.stat-card-clickable:active {
-    transform: translateY(0);
+
+.stat-card-clickable:hover .stat-label,
+.stat-card-clickable:hover .stat-chevron {
+    color: var(--color-black);
+}
+
+.stat-card-clickable:hover .stat-chevron {
+    transform: translateX(2px);
 }
 
 /* セレクタ「.stat-label」に対するスタイル定義を開始します（対象: .stat-label） */
