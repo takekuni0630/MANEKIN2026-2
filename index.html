@@ -32,8 +32,8 @@ index.html
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap"
         rel="stylesheet">
-    <!-- メインのスタイルシート「css/style.css?v=20261204_v6」を読み込み、全CSSをサイトへ適用します -->
-    <link rel="stylesheet" href="css/style.css?v=20261204_v6">
+    <!-- メインのスタイルシート「css/style.css?v=20261204_v7」を読み込み、全CSSをサイトへ適用します -->
+    <link rel="stylesheet" href="css/style.css?v=20261204_v7">
     <!-- ここまで <head>（裏方設定・CSS読込エリア）の終了です -->
 </head>
 
@@ -1797,6 +1797,47 @@ index.html
 
                             <!-- 【mannequin-stage-box】画面のレイアウトや配置を整えるブロック要素（<div id="mannequin-stage-box" class="mannequin-stage-box">）を開始します -->
                             <div class="mannequin-stage-box" id="mannequin-stage-box">
+                                <!-- 試着室右上に浮かぶコーデ保存（ブックマーク）アイコンボタンです -->
+                                <button type="button" id="btn-stage-save-outfit" class="btn-stage-save-outfit"
+                                    onclick="toggleStageSavePopover()" title="このコーデを保存" aria-label="このコーデを保存"
+                                    aria-expanded="false">
+                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none"
+                                        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                                    </svg>
+                                </button>
+
+                                <!-- ブックマークボタン押下時に試着室内に開くコンパクトなコーデ保存ポップオーバーです -->
+                                <div class="stage-save-popover" id="stage-save-popover" style="display: none;">
+                                    <div class="stage-save-popover-header">
+                                        <div class="stage-save-popover-title">
+                                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none"
+                                                stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                                stroke-linejoin="round">
+                                                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                                            </svg>
+                                            <span>コーデを保存</span>
+                                        </div>
+                                        <button type="button" class="btn-stage-save-close"
+                                            onclick="closeStageSavePopover()" title="閉じる" aria-label="閉じる">×</button>
+                                    </div>
+                                    <div class="preset-name-chips">
+                                        <span class="preset-chip" onclick="applyPresetName('通学・デイリーコーデ')">通学・デイリー</span>
+                                        <span class="preset-chip" onclick="applyPresetName('デート・きれいめコーデ')">デート・きれいめ</span>
+                                        <span class="preset-chip" onclick="applyPresetName('休日カフェコーデ')">休日カフェ</span>
+                                        <span class="preset-chip" onclick="applyPresetName('冬の防寒モードコーデ')">冬コーデ</span>
+                                        <span class="preset-chip" onclick="applyPresetName('オフィスカジュアル')">オフィス</span>
+                                    </div>
+                                    <form class="save-outfit-form" id="save-outfit-form" onsubmit="handleSaveOutfit(event)">
+                                        <div class="stage-save-input-row">
+                                            <input type="text" id="outfit-name-input" class="form-input outfit-name-input"
+                                                placeholder="コーデ名を入力..." required>
+                                            <button type="submit" class="btn btn-primary btn-stage-save-submit">保存</button>
+                                        </div>
+                                    </form>
+                                </div>
+
                                 <!-- 【mannequin-model-wrap】画面のレイアウトや配置を整えるブロック要素（<div id="mannequin-model-wrap" class="mannequin-model-wrap">）を開始します -->
                                 <div class="mannequin-model-wrap" id="mannequin-model-wrap">
                                     <!-- 【layer-bottoms】画面のレイアウトや配置を整えるブロック要素（<div id="layer-bottoms" class="layer-slot layer-bottoms">）を開始します -->
@@ -2053,53 +2094,6 @@ index.html
                             <!-- レイアウト容器または JS が HTML カードを動的挿入するコンテナ枠（#studio-brand-list）です -->
                             <div class="studio-item-list" id="studio-brand-list">
                             </div>
-                        </div>
-                    </div>
-
-
-                    <!-- 【studio-bottom-panel】画面のレイアウトや配置を整えるブロック要素（<div class="studio-bottom-panel">）を開始します -->
-                    <div class="studio-bottom-panel">
-                        <!-- 【カード型表示枠】関連する情報や画像・ボタンを1つにまとめたカードブロック（<div class="outfit-save-card">）を開始します -->
-                        <div class="outfit-save-card">
-                            <!-- セクションの見出し（<h4>: コーディネートを保存）を表示します -->
-                            <h4 class="save-card-title">コーディネートを保存</h4>
-                            <!-- 段落テキスト（.save-card-desc: 作成した組み合わせに名前を付けて保存しておくと、「保存したコーデ…）を表示します -->
-                            <p class="save-card-desc">作成した組み合わせに名前を付けて保存しておくと、「保存したコーデ」一覧からいつでも再確認・復元できます。</p>
-
-                            <!-- 【preset-name-chips】画面のレイアウトや配置を整えるブロック要素（<div class="preset-name-chips">）を開始します -->
-                            <div class="preset-name-chips">
-                                <!-- インライン装飾／グルーピング用の <span> 要素（.preset-chip 通学・デイリー）です -->
-                                <span class="preset-chip" onclick="applyPresetName('通学・デイリーコーデ')">通学・デイリー</span>
-                                <!-- インライン装飾／グルーピング用の <span> 要素（.preset-chip デート・きれいめ）です -->
-                                <span class="preset-chip" onclick="applyPresetName('デート・きれいめコーデ')">デート・きれいめ</span>
-                                <!-- インライン装飾／グルーピング用の <span> 要素（.preset-chip 休日カフェ）です -->
-                                <span class="preset-chip" onclick="applyPresetName('休日カフェコーデ')">休日カフェ</span>
-                                <!-- インライン装飾／グルーピング用の <span> 要素（.preset-chip 冬コーデ）です -->
-                                <span class="preset-chip" onclick="applyPresetName('冬の防寒モードコーデ')">冬コーデ</span>
-                                <!-- インライン装飾／グルーピング用の <span> 要素（.preset-chip オフィス）です -->
-                                <span class="preset-chip" onclick="applyPresetName('オフィスカジュアル')">オフィス</span>
-                            </div>
-
-                            <!-- 入力内容をまとめて送信するフォーム（#save-outfit-form / submit=handleSaveOutfit(event)）です -->
-                            <form class="save-outfit-form" id="save-outfit-form" onsubmit="handleSaveOutfit(event)">
-                                <!-- 【save-input-group】画面のレイアウトや配置を整えるブロック要素（<div class="save-input-group">）を開始します -->
-                                <div class="save-input-group">
-                                    <!-- ユーザー入力欄（type=text / #outfit-name-input / 例: 秋の通学カジュアルコーデ）です -->
-                                    <input type="text" id="outfit-name-input" class="form-input outfit-name-input"
-                                        placeholder="例: 秋の通学カジュアルコーデ" required>
-                                    <!-- クリック操作用ボタン「」です -->
-                                    <button type="submit" class="btn btn-primary save-outfit-btn">
-                                        <!-- 拡大してもぼやけないベクター形式の SVG アイコン（24x24）を描画します -->
-                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none"
-                                            stroke="currentColor" stroke-width="2">
-                                            <!-- アイコンやイラストの輪郭線を座標データ(d属性)で描く SVG パス要素です -->
-                                            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
-                                        </svg>
-                                        <!-- インライン装飾／グルーピング用の <span> 要素（. このコーデを保存する）です -->
-                                        <span>このコーデを保存する</span>
-                                    </button>
-                                </div>
-                            </form>
                         </div>
                     </div>
                 </div>
@@ -2371,9 +2365,9 @@ index.html
     <!-- 2番目にEC機能・会員認証・MySQL同期ロジック（shop.js）を読み込みます -->
     <script src="js/shop.js?v=20261204_v3"></script>
     <!-- 3番目にAI試着マネキンスタジオ機能（studio.js）を読み込みます -->
-    <script src="js/studio.js?v=20261204_v6"></script>
+    <script src="js/studio.js?v=20261204_v7"></script>
     <!-- 最後にアプリ起動初期化と画面ルーター（app.js）を読み込みます -->
-    <script src="js/app.js?v=20261204_v3"></script>
+    <script src="js/app.js?v=20261204_v4"></script>
     <!-- ここまで画面表示本体 </body> の終了です -->
 </body>
 

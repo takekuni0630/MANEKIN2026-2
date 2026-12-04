@@ -36,12 +36,6 @@
         gap: 12px;
     }
 
-    /* MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-bottom-panel） */
-    .studio-bottom-panel {
-        /* Grid の横方向の列数と幅の割り振り（1fr）を定義します */
-        grid-template-columns: 1fr;
-    }
-
     /* 体型・スタイル設定UIに対するスタイル定義を開始します（対象: .profile-settings-layout） */
     .profile-settings-layout {
         /* 横幅の最大上限を 760px に制限し、はみ出しを防ぎます */
@@ -1413,62 +1407,18 @@
         margin-top: 8px;
     }
 
-    /* MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-bottom-panel） */
-    .studio-bottom-panel {
-        /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします（!important で優先上書き） */
-        display: flex !important;
-        /* Flexbox の並べる向きを「縦方向（上から下）」に設定します（!important で優先上書き） */
-        flex-direction: column !important;
-        /* 横幅を 100%（親要素いっぱい） に設定します（!important で優先上書き） */
-        width: 100% !important;
-        /* 横幅の最大上限を 100%（親要素いっぱい） に制限し、はみ出しを防ぎます（!important で優先上書き） */
-        max-width: 100% !important;
-        /* どんなに画面が狭くても最低 0（余白なし） の横幅を保つ（0 の場合はフレックス縮みバグ防止）ようにします（!important で優先上書き） */
-        min-width: 0 !important;
-        /* Flexbox や Grid で並べた要素どうしの間隔を 12px に設定します（!important で優先上書き） */
-        gap: 12px !important;
-        /* width / height の計算に枠線(border)と内側余白(padding)を含め、サイズ崩れを防ぎます（!important で優先上書き） */
-        box-sizing: border-box !important;
+    .btn-stage-save-outfit {
+        top: 10px;
+        right: 10px;
+        width: 36px;
+        height: 36px;
     }
 
-    /* コーデ保存・Lookbookに対するスタイル定義を開始します（対象: .outfit-save-card） */
-    .outfit-save-card {
-        /* 枠の内側余白（padding）を「上下 14px・左右 12px」に設定します（!important で優先上書き）（!important で優先上書き） */
-        padding: 14px 12px !important;
-        /* 横幅を 100%（親要素いっぱい） に設定します（!important で優先上書き） */
-        width: 100% !important;
-        /* 横幅の最大上限を 100%（親要素いっぱい） に制限し、はみ出しを防ぎます（!important で優先上書き） */
-        max-width: 100% !important;
-        /* どんなに画面が狭くても最低 0（余白なし） の横幅を保つ（0 の場合はフレックス縮みバグ防止）ようにします（!important で優先上書き） */
-        min-width: 0 !important;
-        /* width / height の計算に枠線(border)と内側余白(padding)を含め、サイズ崩れを防ぎます（!important で優先上書き） */
-        box-sizing: border-box !important;
-        /* 四角形の角の丸み（角丸半径）を 6px に設定します */
-        border-radius: 6px;
-    }
-
-    /* セレクタ「.save-card-title」に対するスタイル定義を開始します（対象: .save-card-title） */
-    .save-card-title {
-        /* 文字の大きさ（フォントサイズ）を 0.92rem に設定します */
-        font-size: 0.92rem;
-        /* 文字の太さ（700＝太字、500〜600＝中太、400＝標準）を 700 に設定します */
-        font-weight: 700;
-        /* 要素の下側の外側余白を 2px に設定します */
-        margin-bottom: 2px;
-    }
-
-    /* セレクタ「.save-card-desc」に対するスタイル定義を開始します（対象: .save-card-desc） */
-    .save-card-desc {
-        /* 文字の大きさ（フォントサイズ）を 0.74rem に設定します */
-        font-size: 0.74rem;
-        /* 1行あたりの高さ（行間・1.45）を設定して文章の読みやすさを調整します */
-        line-height: 1.45;
-        /* 要素の下側の外側余白を 8px に設定します */
-        margin-bottom: 8px;
-        /* 文字色（テキストカラー）を var(--color-gray-medium) に設定します */
-        color: var(--color-gray-medium);
-        /* 長い英単語や日本語の行末折り返しルール（break-word）を指定します */
-        word-break: break-word;
+    .stage-save-popover {
+        top: 52px;
+        right: 10px;
+        width: min(260px, calc(100% - 20px));
+        padding: 10px 12px;
     }
 
     /* セレクタ「.preset-name-chips」に対するスタイル定義を開始します（対象: .preset-name-chips） */
@@ -1479,14 +1429,14 @@
         gap: 4px;
         /* 子要素が収まりきらない場合に「次の行へ折り返す(wrap)」よう指定します */
         flex-wrap: wrap;
-        /* 要素の下側の外側余白を 10px に設定します */
-        margin-bottom: 10px;
+        /* 要素の下側の外側余白を 8px に設定します */
+        margin-bottom: 8px;
     }
 
     /* セレクタ「.preset-chip」に対するスタイル定義を開始します（対象: .preset-chip） */
     .preset-chip {
-        /* 文字の大きさ（フォントサイズ）を 0.66rem に設定します */
-        font-size: 0.66rem;
+        /* 文字の大きさ（フォントサイズ）を 0.64rem に設定します */
+        font-size: 0.64rem;
         /* 枠の内側余白（padding）を「上下 2px・左右 7px」に設定します */
         padding: 2px 7px;
         /* 四角形の角の丸み（角丸半径）を 10px に設定します */
@@ -1495,44 +1445,19 @@
         white-space: nowrap;
     }
 
-    /* セレクタ「.save-input-group」に対するスタイル定義を開始します（対象: .save-input-group） */
-    .save-input-group {
-        /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
-        display: flex;
-        /* Flexbox の並べる向きを「縦方向（上から下）」に設定します */
-        flex-direction: column;
-        /* Flexbox や Grid で並べた要素どうしの間隔を 8px に設定します */
-        gap: 8px;
-    }
-
     /* コーデ保存・Lookbookに対するスタイル定義を開始します（対象: .outfit-name-input） */
     .outfit-name-input {
-        /* 枠の内側余白（padding）を「上下 8px・左右 10px」に設定します */
-        padding: 8px 10px;
-        /* 文字の大きさ（フォントサイズ）を 0.8rem に設定します */
-        font-size: 0.8rem;
+        /* 枠の内側余白（padding）を「上下 7px・左右 9px」に設定します */
+        padding: 7px 9px;
+        /* 文字の大きさ（フォントサイズ）を 0.78rem に設定します */
+        font-size: 0.78rem;
         /* 四角形の角の丸み（角丸半径）を 4px に設定します */
         border-radius: 4px;
     }
 
-    /* ボタンパーツ・コーデ保存・Lookbookに対するスタイル定義を開始します（対象: .save-outfit-btn） */
-    .save-outfit-btn {
-        /* 枠の内側余白（padding）を「上下 9px・左右 14px」に設定します */
-        padding: 9px 14px;
-        /* 文字の大きさ（フォントサイズ）を 0.8rem に設定します */
-        font-size: 0.8rem;
-        /* 四角形の角の丸み（角丸半径）を 4px に設定します */
-        border-radius: 4px;
-        /* Flexbox や Grid で並べた要素どうしの間隔を 6px に設定します */
-        gap: 6px;
-    }
-
-    /* ボタンパーツ・コーデ保存・Lookbookに対するスタイル定義を開始します（対象: .save-outfit-btn svg） */
-    .save-outfit-btn svg {
-        /* 横幅を 14px に設定します */
-        width: 14px;
-        /* 高さを 14px に設定します */
-        height: 14px;
+    .btn-stage-save-submit {
+        padding: 7px 12px;
+        font-size: 0.76rem;
     }
 
     /* 体型・スタイル設定UIに対するスタイル定義を開始します（対象: .profile-settings-layout） */

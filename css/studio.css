@@ -2482,76 +2482,117 @@
 
 
 /* -------------------------------------------------------------------------- */
-/* 7. 下部パネル（Lookbook保存カード） */
+/* 7. 試着室内 コーデ保存ブックマークボタン & ポップオーバー */
 /* -------------------------------------------------------------------------- */
-/* MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-bottom-panel） */
-.studio-bottom-panel {
-    /* CSS Grid を有効にし、格子状（行と列のグリッド）に子要素を並べます */
-    display: grid;
-    /* Grid の横方向の列数と幅の割り振り（1fr）を定義します */
-    grid-template-columns: 1fr;
-    /* Flexbox や Grid で並べた要素どうしの間隔を 20px に設定します */
-    gap: 20px;
-    /* 交差軸（通常は上下方向）の揃え位置を stretch に設定します */
-    align-items: stretch;
-}
-
-/* コーデ保存・Lookbookに対するスタイル定義を開始します（対象: .outfit-save-card） */
-.outfit-save-card {
-    /* 背景の色・グラデーション・画像を一括で（#ffffff）に設定します */
-    background: #ffffff;
-    /* 要素周囲の枠線（太さ・線種・色）を 1px solid var(--color-gray-light) に設定します */
+.btn-stage-save-outfit {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 25;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
     border: 1px solid var(--color-gray-light);
-    /* 四角形の角の丸み（角丸半径）を 8px に設定します */
-    border-radius: 8px;
-    /* 枠の内側余白（padding）を「上下 22px・左右 24px」に設定します */
-    padding: 22px 24px;
-    /* 立体感を出す影や内枠リング（var(--shadow-subtle)）を付けます */
-    box-shadow: var(--shadow-subtle);
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
-    display: flex;
-    /* Flexbox の並べる向きを「縦方向（上から下）」に設定します */
-    flex-direction: column;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(6px);
+    color: var(--color-black);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: all var(--transition-fast);
 }
 
-/* セレクタ「.save-card-title」に対するスタイル定義を開始します（対象: .save-card-title） */
-.save-card-title {
-    /* 文字の大きさ（フォントサイズ）を 1.05rem に設定します */
-    font-size: 1.05rem;
-    /* 文字の太さ（700＝太字、500〜600＝中太、400＝標準）を 700 に設定します */
+.btn-stage-save-outfit:hover {
+    background: var(--color-black);
+    color: #ffffff;
+    border-color: var(--color-black);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+}
+
+.btn-stage-save-outfit.active {
+    background: var(--color-black);
+    color: #ffffff;
+    border-color: var(--color-black);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+.btn-stage-save-outfit.active svg path {
+    fill: currentColor;
+}
+
+.stage-save-popover {
+    position: absolute;
+    top: 62px;
+    right: 14px;
+    z-index: 30;
+    width: min(276px, calc(100% - 28px));
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--color-gray-light);
+    border-radius: 10px;
+    padding: 12px 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    animation: fadeIn 0.18s ease-out;
+}
+
+.stage-save-popover-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.stage-save-popover-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
     font-weight: 700;
-    /* 要素の下側の外側余白を 4px に設定します */
-    margin-bottom: 4px;
-    /* 文字色（テキストカラー）を var(--color-black) に設定します */
     color: var(--color-black);
 }
 
-/* セレクタ「.save-card-desc」に対するスタイル定義を開始します（対象: .save-card-desc） */
-.save-card-desc {
-    /* 文字の大きさ（フォントサイズ）を 0.82rem に設定します */
-    font-size: 0.82rem;
-    /* 文字色（テキストカラー）を var(--color-gray-medium) に設定します */
+.btn-stage-save-close {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
     color: var(--color-gray-medium);
-    /* 要素の下側の外側余白を 14px に設定します */
-    margin-bottom: 14px;
+    font-size: 1rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.btn-stage-save-close:hover {
+    background: var(--color-gray-bg);
+    color: var(--color-black);
 }
 
 /* セレクタ「.preset-name-chips」に対するスタイル定義を開始します（対象: .preset-name-chips） */
 .preset-name-chips {
     /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
     display: flex;
-    /* Flexbox や Grid で並べた要素どうしの間隔を 6px に設定します */
-    gap: 6px;
+    /* Flexbox や Grid で並べた要素どうしの間隔を 5px に設定します */
+    gap: 5px;
     /* 子要素が収まりきらない場合に「次の行へ折り返す(wrap)」よう指定します */
     flex-wrap: wrap;
-    /* 要素の下側の外側余白を 14px に設定します */
-    margin-bottom: 14px;
+    /* 要素の下側の外側余白を 10px に設定します */
+    margin-bottom: 10px;
 }
 
 /* セレクタ「.preset-chip」に対するスタイル定義を開始します（対象: .preset-chip） */
 .preset-chip {
-    /* 文字の大きさ（フォントサイズ）を 0.72rem に設定します */
-    font-size: 0.72rem;
+    /* 文字の大きさ（フォントサイズ）を 0.68rem に設定します */
+    font-size: 0.68rem;
     /* 背景の色・グラデーション・画像を一括で（var(--color-gray-bg)）に設定します */
     background: var(--color-gray-bg);
     /* 要素周囲の枠線（太さ・線種・色）を 1px solid var(--color-gray-light) に設定します */
@@ -2574,34 +2615,25 @@
     color: var(--color-black);
 }
 
-/* セレクタ「.save-input-group」に対するスタイル定義を開始します（対象: .save-input-group） */
-.save-input-group {
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
+.stage-save-input-row {
     display: flex;
-    /* Flexbox の並べる向きを「縦方向（上から下）」に設定します */
-    flex-direction: column;
-    /* Flexbox や Grid で並べた要素どうしの間隔を 10px に設定します */
-    gap: 10px;
+    align-items: stretch;
+    gap: 6px;
 }
 
 /* コーデ保存・Lookbookに対するスタイル定義を開始します（対象: .outfit-name-input） */
 .outfit-name-input {
-    /* 横幅を 100%（親要素いっぱい） に設定します */
-    width: 100%;
+    flex: 1;
+    min-width: 0;
+    padding: 7px 10px;
+    font-size: 0.8rem;
 }
 
-/* ボタンパーツ・コーデ保存・Lookbookに対するスタイル定義を開始します（対象: .save-outfit-btn） */
-.save-outfit-btn {
-    /* 横幅を 100%（親要素いっぱい） に設定します */
-    width: 100%;
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
-    display: flex;
-    /* 交差軸（通常は上下方向）の揃え位置を center に設定します */
-    align-items: center;
-    /* 主軸（通常は横方向）の配置・間隔揃えを center に設定します */
-    justify-content: center;
-    /* Flexbox や Grid で並べた要素どうしの間隔を 8px に設定します */
-    gap: 8px;
+.btn-stage-save-submit {
+    flex-shrink: 0;
+    padding: 7px 14px;
+    font-size: 0.78rem;
+    white-space: nowrap;
 }
 
 

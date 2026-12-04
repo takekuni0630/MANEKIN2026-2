@@ -746,6 +746,9 @@ window.clearMannequin = clearMannequin;
 window.switchMobileStudioView = switchMobileStudioView;
 // 現在のコーディネートを MySQL saved_outfits へ保存する関数を公開します
 window.handleSaveOutfit = handleSaveOutfit;
+// 試着室内のコーデ保存ポップオーバー開閉関数を公開します
+window.toggleStageSavePopover = toggleStageSavePopover;
+window.closeStageSavePopover = closeStageSavePopover;
 // コーデ名の入力プリセット反映関数を公開します
 window.applyPresetName = applyPresetName;
 window.applyTodaySeasonalPresetLook = applyTodaySeasonalPresetLook;

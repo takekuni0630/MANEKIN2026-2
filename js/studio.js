@@ -1285,6 +1285,8 @@ function toggleFittingAdjustPanel() {
 
     // 条件（isHidden）が成り立つか判定し、該当する場合の処理を実行します
     if (isHidden) {
+        // 試着室内のコーデ保存ポップオーバーが開いていれば閉じます
+        closeStageSavePopover();
         // 【関数呼出】syncAdjustPanelUI()：選択部位の服に合わせて調整スライダーやサイズ数値を画面へ同期表示する
         syncAdjustPanelUI();
     }
@@ -1735,12 +1737,84 @@ function switchMobileStudioView(viewKey) {
 //  5. 保存済みコーデ（Lookbook）＆一括カート追加
 // ==========================================================================
 
+// 試着室内のコーデ保存ポップオーバーを閉じます
+function closeStageSavePopover() {
+    const popover = document.getElementById('stage-save-popover');
+    const btn = document.getElementById('btn-stage-save-outfit');
+    if (popover) popover.style.display = 'none';
+    if (btn) {
+        btn.classList.remove('active');
+        btn.setAttribute('aria-expanded', 'false');
+    }
+}
+
+
+// 試着室右上の保存マークボタン押下時にコーデ保存ポップオーバーを開閉します
+function toggleStageSavePopover() {
+    const popover = document.getElementById('stage-save-popover');
+    const btn = document.getElementById('btn-stage-save-outfit');
+    if (!popover) return;
+
+    const isHidden = popover.style.display === 'none' || popover.style.display === '';
+    if (!isHidden) {
+        closeStageSavePopover();
+        return;
+    }
+
+    if (!AppState.currentUser || !AppState.currentUser.id || (typeof isServerUserId === 'function' && !isServerUserId(AppState.currentUser.id))) {
+        showToastNotification('⚠️ コーデを保存するにはログインが必要です');
+        return;
+    }
+
+    const wornItems = Object.values(AppState.currentOutfit).filter(Boolean);
+    if (wornItems.length === 0) {
+        showToastNotification('マネキンに服を1着以上着せてから保存してください');
+        return;
+    }
+
+    const adjustPanel = document.getElementById('fitting-adjust-panel');
+    const adjustBtn = document.getElementById('btn-toggle-adjust-mode');
+    if (adjustPanel && adjustPanel.style.display !== 'none') {
+        adjustPanel.style.display = 'none';
+        if (adjustBtn) adjustBtn.classList.remove('active');
+    }
+
+    popover.style.display = 'block';
+    if (btn) {
+        btn.classList.add('active');
+        btn.setAttribute('aria-expanded', 'true');
+    }
+
+    const input = document.getElementById('outfit-name-input');
+    if (input) input.focus();
+}
+
+
+// 試着室外クリックや Esc キーでコーデ保存ポップオーバーを閉じます
+document.addEventListener('click', (event) => {
+    const popover = document.getElementById('stage-save-popover');
+    if (!popover || popover.style.display === 'none' || popover.style.display === '') return;
+    const btn = document.getElementById('btn-stage-save-outfit');
+    if (popover.contains(event.target) || (btn && btn.contains(event.target))) return;
+    closeStageSavePopover();
+});
+
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+        closeStageSavePopover();
+    }
+});
+
+
 // コーデ保存用の人気シーンチップ押下時にそのタイトル名をテキスト入力欄へ入力します
 function applyPresetName(name) {
     // HTML 要素 #outfit-name-input を取得して変数 input に格納します
     const input = document.getElementById('outfit-name-input');
     // 条件（input）が成り立つか判定し、該当する場合の処理を実行します
-    if (input) input.value = name;
+    if (input) {
+        input.value = name;
+        input.focus();
+    }
 }
 
 
@@ -1808,6 +1882,7 @@ async function handleSaveOutfit(e) {
         // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification(`「${title}」を保存しました！`);
         if (input) input.value = '';
+        closeStageSavePopover();
         // 【関数呼出】renderManekinStudio()：試着スタジオ全体の会員表示・件数バッジ・各タブの描画を最新化する
         renderManekinStudio(AppState.studioActiveTab);
         return;
@@ -1857,6 +1932,7 @@ async function handleSaveOutfit(e) {
         showToastNotification(`「${title}」をMySQLに保存しました！`);
         // 条件（input）が成り立つか判定し、該当する場合の処理を実行します
         if (input) input.value = '';
+        closeStageSavePopover();
         // 【関数呼出】renderManekinStudio()：試着スタジオ全体の会員表示・件数バッジ・各タブの描画を最新化する
         renderManekinStudio(AppState.studioActiveTab);
         // try ブロック内で通信エラーや例外が発生したときに受け止めて安全に処理する catch ブロックです
