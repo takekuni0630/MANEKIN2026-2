@@ -1432,8 +1432,20 @@
     cursor: grab;
     /* マウスイベント受付設定（auto）を指定します */
     pointer-events: auto;
-    /* スマホで服をドラッグ中にページスクロールが誤作動しないよう防止します */
+    /* スマホで服をドラッグ中にページスクロールや長押しメニューが誤作動しないよう防止します */
     touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.layer-slot.has-item .layer-content,
+.layer-slot.has-item .layer-img {
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
 }
 
 /* セレクタ「.layer-slot.has-item:hover」のマウスを乗せたとき(hover)に対するスタイル定義を開始します（対象: .layer-slot.has-item:hover） */

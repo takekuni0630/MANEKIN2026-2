@@ -36,8 +36,12 @@
 function isMobileDevice() {
     try {
         const ua = navigator.userAgent || '';
-        // 1. 実機スマートフォン（iPhone / Android / Mobile UA）判定
+        // 1. 実機スマートフォン（iPhone / Android / iPadOS / Mobile UA）判定
         if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua)) {
+            return true;
+        }
+        // 1b. iPadOS / iOS の「デスクトップ用Webサイトを表示」時もタッチ端末として判定
+        if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) {
             return true;
         }
         // 2. タッチ専用端末（hover不可・coarseポインタ）かつ画面幅768px以下の場合のみ true
@@ -105,6 +109,12 @@ function isMobileLocalStorageMode() {
     if (typeof AppState !== 'undefined' && AppState.currentUser && AppState.currentUser.isLocalStorage) {
         return true;
     }
+    // 3. GitHub Pages 等の静的ホスティング上では Flask/MySQL サーバーが存在しないため localStorage モードで動作させます
+    try {
+        if (window.location && window.location.hostname && window.location.hostname.endsWith('github.io')) {
+            return true;
+        }
+    } catch (e) { }
     return false;
 }
 
@@ -436,7 +446,9 @@ function getDefaultFittingOffsets() {
         // オブジェクトの 'outer' プロパティ値を設定します
         outer: { x: 0, y: 0, scale: 100, brandSize: 'M', customScale: 100 },
         // オブジェクトの 'bottoms' プロパティ値を設定します
-        bottoms: { x: 0, y: 0, scale: 100, brandSize: 'M', customScale: 100 }
+        bottoms: { x: 0, y: 0, scale: 100, brandSize: 'M', customScale: 100 },
+        // 手動ドラッグ・微調整位置が再読み込み時に初期化されないためのバージョンフラグ
+        _autoFitV2: true
     };
 }
 
@@ -4462,10 +4474,13 @@ async function redirectToHome(user, options = {}) {
     if (destView) destView.classList.add('active');
 
     // 2. メニューバーの全リンクから active クラスを外し、遷移先ナビを強調します
+    if (typeof closeMobileDrawer === 'function') closeMobileDrawer();
     const allNavs = document.querySelectorAll('.nav-link, .mobile-nav-link');
     allNavs.forEach(n => n.classList.remove('active'));
     const destNav = document.querySelector(`.nav-link[data-nav="${destNavKey}"]`);
     if (destNav) destNav.classList.add('active');
+    const destMobileNav = document.querySelector(`.mobile-nav-link[data-mobile-nav="${destNavKey}"]`);
+    if (destMobileNav) destMobileNav.classList.add('active');
 
     // 3. ブラウザのアドレスバーURLを遷移先ハッシュに更新して履歴を同期します
     try {

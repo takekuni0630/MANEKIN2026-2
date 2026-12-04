@@ -1157,7 +1157,7 @@ function applyFittingOffsets() {
 }
 
 
-// 試着室内の服レイヤーをマウス／タッチのドラッグ＆ドロップで直接移動・微調整できるように初期化します
+// 試着室内の服レイヤーをマウス／スマホタッチのドラッグ＆ドロップで直接移動・微調整できるように初期化します
 function initStageGarmentDrag() {
     const slots = ['outer', 'tops', 'bottoms'];
     const MIN_X = -120;
@@ -1170,7 +1170,9 @@ function initStageGarmentDrag() {
         if (!slotElem || slotElem.dataset.dragBound === '1') return;
         slotElem.dataset.dragBound = '1';
 
+        let isDragging = false;
         let activePointerId = null;
+        let activeTouchId = null;
         let startClientX = 0;
         let startClientY = 0;
         let startOffX = 0;
@@ -1178,17 +1180,19 @@ function initStageGarmentDrag() {
         let stageScale = 1;
         let moved = false;
 
-        slotElem.addEventListener('pointerdown', (e) => {
-            if (e.pointerType === 'mouse' && e.button !== 0) return;
+        const beginDrag = (clientX, clientY) => {
             const outfit = AppState.currentOutfit || {};
-            if (!outfit[slot] || !outfit[slot].image) return;
+            if (!outfit[slot] || !outfit[slot].image) return false;
 
-            e.preventDefault();
-            e.stopPropagation();
-
+            if (!AppState.fittingOffsets) {
+                AppState.fittingOffsets = (typeof getDefaultFittingOffsets === 'function')
+                    ? getDefaultFittingOffsets()
+                    : { outer: { x: 0, y: 0, scale: 100, brandSize: 'M', customScale: 100 }, tops: { x: 0, y: 0, scale: 100, brandSize: 'M', customScale: 100 }, bottoms: { x: 0, y: 0, scale: 100, brandSize: 'M', customScale: 100 }, _autoFitV2: true };
+            }
             if (!AppState.fittingOffsets[slot]) {
                 AppState.fittingOffsets[slot] = { x: 0, y: 0, scale: 100, brandSize: 'M', customScale: 100 };
             }
+            AppState.fittingOffsets._autoFitV2 = true;
 
             const modelWrap = document.getElementById('mannequin-model-wrap');
             if (modelWrap && modelWrap.offsetWidth > 0) {
@@ -1197,29 +1201,26 @@ function initStageGarmentDrag() {
                 stageScale = 1;
             }
 
-            activePointerId = e.pointerId;
-            startClientX = e.clientX;
-            startClientY = e.clientY;
+            isDragging = true;
+            startClientX = clientX;
+            startClientY = clientY;
             startOffX = Number(AppState.fittingOffsets[slot].x) || 0;
             startOffY = Number(AppState.fittingOffsets[slot].y) || 0;
             moved = false;
 
             slotElem.classList.add('is-dragging');
-            try { slotElem.setPointerCapture(e.pointerId); } catch (err) { }
-
             AppState.activeAdjustSlot = slot;
             const adjustPanel = document.getElementById('fitting-adjust-panel');
             if (adjustPanel && adjustPanel.style.display !== 'none') {
                 syncAdjustPanelUI();
             }
-        });
+            return true;
+        };
 
-        slotElem.addEventListener('pointermove', (e) => {
-            if (activePointerId !== e.pointerId) return;
-            e.preventDefault();
-
-            const dx = (e.clientX - startClientX) / stageScale;
-            const dy = (e.clientY - startClientY) / stageScale;
+        const updateDrag = (clientX, clientY) => {
+            if (!isDragging) return;
+            const dx = (clientX - startClientX) / stageScale;
+            const dy = (clientY - startClientY) / stageScale;
             if (Math.abs(dx) >= 2 || Math.abs(dy) >= 2) {
                 moved = true;
             }
@@ -1229,6 +1230,7 @@ function initStageGarmentDrag() {
 
             AppState.fittingOffsets[slot].x = nextX;
             AppState.fittingOffsets[slot].y = nextY;
+            AppState.fittingOffsets._autoFitV2 = true;
 
             applyFittingOffsets();
 
@@ -1243,21 +1245,81 @@ function initStageGarmentDrag() {
                 if (valX) valX.textContent = `${nextX > 0 ? '+' : ''}${nextX}px`;
                 if (valY) valY.textContent = `${nextY > 0 ? '+' : ''}${nextY}px`;
             }
-        });
+        };
 
-        const finishDrag = (e) => {
-            if (activePointerId !== e.pointerId) return;
+        const endDrag = () => {
+            if (!isDragging) return;
+            isDragging = false;
+            const pointerIdToRelease = activePointerId;
             activePointerId = null;
+            activeTouchId = null;
             slotElem.classList.remove('is-dragging');
-            try { slotElem.releasePointerCapture(e.pointerId); } catch (err) { }
-
+            if (pointerIdToRelease !== null) {
+                try { slotElem.releasePointerCapture(pointerIdToRelease); } catch (err) { }
+            }
             if (moved) {
                 syncStudioStateToBackend({ immediate: true });
             }
         };
 
-        slotElem.addEventListener('pointerup', finishDrag);
-        slotElem.addEventListener('pointercancel', finishDrag);
+        // 1. PCマウス＆対応ブラウザ向け Pointer Events（window監視で高速ドラッグ時も途切れない）
+        slotElem.addEventListener('pointerdown', (e) => {
+            if (e.pointerType === 'touch') return; // タッチは下の専用Touchハンドラで確実にiOS/Androidスクロール抑止
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            if (!beginDrag(e.clientX, e.clientY)) return;
+            e.preventDefault();
+            e.stopPropagation();
+            activePointerId = e.pointerId;
+            try { slotElem.setPointerCapture(e.pointerId); } catch (err) { }
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if (!isDragging || activePointerId === null || activePointerId !== e.pointerId) return;
+            e.preventDefault();
+            updateDrag(e.clientX, e.clientY);
+        }, { passive: false });
+
+        window.addEventListener('pointerup', (e) => {
+            if (activePointerId !== null && activePointerId === e.pointerId) endDrag();
+        });
+
+        window.addEventListener('pointercancel', (e) => {
+            if (activePointerId !== null && activePointerId === e.pointerId) endDrag();
+        });
+
+        // 2. iPhone / Android 実機向け Touch Events（passive: false で縦スクロールと画像長押しを完全防止）
+        slotElem.addEventListener('touchstart', (e) => {
+            if (!e.touches || e.touches.length !== 1) return;
+            const touch = e.touches[0];
+            if (!beginDrag(touch.clientX, touch.clientY)) return;
+            e.preventDefault();
+            e.stopPropagation();
+            activeTouchId = touch.identifier;
+        }, { passive: false });
+
+        window.addEventListener('touchmove', (e) => {
+            if (!isDragging || activeTouchId === null || !e.touches) return;
+            for (let i = 0; i < e.touches.length; i++) {
+                if (e.touches[i].identifier === activeTouchId) {
+                    e.preventDefault();
+                    updateDrag(e.touches[i].clientX, e.touches[i].clientY);
+                    break;
+                }
+            }
+        }, { passive: false });
+
+        const finishTouch = (e) => {
+            if (activeTouchId === null || !e.changedTouches) return;
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                if (e.changedTouches[i].identifier === activeTouchId) {
+                    endDrag();
+                    break;
+                }
+            }
+        };
+
+        window.addEventListener('touchend', finishTouch);
+        window.addEventListener('touchcancel', finishTouch);
     });
 }
 
@@ -1832,7 +1894,7 @@ async function handleSaveOutfit(e) {
     // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (!AppState.currentUser || !AppState.currentUser.id || (typeof isServerUserId === 'function' && !isServerUserId(AppState.currentUser.id))) {
         // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-        showToastNotification('⚠️ コーデをMySQLに保存するにはログインが必要です');
+        showToastNotification('⚠️ コーデを保存するにはログインが必要です');
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
         return;
     }
@@ -2025,8 +2087,12 @@ function restoreOutfit(outfitId) {
 
     // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
     showToastNotification(`「${target.title}」をマネキンに復元しました`);
-    // 【関数呼出】switchStudioTab()：MANEKIN AIスタジオ上部のタブ（ホーム／クローゼット／試着／保存済み等）を切り替える
+    // 【関数呼出】switchStudioTab()：MANEKIN AIスタジオ上部のタブを切り替える
     switchStudioTab('create');
+    // スマホ画面で「手持ちの服」や「お気に入り商品」サブタブを開いていた場合も、試着室へ即切り替えて結果を視認できるようにします
+    if (typeof switchMobileStudioView === 'function') {
+        switchMobileStudioView('mannequin');
+    }
 }
 
 
@@ -4030,8 +4096,12 @@ function applyTodaySeasonalPresetLook() {
     const minText = (_todayStylingWeatherCache.tempMin !== null) ? ` 最低${_todayStylingWeatherCache.tempMin}℃対応` : '';
     // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
     showToastNotification(`【気象庁 名古屋${minText}】${seasonInfo.name}のおすすめコーデをマネキンにセットしました`);
-    // 【関数呼出】switchStudioTab()：MANEKIN AIスタジオ上部のタブ（ホーム／クローゼット／試着／保存済み等）を切り替える
+    // 【関数呼出】switchStudioTab()：MANEKIN AIスタジオ上部のタブを切り替える
     switchStudioTab('create');
+    // スマホ画面で「手持ちの服」や「お気に入り商品」サブタブを開いていた場合も、試着室へ即切り替えて結果を視認できるようにします
+    if (typeof switchMobileStudioView === 'function') {
+        switchMobileStudioView('mannequin');
+    }
 }
 
 // 再代入可能な変数 _studioStateSyncTimer を宣言し、値（null）をセットします
@@ -4049,6 +4119,10 @@ async function sendStudioStateRequest(targetUserId, outfitSnapshot, offsetsSnaps
     if (typeof isServerUserId === 'function' && !isServerUserId(targetUserId)) {
         // 処理結果の基準値として false を呼び出し元へ返して関数を終了します
         return false;
+    }
+    // 自動整列導入後の手動ドラッグ・微調整位置が再読み込みで初期化されないようバージョンフラグを必ず付与します
+    if (offsetsSnapshot && typeof offsetsSnapshot === 'object') {
+        offsetsSnapshot._autoFitV2 = true;
     }
     // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (typeof isMobileLocalStorageMode === 'function' && isMobileLocalStorageMode()) {

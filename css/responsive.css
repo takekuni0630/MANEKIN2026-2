@@ -1374,14 +1374,14 @@
     .btn-stage-save-outfit {
         top: 10px;
         right: 10px;
-        width: 36px;
-        height: 36px;
+        width: 40px;
+        height: 40px;
     }
 
     .stage-save-popover {
-        top: 52px;
+        top: 56px;
         right: 10px;
-        width: min(260px, calc(100% - 20px));
+        width: min(270px, calc(100% - 20px));
         padding: 10px 12px;
     }
 
@@ -1413,8 +1413,8 @@
     .outfit-name-input {
         /* 枠の内側余白（padding）を「上下 7px・左右 9px」に設定します */
         padding: 7px 9px;
-        /* 文字の大きさ（フォントサイズ）を 0.78rem に設定します */
-        font-size: 0.78rem;
+        /* iOS Safari の自動拡大を防ぐため 16px に設定します */
+        font-size: 16px;
         /* 四角形の角の丸み（角丸半径）を 4px に設定します */
         border-radius: 4px;
     }
