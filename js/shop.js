@@ -404,8 +404,6 @@ function resetAccountScopedDomInputs(user) {
     const usePtsInput = document.getElementById('checkout-use-points');
     // HTML 要素 #outfit-name-input を取得して変数 outfitNameInput に格納します
     const outfitNameInput = document.getElementById('outfit-name-input');
-    // HTML 要素 #closet-item-name を取得して変数 closetItemName に格納します
-    const closetItemName = document.getElementById('closet-item-name');
 
     // 条件（orderName）が成り立つか判定し、該当する場合の処理を実行します
     if (orderName) orderName.value = (user && user.name) ? user.name : '';
@@ -421,8 +419,6 @@ function resetAccountScopedDomInputs(user) {
     if (usePtsInput) usePtsInput.value = '';
     // 条件（outfitNameInput）が成り立つか判定し、該当する場合の処理を実行します
     if (outfitNameInput) outfitNameInput.value = '';
-    // 条件（closetItemName）が成り立つか判定し、該当する場合の処理を実行します
-    if (closetItemName) closetItemName.value = '';
 }
 
 // ==========================================================================
@@ -1393,7 +1389,7 @@ async function handleAddToCartFromDetail(productId) {
             id: product.id,
             // 商品名またはアイテム名称
             name: product.name,
-            // 部位カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
+            // 部位カテゴリ（OUTER / TOPS / BOTTOMS）
             category: product.category || 'TOPS',
             // 選択サイズ
             size: chosenSize,
@@ -2598,7 +2594,7 @@ async function importOrderToCloset(idx) {
                 productId: itId,
                 // 商品名またはアイテム名称
                 name: itName,
-                // 部位カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
+                // 部位カテゴリ（OUTER / TOPS / BOTTOMS）
                 category: itCategory,
                 // カラー名
                 color: itColor,
@@ -2637,7 +2633,7 @@ async function importOrderToCloset(idx) {
                         productId: newItem.productId,
                         // 商品名またはアイテム名称
                         name: newItem.name,
-                        // 部位カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
+                        // 部位カテゴリ（OUTER / TOPS / BOTTOMS）
                         category: newItem.category,
                         // カラー名
                         color: newItem.color,
@@ -3062,7 +3058,7 @@ async function handlePlaceOrder() {
                 productId: it.id || it.product_id,
                 // 商品名またはアイテム名称
                 name: it.name,
-                // 部位カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
+                // 部位カテゴリ（OUTER / TOPS / BOTTOMS）
                 category: cat,
                 // カラー名
                 color: it.color || 'BLACK',

@@ -1369,16 +1369,6 @@
         height: 12px;
     }
 
-    /* ボタンパーツに対するスタイル定義を開始します（対象: .btn-gender） */
-    .btn-gender {
-        /* 枠の内側余白（padding）を「上下 3px・左右 6px」に設定します */
-        padding: 3px 6px;
-        /* 文字の大きさ（フォントサイズ）を 0.68rem に設定します */
-        font-size: 0.68rem;
-        /* テキストの自動折り返しを禁止（nowrap）して1行のままにします */
-        white-space: nowrap;
-    }
-
     /* ボタンパーツに対するスタイル定義を開始します（対象: .btn-toolbar-clear） */
     .btn-toolbar-clear {
         /* 文字の大きさ（フォントサイズ）を 0.68rem に設定します */

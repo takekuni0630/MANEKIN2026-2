@@ -7,87 +7,6 @@
 // ==========================================================================
 //  1. 定数・アップロード一時状態・スタジオタブ切り替え制御
 // ==========================================================================
-// 登録モーダルですぐ試せるサンプル手持ち服（アウター・トップス・ボトムス）のプリセット辞書を定義します
-const PRESET_CLOSET_PRESETS = {
-    // オブジェクトの 'black_pants' プロパティ値を設定します
-    'black_pants': {
-        // 商品名またはアイテム名称
-        name: '黒ワイドスラックス',
-        // 部位カテゴリ（OUTER / TOPS / BOTTOMS）
-        category: 'BOTTOMS',
-        // カラー名
-        color: 'BLACK',
-        // 着用シーズン
-        season: '通年',
-        // 画像ファイルパスまたは DataURL
-        image: 'assets/images/men/ストレートレープセミフレアスラックス.png'
-    },
-    // オブジェクトの 'grey_hoodie' プロパティ値を設定します
-    'grey_hoodie': {
-        // 商品名またはアイテム名称
-        name: 'ヘビーウェイト グレーパーカー',
-        // 部位カテゴリ（OUTER / TOPS / BOTTOMS）
-        category: 'TOPS',
-        // カラー名
-        color: 'GREY',
-        // 着用シーズン
-        season: '秋冬',
-        // 画像ファイルパスまたは DataURL
-        image: 'assets/images/men/アーバングレイジップフーディ.png'
-    },
-    // オブジェクトの 'white_tshirt' プロパティ値を設定します
-    'white_tshirt': {
-        // 商品名またはアイテム名称
-        name: 'スカイオックスフォードシャツ',
-        // 部位カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
-        category: 'TOPS',
-        // カラー名
-        color: 'BLUE',
-        // 着用シーズン
-        season: '春夏',
-        // 画像ファイルパスまたは DataURL
-        image: 'assets/images/men/スカイオックスフォードシャツ.png'
-    },
-    // オブジェクトの 'denim_jacket' プロパティ値を設定します
-    'denim_jacket': {
-        // 商品名またはアイテム名称
-        name: 'オーバーサイズ デニムジャケット',
-        // 部位カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
-        category: 'OUTER',
-        // カラー名
-        color: 'BLUE',
-        // 着用シーズン
-        season: '春秋',
-        // 画像ファイルパスまたは DataURL
-        image: 'assets/images/men/リラックスダブルブレストテーラードジャケット.png'
-    },
-    // チャックが少し開いていて首元・胸元からインナーが見えるハーフジップジャケットのプリセットです
-    'zipper_jacket': {
-        name: 'ハーフジップ ナイロンジャケット (チャック開き)',
-        category: 'OUTER',
-        color: 'BLACK',
-        season: '春秋',
-        image: 'data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%22400%22%20height%3D%22420%22%20viewBox%3D%220%200%20400%20420%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22jGrad%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2327272a%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2318181b%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22colGrad%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%220%25%22%20y2%3D%22100%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%233f3f46%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2327272a%22%2F%3E%3C%2FlinearGradient%3E%3Cfilter%20id%3D%22shd%22%20x%3D%22-10%25%22%20y%3D%22-10%25%22%20width%3D%22120%25%22%20height%3D%22120%25%22%3E%3CfeDropShadow%20dx%3D%220%22%20dy%3D%224%22%20stdDeviation%3D%224%22%20flood-opacity%3D%220.25%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M120%2070%20L30%20180%20L65%20205%20L125%20150%20Z%22%20fill%3D%22url(%23jGrad)%22%20stroke%3D%22%2309090b%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M280%2070%20L370%20180%20L335%20205%20L275%20150%20Z%22%20fill%3D%22url(%23jGrad)%22%20stroke%3D%22%2309090b%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M120%2070%20C105%20130%2095%20210%2095%20280%20L105%20360%20L295%20360%20L305%20280%20C305%20210%20295%20130%20280%2070%20L235%2060%20L218%2068%20L200%20180%20L182%2068%20L165%2060%20Z%22%20fill%3D%22url(%23jGrad)%22%20stroke%3D%22%2309090b%22%20stroke-width%3D%222.5%22%20filter%3D%22url(%23shd)%22%2F%3E%3Cpolygon%20points%3D%22160%2C58%20185%2C68%20155%2C115%20135%2C70%22%20fill%3D%22url(%23colGrad)%22%20stroke%3D%22%2309090b%22%20stroke-width%3D%222%22%2F%3E%3Cpolygon%20points%3D%22240%2C58%20215%2C68%20245%2C115%20265%2C70%22%20fill%3D%22url(%23colGrad)%22%20stroke%3D%22%2309090b%22%20stroke-width%3D%222%22%2F%3E%3Cline%20x1%3D%22200%22%20y1%3D%22180%22%20x2%3D%22200%22%20y2%3D%22360%22%20stroke%3D%22%23a1a1aa%22%20stroke-width%3D%223%22%20stroke-dasharray%3D%223%2C2%22%2F%3E%3Cline%20x1%3D%22200%22%20y1%3D%22180%22%20x2%3D%22200%22%20y2%3D%22360%22%20stroke%3D%22%2352525b%22%20stroke-width%3D%221%22%2F%3E%3Cpath%20d%3D%22M183%2070%20L199%20180%22%20stroke%3D%22%23a1a1aa%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%222%2C2%22%2F%3E%3Cpath%20d%3D%22M217%2070%20L201%20180%22%20stroke%3D%22%23a1a1aa%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%222%2C2%22%2F%3E%3Crect%20x%3D%22195%22%20y%3D%22175%22%20width%3D%2210%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%23e4e4e7%22%20stroke%3D%22%233f3f46%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M197%20187%20L197%20205%20L203%20205%20L203%20187%20Z%22%20fill%3D%22%23a1a1aa%22%20stroke%3D%22%233f3f46%22%20stroke-width%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22201%22%20r%3D%221.5%22%20fill%3D%22%233f3f46%22%2F%3E%3Crect%20x%3D%22105%22%20y%3D%22348%22%20width%3D%22190%22%20height%3D%2215%22%20rx%3D%223%22%20fill%3D%22%2327272a%22%20stroke%3D%22%2309090b%22%20stroke-width%3D%221.5%22%2F%3E%3Cpolygon%20points%3D%2230%2C180%2040%2C172%2070%2C198%2062%2C207%22%20fill%3D%22%2327272a%22%20stroke%3D%22%2309090b%22%20stroke-width%3D%221.5%22%2F%3E%3Cpolygon%20points%3D%22370%2C180%20360%2C172%20330%2C198%20338%2C207%22%20fill%3D%22%2327272a%22%20stroke%3D%22%2309090b%22%20stroke-width%3D%221.5%22%2F%3E%3Cline%20x1%3D%22125%22%20y1%3D%22190%22%20x2%3D%22165%22%20y2%3D%22190%22%20stroke%3D%22%2352525b%22%20stroke-width%3D%222.5%22%2F%3E%3Crect%20x%3D%22125%22%20y%3D%22196%22%20width%3D%2235%22%20height%3D%224%22%20fill%3D%22%233b82f6%22%20rx%3D%221%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%22395%22%20text-anchor%3D%22middle%22%20fill%3D%22%2371717a%22%20font-size%3D%2211%22%20font-family%3D%22sans-serif%22%20letter-spacing%3D%222%22%20font-weight%3D%22700%22%3EHALF-ZIP%20JACKET%3C%2Ftext%3E%3C%2Fsvg%3E'
-    },
-    // チャックが全開に開いていてインナーが全体から見えるチェックパディングジャケットです
-    'check_puff_jacket': {
-        name: 'チェックパディングジャケット (チャック全開)',
-        category: 'OUTER',
-        color: 'BROWN',
-        season: '秋冬',
-        image: 'assets/images/men/チェックパディングジャケット_チャック開き.png'
-    }
-};
-
-
-// 手持ち服登録モーダルで今選択・透過済みの表示用画像 DataURL を一時保持する変数です
-let currentClosetUploadDataUrl = '';
-// AI背景透過をかける前の元の画像 DataURL を保持し、「元画像に戻す」に使う変数です
-let originalClosetUploadDataUrl = '';
-// 現在選択中の画像に背景透過処理が完了しているかを示すフラグです
-let isCurrentUploadTransparent = false;
-
-
 // MANEKIN AIスタジオ上部のメインタブ（ホーム / クローゼット / お気に入り / コーデ作成 / 保存済み / プロフィール）を切り替えます
 function switchStudioTab(tabKey) {
     // メディアクエリの画面設計（992px以下）の時だけ、独立したお気に入り画面を開かず、コーデ作成画面内の「お気に入り商品」列へ誘導します
@@ -235,7 +154,7 @@ function renderManekinStudio(activeTab = 'create') {
             renderStudioClosetList();
             // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
             renderStudioBrandList();
-            // 【関数呼出】renderMannequinStage()：中央のマネキン試着室（5部位の服レイヤー・着用バー・合計金額）を描き直す
+            // 【関数呼出】renderMannequinStage()：中央のマネキン試着室（3部位の服レイヤー・着用バー・合計金額）を描き直す
             renderMannequinStage();
             // 【関数呼出】updateAIStylingComment()：現在の着用コーデを解析してAIスコアとスタイリングアドバイスを更新する
             updateAIStylingComment();
@@ -346,7 +265,7 @@ function renderPaneClosetGrid() {
 }
 
 
-// 3列試着画面の左カラム「1. 手持ちの服」一覧カードを描画します（クリック着用＆ドラッグ対応）
+// 3列試着画面の左カラム「1. 手持ちの服」一覧カードを描画します（クリック着用対応）
 function renderStudioClosetList() {
     // HTML 要素 #studio-closet-list を取得して変数 list に格納します
     const list = document.getElementById('studio-closet-list');
@@ -389,7 +308,7 @@ function renderStudioClosetList() {
 
         // 変数値を埋め込んだテンプレートリテラル文字列（HTMLカードやテキスト）を生成して呼び出し元へ返します
         return `
-            <div class="studio-item-card ${isWearing ? 'is-active' : ''}" draggable="true" ondragstart="handleCardDragStart(event, '${item.id}', true)" onclick="toggleWearItem('${item.id}', true)" title="${isWearing ? 'クリックして脱がす' : 'クリックまたはドラッグしてマネキンに試着'}">
+            <div class="studio-item-card ${isWearing ? 'is-active' : ''}" onclick="toggleWearItem('${item.id}', true)" title="${isWearing ? 'クリックして脱がす' : 'クリックしてマネキンに試着'}">
                 <img src="${item.image}" alt="${item.name}" class="studio-item-card-img" onerror="this.onerror=null;this.src='${fallback}';" >
                 <div class="studio-item-card-info">
                     <div class="studio-card-cat-row">
@@ -508,7 +427,7 @@ function renderStudioBrandList() {
 
         // 変数値を埋め込んだテンプレートリテラル文字列（HTMLカードやテキスト）を生成して呼び出し元へ返します
         return `
-            <div class="studio-item-card ${isWearing ? 'is-active' : ''}" draggable="true" ondragstart="handleCardDragStart(event, ${product.id}, false)" onclick="toggleWearItem(${product.id}, false)" title="${isWearing ? 'クリックして脱がす' : 'クリックまたはドラッグしてマネキンに試着'}">
+            <div class="studio-item-card ${isWearing ? 'is-active' : ''}" onclick="toggleWearItem(${product.id}, false)" title="${isWearing ? 'クリックして脱がす' : 'クリックしてマネキンに試着'}">
                 <img src="${product.image}" alt="${product.name}" class="studio-item-card-img" onerror="this.onerror=null;this.src='${fallback}';">
                 <div class="studio-item-card-info">
                     <div class="studio-card-cat-row">
@@ -602,7 +521,7 @@ function renderStudioFavoritesGrid() {
 
 
 // ==========================================================================
-//  3. マネキン試着・着脱・ドラッグ＆ドロップ・クイックピッカー操作
+//  3. マネキン試着・着脱操作
 // ==========================================================================
 // 渡されたアイテムが現在マネキンの対応部位スロットに着用されているか真偽値で判定します
 function isItemWearing(item) {
@@ -709,7 +628,7 @@ function toggleWearItem(itemId, isOwned) {
     // 【関数呼出】syncStudioStateToBackend()：試着や微調整の連続操作を220msまとめてMySQLへ自動保存予約する
     syncStudioStateToBackend({ immediate: true });
 
-    // 【関数呼出】renderMannequinStage()：中央のマネキン試着室（5部位の服レイヤー・着用バー・合計金額）を描き直す
+    // 【関数呼出】renderMannequinStage()：中央のマネキン試着室（3部位の服レイヤー・着用バー・合計金額）を描き直す
     renderMannequinStage();
     // 【関数呼出】renderStudioClosetList()：3列試着画面の左カラム「手持ちの服」一覧カードを描き直す
     renderStudioClosetList();
@@ -744,8 +663,6 @@ function syncWornBrandSizesFromFavorites() {
     if (changed) {
         if (typeof renderMannequinStage === 'function') renderMannequinStage();
         if (typeof syncStudioStateToBackend === 'function') syncStudioStateToBackend({ immediate: false });
-    } else if (typeof updateStageBaseSizeIndicator === 'function') {
-        updateStageBaseSizeIndicator();
     }
 }
 
@@ -780,7 +697,7 @@ function unwearSlot(slotKey) {
         // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification(`「${name}」を外しました`);
 
-        // 【関数呼出】renderMannequinStage()：中央のマネキン試着室（5部位の服レイヤー・着用バー・合計金額）を描き直す
+        // 【関数呼出】renderMannequinStage()：中央のマネキン試着室（3部位の服レイヤー・着用バー・合計金額）を描き直す
         renderMannequinStage();
         // 【関数呼出】renderStudioClosetList()：3列試着画面の左カラム「手持ちの服」一覧カードを描き直す
         renderStudioClosetList();
@@ -812,7 +729,7 @@ function resetMannequinOutfit(silent = false) {
         showToastNotification('マネキンの着用服をすべてクリアしました');
     }
 
-    // 【関数呼出】renderMannequinStage()：中央のマネキン試着室（5部位の服レイヤー・着用バー・合計金額）を描き直す
+    // 【関数呼出】renderMannequinStage()：中央のマネキン試着室（3部位の服レイヤー・着用バー・合計金額）を描き直す
     renderMannequinStage();
     // 【関数呼出】renderStudioClosetList()：3列試着画面の左カラム「手持ちの服」一覧カードを描き直す
     renderStudioClosetList();
@@ -825,7 +742,7 @@ function resetMannequinOutfit(silent = false) {
 
 // ツールバー「全身クリア」ボタン押下時にマネキンの服をすべてリセットして通知します
 function clearMannequin() {
-    // 【関数呼出】resetMannequinOutfit()：マネキンの全5部位の服をすべて脱がせて初期状態に戻す
+    // 【関数呼出】resetMannequinOutfit()：マネキンの全3部位の服をすべて脱がせて初期状態に戻す
     resetMannequinOutfit(false);
 }
 
@@ -941,7 +858,7 @@ function migrateOldBrokenAssets() {
 
 
 // ==========================================================================
-//  画像サイズ正規化（透明余白の自動トリミング・縦横比厳守）＆ アウター前開き自動生成
+//  画像サイズ正規化（透明余白の自動トリミング・縦横比厳守）
 // ==========================================================================
 // 試着室表示用の「余白トリミング済み画像＋解剖学的ランドマーク（肩ライン位置・重心・縦横比）」キャッシュ
 const _trimmedStageGarmentCache = new Map();
@@ -1074,46 +991,6 @@ async function normalizeGarmentImageDataUrl(srcUrl, maxSide = 680) {
     return res.dataUrl || srcUrl;
 }
 
-// アウター画像の中央を上から下まで真っ直ぐ一直線に背景透過（前開き加工）した PNG DataURL を自動生成します
-function createCenterOpenOuterDataUrl(normalizedDataUrl) {
-    return new Promise((resolve) => {
-        if (!normalizedDataUrl) return resolve(normalizedDataUrl);
-        const img = new Image();
-        if (!normalizedDataUrl.startsWith('data:')) {
-            img.crossOrigin = 'anonymous';
-        }
-        img.onload = () => {
-            try {
-                const w = img.naturalWidth || img.width;
-                const h = img.naturalHeight || img.height;
-                if (!w || !h) return resolve(normalizedDataUrl);
-
-                const canvas = document.createElement('canvas');
-                canvas.width = w;
-                canvas.height = h;
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0, w, h);
-
-                // 真ん中一直線を背景透過（幅はアウター全体幅の約16%＝インナーが自然に見える幅）
-                const slitWidth = Math.max(14, Math.round(w * 0.16));
-                const slitX = Math.round((w - slitWidth) / 2);
-
-                ctx.save();
-                ctx.globalCompositeOperation = 'destination-out';
-                ctx.fillStyle = '#000000';
-                ctx.fillRect(slitX, 0, slitWidth, h);
-                ctx.restore();
-
-                resolve(canvas.toDataURL('image/png'));
-            } catch (e) {
-                resolve(normalizedDataUrl);
-            }
-        };
-        img.onerror = () => resolve(normalizedDataUrl);
-        img.src = normalizedDataUrl;
-    });
-}
-
 // 試着室に表示する服画像（既存ブランド画像や過去登録画像も含む）の透明余白を非同期トリミング＆ランドマーク計測してキャッシュします
 async function getTrimmedStageImageAsync(srcUrl) {
     if (!srcUrl) return srcUrl;
@@ -1239,69 +1116,7 @@ function applySmartSlotFit(imgElem, slot) {
         }
     }
 
-    // トップスとアウター両方着用時は、アウターがインナーを左右から自然に覆うように微調整します
-    if (slot === 'tops' || slot === 'outer') {
-        syncOuterOverTopsHarmony();
-    }
 }
-
-// アウターとトップスを同時着用しているとき、アウターがトップスの身頃を自然に包み込むよう横幅を調和させます
-function syncOuterOverTopsHarmony() {
-    const topsImg = document.querySelector('#layer-content-tops img.layer-img');
-    const outerImg = document.querySelector('#layer-content-outer img.layer-img');
-    const outerSlot = document.getElementById('layer-outer');
-    if (topsImg && outerImg && outerSlot) {
-        const tW = parseFloat(topsImg.style.width) || 0;
-        const oW = parseFloat(outerImg.style.width) || 0;
-        const oH = parseFloat(outerImg.style.height) || 0;
-        if (tW > 0 && oW > 0 && oH > 0 && oW < tW * 1.05) {
-            const boost = Math.min(1.16, (tW * 1.06) / oW);
-            const newW = Math.round(oW * boost);
-            const newH = Math.round(oH * boost);
-            outerImg.style.width = `${newW}px`;
-            outerImg.style.height = `${newH}px`;
-            outerSlot.style.width = `${newW}px`;
-            outerSlot.style.height = `${newH}px`;
-        }
-    }
-}
-
-// 試着室上部の「基準サイズ表示バー」にマネキン基準（M=100%）と着用中アイテムごとのサイズを分かりやすく表示します
-function updateStageBaseSizeIndicator() {
-    const activeSizesElem = document.getElementById('stage-active-sizes');
-    if (!activeSizesElem) return;
-
-    const outfit = AppState.currentOutfit || {};
-    const offsets = AppState.fittingOffsets || {};
-    const slots = [
-        { key: 'outer', label: 'アウター' },
-        { key: 'tops', label: 'トップス' },
-        { key: 'bottoms', label: 'ボトムス' }
-    ];
-
-    const parts = [];
-    slots.forEach(({ key, label }) => {
-        const item = outfit[key];
-        if (!item) return;
-        if (!item.isOwned) {
-            const sz = (typeof getFavoriteProductSize === 'function' && item.id)
-                ? getFavoriteProductSize(item.id)
-                : (item.size || (offsets[key] && offsets[key].brandSize) || 'M');
-            const pct = BRAND_SIZE_SCALES[sz] || 100;
-            parts.push(`${label}: ${sz}(${pct}%)`);
-        } else {
-            const pct = (offsets[key] && offsets[key].customScale !== undefined)
-                ? offsets[key].customScale
-                : 100;
-            parts.push(`${label}: 手持ち(基準M・${pct}%)`);
-        }
-    });
-
-    activeSizesElem.textContent = parts.length > 0
-        ? parts.join(' / ')
-        : '未着用（お気に入り登録時のサイズで自動反映）';
-}
-
 
 // 中央「2. 試着室」の3部位画像レイヤー・着用中クイックスロットバー・ブランド品合計価格ボタンを再描画します
 function renderMannequinStage() {
@@ -1436,171 +1251,6 @@ function renderMannequinStage() {
 }
 
 
-// 着用中スロットチップ押下時の処理：着ていれば調整パネル対象切替、未着用ならクイックピッカーを開きます
-function handleStageSlotClick(slotKey) {
-    // 定数 outfit を宣言し、値（AppState.currentOutfit || {}）をセットします
-    const outfit = AppState.currentOutfit || {};
-    // 定数 item を宣言し、値（outfit[slotKey]）をセットします
-    const item = outfit[slotKey];
-
-    // 条件（item）が成り立つか判定し、該当する場合の処理を実行します
-    if (item) {
-        // 【関数呼出】unwearSlot()：マネキンの指定部位（帽子・トップス等）の服だけを脱がせて保存する
-        unwearSlot(slotKey);
-        // 上記の if 条件に当てはまらなかった場合の分岐処理です
-    } else {
-        // 【関数呼出】openStageQuickPicker()：未着用部位のクリック時にすぐ着せられる服の簡易選択リストを表示する
-        openStageQuickPicker(slotKey);
-    }
-}
-
-
-// 未着用部位を選んだとき、手持ち服やブランド服からすぐ着せられる簡易選択リストを表示します
-function openStageQuickPicker(slotKey) {
-    // HTML 要素 #stage-quick-picker を取得して変数 picker に格納します
-    const picker = document.getElementById('stage-quick-picker');
-    // HTML 要素 #quick-picker-title を取得して変数 title に格納します
-    const title = document.getElementById('quick-picker-title');
-    // HTML 要素 #quick-picker-body を取得して変数 body に格納します
-    const body = document.getElementById('quick-picker-body');
-    // 条件（!picker || !body）が成り立つか判定し、該当する場合の処理を実行します
-    if (!picker || !body) return;
-
-    // 定数 catNameMap を宣言し、値（{）をセットします
-    const catNameMap = {
-        // オブジェクトの 'outer' プロパティ値を設定します
-        outer: { name: 'アウター', cat: 'OUTER' },
-        // オブジェクトの 'tops' プロパティ値を設定します
-        tops: { name: 'トップス', cat: 'TOPS' },
-        // オブジェクトの 'bottoms' プロパティ値を設定します
-        bottoms: { name: 'ボトムス', cat: 'BOTTOMS' }
-    };
-    // 定数 catInfo を宣言し、値（catNameMap[slotKey] || { name: 'アイテム',…）をセットします
-    const catInfo = catNameMap[slotKey] || { name: 'アイテム', cat: 'ALL' };
-    // 条件（title）が成り立つか判定し、該当する場合の処理を実行します
-    if (title) title.textContent = `${catInfo.name} を選択して試着`;
-
-    // 定数 myItems を宣言し、値（AppState.myCloset.filter(c => c.catego…）をセットします
-    const myItems = AppState.myCloset.filter(c => c.category === catInfo.cat);
-    // 全商品マスター SAMPLE_PRODUCTS から条件に合う商品を検索・抽出して brandItems に入れます
-    const brandItems = SAMPLE_PRODUCTS.filter(p => p.category === catInfo.cat);
-
-    // 再代入可能な変数 html を宣言し、値（''）をセットします
-    let html = '';
-    // 対象データが 0 件（空）だった場合の専用メッセージ／空表示ルートを判定します
-    if (myItems.length === 0 && brandItems.length === 0) {
-        // 変数・配列項目 html の値を更新・計算します
-        html = '<p style="grid-column: 1/-1; text-align: center; color: #94a3b8; font-size: 0.75rem; padding: 12px;">選択できるアイテムがありません</p>';
-        // 上記の if 条件に当てはまらなかった場合の分岐処理です
-    } else {
-        // 配列の中の要素を 1 件ずつ取り出して順番にコールバック処理を実行します
-        myItems.forEach(item => {
-            // 定数 fb を宣言し、値（getCategoryFallbackImage(item.category…）をセットします
-            // 【関数呼出】getCategoryFallbackImage()：画像読み込み失敗時にカテゴリ別の代用画像パスを返す
-            const fb = getCategoryFallbackImage(item.category);
-            // 変数・配列項目 html の値を更新・計算します
-            html += `
-            <div class="quick-picker-card" onclick="toggleWearItem('${item.id}', true); closeStageQuickPicker();" title="${item.name}" >
-                <img src="${item.image}" alt="${item.name}" onerror="this.onerror=null;this.src='${fb}';">
-                    <div class="quick-picker-card-name">${item.name}</div>
-                    <span style="font-size: 0.6rem; color: #0284c7; font-weight: 600;">[手持ち]</span>
-                </div>
-        `;
-        });
-        // 配列の中の要素を 1 件ずつ取り出して順番にコールバック処理を実行します
-        brandItems.forEach(p => {
-            // 定数 fb を宣言し、値（getCategoryFallbackImage(p.category)）をセットします
-            // 【関数呼出】getCategoryFallbackImage()：画像読み込み失敗時にカテゴリ別の代用画像パスを返す
-            const fb = getCategoryFallbackImage(p.category);
-            // 変数・配列項目 html の値を更新・計算します
-            html += `
-            <div class="quick-picker-card" onclick="toggleWearItem(${p.id}, false); closeStageQuickPicker();" title="${p.name}" >
-                <img src="${p.image}" alt="${p.name}" onerror="this.onerror=null;this.src='${fb}';">
-                    <div class="quick-picker-card-name">${p.name}</div>
-                    <span style="font-size: 0.6rem; color: #e11d48; font-weight: 600;">¥${p.price.toLocaleString()}</span>
-                </div>
-        `;
-        });
-    }
-
-    // 生成・変換した HTML 文字列を要素 body の中身として描画します
-    body.innerHTML = html;
-    // JavaScript から直接 CSS インラインスタイルを変更して見た目を更新します（picker.style.display = 'block';）
-    picker.style.display = 'block';
-
-    // 【関数呼出】handleStudioClosetFilter()：3列試着画面の左カラム（手持ち服）をカテゴリ絞り込みして再描画する
-    handleStudioClosetFilter(catInfo.cat);
-    // 【関数呼出】handleStudioBrandFilter()：右カラムのブランド商品一覧をカテゴリ絞り込みして再描画する
-    handleStudioBrandFilter(catInfo.cat);
-}
-
-
-// 簡易部位選択ポップアップ要素を DOM から取り除きます
-function closeStageQuickPicker() {
-    // HTML 要素 #stage-quick-picker を取得して変数 picker に格納します
-    const picker = document.getElementById('stage-quick-picker');
-    // 条件（picker）が成り立つか判定し、該当する場合の処理を実行します
-    if (picker) picker.style.display = 'none';
-}
-
-
-// 左右リストの服カードをドラッグ開始したとき、アイテム識別情報を dataTransfer に格納します
-function handleCardDragStart(event, itemId, isOwned) {
-    // ドラッグ中のアイテム種類とIDを文字列データとしてブラウザの転送領域へ格納します
-    event.dataTransfer.setData('text/plain', JSON.stringify({ itemId, isOwned }));
-    // 変数・配列項目 event.dataTransfer.effectAllowed の値を更新・計算します
-    event.dataTransfer.effectAllowed = 'copy';
-}
-
-
-// マネキンステージ上にドラッグカーソルが乗ったとき、ドロップ許可スタイルを付けます
-function handleStageDragOver(event) {
-    // 【関数呼出】preventDefault()：ブラウザ標準のドロップ禁止動作を止めて、服カードのドロップを許可する組み込み関数
-    event.preventDefault();
-    // 変数・配列項目 event.dataTransfer.dropEffect の値を更新・計算します
-    event.dataTransfer.dropEffect = 'copy';
-    // HTML 要素 #mannequin-stage-box を取得して変数 box に格納します
-    const box = document.getElementById('mannequin-stage-box');
-    // 条件（box）が成り立つか判定し、該当する場合の処理を実行します
-    if (box) box.classList.add('is-dragover');
-}
-
-
-// ドラッグがマネキンステージ領域から離れたとき、ハイライト枠を消します
-function handleStageDragLeave(event) {
-    // HTML 要素 #mannequin-stage-box を取得して変数 box に格納します
-    const box = document.getElementById('mannequin-stage-box');
-    // 条件（box）が成り立つか判定し、該当する場合の処理を実行します
-    if (box) box.classList.remove('is-dragover');
-}
-
-
-// マネキンステージへ服カードがドロップされたとき、その服をマネキンへ着せ替えます
-function handleStageDrop(event) {
-    // 【関数呼出】preventDefault()：ドロップ時にブラウザが画像を別タブで開く等の標準動作を止める組み込み関数
-    event.preventDefault();
-    // HTML 要素 #mannequin-stage-box を取得して変数 box に格納します
-    const box = document.getElementById('mannequin-stage-box');
-    // 条件（box）が成り立つか判定し、該当する場合の処理を実行します
-    if (box) box.classList.remove('is-dragover');
-
-    // 通信失敗や処理エラーで画面が止まらないよう try ブロックで監視開始します
-    try {
-        // 定数 data を宣言し、値（JSON.parse(event.dataTransfer.getData(…）をセットします
-        const data = JSON.parse(event.dataTransfer.getData('text/plain'));
-        // 条件（data && data.itemId !== undefined）が成り立つか判定し、該当する場合の処理を実行します
-        if (data && data.itemId !== undefined) {
-            // 【関数呼出】toggleWearItem()：服カードクリック時にマネキンへの「着せる／脱がす」を切り替えて保存する
-            toggleWearItem(data.itemId, !!data.isOwned);
-        }
-        // try ブロック内で通信エラーや例外が発生したときに受け止めて安全に処理する catch ブロックです
-    } catch (e) {
-        // 開発者ツール(F12)のコンソールへデバッグ／エラーログを記録します
-        console.error('Drop error:', e);
-    }
-}
-
-
 // ==========================================================================
 //  4. フィット感・位置(X/Y)・XS〜XLサイズ・自由拡大率のリアルタイム微調整
 // ==========================================================================
@@ -1649,8 +1299,6 @@ function applyFittingOffsets() {
         layerElem.style.setProperty('--scale', effectiveScale / 100);
     });
 
-    // 試着室上部の基準サイズ表示バーも常に最新状態に揃えます
-    updateStageBaseSizeIndicator();
 }
 
 
@@ -2666,7 +2314,7 @@ async function addCurrentBrandItemsToCart() {
                 id: item.id,
                 // 商品名またはアイテム名称
                 name: item.name || '商品',
-                // 部位カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
+                // 部位カテゴリ（OUTER / TOPS / BOTTOMS）
                 category: item.category || 'TOPS',
                 // カラー名
                 color: item.color || 'BLACK',
@@ -2712,11 +2360,8 @@ async function addCurrentBrandItemsToCart() {
 }
 
 
-// 現在編集中のクローゼットアイテムID（新規登録時はnull）
-let editingClosetItemId = null;
-
 // ==========================================================================
-//  6. モーダル無しのダイレクトAI手持ち服登録（背景透過・形状/色判定・アウター2種自動生成・即時表示）
+//  6. モーダル無しのダイレクトAI手持ち服登録（背景透過・形状/色判定・即時表示）
 // ==========================================================================
 // 色コード（BLACK / NAVY / BLUE / GREEN / RED 等）を自動命名用の日本語名へ変換します
 function getColorNameJP(colorCode) {
@@ -2808,7 +2453,6 @@ async function persistSingleClosetItem(newItem, userId) {
 
 // 「手持ちの服を登録する」ボタン押下時：入力モーダルを開かず、直接ファイル選択ダイアログを起動します
 function openAddClosetModal() {
-    editingClosetItemId = null;
 
     // 未ログインの場合はログイン案内を表示して安全に終了します
     if (!AppState.currentUser || !AppState.currentUser.id || (typeof isServerUserId === 'function' && !isServerUserId(AppState.currentUser.id))) {
@@ -2825,7 +2469,7 @@ function openAddClosetModal() {
     }
 }
 
-// ファイル選択直後に実行：AI背景削除 → 形状・色判定 → 縦横比維持サイズ正規化 → アウター時は2種（通常＋真ん中一直線前開き）を自動登録して即表示します
+// ファイル選択直後に実行：AI背景削除 → 形状・色判定 → 縦横比維持サイズ正規化 → マイクローゼットへ自動登録して即表示します
 async function handleDirectClosetFileUpload(e) {
     const file = e && e.target && e.target.files ? e.target.files[0] : null;
     if (e && e.target) e.target.value = '';
@@ -2883,60 +2527,23 @@ async function handleDirectClosetFileUpload(e) {
         _trimmedStageGarmentCache.set(normalizedDataUrl, normalizedDataUrl);
 
         const nowTs = Date.now();
-        if (detectedCategory === 'OUTER') {
-            // 4-A. アウターの場合：背景削除された通常版＋真ん中一直線背景削除（前開き）版の2パターンを両方登録！
-            updateDirectClosetProgress('✂️ アウター検出！前開き版も自動作成中...', '真ん中一直線を透過したアウターも一緒に登録します', 84);
-            const openOuterDataUrl = await createCenterOpenOuterDataUrl(normalizedDataUrl);
-            _trimmedStageGarmentCache.set(openOuterDataUrl, openOuterDataUrl);
+        const newItem = {
+            id: `c-${userId}-${nowTs}`,
+            user_id: userId,
+            name: baseName,
+            category: detectedCategory,
+            color: detectedColor,
+            season: autoSeason,
+            image: normalizedDataUrl,
+            isOwned: true
+        };
 
-            const closedOuterItem = {
-                id: `c-${userId}-${nowTs}`,
-                user_id: userId,
-                name: baseName,
-                category: 'OUTER',
-                color: detectedColor,
-                season: autoSeason,
-                image: normalizedDataUrl,
-                isOwned: true
-            };
-            const openOuterItem = {
-                id: `c-${userId}-${nowTs + 1}`,
-                user_id: userId,
-                name: `${baseName} (前開き)`,
-                category: 'OUTER',
-                color: detectedColor,
-                season: autoSeason,
-                image: openOuterDataUrl,
-                isOwned: true
-            };
+        updateDirectClosetProgress('💾 マイクローゼットに登録中...', `「${baseName}」を保存しています`, 92);
+        await persistSingleClosetItem(newItem, userId);
 
-            updateDirectClosetProgress('💾 2パターンのアウターを登録中...', '通常版と前開き版をマイクローゼットに保存しています', 94);
-            await persistSingleClosetItem(closedOuterItem, userId);
-            await persistSingleClosetItem(openOuterItem, userId);
-
-            updateDirectClosetProgress('✅ 登録完了！', '2パターンのアウターをマイクローゼットに表示しました', 100);
-            renderManekinStudio(AppState.studioActiveTab);
-            showToastNotification(`✨ アウターを自動認識！「${baseName}」と「${baseName} (前開き)」の2種類を登録しました！`);
-        } else {
-            // 4-B. アウター以外のカテゴリは通常版を即時登録！
-            const newItem = {
-                id: `c-${userId}-${nowTs}`,
-                user_id: userId,
-                name: baseName,
-                category: detectedCategory,
-                color: detectedColor,
-                season: autoSeason,
-                image: normalizedDataUrl,
-                isOwned: true
-            };
-
-            updateDirectClosetProgress('💾 マイクローゼットに登録中...', `「${baseName}」を保存しています`, 92);
-            await persistSingleClosetItem(newItem, userId);
-
-            updateDirectClosetProgress('✅ 登録完了！', `「${baseName}」をマイクローゼットに表示しました`, 100);
-            renderManekinStudio(AppState.studioActiveTab);
-            showToastNotification(`✨ 「${baseName}」をAI自動判定でマイクローゼットに登録しました！`);
-        }
+        updateDirectClosetProgress('✅ 登録完了！', `「${baseName}」をマイクローゼットに表示しました`, 100);
+        renderManekinStudio(AppState.studioActiveTab);
+        showToastNotification(`✨ 「${baseName}」をAI自動判定でマイクローゼットに登録しました！`);
     } catch (err) {
         console.error('ダイレクト手持ち服登録エラー:', err);
         showToastNotification(`⚠️ 登録に失敗しました（${err.message || 'サーバー接続を確認してください'}）`);
@@ -2944,157 +2551,6 @@ async function handleDirectClosetFileUpload(e) {
         setTimeout(() => hideDirectClosetProgress(), 650);
     }
 }
-
-// 登録済みの手持ち服を編集（くり抜き・情報更新）するモーダルを開きます
-function openEditClosetModal(itemId) {
-    // IDの型（数値／文字列）の違いを吸収して確実に該当アイテムを検索します
-    const item = AppState.myCloset.find(c => String(c.id) === String(itemId) || (Number(c.id) && Number(c.id) === Number(itemId)));
-    if (!item) {
-        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-        showToastNotification('⚠️ 指定された服が見つかりませんでした');
-        return null;
-    }
-
-    editingClosetItemId = item.id;
-
-    const modal = document.getElementById('modal-add-closet');
-    if (!modal) return null;
-
-    modal.classList.add('open');
-    modal.classList.add('active');
-    modal.onclick = function (e) {
-        // 【関数呼出】closeAddClosetModal()：手持ち服登録・編集モーダルを閉じて入力内容をリセットする
-        if (e.target === modal) closeAddClosetModal();
-    };
-
-    // タイトルと保存ボタンの文言を「編集」用に更新
-    const title = document.getElementById('modal-add-closet-title');
-    if (title) title.textContent = '手持ちの服を編集する';
-    const subtext = document.querySelector('#modal-add-closet .modal-subtext');
-    if (subtext) subtext.textContent = '登録済みの服の画像やチャック隙間のくり抜き、服の情報を更新できます。';
-    const submitBtn = document.getElementById('btn-closet-submit');
-    if (submitBtn) submitBtn.textContent = '変更を保存する';
-
-    // 既存の服データをフォームとプレビューに反映
-    const nameInput = document.getElementById('closet-item-name');
-    if (nameInput) nameInput.value = item.name || '';
-
-    const catRadio = document.querySelector(`input[name="closet_category"][value="${item.category}"]`);
-    if (catRadio) catRadio.checked = true;
-
-    const colorSelect = document.getElementById('closet-item-color');
-    if (colorSelect && item.color) colorSelect.value = item.color;
-
-    const seasonSelect = document.getElementById('closet-item-season');
-    if (seasonSelect && item.season) seasonSelect.value = item.season;
-
-    // 画像データのセット（前回の古い画像が残らないよう厳密に更新）
-    originalClosetUploadDataUrl = item.image;
-    currentClosetUploadDataUrl = item.image;
-    isCurrentUploadTransparent = true;
-
-    // プレビュー表示更新
-    // 【関数呼出】updateClosetPreviewUI()：モーダル内の服プレビュー画像とAI透過ボタン表示を最新に更新する
-    updateClosetPreviewUI(item.image, true);
-
-    // AI透過・くり抜きアクションバーを表示（即座にくり抜きツールを使えるようにする）
-    const actionBtns = document.getElementById('ai-action-btns');
-    if (actionBtns) {
-        actionBtns.style.display = 'flex';
-    }
-
-    // チャックくり抜きエディタがもし開いていたら一旦閉じる
-    const cutoutPanel = document.getElementById('zipper-cutout-panel');
-    if (cutoutPanel) cutoutPanel.style.display = 'none';
-
-    // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-    showToastNotification(`「${item.name}」の編集画面を開きました。「✂️ チャック・襟の隙間くり抜き」で自由に加工できます`);
-    return item;
-}
-
-// 登録済みの服の「チャック・襟元の隙間くり抜き」を直接開くショートカット
-function openEditClosetCutout(itemId) {
-    // 【関数呼出】openEditClosetModal()：登録済みの手持ち服を編集・くり抜きするためのモーダルを開く
-    const item = openEditClosetModal(itemId);
-    if (!item) return;
-
-    // モーダルオープン直後に、対象アイテムの正確な画像を引数に渡してチャックくり抜きエディタを直接起動
-    setTimeout(() => {
-        // 【関数呼出】openZipperCutoutEditor()：チャックや襟元の隙間を手動で透明にくり抜く専用エディタを開く
-        openZipperCutoutEditor(item.image);
-    }, 120);
-}
-
-// 手持ち服登録・編集モーダルを閉じてフォーム入力と画像をリセットします
-function closeAddClosetModal() {
-    // HTML 要素 #modal-add-closet を取得して変数 modal に格納します
-    const modal = document.getElementById('modal-add-closet');
-    // 条件（modal）が成り立つか判定し、該当する場合の処理を実行します
-    if (modal) {
-        // 要素から CSS クラスを外して強調や表示を戻します（modal.classList.remove('open');）
-        modal.classList.remove('open');
-        // 要素から CSS クラスを外して強調や表示を戻します（modal.classList.remove('active');）
-        modal.classList.remove('active');
-    }
-
-    editingClosetItemId = null;
-    cutoutInitialDataUrl = '';
-    isCutoutEditorOpening = false;
-    const title = document.getElementById('modal-add-closet-title');
-    if (title) title.textContent = '手持ちの服を登録する';
-    const subtext = document.querySelector('#modal-add-closet .modal-subtext');
-    if (subtext) subtext.textContent = '登録した服は、マネキン試着スタジオでいつでもブランド商品と組み合わせられます。';
-    const submitBtn = document.getElementById('btn-closet-submit');
-    if (submitBtn) submitBtn.textContent = 'クローゼットに登録する';
-    // 変数・配列項目 currentClosetUploadDataUrl の値を更新・計算します
-    currentClosetUploadDataUrl = '';
-    // 変数・配列項目 originalClosetUploadDataUrl の値を更新・計算します
-    originalClosetUploadDataUrl = '';
-    // 変数・配列項目 isCurrentUploadTransparent の値を更新・計算します
-    isCurrentUploadTransparent = false;
-    // 変数・配列項目 currentAiAnalysisResult の値を更新・計算します
-    currentAiAnalysisResult = null;
-    // 【関数呼出】updateAiDiagnosisUI()：モーダル内のAI診断ステータス表示（解析中／成功／エラー）を書き換える
-    updateAiDiagnosisUI(null);
-
-    // HTML 要素 #closet-img-preview を取得して変数 preview に格納します
-    const preview = document.getElementById('closet-img-preview');
-    // HTML 要素 #closet-img-placeholder を取得して変数 placeholder に格納します
-    const placeholder = document.getElementById('closet-img-placeholder');
-    // HTML 要素 #preview-badge-transparent を取得して変数 badgeTrans に格納します
-    const badgeTrans = document.getElementById('preview-badge-transparent');
-    // HTML 要素 #ai-action-btns を取得して変数 actionBtns に格納します
-    const actionBtns = document.getElementById('ai-action-btns');
-    // HTML 要素 #ai-processing-overlay を取得して変数 overlay に格納します
-    const overlay = document.getElementById('ai-processing-overlay');
-    // チャック隙間くり抜きエディタパネルを取得します
-    const cutoutPanel = document.getElementById('zipper-cutout-panel');
-
-    // 条件（cutoutPanel）が成り立つか判定し、該当する場合の処理を実行します
-    if (cutoutPanel) cutoutPanel.style.display = 'none';
-
-    // 条件（preview）が成り立つか判定し、該当する場合の処理を実行します
-    if (preview) {
-        // JavaScript から直接 CSS インラインスタイルを変更して見た目を更新します（preview.style.display = 'none';）
-        preview.style.display = 'none';
-        // 要素から CSS クラスを外して強調や表示を戻します（preview.classList.remove('is-transparent')…）
-        preview.classList.remove('is-transparent');
-    }
-    // 条件（badgeTrans）が成り立つか判定し、該当する場合の処理を実行します
-    if (badgeTrans) badgeTrans.style.display = 'none';
-    // 条件（actionBtns）が成り立つか判定し、該当する場合の処理を実行します
-    if (actionBtns) actionBtns.style.display = 'none';
-    // 条件（overlay）が成り立つか判定し、該当する場合の処理を実行します
-    if (overlay) overlay.style.display = 'none';
-    // 条件（placeholder）が成り立つか判定し、該当する場合の処理を実行します
-    if (placeholder) placeholder.style.display = 'block';
-
-    // HTML 要素 #form-add-closet を取得して変数 form に格納します
-    const form = document.getElementById('form-add-closet');
-    // 条件（form）が成り立つか判定し、該当する場合の処理を実行します
-    if (form) form.reset();
-}
-
 
 // アップロードされた高解像度画像を、AI認識とDB保存に丁度いい最大辺長へ Canvas で縮小圧縮します
 function resizeImageForAi(imageSource, maxDim = 1024) {
@@ -3272,61 +2728,6 @@ async function runAiBackgroundRemoval(imageSource) {
 }
 
 
-// プレビュー領域にアップロード画像（透過済/元画像）と「AI透過済」「やり直し」ボタン状態を反映します
-function updateClosetPreviewUI(imgUrl, isTransparent = false) {
-    // HTML 要素 #closet-img-preview を取得して変数 preview に格納します
-    const preview = document.getElementById('closet-img-preview');
-    // HTML 要素 #closet-preview-img を取得して変数 previewImg に格納します
-    const previewImg = document.getElementById('closet-preview-img');
-    // HTML 要素 #closet-img-placeholder を取得して変数 placeholder に格納します
-    const placeholder = document.getElementById('closet-img-placeholder');
-    // HTML 要素 #preview-badge-transparent を取得して変数 badgeTrans に格納します
-    const badgeTrans = document.getElementById('preview-badge-transparent');
-    // HTML 要素 #ai-action-btns を取得して変数 actionBtns に格納します
-    const actionBtns = document.getElementById('ai-action-btns');
-
-    // 条件（preview && previewImg && placeholder）が成り立つか判定し、該当する場合の処理を実行します
-    if (preview && previewImg && placeholder) {
-        // 変数・配列項目 previewImg.src の値を更新・計算します
-        previewImg.src = imgUrl;
-        // JavaScript から直接 CSS インラインスタイルを変更して見た目を更新します（preview.style.display = 'flex';）
-        preview.style.display = 'flex';
-        // JavaScript から直接 CSS インラインスタイルを変更して見た目を更新します（placeholder.style.display = 'none';）
-        placeholder.style.display = 'none';
-
-        // 条件（isTransparent）が成り立つか判定し、該当する場合の処理を実行します
-        if (isTransparent) {
-            // 要素に CSS クラスを付与して見た目・表示状態を変更します（preview.classList.add('is-transparent');）
-            preview.classList.add('is-transparent');
-            // 条件（badgeTrans）が成り立つか判定し、該当する場合の処理を実行します
-            if (badgeTrans) badgeTrans.style.display = 'block';
-            // 上記の if 条件に当てはまらなかった場合の分岐処理です
-        } else {
-            // 要素から CSS クラスを外して強調や表示を戻します（preview.classList.remove('is-transparent')…）
-            preview.classList.remove('is-transparent');
-            // 条件（badgeTrans）が成り立つか判定し、該当する場合の処理を実行します
-            if (badgeTrans) badgeTrans.style.display = 'none';
-        }
-
-        // 条件（actionBtns）が成り立つか判定し、該当する場合の処理を実行します
-        if (actionBtns) {
-            // JavaScript から直接 CSS インラインスタイルを変更して見た目を更新します（actionBtns.style.display = 'flex';）
-            actionBtns.style.display = 'flex';
-            // HTML 要素 #btn-re-remove-bg を取得して変数 btnReRemove に格納します
-            const btnReRemove = document.getElementById('btn-re-remove-bg');
-            // HTML 要素 #btn-restore-original を取得して変数 btnRestore に格納します
-            const btnRestore = document.getElementById('btn-restore-original');
-            // 条件（btnReRemove）が成り立つか判定し、該当する場合の処理を実行します
-            if (btnReRemove) btnReRemove.style.display = isTransparent ? 'none' : 'inline-block';
-            // 条件（btnRestore）が成り立つか判定し、該当する場合の処理を実行します
-            if (btnRestore) btnRestore.style.display = isTransparent ? 'inline-block' : 'none';
-        }
-    }
-}
-
-
-// 再代入可能な変数 currentAiAnalysisResult を宣言し、値（null）をセットします
-let currentAiAnalysisResult = null;
 // 再代入可能な変数 _mobilenetModelPromise を宣言し、値（null）をセットします
 let _mobilenetModelPromise = null;
 
@@ -3347,112 +2748,6 @@ function getMobileNetModel() {
     }
     // 結果（_mobilenetModelPromise）を呼び出し元へ返却します
     return _mobilenetModelPromise;
-}
-
-
-// モーダル内の AI 形状診断ボックスを「解析中 / 認識成功 / 要確認エラー」の見た目に書き換えます
-function updateAiDiagnosisUI(result, isAnalyzing = false) {
-    // HTML 要素 #ai-diagnosis-card を取得して変数 card に格納します
-    const card = document.getElementById('ai-diagnosis-card');
-    // HTML 要素 #ai-diag-badge を取得して変数 badge に格納します
-    const badge = document.getElementById('ai-diag-badge');
-    // HTML 要素 #ai-diag-badge-text を取得して変数 badgeText に格納します
-    const badgeText = document.getElementById('ai-diag-badge-text');
-    // HTML 要素 #ai-diag-spinner を取得して変数 spinner に格納します
-    const spinner = document.getElementById('ai-diag-spinner');
-    // HTML 要素 #ai-diag-confidence を取得して変数 confidence に格納します
-    const confidence = document.getElementById('ai-diag-confidence');
-    // HTML 要素 #ai-diag-title を取得して変数 title に格納します
-    const title = document.getElementById('ai-diag-title');
-    // HTML 要素 #ai-diag-desc を取得して変数 desc に格納します
-    const desc = document.getElementById('ai-diag-desc');
-
-    // 条件（!card）が成り立つか判定し、該当する場合の処理を実行します
-    if (!card) return;
-
-    // 条件（isAnalyzing）が成り立つか判定し、該当する場合の処理を実行します
-    if (isAnalyzing) {
-        // JavaScript から直接 CSS インラインスタイルを変更して見た目を更新します（card.style.display = 'block';）
-        card.style.display = 'block';
-        // 変数・配列項目 card.className の値を更新・計算します
-        card.className = 'ai-diagnosis-card is-analyzing';
-        // 条件（badgeText）が成り立つか判定し、該当する場合の処理を実行します
-        if (badgeText) badgeText.textContent = 'AI形状・アイテム診断中...';
-        // 条件（spinner）が成り立つか判定し、該当する場合の処理を実行します
-        if (spinner) spinner.style.display = 'inline-block';
-        // 条件（confidence）が成り立つか判定し、該当する場合の処理を実行します
-        if (confidence) confidence.textContent = '';
-        // 条件（title）が成り立つか判定し、該当する場合の処理を実行します
-        if (title) title.textContent = '被写体の形状を解析中';
-        // 条件（desc）が成り立つか判定し、該当する場合の処理を実行します
-        if (desc) desc.textContent = 'アウター、トップス、ボトムスのいずれかかAIが判定しています...';
-        // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
-        return;
-    }
-
-    // 条件（!result）が成り立つか判定し、該当する場合の処理を実行します
-    if (!result) {
-        // JavaScript から直接 CSS インラインスタイルを変更して見た目を更新します（card.style.display = 'none';）
-        card.style.display = 'none';
-        // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
-        return;
-    }
-
-    // JavaScript から直接 CSS インラインスタイルを変更して見た目を更新します（card.style.display = 'block';）
-    card.style.display = 'block';
-    // 条件（spinner）が成り立つか判定し、該当する場合の処理を実行します
-    if (spinner) spinner.style.display = 'none';
-
-    // 条件（result.isValid）が成り立つか判定し、該当する場合の処理を実行します
-    if (result.isValid) {
-        // 変数・配列項目 card.className の値を更新・計算します
-        card.className = 'ai-diagnosis-card is-valid';
-        // 条件（badgeText）が成り立つか判定し、該当する場合の処理を実行します
-        if (badgeText) badgeText.textContent = 'AI形状・カラー判定: OK';
-        // 条件（confidence）が成り立つか判定し、該当する場合の処理を実行します
-        if (confidence) confidence.textContent = `${result.confidence}% 適合`;
-        // 条件（title）が成り立つか判定し、該当する場合の処理を実行します
-        if (title) {
-            if (result.colorLabel) {
-                title.innerHTML = `${result.title}<div style="margin-top: 5px; font-size: 0.8rem; font-weight: 700; color: #fbbf24; display: flex; align-items: center; gap: 6px;"><span>🎨 AIカラー診断:</span> <span style="background: rgba(251,191,36,0.2); padding: 1px 8px; border-radius: 6px; border: 1px solid rgba(251,191,36,0.4);">${result.colorLabel}</span></div>`;
-            } else {
-                title.textContent = result.title;
-            }
-        }
-        // 条件（desc）が成り立つか判定し、該当する場合の処理を実行します
-        if (desc) desc.textContent = result.desc;
-
-        // 条件（result.category）が成り立つか判定し、該当する場合の処理を実行します
-        if (result.category) {
-            // CSS セレクタに最初に一致した HTML 要素を取得して変数 radio に入れます
-            const radio = document.querySelector(`input[name="closet_category"][value="${result.category}"]`);
-            // 条件（radio）が成り立つか判定し、該当する場合の処理を実行します
-            if (radio) {
-                // 変数・配列項目 radio.checked の値を更新・計算します
-                radio.checked = true;
-            }
-        }
-
-        // AI診断されたカラーをマイクローゼット登録フォームの選択欄へ自動反映します
-        if (result.color) {
-            const colorSelect = document.getElementById('closet-item-color');
-            if (colorSelect) {
-                colorSelect.value = result.color;
-            }
-        }
-        // 上記の if 条件に当てはまらなかった場合の分岐処理です
-    } else {
-        // 変数・配列項目 card.className の値を更新・計算します
-        card.className = 'ai-diagnosis-card is-invalid';
-        // 条件（badgeText）が成り立つか判定し、該当する場合の処理を実行します
-        if (badgeText) badgeText.textContent = '⚠️ 登録不可（非対象）';
-        // 条件（confidence）が成り立つか判定し、該当する場合の処理を実行します
-        if (confidence) confidence.textContent = '判定不可';
-        // 条件（title）が成り立つか判定し、該当する場合の処理を実行します
-        if (title) title.textContent = result.title;
-        // 条件（desc）が成り立つか判定し、該当する場合の処理を実行します
-        if (desc) desc.textContent = result.desc;
-    }
 }
 
 
@@ -4114,7 +3409,7 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
                 resolve({
                     // 有効なファッションアイテム画像として許可するかどうかの真偽値
                     isValid: true,
-                    // 部位カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
+                    // 部位カテゴリ（OUTER / TOPS / BOTTOMS）
                     category: bestCategory,
                     // AI 形状判定の信頼度スコア（%）
                     confidence: confidence,
@@ -4136,7 +3431,7 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
                 resolve({
                     // 有効なファッションアイテム画像として許可するかどうかの真偽値
                     isValid: true,
-                    // 部位カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
+                    // 部位カテゴリ（OUTER / TOPS / BOTTOMS）
                     category: 'TOPS',
                     // AI 形状判定の信頼度スコア（%）
                     confidence: 80,
@@ -4157,7 +3452,7 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
             resolve({
                 // 有効なファッションアイテム画像として許可するかどうかの真偽値
                 isValid: false,
-                // 部位カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
+                // 部位カテゴリ（OUTER / TOPS / BOTTOMS）
                 category: null,
                 // AI 形状判定の信頼度スコア（%）
                 confidence: 0,
@@ -4182,7 +3477,7 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
             resolve({
                 // 有効なファッションアイテム画像として許可するかどうかの真偽値
                 isValid: false,
-                // 部位カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
+                // 部位カテゴリ（OUTER / TOPS / BOTTOMS）
                 category: null,
                 // AI 形状判定の信頼度スコア（%）
                 confidence: 0,
@@ -4193,744 +3488,6 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
             });
         }
     });
-}
-
-
-// 写真選択後の背景透過パイプライン：AI切抜→プレビュー反映→形状認識による自動カテゴリセットを順次実行します
-async function processClosetImageWithAi(source) {
-    // 通信失敗や処理エラーで画面が止まらないよう try ブロックで監視開始します
-    try {
-        // 定数 blob を宣言し、値（await runAiBackgroundRemoval(source)）をセットします
-        // 【関数呼出】runAiBackgroundRemoval()：ブラウザAIまたはエッジ透過で服の写真の背景を透明に切り抜く
-        const blob = await runAiBackgroundRemoval(source);
-        // 選択された画像ファイルをブラウザメモリ内 DataURL へ変換するための FileReader を生成します
-        const reader = new FileReader();
-        // 変数・配列項目 reader.onload の値を更新・計算します
-        reader.onload = async function (evt) {
-            // 変数・配列項目 currentClosetUploadDataUrl の値を更新・計算します
-            currentClosetUploadDataUrl = evt.target.result;
-            // 変数・配列項目 isCurrentUploadTransparent の値を更新・計算します
-            isCurrentUploadTransparent = true;
-            // 【関数呼出】updateClosetPreviewUI()：モーダル内の服プレビュー画像とAI透過ボタン表示を最新に更新する
-            updateClosetPreviewUI(currentClosetUploadDataUrl, true);
-            // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-            showToastNotification('✨ AIが服の背景を綺麗に切り抜きました！');
-
-            // 【関数呼出】updateAiDiagnosisUI()：モーダル内のAI診断ステータス表示（解析中／成功／エラー）を書き換える
-            updateAiDiagnosisUI(null, true);
-            // 変数・配列項目 currentAiAnalysisResult の値を更新・計算します
-            // 【関数呼出】analyzeClothingItemShape()：背景除去後の服シルエットとAI推論で服の種類と不正画像かを判定する
-            currentAiAnalysisResult = await analyzeClothingItemShape(currentClosetUploadDataUrl);
-            // 【関数呼出】updateAiDiagnosisUI()：モーダル内のAI診断ステータス表示（解析中／成功／エラー）を書き換える
-            updateAiDiagnosisUI(currentAiAnalysisResult, false);
-        };
-        // 選択ファイルをブラウザ内でそのまま画像表示できる DataURL 文字列へ非同期変換開始します
-        reader.readAsDataURL(blob);
-        // try ブロック内で通信エラーや例外が発生したときに受け止めて安全に処理する catch ブロックです
-    } catch (err) {
-        // 開発者ツール(F12)のコンソールへデバッグ／エラーログを記録します
-        console.warn('AI背景削除に失敗、元画像を使用:', err);
-        // 変数・配列項目 currentClosetUploadDataUrl の値を更新・計算します
-        currentClosetUploadDataUrl = originalClosetUploadDataUrl;
-        // 変数・配列項目 isCurrentUploadTransparent の値を更新・計算します
-        isCurrentUploadTransparent = false;
-        // 【関数呼出】updateClosetPreviewUI()：モーダル内の服プレビュー画像とAI透過ボタン表示を最新に更新する
-        updateClosetPreviewUI(currentClosetUploadDataUrl, false);
-        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-        showToastNotification('AI背景切り抜きをスキップし、元の写真を設定しました');
-
-        // 【関数呼出】updateAiDiagnosisUI()：モーダル内のAI診断ステータス表示（解析中／成功／エラー）を書き換える
-        updateAiDiagnosisUI(null, true);
-        // 変数・配列項目 currentAiAnalysisResult の値を更新・計算します
-        // 【関数呼出】analyzeClothingItemShape()：背景除去後の服シルエットとAI推論で服の種類と不正画像かを判定する
-        currentAiAnalysisResult = await analyzeClothingItemShape(currentClosetUploadDataUrl);
-        // 【関数呼出】updateAiDiagnosisUI()：モーダル内のAI診断ステータス表示（解析中／成功／エラー）を書き換える
-        updateAiDiagnosisUI(currentAiAnalysisResult, false);
-    }
-}
-
-
-// サンプルプリセットチップ（黒キャップ・白スニーカー等）が選ばれたときにフォームへ名前・カテゴリ・画像を自動セットします
-function selectPresetImage(presetKey, presetName) {
-    // 定数 preset を宣言し、値（PRESET_CLOSET_PRESETS[presetKey]）をセットします
-    const preset = PRESET_CLOSET_PRESETS[presetKey];
-    // 条件（!preset）が成り立つか判定し、該当する場合の処理を実行します
-    if (!preset) return;
-
-    // 変数・配列項目 originalClosetUploadDataUrl の値を更新・計算します
-    originalClosetUploadDataUrl = preset.image;
-    // 変数・配列項目 currentClosetUploadDataUrl の値を更新・計算します
-    currentClosetUploadDataUrl = preset.image;
-    // 変数・配列項目 isCurrentUploadTransparent の値を更新・計算します
-    isCurrentUploadTransparent = false;
-
-    // 【関数呼出】updateClosetPreviewUI()：モーダル内の服プレビュー画像とAI透過ボタン表示を最新に更新する
-    updateClosetPreviewUI(preset.image, false);
-
-    // HTML 要素 #closet-item-name を取得して変数 nameInput に格納します
-    const nameInput = document.getElementById('closet-item-name');
-    // 条件（nameInput）が成り立つか判定し、該当する場合の処理を実行します
-    if (nameInput) nameInput.value = preset.name;
-
-    // CSS セレクタに最初に一致した HTML 要素を取得して変数 catRadio に入れます
-    const catRadio = document.querySelector(`input[name="closet_category"][value="${preset.category}"]`);
-    // 条件（catRadio）が成り立つか判定し、該当する場合の処理を実行します
-    if (catRadio) catRadio.checked = true;
-
-    // HTML 要素 #closet-item-color を取得して変数 colorSelect に格納します
-    const colorSelect = document.getElementById('closet-item-color');
-    // 条件（colorSelect）が成り立つか判定し、該当する場合の処理を実行します
-    if (colorSelect) colorSelect.value = preset.color;
-
-    // HTML 要素 #closet-item-season を取得して変数 seasonSelect に格納します
-    const seasonSelect = document.getElementById('closet-item-season');
-    // 条件（seasonSelect）が成り立つか判定し、該当する場合の処理を実行します
-    if (seasonSelect) seasonSelect.value = preset.season;
-
-    // 変数・配列項目 currentAiAnalysisResult の値を更新・計算します
-    currentAiAnalysisResult = {
-        // 有効なファッションアイテム画像として許可するかどうかの真偽値
-        isValid: true,
-        // 部位カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
-        category: preset.category,
-        // AI 形状判定の信頼度スコア（%）
-        confidence: 100,
-        // モーダル見出しまたはコーデ保存タイトル
-        title: `✨ クイック写真: ${preset.name}`,
-        // 画面に表示する補足説明文
-        desc: '公式アイテムとしてマイクローゼットに登録可能です。'
-    };
-    // 【関数呼出】updateAiDiagnosisUI()：モーダル内のAI診断ステータス表示（解析中／成功／エラー）を書き換える
-    updateAiDiagnosisUI(currentAiAnalysisResult, false);
-}
-
-
-// ==========================================================================
-//  6-B. チャック・襟元の隙間くり抜き／消しゴム・定規・ガード板エディタ
-// ==========================================================================
-// エディタ用のキャンバス要素
-let cutoutCanvas = null;
-let cutoutCtx = null;
-// 定規ガイドプレビュー用Canvas
-let cutoutGuideCanvas = null;
-let cutoutGuideCtx = null;
-// 編集履歴スタック（Undo用）
-let cutoutHistory = [];
-// 現在選択中のツール（'eraser', 'line-eraser'）
-let currentCutoutTool = 'eraser';
-// 消しゴムブラシの直径（px）
-let eraserBrushSize = 24;
-// ドラッグ描画中フラグ
-let isCutoutDrawing = false;
-// 直線定規の始点・描画中フラグ
-let lineEraserStart = null;
-let isLineDrawing = false;
-let lastLineSnapped = null;
-// エディタ開始時の元DataURL
-let cutoutInitialDataUrl = '';
-
-// URL（相対パスやBase64）から画像を安全かつ確実に読み込み、HTMLImageElement を返すヘルパー
-async function loadSafeImageElement(srcUrl) {
-    if (!srcUrl) throw new Error('画像URLが空です');
-
-    // すでに data: URL の場合はそのままロード（同一メモリのためCanvas汚染なし）
-    if (srcUrl.startsWith('data:')) {
-        return new Promise((resolve, reject) => {
-            const img = new Image();
-            img.onload = () => resolve(img);
-            img.onerror = () => reject(new Error('DataURL画像の読み込みに失敗しました'));
-            img.src = srcUrl;
-        });
-    }
-
-    // 日本語ファイル名やスペースを含むパスを安全にURLエンコード
-    const encodedUrl = encodeURI(srcUrl);
-
-    // 相対パスや通常URLの場合、CORSエラーとCanvas汚染を回避するために fetch して DataURL（Blob）への変換を最優先
-    try {
-        const res = await fetch(encodedUrl);
-        if (res.ok) {
-            const blob = await res.blob();
-            const dataUrl = await new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result);
-                reader.onerror = reject;
-                reader.readAsDataURL(blob);
-            });
-            return new Promise((resolve, reject) => {
-                const img = new Image();
-                img.onload = () => resolve(img);
-                img.onerror = reject;
-                img.src = dataUrl;
-            });
-        }
-    } catch (fetchErr) {
-        console.warn('fetchによる画像取得をスキップ、直接Imageロードに切り替えます:', fetchErr);
-    }
-
-    // fetchがスキップされた場合のフォールバック: まず anonymous（CORS許可モード）で試行し、失敗時は直接Imageロード
-    return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => resolve(img);
-        img.onerror = () => {
-            // anonymousが拒否された場合、最終フォールバックとして通常モードで描画
-            const directImg = new Image();
-            directImg.onload = () => resolve(directImg);
-            directImg.onerror = () => reject(new Error('画像の読み込みに失敗しました'));
-            directImg.src = encodedUrl;
-        };
-        img.src = encodedUrl;
-    });
-}
-
-// くり抜きエディタの多重起動防止フラグ
-let isCutoutEditorOpening = false;
-
-// チャック隙間くり抜きエディタを開く
-async function openZipperCutoutEditor(overrideUrl) {
-    // 引数でURLが渡された場合はそれを最優先し、無ければ現在のアップロード画像を使用
-    const targetUrl = overrideUrl || currentClosetUploadDataUrl || originalClosetUploadDataUrl;
-    if (!targetUrl) {
-        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-        showToastNotification('先に服の写真を選択してください');
-        return;
-    }
-    const panel = document.getElementById('zipper-cutout-panel');
-    if (!panel) return;
-    panel.style.display = 'block';
-
-    const canvas = document.getElementById('cutout-canvas');
-    cutoutCanvas = canvas;
-    cutoutCtx = canvas.getContext('2d', { willReadFrequently: true });
-
-    const guideCanvas = document.getElementById('cutout-guide-canvas');
-    cutoutGuideCanvas = guideCanvas;
-    if (guideCanvas) {
-        cutoutGuideCtx = guideCanvas.getContext('2d');
-    }
-
-    const hint = document.getElementById('cutout-status-hint');
-
-    // すでに同じ画像でキャンバス描画が完了している場合は再読み込みをスキップして操作可能状態を維持
-    if (cutoutInitialDataUrl === targetUrl && canvas && canvas.width > 0 && canvas.height > 0) {
-        if (hint) hint.textContent = 'ドラッグまたはなぞって隙間を消せます';
-        try {
-            // 【関数呼出】setCutoutTool()：くり抜きエディタの道具（フリーハンド消しゴム／直線定規）を切り替える
-            setCutoutTool(currentCutoutTool || 'eraser');
-            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        } catch (_) { }
-        return;
-    }
-
-    // 多重起動ガード（並行で2回呼び出された場合は重複処理を防ぐ）
-    if (isCutoutEditorOpening) return;
-    isCutoutEditorOpening = true;
-
-    cutoutInitialDataUrl = targetUrl;
-    if (hint) hint.textContent = '⏳ 服の画像を読み込み中...';
-
-    let isDrawnSuccessfully = false;
-
-    try {
-        // 【関数呼出】loadSafeImageElement()：画像URLやBase64データを安全に読み込んでHTMLImageElementとして返す
-        const img = await loadSafeImageElement(targetUrl);
-        let w = img.width || 400;
-        let h = img.height || 400;
-
-        // 作業しやすい適度な解像度（最大800px）に調整
-        if (w > 800 || h > 800) {
-            if (w > h) {
-                h = Math.round((h * 800) / w);
-                w = 800;
-            } else {
-                w = Math.round((w * 800) / h);
-                h = 800;
-            }
-        }
-        canvas.width = w;
-        canvas.height = h;
-        if (guideCanvas) {
-            guideCanvas.width = w;
-            guideCanvas.height = h;
-        }
-
-        cutoutCtx.clearRect(0, 0, w, h);
-        cutoutCtx.drawImage(img, 0, 0, w, h);
-        isDrawnSuccessfully = true;
-
-        // 画像描画が完了した時点で即座にステータスを操作可能に更新（エラー誤表示を完全防止）
-        if (hint) hint.textContent = 'ドラッグまたはなぞって隙間を消せます';
-
-        // 履歴の初期化（ブラウザのCORS制約でgetImageDataが例外を出しても描画自体は成功させる安全策）
-        try {
-            cutoutHistory = [cutoutCtx.getImageData(0, 0, w, h)];
-        } catch (secErr) {
-            console.warn('Canvas getImageData restriction:', secErr);
-            cutoutHistory = [];
-        }
-
-        try {
-            // 【関数呼出】initCutoutCanvasEvents()：くり抜きCanvasのマウス・タッチ操作イベントを登録する
-            initCutoutCanvasEvents();
-            // 【関数呼出】setCutoutTool()：くり抜きエディタの道具（フリーハンド消しゴム／直線定規）を切り替える
-            setCutoutTool(currentCutoutTool || 'eraser');
-        } catch (eventErr) {
-            console.warn('ツール初期化警告:', eventErr);
-        }
-
-        try {
-            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        } catch (_) { }
-    } catch (err) {
-        console.error('くり抜きエディタの画像読み込みエラー:', err);
-        // キャンバスへの描画がすでに成功している場合はエラー案内を出さない
-        if (!isDrawnSuccessfully) {
-            // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-            showToastNotification('⚠️ 服の写真の読み込みに失敗しました');
-            if (hint) hint.textContent = '⚠️ 画像の読み込みに失敗しました。もう一度お試しください。';
-        } else {
-            if (hint) hint.textContent = 'ドラッグまたはなぞって隙間を消せます';
-        }
-    } finally {
-        isCutoutEditorOpening = false;
-    }
-}
-
-// チャック隙間くり抜きエディタを閉じる（反映またはキャンセル）
-function closeZipperCutoutEditor(applyChanges = false) {
-    const panel = document.getElementById('zipper-cutout-panel');
-    if (panel) panel.style.display = 'none';
-    cutoutInitialDataUrl = '';
-    isCutoutEditorOpening = false;
-
-    if (applyChanges && cutoutCanvas) {
-        try {
-            const dataUrl = cutoutCanvas.toDataURL('image/png');
-            currentClosetUploadDataUrl = dataUrl;
-            isCurrentUploadTransparent = true;
-            // 【関数呼出】updateClosetPreviewUI()：モーダル内の服プレビュー画像とAI透過ボタン表示を最新に更新する
-            updateClosetPreviewUI(dataUrl, true);
-
-            // 登録済みの服の編集中の場合、即座に手持ち服データと試着室マネキンにも反映
-            if (editingClosetItemId) {
-                const target = AppState.myCloset.find(c => String(c.id) === String(editingClosetItemId));
-                if (target) {
-                    target.image = dataUrl;
-                    // マネキンが現在この服を着ていればステージも即座に再描画
-                    // 【関数呼出】getSlotKeyByCategory()：カテゴリ名（TOPS等）をマネキンスロット名（tops等）へ変換する
-                    const slotKey = getSlotKeyByCategory(target.category);
-                    if (AppState.wearingOutfit && AppState.wearingOutfit[slotKey] && String(AppState.wearingOutfit[slotKey].id) === String(target.id)) {
-                        AppState.wearingOutfit[slotKey].image = dataUrl;
-                        // 【関数呼出】renderMannequinStage()：中央のマネキン試着室（5部位の服レイヤー・着用バー・合計金額）を描き直す
-                        renderMannequinStage();
-                    }
-                    // 【関数呼出】renderStudioClosetList()：3列試着画面の左カラム「手持ちの服」一覧カードを描き直す
-                    renderStudioClosetList();
-                    // 【関数呼出】renderPaneClosetGrid()：スタジオ「マイクローゼット」タブの手持ち服カード一覧を描き直す
-                    renderPaneClosetGrid();
-                }
-            }
-
-            // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-            showToastNotification('✨ チャック・隙間を透過しました！「変更を保存する」で確定できます');
-        } catch (e) {
-            console.error('Canvas書き出しエラー:', e);
-            // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-            showToastNotification('⚠️ 画像の書き出しに失敗しました');
-        }
-    }
-}
-
-// ツール切り替え（消しゴム / 直線消し（定規））
-function setCutoutTool(tool) {
-    currentCutoutTool = tool;
-    const btnEraser = document.getElementById('tool-eraser');
-    const btnLine = document.getElementById('tool-line-eraser');
-    const sliderBox = document.getElementById('cutout-size-slider-box');
-    const hint = document.getElementById('cutout-status-hint');
-    const wrapper = document.getElementById('cutout-canvas-wrapper');
-
-    if (btnEraser) btnEraser.classList.toggle('active', tool === 'eraser');
-    if (btnLine) btnLine.classList.toggle('active', tool === 'line-eraser');
-
-    if (sliderBox) sliderBox.style.display = 'flex';
-
-    if (wrapper) {
-        wrapper.classList.toggle('mode-line-eraser', tool === 'line-eraser');
-    }
-
-    if (hint) {
-        if (tool === 'line-eraser') {
-            hint.textContent = '📏 定規モード: 始点から終点までドラッグすると、狙った角度で一直線にまっすぐ消せます（Shiftキーで垂直・水平固定）';
-        } else {
-            hint.textContent = '💡 マウスや指でなぞった部分を透明に消します（消しゴムサイズ調整可）';
-        }
-    }
-}
-
-// 消しゴムブラシサイズの変更
-function updateEraserSize(val) {
-    eraserBrushSize = parseInt(val, 10) || 24;
-    const label = document.getElementById('eraser-size-val');
-    if (label) label.textContent = `${eraserBrushSize}px`;
-}
-
-// 円形消去（フリーハンド用）
-function eraseCircle(cx, cy, radius) {
-    if (!cutoutCtx || !cutoutCanvas) return;
-    cutoutCtx.save();
-    cutoutCtx.globalCompositeOperation = 'destination-out';
-    cutoutCtx.beginPath();
-    cutoutCtx.arc(cx, cy, radius, 0, Math.PI * 2);
-    cutoutCtx.fill();
-    cutoutCtx.restore();
-}
-
-// 直線消去（直線定規用）
-function eraseLine(x0, y0, x1, y1, width) {
-    if (!cutoutCtx || !cutoutCanvas) return;
-    cutoutCtx.save();
-    cutoutCtx.globalCompositeOperation = 'destination-out';
-    cutoutCtx.lineWidth = width;
-    cutoutCtx.lineCap = 'round';
-    cutoutCtx.lineJoin = 'round';
-    cutoutCtx.beginPath();
-    cutoutCtx.moveTo(x0, y0);
-    cutoutCtx.lineTo(x1, y1);
-    cutoutCtx.stroke();
-    cutoutCtx.restore();
-}
-
-// 定規ガイドプレビューを描画（オーバーレイCanvas）
-function drawStraightGuideLine(x0, y0, x1, y1, width) {
-    if (!cutoutGuideCtx || !cutoutGuideCanvas) return;
-    cutoutGuideCtx.clearRect(0, 0, cutoutGuideCanvas.width, cutoutGuideCanvas.height);
-
-    cutoutGuideCtx.save();
-    // 半透明の赤い消去幅帯（実際に消える範囲）
-    cutoutGuideCtx.strokeStyle = 'rgba(239, 68, 68, 0.35)';
-    cutoutGuideCtx.lineWidth = width;
-    cutoutGuideCtx.lineCap = 'round';
-    cutoutGuideCtx.beginPath();
-    cutoutGuideCtx.moveTo(x0, y0);
-    cutoutGuideCtx.lineTo(x1, y1);
-    cutoutGuideCtx.stroke();
-
-    // 赤い点線の定規中心線
-    cutoutGuideCtx.strokeStyle = '#ef4444';
-    cutoutGuideCtx.lineWidth = 2;
-    cutoutGuideCtx.setLineDash([6, 4]);
-    cutoutGuideCtx.beginPath();
-    cutoutGuideCtx.moveTo(x0, y0);
-    cutoutGuideCtx.lineTo(x1, y1);
-    cutoutGuideCtx.stroke();
-
-    // 始点と終点のマーカー
-    cutoutGuideCtx.setLineDash([]);
-    cutoutGuideCtx.fillStyle = '#ef4444';
-    cutoutGuideCtx.beginPath();
-    cutoutGuideCtx.arc(x0, y0, 4, 0, Math.PI * 2);
-    cutoutGuideCtx.arc(x1, y1, 4, 0, Math.PI * 2);
-    cutoutGuideCtx.fill();
-
-    // 定規の幅バッジ表示
-    const midX = (x0 + x1) / 2;
-    const midY = (y0 + y1) / 2;
-    cutoutGuideCtx.fillStyle = 'rgba(0, 0, 0, 0.75)';
-    cutoutGuideCtx.beginPath();
-    cutoutGuideCtx.roundRect(midX - 30, midY - 11, 60, 20, 4);
-    cutoutGuideCtx.fill();
-    cutoutGuideCtx.fillStyle = '#ffffff';
-    cutoutGuideCtx.font = '11px sans-serif';
-    cutoutGuideCtx.textAlign = 'center';
-    cutoutGuideCtx.textBaseline = 'middle';
-    cutoutGuideCtx.fillText(`📏 ${width}px`, midX, midY);
-
-    cutoutGuideCtx.restore();
-}
-
-function clearStraightGuideLine() {
-    if (!cutoutGuideCtx || !cutoutGuideCanvas) return;
-    cutoutGuideCtx.clearRect(0, 0, cutoutGuideCanvas.width, cutoutGuideCanvas.height);
-}
-
-// 直線計算（ドラッグした任意の角度で一直線に定規引き。勝手な縦横吸着は行わず自由な斜め線に対応、Shiftキー押下時のみ垂直・水平固定）
-function applyRulerSnap(startX, startY, curX, curY, isShiftKey = false) {
-    if (!isShiftKey) {
-        // 勝手な縦・横への強制吸着は行わず、ユーザーが狙った角度の直線をそのまま維持
-        return { x: curX, y: curY };
-    }
-
-    // Shiftキーが押されている場合のみ垂直または水平に固定
-    const dx = Math.abs(curX - startX);
-    const dy = Math.abs(curY - startY);
-    if (dy >= dx) {
-        return { x: startX, y: curY }; // 垂直線
-    } else {
-        return { x: curX, y: startY }; // 水平線
-    }
-}
-
-// キャンバスのマウス・タッチイベント登録
-function initCutoutCanvasEvents() {
-    if (!cutoutCanvas) return;
-    if (cutoutCanvas._eventsBound) return;
-    cutoutCanvas._eventsBound = true;
-
-    function getCanvasCoords(e) {
-        const rect = cutoutCanvas.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        const scaleX = cutoutCanvas.width / rect.width;
-        const scaleY = cutoutCanvas.height / rect.height;
-        return {
-            x: Math.round((clientX - rect.left) * scaleX),
-            y: Math.round((clientY - rect.top) * scaleY)
-        };
-    }
-
-    // マウス操作
-    cutoutCanvas.addEventListener('mousedown', (e) => {
-        // 【関数呼出】getCanvasCoords()：マウス・タッチ位置をCanvas内部の正確なXY座標へ変換する
-        const { x, y } = getCanvasCoords(e);
-        if (currentCutoutTool === 'line-eraser') {
-            isLineDrawing = true;
-            lineEraserStart = { x, y };
-            lastLineSnapped = { x, y };
-            // 【関数呼出】drawStraightGuideLine()：直線定規モードのガイド線プレビューをオーバーレイCanvasへ描画する
-            drawStraightGuideLine(x, y, x, y, eraserBrushSize);
-        } else {
-            isCutoutDrawing = true;
-            // 【関数呼出】eraseCircle()：くり抜きCanvas上で指定座標を丸く透明に消去する
-            eraseCircle(x, y, eraserBrushSize / 2);
-        }
-    });
-
-    window.addEventListener('mousemove', (e) => {
-        if (isLineDrawing && currentCutoutTool === 'line-eraser' && lineEraserStart) {
-            // 【関数呼出】getCanvasCoords()：マウス・タッチ位置をCanvas内部の正確なXY座標へ変換する
-            const { x, y } = getCanvasCoords(e);
-            // 【関数呼出】applyRulerSnap()：直線定規の終点座標を計算する（Shift押下時は水平・垂直に固定）
-            lastLineSnapped = applyRulerSnap(lineEraserStart.x, lineEraserStart.y, x, y, e.shiftKey);
-            // 【関数呼出】drawStraightGuideLine()：直線定規モードのガイド線プレビューをオーバーレイCanvasへ描画する
-            drawStraightGuideLine(lineEraserStart.x, lineEraserStart.y, lastLineSnapped.x, lastLineSnapped.y, eraserBrushSize);
-        } else if (isCutoutDrawing && currentCutoutTool === 'eraser') {
-            // 【関数呼出】getCanvasCoords()：マウス・タッチ位置をCanvas内部の正確なXY座標へ変換する
-            const { x, y } = getCanvasCoords(e);
-            // 【関数呼出】eraseCircle()：くり抜きCanvas上で指定座標を丸く透明に消去する
-            eraseCircle(x, y, eraserBrushSize / 2);
-        }
-    });
-
-    window.addEventListener('mouseup', (e) => {
-        if (isLineDrawing && currentCutoutTool === 'line-eraser' && lineEraserStart) {
-            isLineDrawing = false;
-            // 【関数呼出】clearStraightGuideLine()：直線定規のガイド線プレビューを消去する
-            clearStraightGuideLine();
-            if (lastLineSnapped) {
-                // 【関数呼出】eraseLine()：くり抜きCanvas上で2点間を一直線に透明に消去する
-                eraseLine(lineEraserStart.x, lineEraserStart.y, lastLineSnapped.x, lastLineSnapped.y, eraserBrushSize);
-                // 【関数呼出】saveCutoutState()：「1手戻す（Undo）」用に現在のくり抜きCanvas画像を履歴へ保存する
-                saveCutoutState();
-                // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-                showToastNotification('📏 まっすぐ直線でくり抜きました');
-            }
-            lineEraserStart = null;
-            lastLineSnapped = null;
-        } else if (isCutoutDrawing) {
-            isCutoutDrawing = false;
-            // 【関数呼出】saveCutoutState()：「1手戻す（Undo）」用に現在のくり抜きCanvas画像を履歴へ保存する
-            saveCutoutState();
-        }
-    });
-
-    // タッチ操作（スマートフォン / タブレット）
-    cutoutCanvas.addEventListener('touchstart', (e) => {
-        // 【関数呼出】preventDefault()：指でなぞった時にブラウザ標準の画面スクロールが動くのを止める組み込み関数
-        e.preventDefault();
-        // 【関数呼出】getCanvasCoords()：マウス・タッチ位置をCanvas内部の正確なXY座標へ変換する
-        const { x, y } = getCanvasCoords(e);
-        if (currentCutoutTool === 'line-eraser') {
-            isLineDrawing = true;
-            lineEraserStart = { x, y };
-            lastLineSnapped = { x, y };
-            // 【関数呼出】drawStraightGuideLine()：直線定規モードのガイド線プレビューをオーバーレイCanvasへ描画する
-            drawStraightGuideLine(x, y, x, y, eraserBrushSize);
-        } else {
-            isCutoutDrawing = true;
-            // 【関数呼出】eraseCircle()：くり抜きCanvas上で指定座標を丸く透明に消去する
-            eraseCircle(x, y, eraserBrushSize / 2);
-        }
-    }, { passive: false });
-
-    cutoutCanvas.addEventListener('touchmove', (e) => {
-        if (isLineDrawing && currentCutoutTool === 'line-eraser' && lineEraserStart) {
-            // 【関数呼出】preventDefault()：定規でなぞり中にブラウザ標準の画面スクロールが動くのを止める組み込み関数
-            e.preventDefault();
-            // 【関数呼出】getCanvasCoords()：マウス・タッチ位置をCanvas内部の正確なXY座標へ変換する
-            const { x, y } = getCanvasCoords(e);
-            // 【関数呼出】applyRulerSnap()：直線定規の終点座標を計算する（Shift押下時は水平・垂直に固定）
-            lastLineSnapped = applyRulerSnap(lineEraserStart.x, lineEraserStart.y, x, y, false);
-            // 【関数呼出】drawStraightGuideLine()：直線定規モードのガイド線プレビューをオーバーレイCanvasへ描画する
-            drawStraightGuideLine(lineEraserStart.x, lineEraserStart.y, lastLineSnapped.x, lastLineSnapped.y, eraserBrushSize);
-        } else if (isCutoutDrawing && currentCutoutTool === 'eraser') {
-            // 【関数呼出】preventDefault()：消しゴムでなぞり中にブラウザ標準の画面スクロールが動くのを止める組み込み関数
-            e.preventDefault();
-            // 【関数呼出】getCanvasCoords()：マウス・タッチ位置をCanvas内部の正確なXY座標へ変換する
-            const { x, y } = getCanvasCoords(e);
-            // 【関数呼出】eraseCircle()：くり抜きCanvas上で指定座標を丸く透明に消去する
-            eraseCircle(x, y, eraserBrushSize / 2);
-        }
-    }, { passive: false });
-
-    cutoutCanvas.addEventListener('touchend', (e) => {
-        if (isLineDrawing && currentCutoutTool === 'line-eraser' && lineEraserStart) {
-            isLineDrawing = false;
-            // 【関数呼出】clearStraightGuideLine()：直線定規のガイド線プレビューを消去する
-            clearStraightGuideLine();
-            if (lastLineSnapped) {
-                // 【関数呼出】eraseLine()：くり抜きCanvas上で2点間を一直線に透明に消去する
-                eraseLine(lineEraserStart.x, lineEraserStart.y, lastLineSnapped.x, lastLineSnapped.y, eraserBrushSize);
-                // 【関数呼出】saveCutoutState()：「1手戻す（Undo）」用に現在のくり抜きCanvas画像を履歴へ保存する
-                saveCutoutState();
-                // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-                showToastNotification('📏 まっすぐ直線でくり抜きました');
-            }
-            lineEraserStart = null;
-            lastLineSnapped = null;
-        } else if (isCutoutDrawing) {
-            isCutoutDrawing = false;
-            // 【関数呼出】saveCutoutState()：「1手戻す（Undo）」用に現在のくり抜きCanvas画像を履歴へ保存する
-            saveCutoutState();
-        }
-    });
-}
-
-// 編集履歴を保存
-function saveCutoutState() {
-    if (!cutoutCtx || !cutoutCanvas) return;
-    const snap = cutoutCtx.getImageData(0, 0, cutoutCanvas.width, cutoutCanvas.height);
-    cutoutHistory.push(snap);
-    if (cutoutHistory.length > 20) cutoutHistory.shift();
-}
-
-// 1手戻す (Undo)
-function undoCutoutAction() {
-    if (cutoutHistory.length <= 1) {
-        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-        showToastNotification('これ以上戻せません');
-        return;
-    }
-    cutoutHistory.pop();
-    const prev = cutoutHistory[cutoutHistory.length - 1];
-    cutoutCtx.putImageData(prev, 0, 0);
-    // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-    showToastNotification('1手戻しました');
-}
-
-// 初期状態に戻す
-function resetCutoutCanvas() {
-    if (!cutoutInitialDataUrl) return;
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-        cutoutCtx.clearRect(0, 0, cutoutCanvas.width, cutoutCanvas.height);
-        cutoutCtx.drawImage(img, 0, 0, cutoutCanvas.width, cutoutCanvas.height);
-        cutoutHistory = [cutoutCtx.getImageData(0, 0, cutoutCanvas.width, cutoutCanvas.height)];
-        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-        showToastNotification('初期状態にリセットしました');
-    };
-    img.src = cutoutInitialDataUrl;
-}
-
-
-// ファイル入力欄(<input type='file'>)で選ばれた写真を FileReader で読み込み、AI背景削除・形状分析を開始します
-function handleClosetImageSelect(e) {
-    // 定数 file を宣言し、値（e.target.files[0]）をセットします
-    const file = e.target.files[0];
-    // 条件（!file）が成り立つか判定し、該当する場合の処理を実行します
-    if (!file) return;
-
-    // 選択された画像ファイルをブラウザメモリ内 DataURL へ変換するための FileReader を生成します
-    const reader = new FileReader();
-    // 変数・配列項目 reader.onload の値を更新・計算します
-    reader.onload = async function (evt) {
-        // 変数・配列項目 originalClosetUploadDataUrl の値を更新・計算します
-        originalClosetUploadDataUrl = evt.target.result;
-        // 変数・配列項目 currentClosetUploadDataUrl の値を更新・計算します
-        currentClosetUploadDataUrl = evt.target.result;
-        // 変数・配列項目 isCurrentUploadTransparent の値を更新・計算します
-        isCurrentUploadTransparent = false;
-
-        // 【関数呼出】updateAiDiagnosisUI()：モーダル内のAI診断ステータス表示（解析中／成功／エラー）を書き換える
-        updateAiDiagnosisUI(null, true);
-
-        // HTML 要素 #check-auto-remove-bg を取得して変数 autoRemove に格納します
-        const autoRemove = document.getElementById('check-auto-remove-bg')?.checked;
-
-        // 条件（autoRemove）が成り立つか判定し、該当する場合の処理を実行します
-        if (autoRemove) {
-            // 【関数呼出】updateClosetPreviewUI()：モーダル内の服プレビュー画像とAI透過ボタン表示を最新に更新する
-            updateClosetPreviewUI(originalClosetUploadDataUrl, false);
-            // 選んだ画像またはリサイズ済み画像に対して AI 背景透過と形状分析パイプラインを実行します
-            // 【関数呼出】processClosetImageWithAi()：選択写真をAI背景透過→プレビュー反映→形状認識による自動カテゴリ設定まで実行する
-            await processClosetImageWithAi(file);
-            // 上記の if 条件に当てはまらなかった場合の分岐処理です
-        } else {
-            // 【関数呼出】updateClosetPreviewUI()：モーダル内の服プレビュー画像とAI透過ボタン表示を最新に更新する
-            updateClosetPreviewUI(originalClosetUploadDataUrl, false);
-            // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-            showToastNotification('服の写真を読み込みました');
-            // 変数・配列項目 currentAiAnalysisResult の値を更新・計算します
-            // 【関数呼出】analyzeClothingItemShape()：背景除去後の服シルエットとAI推論で服の種類と不正画像かを判定する
-            currentAiAnalysisResult = await analyzeClothingItemShape(originalClosetUploadDataUrl);
-            // 【関数呼出】updateAiDiagnosisUI()：モーダル内のAI診断ステータス表示（解析中／成功／エラー）を書き換える
-            updateAiDiagnosisUI(currentAiAnalysisResult, false);
-        }
-    };
-    // 選択ファイルをブラウザ内でそのまま画像表示できる DataURL 文字列へ非同期変換開始します
-    reader.readAsDataURL(file);
-}
-
-
-// 「もう一度 AI で背景を切り抜く」手動やり直しボタンが押されたときの再処理関数です
-async function triggerManualBgRemoval() {
-    // 定数 target を宣言し、値（originalClosetUploadDataUrl || current…）をセットします
-    const target = originalClosetUploadDataUrl || currentClosetUploadDataUrl;
-    // 条件（!target）が成り立つか判定し、該当する場合の処理を実行します
-    if (!target) {
-        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-        showToastNotification('先に服の写真を選択してください');
-        // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
-        return;
-    }
-    // 選んだ画像またはリサイズ済み画像に対して AI 背景透過と形状分析パイプラインを実行します
-    // 【関数呼出】processClosetImageWithAi()：選択写真をAI背景透過→プレビュー反映→形状認識による自動カテゴリ設定まで実行する
-    await processClosetImageWithAi(target);
-}
-
-
-// 背景透過前の元の写真へワンクリックで切り替えるボタン処理です
-async function restoreOriginalUploadImage() {
-    // 条件（!originalClosetUploadDataUrl）が成り立つか判定し、該当する場合の処理を実行します
-    if (!originalClosetUploadDataUrl) return;
-    // 変数・配列項目 currentClosetUploadDataUrl の値を更新・計算します
-    currentClosetUploadDataUrl = originalClosetUploadDataUrl;
-    // 変数・配列項目 isCurrentUploadTransparent の値を更新・計算します
-    isCurrentUploadTransparent = false;
-    // 【関数呼出】updateClosetPreviewUI()：モーダル内の服プレビュー画像とAI透過ボタン表示を最新に更新する
-    updateClosetPreviewUI(originalClosetUploadDataUrl, false);
-    // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-    showToastNotification('元の写真に戻しました');
-
-    // 【関数呼出】updateAiDiagnosisUI()：モーダル内のAI診断ステータス表示（解析中／成功／エラー）を書き換える
-    updateAiDiagnosisUI(null, true);
-    // 変数・配列項目 currentAiAnalysisResult の値を更新・計算します
-    // 【関数呼出】analyzeClothingItemShape()：背景除去後の服シルエットとAI推論で服の種類と不正画像かを判定する
-    currentAiAnalysisResult = await analyzeClothingItemShape(originalClosetUploadDataUrl);
-    // 【関数呼出】updateAiDiagnosisUI()：モーダル内のAI診断ステータス表示（解析中／成功／エラー）を書き換える
-    updateAiDiagnosisUI(currentAiAnalysisResult, false);
 }
 
 
@@ -4945,259 +3502,6 @@ let _closetMutationSeq = 0;
 function bumpClosetMutationSeq() {
     // 変数・配列項目 _closetMutationSeq の値を更新・計算します
     _closetMutationSeq++;
-}
-
-
-// 「クローゼットに登録する」送信時処理：入力チェック・POST /api/closet/add 保存・UI再描画・モーダル閉鎖を行います
-async function handleAddClosetItem(e) {
-    // 【関数呼出】preventDefault()：フォーム送信によるブラウザ標準のページ再読み込みを止める組み込み関数
-    if (e) e.preventDefault();
-
-    // 条件（!currentClosetUploadDataUrl）が成り立つか判定し、該当する場合の処理を実行します
-    if (!currentClosetUploadDataUrl) {
-        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-        showToastNotification('⚠️ 服の写真を選択または撮影してください');
-        // HTML 要素 #closet-upload-box を取得して変数 uploadBox に格納します
-        const uploadBox = document.getElementById('closet-upload-box');
-        // 条件（uploadBox）が成り立つか判定し、該当する場合の処理を実行します
-        if (uploadBox) uploadBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
-        return;
-    }
-
-    // 条件（currentAiAnalysisResult && !currentAiAnalysisResult.…）が成り立つか判定し、該当する場合の処理を実行します
-    if (currentAiAnalysisResult && !currentAiAnalysisResult.isValid) {
-        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-        showToastNotification(`⚠️ 登録できません: ${currentAiAnalysisResult.title}。アウター・トップス・ボトムスの写真のみ登録可能です`);
-        // HTML 要素 #ai-diagnosis-card を取得して変数 diagCard に格納します
-        const diagCard = document.getElementById('ai-diagnosis-card');
-        // 条件（diagCard）が成り立つか判定し、該当する場合の処理を実行します
-        if (diagCard) diagCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
-        return;
-    }
-
-    // HTML 要素 #closet-item-name を取得して変数 nameInput に格納します
-    const nameInput = document.getElementById('closet-item-name');
-    // 定数 name を宣言し、値（nameInput ? nameInput.value.trim() : '…）をセットします
-    const name = nameInput ? nameInput.value.trim() : '';
-    // 条件（!name）が成り立つか判定し、該当する場合の処理を実行します
-    if (!name) {
-        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-        showToastNotification('服の名前を入力してください');
-        // 条件（nameInput）が成り立つか判定し、該当する場合の処理を実行します
-        if (nameInput) nameInput.focus();
-        // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
-        return;
-    }
-
-    // まだログインしていない（またはサーバー発行会員IDでない）状態かを安全チェックします
-    // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
-    if (!AppState.currentUser || !AppState.currentUser.id || (typeof isServerUserId === 'function' && !isServerUserId(AppState.currentUser.id))) {
-        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-        showToastNotification('⚠️ クローゼットをMySQLに保存するにはログインが必要です');
-        // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
-        return;
-    }
-    // 定数 userId を宣言し、値（AppState.currentUser.id）をセットします
-    const userId = AppState.currentUser.id;
-
-    // CSS セレクタに最初に一致した HTML 要素を取得して変数 catInput に入れます
-    const catInput = document.querySelector('input[name="closet_category"]:checked');
-    // 定数 category を宣言し、値（catInput ? catInput.value : 'BOTTOMS'）をセットします
-    const category = catInput ? catInput.value : 'BOTTOMS';
-
-    // HTML 要素 #closet-item-color を取得して変数 colorSelect に格納します
-    const colorSelect = document.getElementById('closet-item-color');
-    // 定数 color を宣言し、値（colorSelect ? colorSelect.value : 'BLA…）をセットします
-    const color = colorSelect ? colorSelect.value : 'BLACK';
-
-    // HTML 要素 #closet-item-season を取得して変数 seasonSelect に格納します
-    const seasonSelect = document.getElementById('closet-item-season');
-    // 定数 season を宣言し、値（seasonSelect ? seasonSelect.value : '通…）をセットします
-    const season = seasonSelect ? seasonSelect.value : '通年';
-
-    // HTML 要素 #btn-closet-submit を取得して変数 submitBtn に格納します
-    const submitBtn = document.getElementById('btn-closet-submit');
-    // 定数 originalBtnText を宣言し、値（submitBtn ? submitBtn.textContent : ''）をセットします
-    const originalBtnText = submitBtn ? submitBtn.textContent : '';
-    // 条件（submitBtn）が成り立つか判定し、該当する場合の処理を実行します
-    if (submitBtn) {
-        // 変数・配列項目 submitBtn.disabled の値を更新・計算します
-        submitBtn.disabled = true;
-        // 文字要素 submitBtn の表示テキストを新しい値へ書き換えます（HTML解釈なし・XSS安全）
-        submitBtn.textContent = 'MySQLへ登録中...';
-    }
-
-    // 変数・配列項目 _closetMutationSeq の値を更新・計算します
-    _closetMutationSeq++;
-
-    const isEdit = !!editingClosetItemId;
-    const targetItemId = isEdit ? editingClosetItemId : ('c-' + userId + '-' + Date.now());
-
-    // 定数 newItem を宣言し、値（{）をセットします
-    const newItem = {
-        // レコード・商品・コーデを識別する ID プロパティをセットします
-        id: targetItemId,
-        // MySQL でどの会員アカウントのデータか区別するための user_id をセットします
-        user_id: userId,
-        // 商品名またはアイテム名称
-        name: name,
-        // 部位カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
-        category: category,
-        // カラー名
-        color: color,
-        // 着用シーズン
-        season: season,
-        // 画像ファイルパスまたは DataURL
-        image: currentClosetUploadDataUrl,
-        // ユーザーの手持ち私物であるかどうかのフラグ
-        isOwned: true
-    };
-
-    // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
-    if (typeof isMobileLocalStorageMode === 'function' && isMobileLocalStorageMode()) {
-        if (isEdit) {
-            const idx = AppState.myCloset.findIndex(c => String(c.id) === String(targetItemId));
-            if (idx !== -1) {
-                AppState.myCloset[idx] = { ...AppState.myCloset[idx], ...newItem };
-            } else {
-                AppState.myCloset.unshift(newItem);
-            }
-            if (AppState.currentOutfit) {
-                Object.keys(AppState.currentOutfit).forEach(k => {
-                    if (AppState.currentOutfit[k] && String(AppState.currentOutfit[k].id) === String(targetItemId)) {
-                        AppState.currentOutfit[k].image = newItem.image;
-                        AppState.currentOutfit[k].name = newItem.name;
-                    }
-                });
-            }
-        } else {
-            AppState.myCloset.unshift(newItem);
-        }
-        if (typeof lsSetJson === 'function') {
-            // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
-            lsSetJson('manekin_ls_closet_' + userId, AppState.myCloset);
-        }
-        const successMsg = isEdit
-            ? `「${name}」の変更（くり抜き等）を保存しました！`
-            : `「${name}」をマイクローゼットに登録しました！`;
-        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-        showToastNotification(successMsg);
-        // 【関数呼出】closeAddClosetModal()：手持ち服登録・編集モーダルを閉じて入力内容をリセットする
-        closeAddClosetModal();
-        // 【関数呼出】renderManekinStudio()：試着スタジオ全体の会員表示・件数バッジ・各タブの描画を最新化する
-        renderManekinStudio(AppState.studioActiveTab);
-        if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.textContent = originalBtnText || 'クローゼットに登録する';
-        }
-        return;
-    }
-
-    // 定数 apiBase を宣言し、値（(typeof getApiBaseUrl === 'function')）をセットします
-    const apiBase = (typeof getApiBaseUrl === 'function')
-        // 三項演算子・真(True)の場合の選択値（getApiBaseUrl()）
-        // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
-        ? getApiBaseUrl()
-        // 三項演算子・偽(False)の場合の選択値（((window.location.protocol === 'file:' || …）
-        : ((window.location.protocol === 'file:' || window.location.port !== '8080') ? 'http://127.0.0.1:8080' : '');
-
-    // 通信失敗や処理エラーで画面が止まらないよう try ブロックで監視開始します
-    try {
-        // Flask バックエンド API（/api/closet/add）へ非同期リクエストを送信し、応答を待ち受けます
-        const res = await fetch(`${apiBase}/api/closet/add`, {
-            // HTTP 通信メソッド（GET=取得 / POST=送信作成 / DELETE=削除）を指定します
-            method: 'POST',
-            // サーバーへ送るデータの形式が JSON であることを伝える Content-Type ヘッダです
-            headers: { 'Content-Type': 'application/json' },
-            // Cookie（HttpOnly の manekin_session）を API リクエストに同梱送信する必須指定です
-            credentials: 'include',
-            // JavaScript オブジェクトを JSON 文字列へ変換して送信ボディに乗せます
-            body: JSON.stringify({
-                // MySQL でどの会員アカウントのデータか区別するための user_id をセットします
-                user_id: userId,
-                // レコード・商品・コーデを識別する ID プロパティをセットします
-                id: newItem.id,
-                // 商品名またはアイテム名称
-                name: newItem.name,
-                // 部位カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
-                category: newItem.category,
-                // カラー名
-                color: newItem.color,
-                // 着用シーズン
-                season: newItem.season,
-                // 画像ファイルパスまたは DataURL
-                image: newItem.image,
-                // ユーザーの手持ち私物であるかどうかのフラグ
-                isOwned: true,
-                // ストアで購入してクローゼット取り込みされた品かどうかのフラグ
-                isPurchased: false
-            })
-        });
-        // サーバーから届いた HTTP レスポンスボディを JSON オブジェクトとして読み取り data に入れます
-        const data = await res.json().catch(() => ({}));
-        // HTTP 応答ステータスがエラー（4xx / 5xx）だった場合に例外として異常ルートへ飛ばします
-        if (!res.ok || data.status !== 'success') {
-            // 処理を中断して呼び出し元の catch へエラー内容（throw new Error(data.message || 'API Error…）を渡します
-            throw new Error(data.message || 'API Error');
-        }
-        // まだログインしていない（またはサーバー発行会員IDでない）状態かを安全チェックします
-        if (!AppState.currentUser || String(AppState.currentUser.id) !== String(userId)) return;
-
-        // データの更新または新規追加
-        if (isEdit) {
-            const idx = AppState.myCloset.findIndex(c => String(c.id) === String(targetItemId));
-            if (idx !== -1) {
-                AppState.myCloset[idx] = { ...AppState.myCloset[idx], ...newItem };
-            } else {
-                AppState.myCloset.unshift(newItem);
-            }
-            // 着用中アイテムの画像も即時更新
-            if (AppState.currentOutfit) {
-                Object.keys(AppState.currentOutfit).forEach(k => {
-                    if (AppState.currentOutfit[k] && String(AppState.currentOutfit[k].id) === String(targetItemId)) {
-                        AppState.currentOutfit[k].image = newItem.image;
-                        AppState.currentOutfit[k].name = newItem.name;
-                    }
-                });
-            }
-        } else {
-            AppState.myCloset.unshift(newItem);
-        }
-
-        // 開発者ツール(F12)のコンソールへデバッグ／エラーログを記録します
-        console.log('✨ [MySQL] マイクローゼットにアイテムを保存しました:', data);
-        const successMsg = isEdit
-            ? `「${name}」の変更（くり抜き等）を保存しました！`
-            : `「${name}」をマイクローゼット(MySQL)に登録しました！`;
-        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-        showToastNotification(successMsg);
-        // 【関数呼出】closeAddClosetModal()：手持ち服登録・編集モーダルを閉じて入力内容をリセットする
-        closeAddClosetModal();
-        // 【関数呼出】renderManekinStudio()：試着スタジオ全体の会員表示・件数バッジ・各タブの描画を最新化する
-        renderManekinStudio(AppState.studioActiveTab);
-        // 着用中コーデの最新状態をバックエンド同期
-        if (typeof syncStudioStateToBackend === 'function') {
-            // 【関数呼出】syncStudioStateToBackend()：試着や微調整の連続操作を220msまとめてMySQLへ自動保存予約する
-            syncStudioStateToBackend({ immediate: true });
-        }
-        // try ブロック内で通信エラーや例外が発生したときに受け止めて安全に処理する catch ブロックです
-    } catch (err) {
-        // 開発者ツール(F12)のコンソールへデバッグ／エラーログを記録します
-        console.warn('MySQLクローゼット保存エラー:', err);
-        // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-        showToastNotification(`⚠️ MySQLへの手持ち服保存に失敗しました（${err.message || 'サーバー接続を確認してください'}）`);
-        // 成功・失敗に関わらず最後に必ず実行される後始末(finally)ブロックです
-    } finally {
-        // 条件（submitBtn）が成り立つか判定し、該当する場合の処理を実行します
-        if (submitBtn) {
-            // 変数・配列項目 submitBtn.disabled の値を更新・計算します
-            submitBtn.disabled = false;
-            // 文字要素 submitBtn の表示テキストを新しい値へ書き換えます（HTML解釈なし・XSS安全）
-            submitBtn.textContent = originalBtnText || 'クローゼットに登録する';
-        }
-    }
 }
 
 
@@ -5386,7 +3690,7 @@ async function syncClosetFromBackend() {
                     productId: it.product_id,
                     // 商品名またはアイテム名称
                     name: it.name,
-                    // 部位カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
+                    // 部位カテゴリ（OUTER / TOPS / BOTTOMS）
                     category: it.category,
                     // カラー名
                     color: it.color,
@@ -5622,100 +3926,55 @@ function getCurrentSeasonInfo(date = new Date()) {
     }
 }
 
-// 季節ごとのAI提案コーデデータ（MEN / WOMEN それぞれのアイテム・タイトル・説明文）
+// 季節ごとのAI提案コーデデータ（アイテム・タイトル・説明文）
 const SEASONAL_STYLING_PLANS = {
     spring: {
-        MEN: {
-            title: (temp, w) => `気温${temp}℃・爽やかな春風に映える「スカイオックスフォードシャツ」スタイル`,
-            desc: (temp) => `過ごしやすい気温${temp}℃の春風に合わせて、清潔感溢れる「スカイ オックス フォードシャツ」を主役に。手持ちの軽快なスラックスと合わせることで、好印象な大人のスマートカジュアルが完成します。`,
-            outfit: {
-                outerId: null,
-                topsId: 7, // スカイ オックス フォードシャツ
-                bottomsId: 9 // ストレートレープセミフレアスラックス
-            }
-        },
-        WOMEN: {
-            title: (temp, w) => `気温${temp}℃・春風に揺れる「シアーヘンリーネック × ライトデニム」`,
-            desc: (temp) => `軽やかな気温${temp}℃の春にぴったりな「ドット柄シアーヘンリーネッククロップドTシャツ」に、手持ちのライトデニムを合わせて、爽やかで抜け感のある春の旬コーデに。`,
-            outfit: {
-                outerId: null,
-                topsId: 108, // ドット柄シアーヘンリーネッククロップドTシャツ
-                bottomsId: 110 // ライトインディゴデニム
-            }
+        title: (temp, w) => `気温${temp}℃・爽やかな春風に映える「スカイオックスフォードシャツ」スタイル`,
+        desc: (temp) => `過ごしやすい気温${temp}℃の春風に合わせて、清潔感溢れる「スカイ オックス フォードシャツ」を主役に。手持ちの軽快なスラックスと合わせることで、好印象な大人のスマートカジュアルが完成します。`,
+        outfit: {
+            outerId: null,
+            topsId: 7, // スカイ オックス フォードシャツ
+            bottomsId: 9 // ストレートレープセミフレアスラックス
         }
     },
     summer: {
-        MEN: {
-            title: (temp, w) => `気温${temp}℃・夏の暑さを涼しく乗り切る「軽快アンクルスラックス」コーデ`,
-            desc: (temp) => `気温${temp}℃の夏日でも涼しく快適に。「スマートアンクルテーパードイージースラックス」ですっきりとした足元を演出し、シンプルながら洗練された都会的サマーカジュアルに。`,
-            outfit: {
-                outerId: null,
-                topsId: 7, // スカイオックスフォードシャツ
-                bottomsId: 11 // スマートアンクルテーパードイージースラックス
-            }
-        },
-        WOMEN: {
-            title: (temp, w) => `気温${temp}℃・真夏のストリートカジュアル「クロップドT × バギーデニム」`,
-            desc: (temp) => `気温${temp}℃の暑い日も涼しげにキマる「クロップドTシャツ」にワイドなデニムを合わせて、開放感とトレンド感を両立したアクティブな夏コーデ。`,
-            outfit: {
-                outerId: null,
-                topsId: 108,
-                bottomsId: 111 // バギーデニム
-            }
+        title: (temp, w) => `気温${temp}℃・夏の暑さを涼しく乗り切る「軽快アンクルスラックス」コーデ`,
+        desc: (temp) => `気温${temp}℃の夏日でも涼しく快適に。「スマートアンクルテーパードイージースラックス」ですっきりとした足元を演出し、シンプルながら洗練された都会的サマーカジュアルに。`,
+        outfit: {
+            outerId: null,
+            topsId: 7, // スカイオックスフォードシャツ
+            bottomsId: 11 // スマートアンクルテーパードイージースラックス
         }
     },
     autumn: {
-        MEN: {
-            title: (temp, w) => `気温${temp}℃・深まる秋の寒暖差に映える「手持ち黒ボトムス × ダブルトレンチコート」`,
-            desc: (temp) => `肌寒さを感じる気温${temp}℃に最適。ブランド人気No.1の「オーバードレープ ダブルトレンチコート」にチャコールニットを重ね着。手持ちの黒ボトムスと合わせるだけで、こなれ感のある都会的な秋冬スマートカジュアルが完成します。`,
-            outfit: {
-                outerId: 1, // オーバードレープ ダブルトレンチコート
-                topsId: 6,  // チャコール ブーク ニット
-                bottomsId: 9 // ストレートレープセミフレアスラックス
-            }
-        },
-        WOMEN: {
-            title: (temp, w) => `気温${temp}℃・秋めく街に映える「フリースジャケット × ワイドデニム」`,
-            desc: (temp) => `気温${temp}℃の秋の風に寄り添う、ふんわり暖かい「フリースジャケット」にインディゴデニムを合わせた王道カジュアルスタイル。`,
-            outfit: {
-                outerId: 101, // フリースジャケット
-                topsId: 106,  // ヘビーウェイトルーズクルーネックスウェット
-                bottomsId: 109 // ハイウエストワイドドレープタックトラウザー(インディゴデニム)
-            }
+        title: (temp, w) => `気温${temp}℃・深まる秋の寒暖差に映える「手持ち黒ボトムス × ダブルトレンチコート」`,
+        desc: (temp) => `肌寒さを感じる気温${temp}℃に最適。ブランド人気No.1の「オーバードレープ ダブルトレンチコート」にチャコールニットを重ね着。手持ちの黒ボトムスと合わせるだけで、こなれ感のある都会的な秋冬スマートカジュアルが完成します。`,
+        outfit: {
+            outerId: 1, // オーバードレープ ダブルトレンチコート
+            topsId: 6,  // チャコール ブーク ニット
+            bottomsId: 9 // ストレートレープセミフレアスラックス
         }
     },
     winter: {
-        MEN: {
-            title: (temp, w) => `気温${temp}℃・真冬の冷え込みもおしゃれに包む「暖かボアジャケット × ニット」`,
-            desc: (temp) => `冷え込む気温${temp}℃の冬を乗り切る、保温性抜群の「バッファローチェックボアジップジャケット」とニットのレイヤード。手持ちのパンツと合わせるだけで季節感あふれるトレンド防寒スタイルに。`,
-            outfit: {
-                outerId: 4, // バッファローチェックボアジップジャケット
-                topsId: 6, // チャコール ブーク ニット
-                bottomsId: 10 // 2WAYデタッチャブルナイロンカーゴパンツ
-            }
-        },
-        WOMEN: {
-            title: (temp, w) => `気温${temp}℃・真冬の寒さを防ぐ「グリッドパフジャケット × シャギーニット」`,
-            desc: (temp) => `凍えるような気温${temp}℃でも抜群の暖かさを誇る「グリッドパフジャケット」とふわふわのシャギーニット。手持ちのスウェットパンツと合わせた旬の冬コーデ。`,
-            outfit: {
-                outerId: 102, // グリッドパフジャケット
-                topsId: 105, // シャギーニットオーバーサイズクルーネックセーター
-                bottomsId: 112 // タックイージーワイドスウェットパンツ
-            }
+        title: (temp, w) => `気温${temp}℃・真冬の冷え込みもおしゃれに包む「暖かボアジャケット × ニット」`,
+        desc: (temp) => `冷え込む気温${temp}℃の冬を乗り切る、保温性抜群の「バッファローチェックボアジップジャケット」とニットのレイヤード。手持ちのパンツと合わせるだけで季節感あふれるトレンド防寒スタイルに。`,
+        outfit: {
+            outerId: 4, // バッファローチェックボアジップジャケット
+            topsId: 6, // チャコール ブーク ニット
+            bottomsId: 10 // 2WAYデタッチャブルナイロンカーゴパンツ
         }
     }
 };
 
 // バナー描画用内部ヘルパー
-function renderTodayStylingBanner(temp, weatherText, seasonInfo, gender, month, date, locationName = '愛知・名古屋', tempMin = null, tempMax = null, provider = '気象庁(JMA)') {
+function renderTodayStylingBanner(temp, weatherText, seasonInfo, month, date, locationName = '愛知・名古屋', tempMin = null, tempMax = null, provider = '気象庁(JMA)') {
     const badgeElem = document.getElementById('today-styling-badge');
     const titleElem = document.getElementById('today-styling-title');
     const descElem = document.getElementById('today-styling-desc');
     const btnElem = document.getElementById('btn-apply-today-styling');
     if (!titleElem || !descElem) return;
 
-    const planGroup = SEASONAL_STYLING_PLANS[seasonInfo.key] || SEASONAL_STYLING_PLANS.autumn;
-    const plan = planGroup[gender] || planGroup.MEN;
+    const plan = SEASONAL_STYLING_PLANS[seasonInfo.key] || SEASONAL_STYLING_PLANS.autumn;
 
     const hasMinMax = (tempMin !== null && tempMax !== null);
     const minMaxLabel = hasMinMax ? `最低${tempMin}℃ / 最高${tempMax}℃ (現在${temp}℃)` : `気温${temp}℃`;
@@ -5752,13 +4011,12 @@ async function updateTodaySeasonalStyling() {
     const date = now.getDate();
     // 【関数呼出】getCurrentSeasonInfo()：現在の日付から季節（春・夏・秋・冬）と季節ラベルを判定する
     const seasonInfo = getCurrentSeasonInfo(now);
-    const gender = 'MEN';
 
     // 1. まず即座に愛知の推定気温で仮描画（待たずに即時表示）
     // 【関数呼出】calculateEstimatedTemperature()：気象庁APIが使えない時の代用として現在月・時間帯から名古屋の推定気温を計算する
     const initialTemp = calculateEstimatedTemperature(now);
     // 【関数呼出】renderTodayStylingBanner()：ホーム画面の「TODAY'S AI STYLING」バナーに気温とコーデ提案を描画する
-    renderTodayStylingBanner(initialTemp, '穏やか', seasonInfo, gender, month, date, '愛知・名古屋', Math.max(initialTemp - 5, 0), initialTemp + 4, '気象庁(JMA)推定');
+    renderTodayStylingBanner(initialTemp, '穏やか', seasonInfo, month, date, '愛知・名古屋', Math.max(initialTemp - 5, 0), initialTemp + 4, '気象庁(JMA)推定');
 
     // 2. 非同期で気象庁（JMA）公式から名古屋の最低気温・最高気温・現在気温を取得してスムーズに更新
     try {
@@ -5770,7 +4028,6 @@ async function updateTodaySeasonalStyling() {
                 weather.temp,
                 weather.weatherText,
                 seasonInfo,
-                gender,
                 month,
                 date,
                 weather.locationName || '愛知・名古屋',
@@ -5789,9 +4046,7 @@ function applyTodaySeasonalPresetLook() {
     const now = new Date();
     // 【関数呼出】getCurrentSeasonInfo()：現在の日付から季節（春・夏・秋・冬）と季節ラベルを判定する
     const seasonInfo = getCurrentSeasonInfo(now);
-    const gender = 'MEN';
-    const planGroup = SEASONAL_STYLING_PLANS[seasonInfo.key] || SEASONAL_STYLING_PLANS.autumn;
-    const plan = planGroup[gender] || planGroup.MEN;
+    const plan = SEASONAL_STYLING_PLANS[seasonInfo.key] || SEASONAL_STYLING_PLANS.autumn;
 
     const newOutfit = {
         outer: null,
@@ -5882,8 +4137,8 @@ let _studioStateSyncSeq = 0;
 let _lastStudioSyncErrorToastAt = 0;
 
 
-// 現在のマネキン着用状態・位置調整・性別設定を MySQL（POST /api/studio-state/save）へ送信します（keepalive対応）
-async function sendStudioStateRequest(targetUserId, outfitSnapshot, offsetsSnapshot, genderSnapshot) {
+// 現在のマネキン着用状態・位置調整を MySQL（POST /api/studio-state/save）へ送信します（keepalive対応）
+async function sendStudioStateRequest(targetUserId, outfitSnapshot, offsetsSnapshot) {
     // 条件（typeof isServerUserId === 'function' && !isServerUse…）が成り立つか判定し、該当する場合の処理を実行します
     // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (typeof isServerUserId === 'function' && !isServerUserId(targetUserId)) {
@@ -5896,8 +4151,7 @@ async function sendStudioStateRequest(targetUserId, outfitSnapshot, offsetsSnaps
             // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
             lsSetJson('manekin_ls_studio_' + targetUserId, {
                 current_outfit: outfitSnapshot,
-                fitting_offsets: offsetsSnapshot,
-                studio_gender: genderSnapshot
+                fitting_offsets: offsetsSnapshot
             });
         }
         return true;
@@ -5923,12 +4177,10 @@ async function sendStudioStateRequest(targetUserId, outfitSnapshot, offsetsSnaps
             body: JSON.stringify({
                 // MySQL でどの会員アカウントのデータか区別するための user_id をセットします
                 user_id: targetUserId,
-                // マネキンの全5部位着用状態オブジェクトを送信データにセットします
+                // マネキンの全3部位着用状態オブジェクトを送信データにセットします
                 current_outfit: outfitSnapshot,
                 // 部位ごとの X/Y・拡大率・サイズ設定マップを送信データにセットします
-                fitting_offsets: offsetsSnapshot,
-                // 現在のマネキン性別設定（'MEN' / 'WOMEN'）をセットします
-                studio_gender: genderSnapshot
+                fitting_offsets: offsetsSnapshot
             })
         });
         // HTTP 応答ステータスがエラー（4xx / 5xx）だった場合に例外として異常ルートへ飛ばします
@@ -5976,11 +4228,9 @@ function flushPendingStudioStateSync() {
     // 元配列・元オブジェクトへの参照切り離し（ディープコピー）を作成して offsetsSnapshot に保存します
     // 【関数呼出】getDefaultFittingOffsets()：マネキン試着時の服の初期位置・サイズ倍率のデフォルト値を返す
     const offsetsSnapshot = JSON.parse(JSON.stringify(AppState.fittingOffsets || getDefaultFittingOffsets()));
-    // API互換用の固定値を渡します
-    const genderSnapshot = 'MEN';
     // 結果（sendStudioStateRequest(targetUserId, outfitSnaps…）を呼び出し元へ返却します
-    // 【関数呼出】sendStudioStateRequest()：マネキンの着用服・位置調整・性別をMySQLまたは保存箱へ保存送信する
-    return sendStudioStateRequest(targetUserId, outfitSnapshot, offsetsSnapshot, genderSnapshot);
+    // 【関数呼出】sendStudioStateRequest()：マネキンの着用服・位置調整をMySQLまたは保存箱へ保存送信する
+    return sendStudioStateRequest(targetUserId, outfitSnapshot, offsetsSnapshot);
 }
 
 
@@ -6010,16 +4260,14 @@ function syncStudioStateToBackend(options = {}) {
     // 元配列・元オブジェクトへの参照切り離し（ディープコピー）を作成して offsetsSnapshot に保存します
     // 【関数呼出】getDefaultFittingOffsets()：マネキン試着時の服の初期位置・サイズ倍率のデフォルト値を返す
     const offsetsSnapshot = JSON.parse(JSON.stringify(AppState.fittingOffsets || getDefaultFittingOffsets()));
-    // API互換用の固定値を渡します
-    const genderSnapshot = 'MEN';
     // 定数 seq を宣言し、値（++_studioStateSyncSeq）をセットします
     const seq = ++_studioStateSyncSeq;
 
     // 条件（immediate）が成り立つか判定し、該当する場合の処理を実行します
     if (immediate) {
         // 結果（sendStudioStateRequest(targetUserId, outfitSnaps…）を呼び出し元へ返却します
-        // 【関数呼出】sendStudioStateRequest()：マネキンの着用服・位置調整・性別をMySQLまたは保存箱へ保存送信する
-        return sendStudioStateRequest(targetUserId, outfitSnapshot, offsetsSnapshot, genderSnapshot);
+        // 【関数呼出】sendStudioStateRequest()：マネキンの着用服・位置調整をMySQLまたは保存箱へ保存送信する
+        return sendStudioStateRequest(targetUserId, outfitSnapshot, offsetsSnapshot);
     }
 
     // 非同期完了を await で待てる Promise オブジェクトを作成して返します
@@ -6036,8 +4284,8 @@ function syncStudioStateToBackend(options = {}) {
                 return;
             }
             // 定数 ok を宣言し、値（await sendStudioStateRequest(targetUse…）をセットします
-            // 【関数呼出】sendStudioStateRequest()：マネキンの着用服・位置調整・性別をMySQLまたは保存箱へ保存送信する
-            const ok = await sendStudioStateRequest(targetUserId, outfitSnapshot, offsetsSnapshot, genderSnapshot);
+            // 【関数呼出】sendStudioStateRequest()：マネキンの着用服・位置調整をMySQLまたは保存箱へ保存送信する
+            const ok = await sendStudioStateRequest(targetUserId, outfitSnapshot, offsetsSnapshot);
             // 非同期 Promise を完了し、結果値（ok）を呼び出し元へ返します
             resolve(ok);
             // 上の処理を指定ミリ秒後（400ms 後）に実行するタイマー呼び出しを閉じます
@@ -6163,7 +4411,7 @@ async function syncStudioStateFromBackend() {
         }
 
         // 条件（typeof renderMannequinStage === 'function'）が成り立つか判定し、該当する場合の処理を実行します
-        // 【関数呼出】renderMannequinStage()：中央のマネキン試着室（5部位の服レイヤー・着用バー・合計金額）を描き直す
+        // 【関数呼出】renderMannequinStage()：中央のマネキン試着室（3部位の服レイヤー・着用バー・合計金額）を描き直す
         if (typeof renderMannequinStage === 'function') renderMannequinStage();
         // 条件（typeof renderStudioClosetList === 'function'）が成り立つか判定し、該当する場合の処理を実行します
         // 【関数呼出】renderStudioClosetList()：3列試着画面の左カラム「手持ちの服」一覧カードを描き直す
@@ -6277,5 +4525,4 @@ window.applyTodaySeasonalPresetLook = applyTodaySeasonalPresetLook;
 window.syncWornBrandSizesFromFavorites = syncWornBrandSizesFromFavorites;
 window.handleDirectClosetFileUpload = handleDirectClosetFileUpload;
 window.normalizeGarmentImageDataUrl = normalizeGarmentImageDataUrl;
-window.createCenterOpenOuterDataUrl = createCenterOpenOuterDataUrl;
 window.applySmartSlotFit = applySmartSlotFit;

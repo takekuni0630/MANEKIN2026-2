@@ -145,14 +145,13 @@ def ensure_account_tables():
                   CONSTRAINT `fk_cart_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
             """)
-            # 会員別スタジオ状態テーブル `user_studio_states` が無ければ自動作成します（着用服JSON・調整値JSON・性別）
+            # 会員別スタジオ状態テーブル `user_studio_states` が無ければ自動作成します（着用服JSON・調整値JSON）
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS `user_studio_states` (
                   `id` int(11) NOT NULL AUTO_INCREMENT,
                   `user_id` int(11) NOT NULL,
                   `current_outfit_json` longtext DEFAULT NULL,
                   `fitting_offsets_json` longtext DEFAULT NULL,
-                  `studio_gender` varchar(16) NOT NULL DEFAULT 'MEN',
                   `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
                   PRIMARY KEY (`id`),
                   UNIQUE KEY `uk_studio_state_user` (`user_id`),
@@ -1958,7 +1957,7 @@ def add_to_closet():
                 "id": item_uid,
                 # 表示名称
                 "name": name,
-                # 部位・商品カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
+                # 部位・商品カテゴリ（OUTER / TOPS / BOTTOMS）
                 "category": category,
                 # カラーバリエーション名
                 "color": color,
@@ -2138,7 +2137,7 @@ def get_user_cart(user_id):
                     "id": int(r['product_id']),
                     # 表示名称
                     "name": r['name'],
-                    # 部位・商品カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
+                    # 部位・商品カテゴリ（OUTER / TOPS / BOTTOMS）
                     "category": r['category'] or 'TOPS',
                     # 選択サイズ名（XS / S / M / L / XL 等）
                     "size": r['size'] or 'M',
@@ -2230,7 +2229,7 @@ def sync_user_cart():
                 "id": pid_int,
                 # 表示名称
                 "name": str(it.get('name') or '商品')[:255],
-                # 部位・商品カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
+                # 部位・商品カテゴリ（OUTER / TOPS / BOTTOMS）
                 "category": str(it.get('category') or 'TOPS')[:50],
                 # 選択サイズ名（XS / S / M / L / XL 等）
                 "size": size,
@@ -2352,7 +2351,7 @@ def clear_user_cart(user_id):
         conn.close()
 
 # ==============================================================================
-#  10. マネキン着用状態・位置調整・性別永続化 API (/api/studio-state/*)
+# マネキン着用状態・位置調整永続化 API (/api/studio-state/*)
 # ==============================================================================
 # 試着マネキンの初期状態（3部位すべて未着用の空辞書）です
 DEFAULT_STUDIO_OUTFIT = {"outer": None, "tops": None, "bottoms": None}
@@ -2368,7 +2367,7 @@ DEFAULT_FITTING_OFFSETS = {
 
 # URL パス「/api/studio-state/<int:user_id>」（HTTP メソッド: GET）へのリクエストを下の関数へ割り当てます
 @app.route('/api/studio-state/<int:user_id>', methods=['GET'])
-# マネキンの着用中5部位・位置拡大微調整・性別設定を MySQL user_studio_states から復元します
+# マネキンの着用中3部位・位置拡大微調整を MySQL user_studio_states から復元します
 def get_user_studio_state(user_id):
     # URL等で受け取ったユーザーIDが1以上の正しい整数か検証して変換します
     # 【関数呼出】parse_user_id()：受け取ったユーザーIDが「1以上の正しい整数」か検証して数値変換する
@@ -2381,14 +2380,12 @@ def get_user_studio_state(user_id):
             "status": "success",
             # MySQL 上にこのユーザー向けの保存データが既に存在するか（True/False）
             "exists": False,
-            # マネキンの現在着用スロット・位置拡大オフセット・性別設定をまとめたオブジェクト
+            # マネキンの現在着用スロット・位置拡大オフセットをまとめたオブジェクト
             "studio_state": {
-                # マネキン5部位（hat/outer/tops/bottoms/shoes）に着用中のアイテム情報
+                # マネキン3部位（outer/tops/bottoms）に着用中のアイテム情報
                 "current_outfit": DEFAULT_STUDIO_OUTFIT,
                 # 部位ごとの X/Y 位置ズレ・拡大率・ブランドサイズ設定データ
-                "fitting_offsets": DEFAULT_FITTING_OFFSETS,
-                # 試着マネキンの現在モデル性別（'MEN' または 'WOMEN'）
-                "studio_gender": "MEN"
+                "fitting_offsets": DEFAULT_FITTING_OFFSETS
             }
         # 直前で組み立てた JSON 辞書と HTTP ステータスコード 200 をセットでクライアントへ返却します
         }), 200
@@ -2405,10 +2402,10 @@ def get_user_studio_state(user_id):
     try:
         # MySQL に SQL 命令を送るためのカーソルを取得します（with ブロック終了時に自動解放されます）
         with conn.cursor() as cursor:
-            # user_studio_states テーブルから対象ユーザーの試着状態（着用服・調整値・性別JSON）を取得します
+            # user_studio_states テーブルから対象ユーザーの試着状態（着用服・調整値JSON）を取得します
             cursor.execute(
                 # 上のカーソルで実行する SELECT 検索 SQL 文です（%s に下のパラメータが安全に埋め込まれます）
-                "SELECT `current_outfit_json`, `fitting_offsets_json`, `studio_gender` FROM `user_studio_states` WHERE `user_id` = %s;",
+                "SELECT `current_outfit_json`, `fitting_offsets_json` FROM `user_studio_states` WHERE `user_id` = %s;",
                 # 配列要素または直前の SQL プレースホルダへ渡す値（(uid,)）です
                 (uid,)
             )
@@ -2424,14 +2421,12 @@ def get_user_studio_state(user_id):
                     "user_id": uid,
                     # MySQL 上にこのユーザー向けの保存データが既に存在するか（True/False）
                     "exists": False,
-                    # マネキンの現在着用スロット・位置拡大オフセット・性別設定をまとめたオブジェクト
+                    # マネキンの現在着用スロット・位置拡大オフセットをまとめたオブジェクト
                     "studio_state": {
-                        # マネキン5部位（hat/outer/tops/bottoms/shoes）に着用中のアイテム情報
+                        # マネキン3部位（outer/tops/bottoms）に着用中のアイテム情報
                         "current_outfit": DEFAULT_STUDIO_OUTFIT,
                         # 部位ごとの X/Y 位置ズレ・拡大率・ブランドサイズ設定データ
-                        "fitting_offsets": DEFAULT_FITTING_OFFSETS,
-                        # 試着マネキンの現在モデル性別（'MEN' または 'WOMEN'）
-                        "studio_gender": "MEN"
+                        "fitting_offsets": DEFAULT_FITTING_OFFSETS
                     }
                 # 直前で組み立てた JSON 辞書と HTTP ステータスコード 200 をセットでクライアントへ返却します
                 }), 200
@@ -2453,9 +2448,6 @@ def get_user_studio_state(user_id):
                 # 右辺の結果（dict(DEFAULT_FITTING_OFFSETS)）を変数 offsets に代入して以降の処理で使います
                 offsets = dict(DEFAULT_FITTING_OFFSETS)
 
-            # 右辺の結果（row.get('studio_gender') if row.get('studio_g）を変数 gender に代入して以降の処理で使います
-            gender = row.get('studio_gender') if row.get('studio_gender') in ('MEN', 'WOMEN') else 'MEN'
-
         # JSON 形式のレスポンス（HTTP ステータスコード付き）をフロントエンドへ返却します
         return jsonify({
             # API 処理の結果ステータス（'success' / 'error' / 'ok' / 'warning'）
@@ -2464,14 +2456,12 @@ def get_user_studio_state(user_id):
             "user_id": uid,
             # MySQL 上にこのユーザー向けの保存データが既に存在するか（True/False）
             "exists": True,
-            # マネキンの現在着用スロット・位置拡大オフセット・性別設定をまとめたオブジェクト
+            # マネキンの現在着用スロット・位置拡大オフセットをまとめたオブジェクト
             "studio_state": {
-                # マネキン5部位（hat/outer/tops/bottoms/shoes）に着用中のアイテム情報
+                # マネキン3部位（outer/tops/bottoms）に着用中のアイテム情報
                 "current_outfit": outfit,
                 # 部位ごとの X/Y 位置ズレ・拡大率・ブランドサイズ設定データ
-                "fitting_offsets": offsets,
-                # 試着マネキンの現在モデル性別（'MEN' または 'WOMEN'）
-                "studio_gender": gender
+                "fitting_offsets": offsets
             }
         # 直前で組み立てた JSON 辞書と HTTP ステータスコード 200 をセットでクライアントへ返却します
         }), 200
@@ -2488,7 +2478,7 @@ def get_user_studio_state(user_id):
 
 # URL パス「/api/studio-state/save」（HTTP メソッド: POST）へのリクエストを下の関数へ割り当てます
 @app.route('/api/studio-state/save', methods=['POST'])
-# マネキンの試着中服・位置サイズ微調整・性別を JSON 化して MySQL user_studio_states へ保存します
+# マネキンの試着中服・位置サイズ微調整を JSON 化して MySQL user_studio_states へ保存します
 def save_user_studio_state():
     # フロントエンドから送られた JSON リクエストボディを辞書で受け取ります（空なら空辞書 {}）
     req = request.get_json() or {}
@@ -2504,12 +2494,6 @@ def save_user_studio_state():
     current_outfit = req.get('current_outfit', DEFAULT_STUDIO_OUTFIT)
     # 右辺の結果（req.get('fitting_offsets', DEFAULT_FITTING_OF）を変数 fitting_offsets に代入して以降の処理で使います
     fitting_offsets = req.get('fitting_offsets', DEFAULT_FITTING_OFFSETS)
-    # 右辺の結果（req.get('studio_gender', 'MEN')）を変数 studio_gender に代入して以降の処理で使います
-    studio_gender = req.get('studio_gender', 'MEN')
-    # 条件式（if studio_gender not in ('MEN', 'WOMEN')）が成り立つかチェックして処理を分岐します
-    if studio_gender not in ('MEN', 'WOMEN'):
-        # 右辺の結果（'MEN'）を変数 studio_gender に代入して以降の処理で使います
-        studio_gender = 'MEN'
 
     # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
     # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
@@ -2530,15 +2514,14 @@ def save_user_studio_state():
                 # 指定した会員や商品が見つからない旨を HTTP 404 (Not Found) で返します
                 return jsonify({"status": "error", "message": "該当会員が見つかりません。"}), 404
 
-            # user_studio_states テーブルへ着用服・位置サイズ調整・性別設定を登録（既存時は上書き更新）します
+            # user_studio_states テーブルへ着用服・位置サイズ調整を登録（既存時は上書き更新）します
             upsert_sql = """
             INSERT INTO `user_studio_states` (
-                `user_id`, `current_outfit_json`, `fitting_offsets_json`, `studio_gender`
-            ) VALUES (%s, %s, %s, %s)
+                `user_id`, `current_outfit_json`, `fitting_offsets_json`
+            ) VALUES (%s, %s, %s)
             ON DUPLICATE KEY UPDATE
                 `current_outfit_json` = VALUES(`current_outfit_json`),
-                `fitting_offsets_json` = VALUES(`fitting_offsets_json`),
-                `studio_gender` = VALUES(`studio_gender`);
+                `fitting_offsets_json` = VALUES(`fitting_offsets_json`);
             """
             # カーソル経由で SQL クエリ（必要に応じて %s パラメータを安全に埋め込み）を MySQL へ実行します
             cursor.execute(upsert_sql, (
@@ -2547,9 +2530,7 @@ def save_user_studio_state():
                 # 配列要素または直前の SQL プレースホルダへ渡す値（json.dumps(current_outfit, ensure_ascii=False）です
                 json.dumps(current_outfit, ensure_ascii=False),
                 # 配列要素または直前の SQL プレースホルダへ渡す値（json.dumps(fitting_offsets, ensure_ascii=Fals）です
-                json.dumps(fitting_offsets, ensure_ascii=False),
-                # SQL プレースホルダ(%s)や関数引数へ順番どおりに渡すデータ値（studio_gender）です
-                studio_gender
+                json.dumps(fitting_offsets, ensure_ascii=False)
             ))
         # ここまでの INSERT / UPDATE / DELETE 変更を MySQL へ正式に確定保存（コミット）します
         conn.commit()

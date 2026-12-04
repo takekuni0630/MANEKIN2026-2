@@ -603,15 +603,6 @@ function setupEventListeners() {
     // --------------------------------------------------------------------------
     // 3. ポップアップ画面（モーダル）の背景クリックで閉じる処理
     // --------------------------------------------------------------------------
-    // 手持ち服登録モーダルの背景クリックで閉じる処理
-    const closetModal = document.getElementById('modal-add-closet');
-    if (closetModal) {
-        closetModal.addEventListener('click', (e) => {
-            // 【関数呼出】closeAddClosetModal()：手持ち服登録・編集モーダルを閉じて入力内容をリセットする
-            if (e.target === closetModal) closeAddClosetModal();
-        });
-    }
-
     // 保有クーポン一覧モーダルの背景クリックで閉じる処理
     const userCouponsModal = document.getElementById('modal-user-coupons');
     if (userCouponsModal) {
@@ -624,15 +615,7 @@ function setupEventListeners() {
     }
 
     // --------------------------------------------------------------------------
-    // 4. 手持ち服登録フォームの送信（写真・服の名前をサーバーへ保存）
-    // --------------------------------------------------------------------------
-    const closetForm = document.getElementById('form-add-closet');
-    if (closetForm) {
-        closetForm.addEventListener('submit', handleAddClosetItem);
-    }
-
-    // --------------------------------------------------------------------------
-    // 5. スマホ用スライドメニュー（ハンバーガーボタンで開閉、項目タップで閉じる）
+    // 4. スマホ用スライドメニュー（ハンバーガーボタンで開閉、項目タップで閉じる）
     // --------------------------------------------------------------------------
     const hamburgerBtn = document.getElementById('hamburger-btn');
     const drawerCloseBtn = document.getElementById('drawer-close-btn');
@@ -749,14 +732,6 @@ window.closeFavoriteSizeModal = closeFavoriteSizeModal;
 window.confirmFavoriteWithSize = confirmFavoriteWithSize;
 window.selectDetailSize = selectDetailSize;
 window.getFavoriteProductSize = getFavoriteProductSize;
-// クローゼット追加モーダルを閉じる関数をグローバル公開します
-window.closeAddClosetModal = closeAddClosetModal;
-// クローゼット新規登録処理関数をグローバル公開します
-window.handleAddClosetItem = handleAddClosetItem;
-// 画像ファイル選択時のプレビュー＆AI切抜処理関数を公開します
-window.handleClosetImageSelect = handleClosetImageSelect;
-// プリセット服画像の選択関数を公開します
-window.selectPresetImage = selectPresetImage;
 // クローゼットアイテム削除関数を公開します
 window.deleteClosetItem = deleteClosetItem;
 // AI試着スタジオ内のタブ切り替え関数を公開します
@@ -807,25 +782,6 @@ window.applyFittingOffsets = applyFittingOffsets;
 window.handleBrandSizeInput = handleBrandSizeInput;
 // ブランドサイズのステップ変更関数を公開します
 window.stepBrandSize = stepBrandSize;
-// 手動での背景透過やり直し起動関数を公開します
-window.triggerManualBgRemoval = triggerManualBgRemoval;
-// 切り抜き前の元画像へ戻す関数を公開します
-window.restoreOriginalUploadImage = restoreOriginalUploadImage;
-
-// マネキンステージの部位スロットクリック処理をグローバル公開します
-window.handleStageSlotClick = handleStageSlotClick;
-// 部位スロット用のクイック服選びポップアップを開く関数を公開します
-window.openStageQuickPicker = openStageQuickPicker;
-// クイック服選びポップアップを閉じる関数を公開します
-window.closeStageQuickPicker = closeStageQuickPicker;
-// 商品カード／クローゼットカードのドラッグ開始処理を公開します
-window.handleCardDragStart = handleCardDragStart;
-// マネキンステージ上へのドラッグ中ホバー処理を公開します
-window.handleStageDragOver = handleStageDragOver;
-// マネキンステージ外へドラッグが離れたときの処理を公開します
-window.handleStageDragLeave = handleStageDragLeave;
-// マネキンステージへのドロップ着せ替え処理を公開します
-window.handleStageDrop = handleStageDrop;
 // カテゴリ別のフォールバック画像取得関数を公開します
 window.getCategoryFallbackImage = getCategoryFallbackImage;
 // 旧画像パスを現行パスへ補正する関数を公開します
