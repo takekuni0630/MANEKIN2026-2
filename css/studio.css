@@ -276,6 +276,10 @@
     color: #ffffff;
 }
 
+.banner-title-sp-br {
+    display: none;
+}
+
 .banner-actions {
     display: flex;
     align-items: center;

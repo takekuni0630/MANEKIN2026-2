@@ -3788,7 +3788,8 @@ function renderTodayStylingBanner(temp, weatherText, seasonInfo, month, date, lo
     if (badgeElem) {
         badgeElem.innerHTML = `TODAY'S AI STYLING ・ <span>${month}/${date} ${shortLoc} ${tempLabel} ${weatherText}</span>`;
     }
-    titleElem.textContent = plan.title();
+    // スマホ幅のみ「」の直前で綺麗に改行させるため、CSS制御用の <br> を挿入します
+    titleElem.innerHTML = plan.title().replace('「', '<br class="banner-title-sp-br">「');
 
     if (btnElem) {
         btnElem.textContent = `${seasonInfo.name}おすすめを試着する`;

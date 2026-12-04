@@ -1153,6 +1153,11 @@
 
     .banner-title {
         font-size: 0.84rem;
+        line-height: 1.5;
+    }
+
+    .banner-title-sp-br {
+        display: inline;
     }
 
     .banner-actions .btn-primary {
