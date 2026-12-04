@@ -1179,26 +1179,21 @@
 /* -------------------------------------------------------------------------- */
 /* マネキン試着ステージに対するスタイル定義を開始します（対象: .mannequin-toolbar） */
 .mannequin-toolbar {
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
     display: flex;
-    /* Flexbox の並べる向きを「縦方向（上から下）」に設定します */
-    flex-direction: column;
-    /* 交差軸（通常は上下方向）の揃え位置を flex-start に設定します */
-    align-items: flex-start;
-    /* 要素の下側の外側余白を 12px に設定します */
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
     margin-bottom: 12px;
-    /* 下側の内側余白を 10px に設定します */
     padding-bottom: 10px;
-    /* 下辺だけの境界線を 1px solid var(--color-gray-light) に設定します */
     border-bottom: 1px solid var(--color-gray-light);
-    /* Flexbox や Grid で並べた要素どうしの間隔を 8px に設定します */
     gap: 8px;
 }
 
 /* セレクタ「.toolbar-left」に対するスタイル定義を開始します（対象: .toolbar-left） */
 .toolbar-left {
-    /* 横幅を 100%（親要素いっぱい） に設定します */
-    width: 100%;
+    display: flex;
+    align-items: center;
+    min-width: 0;
 }
 
 /* マネキン着用ステージに対するスタイル定義を開始します（対象: .stage-tag） */
@@ -1217,18 +1212,11 @@
 
 /* セレクタ「.toolbar-right」に対するスタイル定義を開始します（対象: .toolbar-right） */
 .toolbar-right {
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
     display: flex;
-    /* 交差軸（通常は上下方向）の揃え位置を center に設定します */
     align-items: center;
-    /* 主軸（通常は横方向）の配置・間隔揃えを flex-start に設定します */
-    justify-content: flex-start;
-    /* Flexbox や Grid で並べた要素どうしの間隔を 6px に設定します */
+    justify-content: flex-end;
     gap: 6px;
-    /* 子要素が収まりきらない場合に「次の行へ折り返す(wrap)」よう指定します */
-    flex-wrap: wrap;
-    /* 横幅を 100%（親要素いっぱい） に設定します */
-    width: 100%;
+    flex-shrink: 0;
 }
 
 /* ボタンパーツに対するスタイル定義を開始します（対象: .btn-toolbar-clear） */

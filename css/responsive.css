@@ -1230,64 +1230,46 @@
 
     /* マネキン試着ステージに対するスタイル定義を開始します（対象: .mannequin-toolbar） */
     .mannequin-toolbar {
-        /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします（!important で優先上書き） */
         display: flex !important;
-        /* Flexbox の並べる向きを「縦方向（上から下）」に設定します（!important で優先上書き） */
-        flex-direction: column !important;
-        /* 交差軸（通常は上下方向）の揃え位置を flex-start に設定します（!important で優先上書き） */
-        align-items: flex-start !important;
-        /* Flexbox や Grid で並べた要素どうしの間隔を 6px に設定します（!important で優先上書き） */
-        gap: 6px !important;
-        /* 子要素が収まりきらない場合に「次の行へ折り返す(wrap)」よう指定します（!important で優先上書き） */
-        flex-wrap: wrap !important;
-        /* 横方向のはみ出し制御（visible で横スクロールバー発生等を調整）を設定します（!important で優先上書き） */
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 8px !important;
+        flex-wrap: nowrap !important;
         overflow-x: visible !important;
-        /* 下側の内側余白を 8px に設定します（!important で優先上書き） */
         padding-bottom: 8px !important;
-        /* 要素の下側の外側余白を 10px に設定します（!important で優先上書き） */
         margin-bottom: 10px !important;
     }
 
     /* マネキン試着ステージに対するスタイル定義を開始します（対象: .mannequin-toolbar::-webkit-scrollbar） */
     .mannequin-toolbar::-webkit-scrollbar {
-        /* この要素を画面に表示せずレイアウト領域ごと隠します（!important で優先上書き） */
         display: none !important;
     }
 
     /* セレクタ「.toolbar-left」に対するスタイル定義を開始します（対象: .toolbar-left） */
     .toolbar-left {
-        /* 横幅を 100%（親要素いっぱい） に設定します（!important で優先上書き） */
-        width: 100% !important;
-        /* 横いっぱいに広がるブロック要素として表示します（非表示からの表示復帰にも使用）（!important で優先上書き） */
-        display: block !important;
+        width: auto !important;
+        display: flex !important;
+        align-items: center !important;
     }
 
     /* マネキン着用ステージに対するスタイル定義を開始します（対象: .stage-tag） */
     .stage-tag {
-        /* 文字の大きさ（フォントサイズ）を 0.85rem に設定します（!important で優先上書き） */
         font-size: 0.85rem !important;
-        /* 文字の太さ（700＝太字、500〜600＝中太、400＝標準）を 700 に設定します（!important で優先上書き） */
         font-weight: 700 !important;
-        /* テキストの自動折り返しを禁止（nowrap）して1行のままにします（!important で優先上書き） */
         white-space: nowrap !important;
-        /* 横いっぱいに広がるブロック要素として表示します（非表示からの表示復帰にも使用）（!important で優先上書き） */
         display: block !important;
     }
 
     /* セレクタ「.toolbar-right」に対するスタイル定義を開始します（対象: .toolbar-right） */
     .toolbar-right {
-        /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします（!important で優先上書き） */
         display: flex !important;
-        /* 交差軸（通常は上下方向）の揃え位置を center に設定します（!important で優先上書き） */
         align-items: center !important;
-        /* 主軸（通常は横方向）の配置・間隔揃えを flex-start に設定します（!important で優先上書き） */
-        justify-content: flex-start !important;
-        /* Flexbox や Grid で並べた要素どうしの間隔を 5px に設定します（!important で優先上書き） */
+        justify-content: flex-end !important;
         gap: 5px !important;
-        /* 子要素が収まりきらない場合に「次の行へ折り返す(wrap)」よう指定します（!important で優先上書き） */
-        flex-wrap: wrap !important;
-        /* 横幅を 100%（親要素いっぱい） に設定します（!important で優先上書き） */
-        width: 100% !important;
+        flex-wrap: nowrap !important;
+        width: auto !important;
+        flex-shrink: 0 !important;
     }
 
     /* ボタンパーツに対するスタイル定義を開始します（対象: .btn-toolbar-clear） */
