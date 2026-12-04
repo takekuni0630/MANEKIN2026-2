@@ -156,8 +156,6 @@ function renderManekinStudio(activeTab = 'create') {
             renderStudioBrandList();
             // 【関数呼出】renderMannequinStage()：中央のマネキン試着室（3部位の服レイヤー・着用バー・合計金額）を描き直す
             renderMannequinStage();
-            // 【関数呼出】updateAIStylingComment()：現在の着用コーデを解析してAIスコアとスタイリングアドバイスを更新する
-            updateAIStylingComment();
             // 現在の case / ループ処理をここで抜けます
             break;
         // 値が 'saved' だった場合の専用処理ルートです
@@ -625,8 +623,6 @@ function toggleWearItem(itemId, isOwned) {
     renderStudioClosetList();
     // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
     renderStudioBrandList();
-    // 【関数呼出】updateAIStylingComment()：現在の着用コーデを解析してAIスコアとスタイリングアドバイスを更新する
-    updateAIStylingComment();
 }
 
 
@@ -694,8 +690,6 @@ function unwearSlot(slotKey) {
         renderStudioClosetList();
         // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
         renderStudioBrandList();
-        // 【関数呼出】updateAIStylingComment()：現在の着用コーデを解析してAIスコアとスタイリングアドバイスを更新する
-        updateAIStylingComment();
     }
 }
 
@@ -726,8 +720,6 @@ function resetMannequinOutfit(silent = false) {
     renderStudioClosetList();
     // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
     renderStudioBrandList();
-    // 【関数呼出】updateAIStylingComment()：現在の着用コーデを解析してAIスコアとスタイリングアドバイスを更新する
-    updateAIStylingComment();
 }
 
 
@@ -1758,108 +1750,8 @@ function switchMobileStudioView(viewKey) {
 
 
 // ==========================================================================
-//  5. AIスタイリング自動診断・保存済みコーデ（Lookbook）＆一括カート追加
+//  5. 保存済みコーデ（Lookbook）＆一括カート追加
 // ==========================================================================
-
-// 現在着せている服の組み合わせ（アウター・シルエット・部位充実度）を解析し、AIスコア・アドバイス文を更新します
-function updateAIStylingComment() {
-    // 定数 outfit を宣言し、値（AppState.currentOutfit || {}）をセットします
-    const outfit = AppState.currentOutfit || {};
-    // HTML 要素 #ai-comment-text を取得して変数 commentElem に格納します
-    const commentElem = document.getElementById('ai-comment-text');
-    // HTML 要素 #ai-tags-wrap を取得して変数 tagsElem に格納します
-    const tagsElem = document.getElementById('ai-tags-wrap');
-    // HTML 要素 #ai-score-val を取得して変数 scoreValElem に格納します
-    const scoreValElem = document.getElementById('ai-score-val');
-    // HTML 要素 #ai-score-stars を取得して変数 scoreStarsElem に格納します
-    const scoreStarsElem = document.getElementById('ai-score-stars');
-
-    // 定数 wornItems を宣言し、値（Object.values(outfit).filter(Boolean)）をセットします
-    const wornItems = Object.values(outfit).filter(Boolean);
-
-    // 対象データが 0 件（空）だった場合の専用メッセージ／空表示ルートを判定します
-    if (wornItems.length === 0) {
-        // 条件（commentElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (commentElem) {
-            // 文字要素 commentElem の表示テキストを新しい値へ書き換えます（HTML解釈なし・XSS安全）
-            commentElem.textContent = '左側の「手持ちの服」または右側の「お気に入り商品」をクリックすると、マネキンが試着しAIスタイリストがリアルタイムでコーディネート診断を行います。';
-        }
-        // 条件（tagsElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (tagsElem) tagsElem.innerHTML = '<span class="ai-tag">#試着待ち</span>';
-        // 条件（scoreValElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (scoreValElem) scoreValElem.textContent = '--点';
-        // 条件（scoreStarsElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (scoreStarsElem) scoreStarsElem.textContent = '';
-        // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
-        return;
-    }
-
-    // 定数 hasBottoms を宣言し、値（!!outfit.bottoms）をセットします
-    const hasBottoms = !!outfit.bottoms;
-    // 定数 hasTops を宣言し、値（!!outfit.tops）をセットします
-    const hasTops = !!outfit.tops;
-    // 定数 hasOuter を宣言し、値（!!outfit.outer）をセットします
-    const hasOuter = !!outfit.outer;
-
-    // 再代入可能な変数 comment を宣言し、値（''）をセットします
-    let comment = '';
-    // 再代入可能な変数 tags を宣言し、値（[]）をセットします
-    let tags = [];
-    // 再代入可能な変数 score を宣言し、値（95）をセットします
-    let score = 95;
-
-    // 条件（hasOuter && hasTops && hasBottoms）が成り立つか判定し、該当する場合の処理を実行します
-    if (hasOuter && hasTops && hasBottoms) {
-        // 変数・配列項目 comment の値を更新・計算します
-        comment = `「${outfit.tops.name}」と「${outfit.bottoms.name}」の組み合わせに「${outfit.outer.name}」を羽織ることで、程よい大人の上品さとこなれ感がプラスされた完成度の高いコーデです。`;
-        // 変数・配列項目 tags の値を更新・計算します
-        tags = ['#大人の品格', '#トータルバランス', '#レイヤードスタイル'];
-        // 変数・配列項目 score の値を更新・計算します
-        score = 98;
-    }
-    // 前の if が偽で、かつ（hasOuter && hasBottoms）を満たす場合の別条件分岐です
-    else if (hasOuter && hasBottoms) {
-        // 変数・配列項目 comment の値を更新・計算します
-        comment = `「${outfit.outer.name}」の優美なドレープ感が全体のシルエットを引き締めています。ボトムスに「${outfit.bottoms.name}」を合わせることで、現代的で清潔感のあるミニマルな装いに仕上がっています。`;
-        // 変数・配列項目 tags の値を更新・計算します
-        tags = ['#スマートシルエット', '#都会派モード', '#大人の休日'];
-        // 変数・配列項目 score の値を更新・計算します
-        score = 96;
-    }
-    // 前の if が偽で、かつ（hasTops && hasBottoms）を満たす場合の別条件分岐です
-    else if (hasTops && hasBottoms) {
-        // 変数・配列項目 comment の値を更新・計算します
-        comment = `「${outfit.tops.name}」と「${outfit.bottoms.name}」の明度バランスが非常に美しく調和しています。手持ち服の日常感にブランドの上質さが加わり、抜け感のある洗練されたスタイルです。`;
-        // 変数・配列項目 tags の値を更新・計算します
-        tags = ['#黄金バランス', '#デイリーシック', '#着回し自在'];
-        // 変数・配列項目 score の値を更新・計算します
-        score = 94;
-    }
-    // 上記の if 条件に当てはまらなかった場合の分岐処理です
-    else {
-        // 定数 singleItem を宣言し、値（wornItems[0]）をセットします
-        const singleItem = wornItems[0];
-        // 変数・配列項目 comment の値を更新・計算します
-        comment = `「${singleItem.name}」を着用中。美しいカッティングが際立っています。さらに相性の良い${hasTops ? 'ボトムスやアウター' : 'トップスやアウター'}を組み合わせると、全体のトータルバランスを診断できます。`;
-        // 変数・配列項目 tags の値を更新・計算します
-        tags = ['#シルエット重視', '#スタイリング途中'];
-        // 変数・配列項目 score の値を更新・計算します
-        score = 90;
-    }
-
-    // 条件（commentElem）が成り立つか判定し、該当する場合の処理を実行します
-    if (commentElem) commentElem.textContent = comment;
-    // 条件（tagsElem）が成り立つか判定し、該当する場合の処理を実行します
-    if (tagsElem) {
-        // 生成・変換した HTML 文字列を要素 tagsElem の中身として描画します
-        tagsElem.innerHTML = tags.map(t => `<span class="ai-tag">${t}</span>`).join('');
-    }
-    // 条件（scoreValElem）が成り立つか判定し、該当する場合の処理を実行します
-    if (scoreValElem) scoreValElem.textContent = `${score}点`;
-    // 条件（scoreStarsElem）が成り立つか判定し、該当する場合の処理を実行します
-    if (scoreStarsElem) scoreStarsElem.textContent = '';
-}
-
 
 // コーデ保存用の人気シーンチップ押下時にそのタイトル名をテキスト入力欄へ入力します
 function applyPresetName(name) {
@@ -1905,11 +1797,6 @@ async function handleSaveOutfit(e) {
     // 定数 title を宣言し、値（(input && input.value.trim()) ? input.…）をセットします
     const title = (input && input.value.trim()) ? input.value.trim() : 'マイスタイリングコーデ';
 
-    // HTML 要素 #ai-comment-text を取得して変数 commentElem に格納します
-    const commentElem = document.getElementById('ai-comment-text');
-    // 定数 comment を宣言し、値（commentElem ? commentElem.textContent …）をセットします
-    const comment = commentElem ? commentElem.textContent : '';
-
     // 変数・配列項目 _outfitsMutationSeq の値を更新・計算します
     _outfitsMutationSeq++;
     // 定数 newOutfit を宣言し、値（{）をセットします
@@ -1922,8 +1809,8 @@ async function handleSaveOutfit(e) {
         title: title,
         // 登録・保存日付文字列
         date: new Date().toLocaleDateString('ja-JP', { year: 'numeric', month: '2-digit', day: '2-digit' }),
-        // AIスタイリストからの診断コメント本文
-        comment: comment,
+        // コメント（未使用）
+        comment: '',
         // 対象商品・着用アイテムの一覧データです
         items: JSON.parse(JSON.stringify(AppState.currentOutfit))
     };
@@ -2051,9 +1938,6 @@ function renderSavedOutfitsGrid() {
                 </div>
                 <div class="saved-items-preview-strip">
                     ${stripsHtml}
-                </div>
-                <div class="saved-comment-excerpt">
-                    ${outfit.comment || 'AIスタイリング診断'}
                 </div>
                 <div class="saved-outfit-actions">
                     <button class="btn-restore-outfit" onclick="restoreOutfit('${outfit.id}')">
@@ -4327,8 +4211,6 @@ async function syncStudioStateFromBackend() {
         if (typeof renderStudioClosetList === 'function') renderStudioClosetList();
         // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
         if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
-        // 【関数呼出】updateAIStylingComment()：現在の着用コーデを解析してAIスコアとスタイリングアドバイスを更新する
-        if (typeof updateAIStylingComment === 'function') updateAIStylingComment();
         return;
     }
 
@@ -4403,9 +4285,6 @@ async function syncStudioStateFromBackend() {
         // 条件（typeof renderStudioBrandList === 'function'）が成り立つか判定し、該当する場合の処理を実行します
         // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
         if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
-        // 条件（typeof updateAIStylingComment === 'function'）が成り立つか判定し、該当する場合の処理を実行します
-        // 【関数呼出】updateAIStylingComment()：現在の着用コーデを解析してAIスコアとスタイリングアドバイスを更新する
-        if (typeof updateAIStylingComment === 'function') updateAIStylingComment();
         // try ブロック内で通信エラーや例外が発生したときに受け止めて安全に処理する catch ブロックです
     } catch (e) {
         // 開発者ツール(F12)のコンソールへデバッグ／エラーログを記録します
