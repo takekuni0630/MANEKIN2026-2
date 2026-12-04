@@ -789,7 +789,6 @@ window.handleStudioBrandFilter = handleStudioBrandFilter;
 // 試着室内ダイレクトサイズ調整・リセット関数を公開します
 window.setStageBrandSize = setStageBrandSize;
 window.stepStageCustomScale = stepStageCustomScale;
-window.resetFittingOffsets = resetFittingOffsets;
 window.resetAllStageSizes = resetAllStageSizes;
 // 微調整値の確定保存関数を公開します
 window.applyFittingOffsets = applyFittingOffsets;

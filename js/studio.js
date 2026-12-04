@@ -1209,7 +1209,6 @@ function syncStageSelectionUI() {
         bar.innerHTML = `
             <span class="stage-size-slot-label">${slotLabel}</span>
             <div class="stage-size-pills">${pillsHtml}</div>
-            <button type="button" class="stage-size-reset-btn" onclick="resetFittingOffsets('${slot}')" title="位置とサイズを初期化">↺</button>
         `;
     } else {
         const currentScale = Math.round((off.customScale !== undefined) ? off.customScale : (off.scale || 100));
@@ -1218,7 +1217,6 @@ function syncStageSelectionUI() {
             <button type="button" class="stage-scale-btn" onclick="stepStageCustomScale('${slot}', -5)" aria-label="小さくする">－</button>
             <span class="stage-scale-val">${currentScale}%</span>
             <button type="button" class="stage-scale-btn" onclick="stepStageCustomScale('${slot}', 5)" aria-label="大きくする">＋</button>
-            <button type="button" class="stage-size-reset-btn" onclick="resetFittingOffsets('${slot}')" title="位置とサイズを初期化">↺</button>
         `;
     }
 
@@ -1668,41 +1666,6 @@ if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initStageGarmentDrag);
 } else {
     initStageGarmentDrag();
-}
-
-
-// 現在選択中の部位（位置・拡大・サイズ）を初期値へリセットします
-function resetFittingOffsets(slotArg) {
-    const slotKey = slotArg || _selectedStageSlot || AppState.activeAdjustSlot || 'outer';
-
-    if (!AppState.fittingOffsets) {
-        AppState.fittingOffsets = (typeof getDefaultFittingOffsets === 'function') ? getDefaultFittingOffsets() : {};
-    }
-    AppState.fittingOffsets[slotKey] = {
-        x: 0,
-        y: 0,
-        scale: 100,
-        brandSize: 'M',
-        customScale: 100
-    };
-    AppState.fittingOffsets._autoFitV2 = true;
-
-    if (AppState.currentOutfit && AppState.currentOutfit[slotKey] && !AppState.currentOutfit[slotKey].isOwned) {
-        const worn = AppState.currentOutfit[slotKey];
-        worn.size = 'M';
-        if (worn.id && AppState.favoriteSizes) {
-            AppState.favoriteSizes[String(worn.id)] = 'M';
-            if (typeof lsSetJson === 'function' && AppState.currentUser && AppState.currentUser.id && typeof isMobileLocalStorageMode === 'function' && isMobileLocalStorageMode()) {
-                lsSetJson(`manekin_ls_favorite_sizes_${AppState.currentUser.id}`, AppState.favoriteSizes);
-            }
-        }
-    }
-
-    applyFittingOffsets();
-    syncStageSelectionUI();
-    if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
-    syncStudioStateToBackend({ immediate: true });
-    showToastNotification(`「${getCategoryNameJP(slotKey.toUpperCase())}」の位置とサイズをリセットしました`);
 }
 
 
