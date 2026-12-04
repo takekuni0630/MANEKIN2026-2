@@ -32,8 +32,8 @@ index.html
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap"
         rel="stylesheet">
-    <!-- メインのスタイルシート「css/style.css?v=20261203_v5」を読み込み、全CSSをサイトへ適用します -->
-    <link rel="stylesheet" href="css/style.css?v=20261203_v5">
+    <!-- メインのスタイルシート「css/style.css?v=20261204_v1」を読み込み、全CSSをサイトへ適用します -->
+    <link rel="stylesheet" href="css/style.css?v=20261204_v1">
     <!-- ここまで <head>（裏方設定・CSS読込エリア）の終了です -->
 </head>
 
@@ -1615,9 +1615,9 @@ index.html
                         <div class="banner-badge" id="today-styling-badge">TODAY'S AI STYLING</div>
                         <!-- セクションの見出し（<h3>: 気温20℃・秋晴れに映える「手持ち黒ボトムス × ダブルトレンチ…）を表示します -->
                         <h3 class="banner-title" id="today-styling-title">気温20℃・秋晴れに映える「手持ち黒ボトムス × ダブルトレンチコート」</h3>
-                        <!-- 段落テキスト（.banner-desc: あなたのマイクローゼット「黒ワイドボトムス」と「白スニーカー」に…）を表示します -->
+                        <!-- 段落テキスト（.banner-desc: あなたのマイクローゼット「黒ワイドボトムス」に…）を表示します -->
                         <p class="banner-desc" id="today-styling-desc">
-                            あなたのマイクローゼット「黒ワイドボトムス」と「白スニーカー」に、ブランド人気No.1の「オーバードレープ
+                            あなたのマイクローゼット「黒ワイドボトムス」に、ブランド人気No.1の「オーバードレープ
                             ダブルトレンチコート」を羽織るだけで、こなれ感のある都会的なスマートカジュアルが完成します。</p>
                         <!-- 【banner-actions】画面のレイアウトや配置を整えるブロック要素（<div class="banner-actions">）を開始します -->
                         <div class="banner-actions">
@@ -1688,9 +1688,6 @@ index.html
                         <!-- 押すと関数 handlePaneClosetFilter('ALL') を実行する操作ボタン「ALL」です -->
                         <button class="filter-pill active" data-cat="ALL" onclick="handlePaneClosetFilter('ALL')">ALL
                             (すべて)</button>
-                        <!-- 押すと関数 handlePaneClosetFilter('HAT') を実行する操作ボタン「帽子」です -->
-                        <button class="filter-pill" data-cat="HAT" onclick="handlePaneClosetFilter('HAT')">帽子
-                            (ハット/キャップ)</button>
                         <!-- 押すと関数 handlePaneClosetFilter('OUTER') を実行する操作ボタン「<button class="filter-pill" data…」です -->
                         <button class="filter-pill" data-cat="OUTER"
                             onclick="handlePaneClosetFilter('OUTER')">アウター</button>
@@ -1700,9 +1697,6 @@ index.html
                         <!-- 押すと関数 handlePaneClosetFilter('BOTTOMS') を実行する操作ボタン「<button class="filter-pill" data…」です -->
                         <button class="filter-pill" data-cat="BOTTOMS"
                             onclick="handlePaneClosetFilter('BOTTOMS')">ボトムス</button>
-                        <!-- 押すと関数 handlePaneClosetFilter('SHOES') を実行する操作ボタン「靴」です -->
-                        <button class="filter-pill" data-cat="SHOES" onclick="handlePaneClosetFilter('SHOES')">靴
-                            (シューズ)</button>
                     </div>
 
                     <!-- レイアウト容器または JS が HTML カードを動的挿入するコンテナ枠（#closet-items-grid）です -->
@@ -1768,9 +1762,6 @@ index.html
                                 <!-- 押すと関数 handleStudioClosetFilter('ALL') を実行する操作ボタン「<button class="mini-chip active"…」です -->
                                 <button class="mini-chip active" data-cat="ALL"
                                     onclick="handleStudioClosetFilter('ALL')">ALL</button>
-                                <!-- 押すと関数 handleStudioClosetFilter('HAT') を実行する操作ボタン「<button class="mini-chip" data-c…」です -->
-                                <button class="mini-chip" data-cat="HAT"
-                                    onclick="handleStudioClosetFilter('HAT')">帽子</button>
                                 <!-- 押すと関数 handleStudioClosetFilter('OUTER') を実行する操作ボタン「<button class="mini-chip" data-c…」です -->
                                 <button class="mini-chip" data-cat="OUTER"
                                     onclick="handleStudioClosetFilter('OUTER')">アウター</button>
@@ -1780,9 +1771,6 @@ index.html
                                 <!-- 押すと関数 handleStudioClosetFilter('BOTTOMS') を実行する操作ボタン「<button class="mini-chip" data-c…」です -->
                                 <button class="mini-chip" data-cat="BOTTOMS"
                                     onclick="handleStudioClosetFilter('BOTTOMS')">ボトムス</button>
-                                <!-- 押すと関数 handleStudioClosetFilter('SHOES') を実行する操作ボタン「<button class="mini-chip" data-c…」です -->
-                                <button class="mini-chip" data-cat="SHOES"
-                                    onclick="handleStudioClosetFilter('SHOES')">靴</button>
                             </div>
 
                             <!-- レイアウト容器または JS が HTML カードを動的挿入するコンテナ枠（#studio-closet-list）です -->
@@ -1821,15 +1809,6 @@ index.html
                                         </svg>
                                         位置・サイズ微調整
                                     </button>
-                                    <!-- 【gender-toggle-wrap】画面のレイアウトや配置を整えるブロック要素（<div class="gender-toggle-wrap">）を開始します -->
-                                    <div class="gender-toggle-wrap">
-                                        <!-- 押すと関数 setMannequinGender('MEN') を実行する操作ボタン「<button class="btn-gender active…」です -->
-                                        <button class="btn-gender active" id="btn-gender-men"
-                                            onclick="setMannequinGender('MEN')">MEN</button>
-                                        <!-- 押すと関数 setMannequinGender('WOMEN') を実行する操作ボタン「<button class="btn-gender" id="b…」です -->
-                                        <button class="btn-gender" id="btn-gender-women"
-                                            onclick="setMannequinGender('WOMEN')">WOMEN</button>
-                                    </div>
                                     <!-- 押すと関数 clearMannequin() を実行する操作ボタン「着用中の服をすべて脱がせる」です -->
                                     <button class="btn-toolbar-clear" onclick="clearMannequin()" title="着用中の服をすべて脱がせる">
                                         <!-- 拡大してもぼやけないベクター形式の SVG アイコン（24x24）を描画します -->
@@ -1911,11 +1890,6 @@ index.html
                                         </g>
                                     </svg>
 
-                                    <!-- 【layer-shoes】画面のレイアウトや配置を整えるブロック要素（<div id="layer-shoes" class="layer-slot layer-shoes">）を開始します -->
-                                    <div class="layer-slot layer-shoes" id="layer-shoes">
-                                        <!-- レイアウト容器または JS が HTML カードを動的挿入するコンテナ枠（#layer-content-shoes）です -->
-                                        <div class="layer-content" id="layer-content-shoes"></div>
-                                    </div>
                                     <!-- 【layer-bottoms】画面のレイアウトや配置を整えるブロック要素（<div id="layer-bottoms" class="layer-slot layer-bottoms">）を開始します -->
                                     <div class="layer-slot layer-bottoms" id="layer-bottoms">
                                         <!-- レイアウト容器または JS が HTML カードを動的挿入するコンテナ枠（#layer-content-bottoms）です -->
@@ -1930,11 +1904,6 @@ index.html
                                     <div class="layer-slot layer-outer" id="layer-outer">
                                         <!-- レイアウト容器または JS が HTML カードを動的挿入するコンテナ枠（#layer-content-outer）です -->
                                         <div class="layer-content" id="layer-content-outer"></div>
-                                    </div>
-                                    <!-- 【layer-hat】画面のレイアウトや配置を整えるブロック要素（<div id="layer-hat" class="layer-slot layer-hat">）を開始します -->
-                                    <div class="layer-slot layer-hat" id="layer-hat">
-                                        <!-- レイアウト容器または JS が HTML カードを動的挿入するコンテナ枠（#layer-content-hat）です -->
-                                        <div class="layer-content" id="layer-content-hat"></div>
                                     </div>
                                 </div>
                                 <!-- 【fitting-adjust-panel】着ている服の上下位置(Y軸)・左右位置(X軸)・拡大縮小率をスライダーでミリ単位で動かす微調整パネル枠（<div id="fitting-adjust-panel" class="fitting-adjust-panel">）を開始します -->
@@ -1961,9 +1930,6 @@ index.html
 
                                     <!-- 【adjust-slot-tabs】画面のレイアウトや配置を整えるブロック要素（<div id="adjust-slot-tabs" class="adjust-slot-tabs">）を開始します -->
                                     <div class="adjust-slot-tabs" id="adjust-slot-tabs">
-                                        <!-- 押すと関数 switchAdjustSlot('hat') を実行する操作ボタン「<button type="button" class="adj…」です -->
-                                        <button type="button" class="adjust-tab-btn" data-adjust-slot="hat"
-                                            onclick="switchAdjustSlot('hat')">帽子</button>
                                         <!-- 押すと関数 switchAdjustSlot('outer') を実行する操作ボタン「<button type="button" class="adj…」です -->
                                         <button type="button" class="adjust-tab-btn active" data-adjust-slot="outer"
                                             onclick="switchAdjustSlot('outer')">アウター</button>
@@ -1973,9 +1939,6 @@ index.html
                                         <!-- 押すと関数 switchAdjustSlot('bottoms') を実行する操作ボタン「<button type="button" class="adj…」です -->
                                         <button type="button" class="adjust-tab-btn" data-adjust-slot="bottoms"
                                             onclick="switchAdjustSlot('bottoms')">ボトムス</button>
-                                        <!-- 押すと関数 switchAdjustSlot('shoes') を実行する操作ボタン「<button type="button" class="adj…」です -->
-                                        <button type="button" class="adjust-tab-btn" data-adjust-slot="shoes"
-                                            onclick="switchAdjustSlot('shoes')">靴</button>
                                     </div>
 
                                     <!-- 【adjust-item-status】画面のレイアウトや配置を整えるブロック要素（<div id="adjust-item-status" class="adjust-item-status">）を開始します -->
@@ -2526,17 +2489,17 @@ index.html
 
     <!-- AI画像分類用の機械学習基盤ライブラリ TensorFlow.js を CDN から読み込みます -->
     <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.10.0/dist/tf.min.js"></script>
-    <!-- 手持ち服写真のカテゴリ（シャツ・靴・帽子等）を自動推定する MobileNet モデルを読み込みます -->
+    <!-- 手持ち服写真のカテゴリ（アウター・トップス・ボトムス）を自動推定する MobileNet モデルを読み込みます -->
     <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.0/dist/mobilenet.min.js"></script>
 
     <!-- 最初に全24着の商品マスター配列（SAMPLE_PRODUCTS）を読み込みます -->
-    <script src="js/products-data.js?v=20261203_v3"></script>
+    <script src="js/products-data.js?v=20261204_v1"></script>
     <!-- 2番目にEC機能・会員認証・MySQL同期ロジック（shop.js）を読み込みます -->
-    <script src="js/shop.js?v=20261203_v7"></script>
+    <script src="js/shop.js?v=20261204_v1"></script>
     <!-- 3番目にAI試着マネキンスタジオ機能（studio.js）を読み込みます -->
-    <script src="js/studio.js?v=20261203_v10"></script>
+    <script src="js/studio.js?v=20261204_v1"></script>
     <!-- 最後にアプリ起動初期化と画面ルーター（app.js）を読み込みます -->
-    <script src="js/app.js?v=20261203_v3"></script>
+    <script src="js/app.js?v=20261204_v1"></script>
     <!-- ここまで画面表示本体 </body> の終了です -->
 </body>
 

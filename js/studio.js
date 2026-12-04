@@ -7,26 +7,13 @@
 // ==========================================================================
 //  1. 定数・アップロード一時状態・スタジオタブ切り替え制御
 // ==========================================================================
-// 登録モーダルですぐ試せるサンプル手持ち服（帽子・パンツ・靴等）のプリセット辞書を定義します
+// 登録モーダルですぐ試せるサンプル手持ち服（アウター・トップス・ボトムス）のプリセット辞書を定義します
 const PRESET_CLOSET_PRESETS = {
-    // オブジェクトの 'black_cap' プロパティ値を設定します
-    'black_cap': {
-        // 商品名またはアイテム名称
-        name: 'クラシック コットンキャップ',
-        // 部位カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
-        category: 'HAT',
-        // カラー名
-        color: 'BLACK',
-        // 着用シーズン
-        season: '通年',
-        // 画像ファイルパスまたは DataURL
-        image: 'data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%22300%22%20height%3D%22200%22%20viewBox%3D%220%200%20300%20200%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22capGrad%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%232a2a2a%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23111111%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M70%20120%20C75%2060%20140%2040%20200%2055%20C215%2060%20230%2080%20235%20115%20C205%20122%20140%20128%2070%20120%20Z%22%20fill%3D%22url(%23capGrad)%22%20stroke%3D%22%23111111%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M45%20125%20C85%20120%20165%20122%20235%20115%20C260%20118%20275%20125%20268%20138%20C240%20150%20170%20148%2055%20140%20C42%20138%2038%20130%2045%20125%20Z%22%20fill%3D%22%23111111%22%2F%3E%3Ccircle%20cx%3D%22155%22%20cy%3D%2248%22%20r%3D%225%22%20fill%3D%22%23444444%22%2F%3E%3Cpath%20d%3D%22M155%2052%20Q150%2085%20145%20124%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.18)%22%20stroke-width%3D%221.5%22%20fill%3D%22none%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%22180%22%20text-anchor%3D%22middle%22%20fill%3D%22%23888888%22%20font-size%3D%2212%22%20font-family%3D%22sans-serif%22%20letter-spacing%3D%222%22%20font-weight%3D%22600%22%3ECLASSIC%20CAP%3C%2Ftext%3E%3C%2Fsvg%3E'
-    },
     // オブジェクトの 'black_pants' プロパティ値を設定します
     'black_pants': {
         // 商品名またはアイテム名称
         name: '黒ワイドスラックス',
-        // 部位カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
+        // 部位カテゴリ（OUTER / TOPS / BOTTOMS）
         category: 'BOTTOMS',
         // カラー名
         color: 'BLACK',
@@ -35,24 +22,11 @@ const PRESET_CLOSET_PRESETS = {
         // 画像ファイルパスまたは DataURL
         image: 'assets/images/men/ストレートレープセミフレアスラックス.png'
     },
-    // オブジェクトの 'white_sneakers' プロパティ値を設定します
-    'white_sneakers': {
-        // 商品名またはアイテム名称
-        name: '白レザースニーカー',
-        // 部位カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
-        category: 'SHOES',
-        // カラー名
-        color: 'WHITE',
-        // 着用シーズン
-        season: '通年',
-        // 画像ファイルパスまたは DataURL
-        image: 'data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%22300%22%20height%3D%22300%22%20viewBox%3D%220%200%20300%20300%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20fill%3D%22%23f3f4f6%22%20width%3D%22300%22%20height%3D%22300%22%2F%3E%3Cpath%20d%3D%22M40%20200%20C40%20170%2090%20150%20140%20150%20C170%20150%20200%20130%20230%20140%20C260%20150%20270%20180%20270%20210%20L40%20210%20Z%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23111111%22%20stroke-width%3D%226%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M40%20210%20L270%20210%20L270%20230%20C270%20235%20265%20240%20260%20240%20L50%20240%20C45%20240%2040%20235%2040%20230%20Z%22%20fill%3D%22%23e5e7eb%22%20stroke%3D%22%23111111%22%20stroke-width%3D%226%22%2F%3E%3Cpath%20d%3D%22M150%20150%20L180%20170%20M170%20150%20L200%20170%22%20stroke%3D%22%239ca3af%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%22270%22%20text-anchor%3D%22middle%22%20fill%3D%22%236b7280%22%20font-size%3D%2214%22%20font-family%3D%22sans-serif%22%20letter-spacing%3D%221%22%3ESNEAKERS%3C%2Ftext%3E%3C%2Fsvg%3E'
-    },
     // オブジェクトの 'grey_hoodie' プロパティ値を設定します
     'grey_hoodie': {
         // 商品名またはアイテム名称
         name: 'ヘビーウェイト グレーパーカー',
-        // 部位カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
+        // 部位カテゴリ（OUTER / TOPS / BOTTOMS）
         category: 'TOPS',
         // カラー名
         color: 'GREY',
@@ -232,9 +206,6 @@ function renderManekinStudio(activeTab = 'create') {
         if (profEmail) profEmail.textContent = '未ログイン（ログインが必要です）';
     }
 
-    // 【関数呼出】syncGenderToggleUI()：ツールバーのMEN／WOMEN性別ボタンの選択状態を最新に揃える
-    syncGenderToggleUI();
-
     // 値（activeTab)）に応じて処理ケースを分岐する switch 文を開始します
     switch (activeTab) {
         // 値が 'home' だった場合の専用処理ルートです
@@ -313,12 +284,12 @@ function renderPaneClosetGrid() {
 
     // 定数 filter を宣言し、値（AppState.studioClosetFilter || 'ALL'）をセットします
     const filter = AppState.studioClosetFilter || 'ALL';
+    // 対象外カテゴリを除外した有効なクローゼット一覧を抽出します
+    const validCloset = (AppState.myCloset || []).filter(item => item && ['OUTER', 'TOPS', 'BOTTOMS'].includes(item.category));
     // 定数 items を宣言し、値（(filter === 'ALL')）をセットします
     const items = (filter === 'ALL')
-        // 三項演算子・真(True)の場合の選択値（AppState.myCloset）
-        ? AppState.myCloset
-        // 三項演算子・偽(False)の場合の選択値（AppState.myCloset.filter(item => item.cate…）
-        : AppState.myCloset.filter(item => item.category === filter);
+        ? validCloset
+        : validCloset.filter(item => item.category === filter);
 
     // 対象データが 0 件（空）だった場合の専用メッセージ／空表示ルートを判定します
     if (items.length === 0) {
@@ -384,12 +355,12 @@ function renderStudioClosetList() {
 
     // 定数 filter を宣言し、値（AppState.studioClosetFilter || 'ALL'）をセットします
     const filter = AppState.studioClosetFilter || 'ALL';
+    // 対象外カテゴリを除外した有効なクローゼット一覧を抽出します
+    const validCloset = (AppState.myCloset || []).filter(item => item && ['OUTER', 'TOPS', 'BOTTOMS'].includes(item.category));
     // 定数 items を宣言し、値（(filter === 'ALL')）をセットします
     const items = (filter === 'ALL')
-        // 三項演算子・真(True)の場合の選択値（AppState.myCloset）
-        ? AppState.myCloset
-        // 三項演算子・偽(False)の場合の選択値（AppState.myCloset.filter(item => item.cate…）
-        : AppState.myCloset.filter(item => item.category === filter);
+        ? validCloset
+        : validCloset.filter(item => item.category === filter);
 
     // 対象データが 0 件（空）だった場合の専用メッセージ／空表示ルートを判定します
     if (items.length === 0) {
@@ -473,8 +444,6 @@ function renderStudioBrandList() {
 
     // 定数 filter を宣言し、値（AppState.studioBrandFilter || 'ALL'）をセットします
     const filter = AppState.studioBrandFilter || 'ALL';
-    // 定数 gender を宣言し、値（AppState.studioGender || 'MEN'）をセットします
-    const gender = AppState.studioGender || 'MEN';
 
     // 定数 favIds を宣言し、値（Array.isArray(AppState.favorites) ? Ap…）をセットします
     const favIds = Array.isArray(AppState.favorites) ? AppState.favorites : [];
@@ -693,7 +662,7 @@ function toggleWearItem(itemId, isOwned) {
         const chosenBrandSize = (!isOwned && typeof getFavoriteProductSize === 'function')
             ? getFavoriteProductSize(targetItem.id)
             : (targetItem.size || 'M');
-        const chosenScale = (!isOwned && slotKey !== 'shoes' && slotKey !== 'hat')
+        const chosenScale = !isOwned
             ? (BRAND_SIZE_SCALES[chosenBrandSize] || 100)
             : 100;
 
@@ -703,7 +672,7 @@ function toggleWearItem(itemId, isOwned) {
             id: targetItem.id,
             // 商品名またはアイテム名称
             name: targetItem.name,
-            // 部位カテゴリ（OUTER / TOPS / BOTTOMS / HAT / SHOES）
+            // 部位カテゴリ（OUTER / TOPS / BOTTOMS）
             category: targetItem.category,
             // カラー名
             color: targetItem.color || (targetItem.colors ? targetItem.colors[0] : 'BLACK'),
@@ -729,7 +698,7 @@ function toggleWearItem(itemId, isOwned) {
             customScale: 100
         };
 
-        const sizeNote = (!isOwned && slotKey !== 'shoes' && slotKey !== 'hat') ? `（${chosenBrandSize}サイズ）` : '';
+        const sizeNote = !isOwned ? `（${chosenBrandSize}サイズ）` : '';
         // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
         showToastNotification(`「${targetItem.name}」${sizeNote}をマネキンに試着しました`);
         // アプリ全体状態 AppState.activeAdjustSlot を最新値（slotKey）に更新します
@@ -754,7 +723,7 @@ function toggleWearItem(itemId, isOwned) {
 // お気に入り登録サイズ（AppState.favoriteSizes）が読み込まれた・変更されたとき、現在マネキンに着用中のブランド服サイズへ即時連動させます
 function syncWornBrandSizesFromFavorites() {
     if (!AppState || !AppState.currentOutfit) return;
-    const slots = ['outer', 'tops', 'bottoms', 'shoes', 'hat'];
+    const slots = ['outer', 'tops', 'bottoms'];
     let changed = false;
     slots.forEach(slotKey => {
         const item = AppState.currentOutfit[slotKey];
@@ -781,7 +750,7 @@ function syncWornBrandSizesFromFavorites() {
 }
 
 
-// カテゴリ文字列('OUTER'/'TOPS'等)をマネキンスロット名('outer'/'tops'等)へ小文字正規化します
+// カテゴリ文字列('OUTER'/'TOPS'/'BOTTOMS')をマネキンスロット名('outer'/'tops'/'bottoms')へ小文字正規化します
 function getSlotKeyByCategory(category) {
     // 値（category)）に応じて処理ケースを分岐する switch 文を開始します
     switch (category) {
@@ -791,17 +760,13 @@ function getSlotKeyByCategory(category) {
         case 'TOPS': return 'tops';
         // 値が 'BOTTOMS' 系だった場合、対応値 'bottoms' を即返却します
         case 'BOTTOMS': return 'bottoms';
-        // 値が 'SHOES' 系だった場合、対応値 'shoes' を即返却します
-        case 'SHOES': return 'shoes';
-        // 値が 'HAT' 系だった場合、対応値 'hat' を即返却します
-        case 'HAT': case 'HATS': case 'CAP': return 'hat';
         // オブジェクトの 'default' プロパティ値を設定します
         default: return 'tops';
     }
 }
 
 
-// 指定した部位スロット('hat'〜'shoes')の服だけをマネキンから脱がせて MySQL 同期します
+// 指定した部位スロット('outer'/'tops'/'bottoms')の服だけをマネキンから脱がせて MySQL 同期します
 function unwearSlot(slotKey) {
     // 条件（AppState.currentOutfit[slotKey]）が成り立つか判定し、該当する場合の処理を実行します
     if (AppState.currentOutfit[slotKey]) {
@@ -827,20 +792,16 @@ function unwearSlot(slotKey) {
 }
 
 
-// マネキンの全5部位を一度に空に戻します（UI更新あり）
+// マネキンの全3部位を一度に空に戻します（UI更新あり）
 function resetMannequinOutfit(silent = false) {
     // アプリ全体状態 AppState.currentOutfit を最新値（{）に更新します
     AppState.currentOutfit = {
-        // オブジェクトの 'hat' プロパティ値を設定します
-        hat: null,
         // オブジェクトの 'outer' プロパティ値を設定します
         outer: null,
         // オブジェクトの 'tops' プロパティ値を設定します
         tops: null,
         // オブジェクトの 'bottoms' プロパティ値を設定します
-        bottoms: null,
-        // オブジェクトの 'shoes' プロパティ値を設定します
-        shoes: null
+        bottoms: null
     };
     // メモリ上の最新変更をバックエンド API 経由で MySQL へ同期保存します
     // 【関数呼出】syncStudioStateToBackend()：試着や微調整の連続操作を220msまとめてMySQLへ自動保存予約する
@@ -873,10 +834,6 @@ function clearMannequin() {
 function getCategoryFallbackImage(category) {
     // 値（category)）に応じて処理ケースを分岐する switch 文を開始します
     switch (category) {
-        // 値が 'SHOES' だった場合の専用処理ルートです
-        case 'SHOES':
-            // 結果（"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns…）を呼び出し元へ返却します
-            return "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20140%2065%22%3E%3Cpath%20d%3D%22M15%2048%20C25%2048%2C%2035%2046%2C%2045%2040%20C55%2032%2C%2065%2022%2C%2085%2020%20C95%2019%2C%20110%2025%2C%20125%2038%20C132%2044%2C%20130%2050%2C%20120%2052%20L15%2052%20Z%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M10%2052%20L128%2052%20C132%2052%2C%20132%2058%2C%20126%2058%20L10%2058%20C6%2058%2C%206%2052%2C%2010%2052%20Z%22%20fill%3D%22%23e2e8f0%22%20stroke%3D%22%2364748b%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M65%2026%20L80%2032%20M60%2031%20L75%2037%20M55%2036%20L70%2042%22%20stroke%3D%22%2364748b%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E";
         // 値が 'BOTTOMS' だった場合の専用処理ルートです
         case 'BOTTOMS':
             // 結果（'assets/images/men/ストレートレープセミフレアスラックス.png'）を呼び出し元へ返却します
@@ -885,10 +842,6 @@ function getCategoryFallbackImage(category) {
         case 'OUTER':
             // 結果（'assets/images/men/オーバードレープダブルトレンチコート.png'）を呼び出し元へ返却します
             return 'assets/images/men/オーバードレープダブルトレンチコート.png';
-        // 値が 'HAT': case 'HATS': case 'CAP' だった場合の専用処理ルートです
-        case 'HAT': case 'HATS': case 'CAP':
-            // 結果（"data:image/svg+xml;charset=UTF-8,%3Csvg%20width…）を呼び出し元へ返却します
-            return "data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%22300%22%20height%3D%22200%22%20viewBox%3D%220%200%20300%20200%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22capGrad%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%232a2a2a%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23111111%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M70%20120%20C75%2060%20140%2040%20200%2055%20C215%2060%20230%2080%20235%20115%20C205%20122%20140%20128%2070%20120%20Z%22%20fill%3D%22url(%23capGrad)%22%20stroke%3D%22%23111111%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M45%20125%20C85%20120%20165%20122%20235%20115%20C260%20118%20275%20125%20268%20138%20C240%20150%20170%20148%2055%20140%20C42%20138%2038%20130%2045%20125%20Z%22%20fill%3D%22%23111111%22%2F%3E%3Ccircle%20cx%3D%22155%22%20cy%3D%2248%22%20r%3D%225%22%20fill%3D%22%23444444%22%2F%3E%3Cpath%20d%3D%22M155%2052%20Q150%2085%20145%20124%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.18)%22%20stroke-width%3D%221.5%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E";
         // 値が 'TOPS' だった場合の専用処理ルートです
         case 'TOPS':
         // どの case にも該当しなかった場合の既定（デフォルト）処理です
@@ -914,9 +867,6 @@ function migrateOldBrokenAssets() {
         return;
     }
 
-    // 定数 defaultSneaker を宣言し、値（getCategoryFallbackImage('SHOES')）をセットします
-    // 【関数呼出】getCategoryFallbackImage()：画像読み込み失敗時にカテゴリ別の代用画像パスを返す
-    const defaultSneaker = getCategoryFallbackImage('SHOES');
     // 条件（Array.isArray(AppState.myCloset)）が成り立つか判定し、該当する場合の処理を実行します
     if (Array.isArray(AppState.myCloset)) {
         // 配列の中の要素を 1 件ずつ取り出して順番にコールバック処理を実行します
@@ -927,10 +877,6 @@ function migrateOldBrokenAssets() {
             if (!item.image || item.image.includes('pants_black.jpg') || item.image.includes('tapered_black.jpg')) {
                 // 変数・配列項目 item.image の値を更新・計算します
                 item.image = 'assets/images/men/ストレートレープセミフレアスラックス.png';
-                // 前の if が偽で、かつ（item.image.includes('shoes_white.jpg')）を満たす場合の別条件分岐です
-            } else if (item.image.includes('shoes_white.jpg')) {
-                // 変数・配列項目 item.image の値を更新・計算します
-                item.image = defaultSneaker;
                 // 前の if が偽で、かつ（item.image.includes('sweat_grey.jpg') || item.image.…）を満たす場合の別条件分岐です
             } else if (item.image.includes('sweat_grey.jpg') || item.image.includes('sweat_white.jpg')) {
                 // 変数・配列項目 item.image の値を更新・計算します
@@ -967,12 +913,6 @@ function migrateOldBrokenAssets() {
                 if (item.image.includes('pants_black.jpg') || item.image.includes('tapered_black.jpg')) {
                     // 変数・配列項目 item.image の値を更新・計算します
                     item.image = 'assets/images/men/ストレートレープセミフレアスラックス.png';
-                    // 変数・配列項目 outfitChanged の値を更新・計算します
-                    outfitChanged = true;
-                    // 前の if が偽で、かつ（item.image.includes('shoes_white.jpg')）を満たす場合の別条件分岐です
-                } else if (item.image.includes('shoes_white.jpg')) {
-                    // 変数・配列項目 item.image の値を更新・計算します
-                    item.image = defaultSneaker;
                     // 変数・配列項目 outfitChanged の値を更新・計算します
                     outfitChanged = true;
                     // 前の if が偽で、かつ（item.image.includes('sweat_grey.jpg') || item.image.…）を満たす場合の別条件分岐です
@@ -1193,9 +1133,7 @@ const MANNEQUIN_ANCHORS = {
     OUTER_BODY_H: 148, // ショートアウターの肩〜裾の統一丈（102px → 250px：トップスを綺麗に包む）
     COAT_BODY_H: 222,  // ロングコートの肩〜裾の統一丈（102px → 324px：自然な膝丈）
     WAIST_Y: 218,      // ボトムスのウエスト開始位置（トップス裾238pxの内側20pxに自然に接続）
-    BOTTOMS_H: 228,    // ボトムスのウエスト〜足首の統一丈（218px → 446px）
-    HEAD_BASE_Y: 66,   // 帽子の下端基準位置
-    FLOOR_Y: 470       // 靴の底面（マネキン台座）位置
+    BOTTOMS_H: 228     // ボトムスのウエスト〜足首の統一丈（218px → 446px）
 };
 
 // 試着室に服を表示するとき、各服本来の縦横比（naturalWidth / naturalHeight）を絶対に崩さず、
@@ -1276,22 +1214,6 @@ function applySmartSlotFit(imgElem, slot) {
         }
         slotTop = MANNEQUIN_ANCHORS.WAIST_Y;
         autoShiftX = Math.round((0.5 - centerXFrac) * targetW * 0.65);
-    } else if (slot === 'hat') {
-        targetW = 84;
-        targetH = targetW / ratioWH;
-        if (targetH > 46) {
-            targetH = 46;
-            targetW = targetH * ratioWH;
-        }
-        slotTop = Math.max(6, Math.round(MANNEQUIN_ANCHORS.HEAD_BASE_Y - targetH));
-    } else if (slot === 'shoes') {
-        targetW = 104;
-        targetH = targetW / ratioWH;
-        if (targetH > 48) {
-            targetH = 48;
-            targetW = targetH * ratioWH;
-        }
-        slotTop = Math.round(MANNEQUIN_ANCHORS.FLOOR_Y - targetH);
     }
 
     if (targetW > 0 && targetH > 0) {
@@ -1323,7 +1245,7 @@ function applySmartSlotFit(imgElem, slot) {
     }
 }
 
-// アウターとトップスを同時着用しているとき、アウターがトップスの身頃を自然に包み込むよう横幅と帽子位置を調和させます
+// アウターとトップスを同時着用しているとき、アウターがトップスの身頃を自然に包み込むよう横幅を調和させます
 function syncOuterOverTopsHarmony() {
     const topsImg = document.querySelector('#layer-content-tops img.layer-img');
     const outerImg = document.querySelector('#layer-content-outer img.layer-img');
@@ -1342,20 +1264,6 @@ function syncOuterOverTopsHarmony() {
             outerSlot.style.height = `${newH}px`;
         }
     }
-
-    // 帽子を着用している場合、パーカーのフード等とぶつからないよう帽子を自然な頭位置へ自動配置します
-    const hatSlot = document.getElementById('layer-hat');
-    const hatImg = document.querySelector('#layer-content-hat img.layer-img');
-    if (hatSlot && hatImg) {
-        const hatH = parseFloat(hatImg.style.height) || 44;
-        const topsSlot = document.getElementById('layer-tops');
-        const outerSlotEl = document.getElementById('layer-outer');
-        const topsTop = (topsSlot && topsSlot.classList.contains('has-item')) ? (parseFloat(topsSlot.style.top) || 74) : 74;
-        const outerTop = (outerSlotEl && outerSlotEl.classList.contains('has-item')) ? (parseFloat(outerSlotEl.style.top) || 66) : 74;
-        const upperTop = Math.min(topsTop, outerTop);
-        const idealHatTop = Math.max(4, Math.min(Math.round(upperTop - hatH + 6), Math.round(MANNEQUIN_ANCHORS.HEAD_BASE_Y - hatH)));
-        hatSlot.style.top = `${idealHatTop}px`;
-    }
 }
 
 // 試着室上部の「基準サイズ表示バー」にマネキン基準（M=100%）と着用中アイテムごとのサイズを分かりやすく表示します
@@ -1368,29 +1276,24 @@ function updateStageBaseSizeIndicator() {
     const slots = [
         { key: 'outer', label: 'アウター' },
         { key: 'tops', label: 'トップス' },
-        { key: 'bottoms', label: 'ボトムス' },
-        { key: 'hat', label: '帽子' },
-        { key: 'shoes', label: '靴' }
+        { key: 'bottoms', label: 'ボトムス' }
     ];
 
     const parts = [];
     slots.forEach(({ key, label }) => {
         const item = outfit[key];
         if (!item) return;
-        const isFreeSlot = (key === 'shoes' || key === 'hat');
-        if (!item.isOwned && !isFreeSlot) {
+        if (!item.isOwned) {
             const sz = (typeof getFavoriteProductSize === 'function' && item.id)
                 ? getFavoriteProductSize(item.id)
                 : (item.size || (offsets[key] && offsets[key].brandSize) || 'M');
             const pct = BRAND_SIZE_SCALES[sz] || 100;
             parts.push(`${label}: ${sz}(${pct}%)`);
-        } else if (item.isOwned) {
+        } else {
             const pct = (offsets[key] && offsets[key].customScale !== undefined)
                 ? offsets[key].customScale
                 : 100;
             parts.push(`${label}: 手持ち(基準M・${pct}%)`);
-        } else {
-            parts.push(`${label}: FREE(基準M)`);
         }
     });
 
@@ -1400,12 +1303,12 @@ function updateStageBaseSizeIndicator() {
 }
 
 
-// 中央「2. 試着室」の5部位画像レイヤー・着用中クイックスロットバー・ブランド品合計価格ボタンを再描画します
+// 中央「2. 試着室」の3部位画像レイヤー・着用中クイックスロットバー・ブランド品合計価格ボタンを再描画します
 function renderMannequinStage() {
     // 定数 outfit を宣言し、値（AppState.currentOutfit || {}）をセットします
     const outfit = AppState.currentOutfit || {};
-    // 定数 slots を宣言し、値（['shoes', 'bottoms', 'tops', 'outer', …）をセットします
-    const slots = ['shoes', 'bottoms', 'tops', 'outer', 'hat'];
+    // 定数 slots を宣言し、値（['bottoms', 'tops', 'outer']）をセットします
+    const slots = ['bottoms', 'tops', 'outer'];
 
     // 配列の中の要素を 1 件ずつ取り出して順番にコールバック処理を実行します
     slots.forEach(slot => {
@@ -1470,10 +1373,8 @@ function renderMannequinStage() {
             if (item) {
                 // 定数 badgeLabel を宣言し、値（item.isOwned ? '手持ち' : 'ブランド'）をセットします
                 const badgeLabel = item.isOwned ? '手持ち' : 'ブランド';
-                // 定数 isFreeSlot を宣言し、値（(slotKey === 'shoes' || slotKey === 'h…）をセットします
-                const isFreeSlot = (slotKey === 'shoes' || slotKey === 'hat');
-                // 定数 sizeBadge を宣言し、値（(!item.isOwned && item.size && !isFree…）をセットします
-                const sizeBadge = (!item.isOwned && item.size && !isFreeSlot) ? ` [${item.size}]` : '';
+                // 定数 sizeBadge を宣言し、値（(!item.isOwned && item.size) ? ...）をセットします
+                const sizeBadge = (!item.isOwned && item.size) ? ` [${item.size}]` : '';
                 // 配列の末尾に新しい要素を追加します（chipsHtml.push(`）
                 chipsHtml.push(`
                     <span class="wearing-chip">
@@ -1572,11 +1473,7 @@ function openStageQuickPicker(slotKey) {
         // オブジェクトの 'tops' プロパティ値を設定します
         tops: { name: 'トップス', cat: 'TOPS' },
         // オブジェクトの 'bottoms' プロパティ値を設定します
-        bottoms: { name: 'ボトムス', cat: 'BOTTOMS' },
-        // オブジェクトの 'shoes' プロパティ値を設定します
-        shoes: { name: '靴', cat: 'SHOES' },
-        // オブジェクトの 'hat' プロパティ値を設定します
-        hat: { name: '帽子', cat: 'HAT' }
+        bottoms: { name: 'ボトムス', cat: 'BOTTOMS' }
     };
     // 定数 catInfo を宣言し、値（catNameMap[slotKey] || { name: 'アイテム',…）をセットします
     const catInfo = catNameMap[slotKey] || { name: 'アイテム', cat: 'ALL' };
@@ -1586,7 +1483,7 @@ function openStageQuickPicker(slotKey) {
     // 定数 myItems を宣言し、値（AppState.myCloset.filter(c => c.catego…）をセットします
     const myItems = AppState.myCloset.filter(c => c.category === catInfo.cat);
     // 全商品マスター SAMPLE_PRODUCTS から条件に合う商品を検索・抽出して brandItems に入れます
-    const brandItems = SAMPLE_PRODUCTS.filter(p => p.category === catInfo.cat && (!p.gender || p.gender === AppState.studioGender));
+    const brandItems = SAMPLE_PRODUCTS.filter(p => p.category === catInfo.cat);
 
     // 再代入可能な変数 html を宣言し、値（''）をセットします
     let html = '';
@@ -1711,8 +1608,8 @@ function handleStageDrop(event) {
 function applyFittingOffsets() {
     // 定数 offsets を宣言し、値（AppState.fittingOffsets || {}）をセットします
     const offsets = AppState.fittingOffsets || {};
-    // 定数 slots を宣言し、値（['outer', 'tops', 'bottoms', 'shoes', …）をセットします
-    const slots = ['outer', 'tops', 'bottoms', 'shoes', 'hat'];
+    // 定数 slots を宣言し、値（['outer', 'tops', 'bottoms']）をセットします
+    const slots = ['outer', 'tops', 'bottoms'];
     // 定数 outfit を宣言し、値（AppState.currentOutfit || {}）をセットします
     const outfit = AppState.currentOutfit || {};
 
@@ -1729,10 +1626,8 @@ function applyFittingOffsets() {
 
         // 再代入可能な変数 effectiveScale を宣言し、値（100）をセットします
         let effectiveScale = 100;
-        // 定数 isFreeScaleSlot を宣言し、値（(slot === 'shoes' || slot === 'hat')）をセットします
-        const isFreeScaleSlot = (slot === 'shoes' || slot === 'hat');
-        // 条件（!isFreeScaleSlot && item && !item.isOwned）が成り立つか判定し、該当する場合の処理を実行します
-        if (!isFreeScaleSlot && item && !item.isOwned) {
+        // 条件（item && !item.isOwned）が成り立つか判定し、該当する場合の処理を実行します
+        if (item && !item.isOwned) {
             // お気に入り登録時の服ごとのサイズを最優先で反映します（未設定なら基準 M = 100%）
             const favSize = (typeof getFavoriteProductSize === 'function' && item.id)
                 ? getFavoriteProductSize(item.id)
@@ -1741,11 +1636,6 @@ function applyFittingOffsets() {
             item.size = bSize;
             // 変数・配列項目 effectiveScale の値を更新・計算します
             effectiveScale = BRAND_SIZE_SCALES[bSize] || 100;
-            // 前の if が偽で、かつ（item && (item.isOwned || isFreeScaleSlot)）を満たす場合の別条件分岐です
-        } else if (item && (item.isOwned || isFreeScaleSlot)) {
-            // 変数・配列項目 effectiveScale の値を更新・計算します
-            effectiveScale = (off.customScale !== undefined) ? off.customScale : (off.scale || 100);
-            // 上記の if 条件に当てはまらなかった場合の分岐処理です
         } else {
             // 変数・配列項目 effectiveScale の値を更新・計算します
             effectiveScale = (off.customScale !== undefined) ? off.customScale : (off.scale || 100);
@@ -1788,7 +1678,7 @@ function toggleFittingAdjustPanel() {
 }
 
 
-// 調整パネル内の部位タブ(帽子/アウター/トップス/ボトムス/靴)を切り替えます
+// 調整パネル内の部位タブ(アウター/トップス/ボトムス)を切り替えます
 function switchAdjustSlot(slotKey) {
     // アプリ全体状態 AppState.activeAdjustSlot を最新値（slotKey）に更新します
     AppState.activeAdjustSlot = slotKey;
@@ -1819,8 +1709,6 @@ function syncAdjustPanelUI() {
     const outfit = AppState.currentOutfit || {};
     // 定数 item を宣言し、値（outfit[slotKey]）をセットします
     const item = outfit[slotKey];
-    // 定数 isFreeScaleSlot を宣言し、値（(slotKey === 'shoes' || slotKey === 'h…）をセットします
-    const isFreeScaleSlot = (slotKey === 'shoes' || slotKey === 'hat');
 
     // HTML 要素 #slider-adjust-y を取得して変数 sliderY に格納します
     const sliderY = document.getElementById('slider-adjust-y');
@@ -1880,45 +1768,25 @@ function syncAdjustPanelUI() {
         // 【関数呼出】getCategoryNameJP()：英語のカテゴリ名（TOPS等）を日本語名（トップス等）に変換する
         if (nameElem) nameElem.textContent = `${getCategoryNameJP(slotKey.toUpperCase())}（未着用）`;
         // 条件（descElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (descElem) descElem.textContent = isFreeScaleSlot ? '自由サイズ調整（70%〜140%）' : '試着すると調整可能';
+        if (descElem) descElem.textContent = '試着すると調整可能';
 
         // 条件（sliderY）が成り立つか判定し、該当する場合の処理を実行します
         if (sliderY) sliderY.disabled = true;
         // 条件（sliderX）が成り立つか判定し、該当する場合の処理を実行します
         if (sliderX) sliderX.disabled = true;
 
-        // 条件（isFreeScaleSlot）が成り立つか判定し、該当する場合の処理を実行します
-        if (isFreeScaleSlot) {
-            // 条件（rowBrand）が成り立つか判定し、該当する場合の処理を実行します
-            if (rowBrand) rowBrand.style.display = 'none';
-            // 条件（rowFree）が成り立つか判定し、該当する場合の処理を実行します
-            if (rowFree) rowFree.style.display = 'flex';
-            // 条件（sliderScale）が成り立つか判定し、該当する場合の処理を実行します
-            if (sliderScale) {
-                // 変数・配列項目 sliderScale.disabled の値を更新・計算します
-                sliderScale.disabled = true;
-                // 入力フォーム部品 sliderScale の現在の入力値を更新・リセットします
-                sliderScale.value = (off.customScale !== undefined) ? off.customScale : (off.scale || 100);
-            }
-            // 条件（valScale）が成り立つか判定し、該当する場合の処理を実行します
-            if (valScale) valScale.textContent = `${(off.customScale !== undefined) ? off.customScale : (off.scale || 100)}%`;
-            // 条件（hintElem）が成り立つか判定し、該当する場合の処理を実行します
-            if (hintElem) hintElem.textContent = `💡 ${slotKey === 'hat' ? '帽子' : '靴'}をクローゼットから着用すると、マネキンに合わせてサイズ（70%〜140%）や位置を自由に微調整できます`;
-            // 上記の if 条件に当てはまらなかった場合の分岐処理です
-        } else {
-            // 条件（rowBrand）が成り立つか判定し、該当する場合の処理を実行します
-            if (rowBrand) rowBrand.style.display = 'flex';
-            // 条件（rowFree）が成り立つか判定し、該当する場合の処理を実行します
-            if (rowFree) rowFree.style.display = 'none';
-            // 条件（sliderBrandSize）が成り立つか判定し、該当する場合の処理を実行します
-            if (sliderBrandSize) sliderBrandSize.disabled = true;
-            // 条件（btnBrandMinus）が成り立つか判定し、該当する場合の処理を実行します
-            if (btnBrandMinus) btnBrandMinus.disabled = true;
-            // 条件（btnBrandPlus）が成り立つか判定し、該当する場合の処理を実行します
-            if (btnBrandPlus) btnBrandPlus.disabled = true;
-            // 条件（hintElem）が成り立つか判定し、該当する場合の処理を実行します
-            if (hintElem) hintElem.textContent = '💡 クローゼットまたは商品一覧から服を選んでマネキンに試着してください';
-        }
+        // 条件（rowBrand）が成り立つか判定し、該当する場合の処理を実行します
+        if (rowBrand) rowBrand.style.display = 'flex';
+        // 条件（rowFree）が成り立つか判定し、該当する場合の処理を実行します
+        if (rowFree) rowFree.style.display = 'none';
+        // 条件（sliderBrandSize）が成り立つか判定し、該当する場合の処理を実行します
+        if (sliderBrandSize) sliderBrandSize.disabled = true;
+        // 条件（btnBrandMinus）が成り立つか判定し、該当する場合の処理を実行します
+        if (btnBrandMinus) btnBrandMinus.disabled = true;
+        // 条件（btnBrandPlus）が成り立つか判定し、該当する場合の処理を実行します
+        if (btnBrandPlus) btnBrandPlus.disabled = true;
+        // 条件（hintElem）が成り立つか判定し、該当する場合の処理を実行します
+        if (hintElem) hintElem.textContent = '💡 クローゼットまたは商品一覧から服を選んでマネキンに試着してください';
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
         return;
     }
@@ -1932,37 +1800,8 @@ function syncAdjustPanelUI() {
     // 条件（sliderScale）が成り立つか判定し、該当する場合の処理を実行します
     if (sliderScale) sliderScale.disabled = false;
 
-    // 条件（isFreeScaleSlot）が成り立つか判定し、該当する場合の処理を実行します
-    if (isFreeScaleSlot) {
-        // 条件（badgeElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (badgeElem) {
-            // 変数・配列項目 badgeElem.className の値を更新・計算します
-            badgeElem.className = 'adjust-item-tag closet';
-            // 文字要素 badgeElem の表示テキストを新しい値へ書き換えます（HTML解釈なし・XSS安全）
-            badgeElem.textContent = slotKey === 'hat' ? '🧢 帽子' : '👟 靴';
-        }
-        // 条件（nameElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (nameElem) nameElem.textContent = item.name;
-        // 条件（descElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (descElem) descElem.textContent = '自由サイズ調整（70%〜140%）';
-
-        // 条件（rowBrand）が成り立つか判定し、該当する場合の処理を実行します
-        if (rowBrand) rowBrand.style.display = 'none';
-        // 条件（rowFree）が成り立つか判定し、該当する場合の処理を実行します
-        if (rowFree) rowFree.style.display = 'flex';
-
-        // 定数 currentScale を宣言し、値（(off.customScale !== undefined) ? off.…）をセットします
-        const currentScale = (off.customScale !== undefined) ? off.customScale : (off.scale || 100);
-        // 条件（sliderScale）が成り立つか判定し、該当する場合の処理を実行します
-        if (sliderScale) sliderScale.value = currentScale;
-        // 条件（valScale）が成り立つか判定し、該当する場合の処理を実行します
-        if (valScale) valScale.textContent = `${currentScale}%`;
-
-        // 条件（hintElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (hintElem) hintElem.textContent = `💡 ${slotKey === 'hat' ? '帽子' : '靴'}はスライダーで大きさを70%〜140%まで自由に拡大・縮小できます（自動保存）`;
-
-        // 前の if が偽で、かつ（!item.isOwned）を満たす場合の別条件分岐です
-    } else if (!item.isOwned) {
+    // 条件（!item.isOwned）が成り立つか判定し、該当する場合の処理を実行します
+    if (!item.isOwned) {
         // 条件（badgeElem）が成り立つか判定し、該当する場合の処理を実行します
         if (badgeElem) {
             // 変数・配列項目 badgeElem.className の値を更新・計算します
@@ -2044,8 +1883,6 @@ function syncAdjustPanelUI() {
 function handleBrandSizeInput(val) {
     // 定数 slotKey を宣言し、値（AppState.activeAdjustSlot || 'outer'）をセットします
     const slotKey = AppState.activeAdjustSlot || 'outer';
-    // 条件（slotKey === 'shoes' || slotKey === 'hat'）が成り立つか判定し、該当する場合の処理を実行します
-    if (slotKey === 'shoes' || slotKey === 'hat') return;
 
     // 条件（!AppState.fittingOffsets[slotKey]）が成り立つか判定し、該当する場合の処理を実行します
     if (!AppState.fittingOffsets[slotKey]) {
@@ -2118,8 +1955,6 @@ function handleBrandSizeInput(val) {
 function stepBrandSize(delta) {
     // 定数 slotKey を宣言し、値（AppState.activeAdjustSlot || 'outer'）をセットします
     const slotKey = AppState.activeAdjustSlot || 'outer';
-    // 条件（slotKey === 'shoes' || slotKey === 'hat'）が成り立つか判定し、該当する場合の処理を実行します
-    if (slotKey === 'shoes' || slotKey === 'hat') return;
 
     // 定数 off を宣言し、値（(AppState.fittingOffsets && AppState.f…）をセットします
     const off = (AppState.fittingOffsets && AppState.fittingOffsets[slotKey]) || {};
@@ -2256,45 +2091,6 @@ function resetFittingOffsets() {
 }
 
 
-// ツールバーの MEN / WOMEN マネキン性別ボタンの表示(.active)を AppState.studioGender に揃えます
-function syncGenderToggleUI() {
-    // 定数 gender を宣言し、値（AppState.studioGender || 'MEN'）をセットします
-    const gender = AppState.studioGender || 'MEN';
-    // HTML 要素 #btn-gender-men を取得して変数 btnMen に格納します
-    const btnMen = document.getElementById('btn-gender-men');
-    // HTML 要素 #btn-gender-women を取得して変数 btnWomen に格納します
-    const btnWomen = document.getElementById('btn-gender-women');
-    // 条件（btnMen）が成り立つか判定し、該当する場合の処理を実行します
-    if (btnMen) btnMen.classList.toggle('active', gender === 'MEN');
-    // 条件（btnWomen）が成り立つか判定し、該当する場合の処理を実行します
-    if (btnWomen) btnWomen.classList.toggle('active', gender === 'WOMEN');
-}
-
-
-// マネキン性別モデルを 'MEN' または 'WOMEN' へ切り替え、着用ステージ更新＆MySQL保存します
-function setMannequinGender(gender) {
-    // アプリ全体状態 AppState.studioGender を最新値（gender）に更新します
-    AppState.studioGender = gender;
-    // 【関数呼出】syncGenderToggleUI()：ツールバーのMEN／WOMEN性別ボタンの選択状態を最新に揃える
-    syncGenderToggleUI();
-    // メモリ上の最新変更をバックエンド API 経由で MySQL へ同期保存します
-    // 【関数呼出】syncStudioStateToBackend()：試着や微調整の連続操作を220msまとめてMySQLへ自動保存予約する
-    syncStudioStateToBackend({ immediate: true });
-
-    // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
-    renderStudioBrandList();
-
-    // マネキン性別変更に合わせて TODAY'S AI STYLING の提案内容も更新します
-    if (typeof updateTodaySeasonalStyling === 'function') {
-        // 【関数呼出】updateTodaySeasonalStyling()：気象庁の気温を取得して本日のAIスタイリング提案バナーを最新化する
-        updateTodaySeasonalStyling();
-    }
-
-    // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-    showToastNotification(`マネキンモデルを「${gender}」に切り替えました`);
-}
-
-
 // スマホ表示幅のとき「マネキン試着室／手持ちの服／ブランド商品」の3列切り替えタブを制御します
 function switchMobileStudioView(viewKey) {
     // アプリ全体状態 AppState.studioMobileView を最新値（viewKey）に更新します
@@ -2365,10 +2161,6 @@ function updateAIStylingComment() {
     const hasTops = !!outfit.tops;
     // 定数 hasOuter を宣言し、値（!!outfit.outer）をセットします
     const hasOuter = !!outfit.outer;
-    // 定数 hasShoes を宣言し、値（!!outfit.shoes）をセットします
-    const hasShoes = !!outfit.shoes;
-    // 定数 hasHat を宣言し、値（!!outfit.hat）をセットします
-    const hasHat = !!outfit.hat;
 
     // 再代入可能な変数 comment を宣言し、値（''）をセットします
     let comment = '';
@@ -2377,25 +2169,14 @@ function updateAIStylingComment() {
     // 再代入可能な変数 score を宣言し、値（95）をセットします
     let score = 95;
 
-    // 条件（hasBottoms && hasShoes && outfit.bottoms.color === '…）が成り立つか判定し、該当する場合の処理を実行します
-    if (hasBottoms && hasShoes && outfit.bottoms.color === 'BLACK' && outfit.shoes.color === 'WHITE' && hasTops) {
+    // 条件（hasOuter && hasTops && hasBottoms）が成り立つか判定し、該当する場合の処理を実行します
+    if (hasOuter && hasTops && hasBottoms) {
         // 変数・配列項目 comment の値を更新・計算します
-        comment = `「${outfit.bottoms.name}」と「${outfit.tops.name}」の組み合わせは落ち着いた印象を与えます。足元の「${outfit.shoes.name}」がアクセントとなり、視線が自然に抜けるバランスの良いカジュアルコーデです。`;
-        // 条件（hasOuter）が成り立つか判定し、該当する場合の処理を実行します
-        if (hasOuter) {
-            // 変数・配列項目 comment の値を更新・計算します
-            comment += ` さらに「${outfit.outer.name}」を羽織ることで、程よい大人の上品さとこなれ感がプラスされます。`;
-            // 変数・配列項目 tags の値を更新・計算します
-            tags = ['#大人の品格', '#モノトーン+1', '#Aラインシルエット'];
-            // 変数・配列項目 score の値を更新・計算します
-            score = 98;
-            // 上記の if 条件に当てはまらなかった場合の分岐処理です
-        } else {
-            // 変数・配列項目 tags の値を更新・計算します
-            tags = ['#キレイめカジュアル', '#通学デイリー', '#モノトーンアクセント'];
-            // 変数・配列項目 score の値を更新・計算します
-            score = 95;
-        }
+        comment = `「${outfit.tops.name}」と「${outfit.bottoms.name}」の組み合わせに「${outfit.outer.name}」を羽織ることで、程よい大人の上品さとこなれ感がプラスされた完成度の高いコーデです。`;
+        // 変数・配列項目 tags の値を更新・計算します
+        tags = ['#大人の品格', '#トータルバランス', '#レイヤードスタイル'];
+        // 変数・配列項目 score の値を更新・計算します
+        score = 98;
     }
     // 前の if が偽で、かつ（hasOuter && hasBottoms）を満たす場合の別条件分岐です
     else if (hasOuter && hasBottoms) {
@@ -2420,19 +2201,11 @@ function updateAIStylingComment() {
         // 定数 singleItem を宣言し、値（wornItems[0]）をセットします
         const singleItem = wornItems[0];
         // 変数・配列項目 comment の値を更新・計算します
-        comment = `「${singleItem.name}」を着用中。美しいカッティングが際立っています。さらに相性の良い${hasTops ? 'ボトムスや靴' : 'トップスやアウター'} を組み合わせると、全体のトータルバランスを診断できます。`;
+        comment = `「${singleItem.name}」を着用中。美しいカッティングが際立っています。さらに相性の良い${hasTops ? 'ボトムスやアウター' : 'トップスやアウター'}を組み合わせると、全体のトータルバランスを診断できます。`;
         // 変数・配列項目 tags の値を更新・計算します
         tags = ['#シルエット重視', '#スタイリング途中'];
         // 変数・配列項目 score の値を更新・計算します
         score = 90;
-    }
-
-    // 条件（hasHat && outfit.hat）が成り立つか判定し、該当する場合の処理を実行します
-    if (hasHat && outfit.hat) {
-        // 変数・配列項目 comment の値を更新・計算します
-        comment += ` 頭元の「${outfit.hat.name}」が全体のアイキャッチとなり、こなれたストリート感を演出しています。`;
-        // 条件（!tags.includes('#アクセント小物')）が成り立つか判定し、該当する場合の処理を実行します
-        if (!tags.includes('#アクセント小物')) tags.push('#アクセント小物');
     }
 
     // 条件（commentElem）が成り立つか判定し、該当する場合の処理を実行します
@@ -3090,7 +2863,7 @@ async function handleDirectClosetFileUpload(e) {
         }
 
         // 2. 形状（カテゴリ）＆代表カラーを AI 自動判定（ファイル名ヒントも併用）
-        updateDirectClosetProgress('🔍 服の種類・カラーをAI判定中...', 'アウター・トップス・ボトムス・靴・帽子を識別しています', 60);
+        updateDirectClosetProgress('🔍 服の種類・カラーをAI判定中...', 'アウター・トップス・ボトムスを識別しています', 60);
         const analysis = await analyzeClothingItemShape(bgRemovedDataUrl, file.name || '');
         if (analysis && !analysis.isValid) {
             hideDirectClosetProgress();
@@ -3612,7 +3385,7 @@ function updateAiDiagnosisUI(result, isAnalyzing = false) {
         // 条件（title）が成り立つか判定し、該当する場合の処理を実行します
         if (title) title.textContent = '被写体の形状を解析中';
         // 条件（desc）が成り立つか判定し、該当する場合の処理を実行します
-        if (desc) desc.textContent = 'アウター、ボトムス、トップス、靴、帽子のいずれかかAIが判定しています...';
+        if (desc) desc.textContent = 'アウター、トップス、ボトムスのいずれかかAIが判定しています...';
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
         return;
     }
@@ -3804,7 +3577,7 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
                         category: null,
                         confidence: 0,
                         title: 'アイテムが検出できません',
-                        desc: '服や靴、帽子がはっきりと写った写真を選択してください。'
+                        desc: 'アウター・トップス・ボトムスがはっきりと写った写真を選択してください。'
                     });
                 }
 
@@ -3820,7 +3593,7 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
                         category: null,
                         confidence: 0,
                         title: '服の形状が認識できません',
-                        desc: '四角い写真や背景が検出されました。アウター・トップス・ボトムス・靴・帽子の写真を選択してください。'
+                        desc: '四角い写真や背景が検出されました。アウター・トップス・ボトムスの写真を選択してください。'
                     });
                 }
 
@@ -4060,8 +3833,6 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
 
                 const scores = {
                     BOTTOMS: 10,
-                    SHOES: 10,
-                    HAT: 10,
                     TOPS: 10,
                     OUTER: 10
                 };
@@ -4097,22 +3868,7 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
                     scores.OUTER += 25;
                 }
 
-                // --- 4. SHOES（靴・スニーカー・ブーツ：横長・片側偏り・平底など明確な靴形状のみ加点し、正面の服は完全除外） ---
-                if (!isCenteredSolidGarment) {
-                    if (aspectRatio <= 0.70 && bottomW >= 0.72 && topW <= 0.62) scores.SHOES += 52;
-                    if ((topCentroidX < 0.36 || topCentroidX > 0.64) && aspectRatio <= 0.85 && bottomW > topW + 0.16) scores.SHOES += 42;
-                    if (symmetry < 0.58 && aspectRatio <= 0.90) scores.SHOES += 22;
-                } else {
-                    // 中央にフード・襟があり身頃が詰まった服シルエットは絶対に靴ではないため強く減点します
-                    scores.SHOES -= 85;
-                }
-
-                // --- 5. HAT（キャップ・ハット・ニット帽） ---
-                if (aspectRatio >= 0.40 && aspectRatio <= 0.85 && crotchSlices === 0) scores.HAT += 25;
-                if (sliceWidths[0] < 0.42 && sliceWidths[2] > 0.62 && symmetry >= 0.65 && aspectRatio <= 0.86) scores.HAT += 45;
-                if (aspectRatio > 0.90 || isHoodieLikeShape) scores.HAT -= 35;
-
-                // --- 6. ファイル名ヒント（ボタン・シャツ系はTOPS、ジッパー・ジャケット・コート系はOUTERへ誘導） ---
+                // --- 4. ファイル名ヒント（ボタン・シャツ系はTOPS、ジッパー・ジャケット・コート系はOUTERへ誘導） ---
                 const fn = String(fileNameHint || '').toLowerCase();
                 if (fn) {
                     if (fn.match(/button|cardigan|shirt|polo|blouse|henley|chambray|oxford|ボタン|カーディガン|シャツ|ポロ|ブラウス|ヘンリー|オックスフォード/)) {
@@ -4123,14 +3879,10 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
                         scores.TOPS += 65;
                     } else if (fn.match(/pant|jean|denim|slack|trouser|skirt|bottom|short|chino|パンツ|ジーンズ|デニム|スラックス|スカート|ボトムス|チノ/)) {
                         scores.BOTTOMS += 65;
-                    } else if (fn.match(/shoe|sneaker|boot|loafer|sandal|heel|靴|シューズ|スニーカー|ブーツ|ローファー|サンダル/)) {
-                        scores.SHOES += 65;
-                    } else if (fn.match(/hat|cap|beanie|beret|帽子|キャップ|ハット|ニット帽/)) {
-                        scores.HAT += 65;
                     }
                 }
 
-                // --- 7. 白背景Canvasに対する MobileNet AI推論（各カテゴリ最大1件の最高スコアのみ採用） ---
+                // --- 5. 白背景Canvasに対する MobileNet AI推論（各カテゴリ最大1件の最高スコアのみ採用） ---
                 let isNonClothingAi = false;
                 let mnDebug = [];
                 try {
@@ -4154,25 +3906,20 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
                                     break;
                                 }
                             }
+                            if (topLabel.match(/running shoe|shoe|sneaker|boot|loafer|sandal|clog|cleat|slipper|hat|cap|bonnet|beret|helmet|sombrero|mortarboard|beanie/) && top.probability > 0.45 && !isCenteredSolidGarment) {
+                                isNonClothingAi = true;
+                            }
 
                             // ImageNetには「ボタンダウンシャツ」クラスが無く lab coat / suit / jean 等と誤判定しやすいため、
                             // 連続ジッパーなし＆通常丈（<1.50）の場合はボタンシャツ類を TOPS として正しく保護します
-                            const mnCatMax = { BOTTOMS: 0, SHOES: 0, HAT: 0, TOPS: 0, OUTER: 0 };
+                            const mnCatMax = { BOTTOMS: 0, TOPS: 0, OUTER: 0 };
                             predictions.forEach((pred, idx) => {
                                 const lbl = (pred.className || '').toLowerCase();
                                 const prob = pred.probability || 0;
                                 if (prob < 0.08) return;
                                 const weight = Math.round(Math.min(75, Math.max(18, prob * 95)) * (idx === 0 ? 1.0 : 0.72));
 
-                                if (lbl.match(/running shoe|shoe|sneaker|boot|loafer|sandal|clog|cleat|slipper/)) {
-                                    if (!isCenteredSolidGarment || prob >= 0.65) {
-                                        mnCatMax.SHOES = Math.max(mnCatMax.SHOES, weight);
-                                    }
-                                } else if (lbl.match(/hat|cap|bonnet|beret|helmet|sombrero|mortarboard|beanie/)) {
-                                    if (!isHoodieLikeShape || prob >= 0.65) {
-                                        mnCatMax.HAT = Math.max(mnCatMax.HAT, weight);
-                                    }
-                                } else if (lbl.match(/jean|pant|trouser|skirt|miniskirt|overskirt|shorts|swimming trunks|sarong/)) {
+                                if (lbl.match(/jean|pant|trouser|skirt|miniskirt|overskirt|shorts|swimming trunks|sarong/)) {
                                     // デニムシャツが "jean, denim" と出ても、股下なし＆通常丈ならボトムスにしません
                                     if (crotchSlices >= 1 || aspectRatio >= 1.48) {
                                         mnCatMax.BOTTOMS = Math.max(mnCatMax.BOTTOMS, weight);
@@ -4225,8 +3972,8 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
                         isValid: false,
                         category: null,
                         confidence: 0,
-                        title: 'ファッションアイテムではありません',
-                        desc: '服や靴、帽子の写真ではありません。アウター、トップス、ボトムス、靴、帽子を撮影または選択してください。'
+                        title: '対象アイテムではありません',
+                        desc: 'アウター・トップス・ボトムスの写真を撮影または選択してください。'
                     });
                 }
 
@@ -4245,7 +3992,7 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
                         category: null,
                         confidence: 0,
                         title: '服の形状が特定できません',
-                        desc: 'アウター、ボトムス、トップス、靴、帽子のいずれかの形状がはっきりわかる写真をご使用ください。'
+                        desc: 'アウター・トップス・ボトムスのいずれかの形状がはっきりわかる写真をご使用ください。'
                     });
                 }
 
@@ -4256,11 +4003,7 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
                     // オブジェクトの 'BOTTOMS' プロパティ値を設定します
                     BOTTOMS: 'ボトムス (パンツ/スラックス形状)',
                     // オブジェクトの 'TOPS' プロパティ値を設定します
-                    TOPS: 'トップス (Tシャツ/スウェット形状)',
-                    // オブジェクトの 'SHOES' プロパティ値を設定します
-                    SHOES: '靴 (スニーカー/シューズ形状)',
-                    // オブジェクトの 'HAT' プロパティ値を設定します
-                    HAT: '帽子 (キャップ/ハット形状)'
+                    TOPS: 'トップス (Tシャツ/シャツ/スウェット形状)'
                 };
 
                 // 定数 confidence を宣言し、値（Math.min(99, Math.max(82, Math.round(h…）をセットします
@@ -5225,7 +4968,7 @@ async function handleAddClosetItem(e) {
     // 条件（currentAiAnalysisResult && !currentAiAnalysisResult.…）が成り立つか判定し、該当する場合の処理を実行します
     if (currentAiAnalysisResult && !currentAiAnalysisResult.isValid) {
         // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-        showToastNotification(`⚠️ 登録できません: ${currentAiAnalysisResult.title}。アウター、ボトムス、トップス、靴、帽子の写真のみ登録可能です`);
+        showToastNotification(`⚠️ 登録できません: ${currentAiAnalysisResult.title}。アウター・トップス・ボトムスの写真のみ登録可能です`);
         // HTML 要素 #ai-diagnosis-card を取得して変数 diagCard に格納します
         const diagCard = document.getElementById('ai-diagnosis-card');
         // 条件（diagCard）が成り立つか判定し、該当する場合の処理を実行します
@@ -5591,7 +5334,7 @@ async function syncClosetFromBackend() {
                 lsSetJson('manekin_ls_closet_' + targetUserId, saved);
             }
         }
-        AppState.myCloset = saved;
+        AppState.myCloset = (Array.isArray(saved) ? saved : []).filter(it => it && ['OUTER', 'TOPS', 'BOTTOMS'].includes(it.category));
         const closetBadge = document.getElementById('studio-closet-badge');
         if (closetBadge) closetBadge.textContent = AppState.myCloset.length;
         const mobClosetCnt = document.getElementById('mob-closet-cnt');
@@ -5661,8 +5404,8 @@ async function syncClosetFromBackend() {
                     purchaseDate: it.purchase_date
                 }));
 
-                // アプリ全体状態 AppState.myCloset を最新値（mysqlItems）に更新します
-                AppState.myCloset = mysqlItems;
+                // アプリ全体状態 AppState.myCloset を最新値（対象カテゴリのみ）に更新します
+                AppState.myCloset = mysqlItems.filter(it => it && ['OUTER', 'TOPS', 'BOTTOMS'].includes(it.category));
                 // 開発者ツール(F12)のコンソールへデバッグ／エラーログを記録します
                 console.log(`✨ [MySQL] マイクローゼット同期完了 (user_id=${targetUserId}): ${AppState.myCloset.length} 点`);
 
@@ -5884,12 +5627,11 @@ const SEASONAL_STYLING_PLANS = {
     spring: {
         MEN: {
             title: (temp, w) => `気温${temp}℃・爽やかな春風に映える「スカイオックスフォードシャツ」スタイル`,
-            desc: (temp) => `過ごしやすい気温${temp}℃の春風に合わせて、清潔感溢れる「スカイ オックス フォードシャツ」を主役に。手持ちの軽快なスラックスと白スニーカーを合わせることで、好印象な大人のスマートカジュアルが完成します。`,
+            desc: (temp) => `過ごしやすい気温${temp}℃の春風に合わせて、清潔感溢れる「スカイ オックス フォードシャツ」を主役に。手持ちの軽快なスラックスと合わせることで、好印象な大人のスマートカジュアルが完成します。`,
             outfit: {
                 outerId: null,
                 topsId: 7, // スカイ オックス フォードシャツ
-                bottomsId: 9, // ストレートレープセミフレアスラックス
-                shoesName: 'クラシック 白レザースニーカー'
+                bottomsId: 9 // ストレートレープセミフレアスラックス
             }
         },
         WOMEN: {
@@ -5898,8 +5640,7 @@ const SEASONAL_STYLING_PLANS = {
             outfit: {
                 outerId: null,
                 topsId: 108, // ドット柄シアーヘンリーネッククロップドTシャツ
-                bottomsId: 110, // ライトインディゴデニム
-                shoesName: 'キャンバススニーカー'
+                bottomsId: 110 // ライトインディゴデニム
             }
         }
     },
@@ -5910,8 +5651,7 @@ const SEASONAL_STYLING_PLANS = {
             outfit: {
                 outerId: null,
                 topsId: 7, // スカイオックスフォードシャツ
-                bottomsId: 11, // スマートアンクルテーパードイージースラックス
-                shoesName: 'クラシック 白レザースニーカー'
+                bottomsId: 11 // スマートアンクルテーパードイージースラックス
             }
         },
         WOMEN: {
@@ -5920,8 +5660,7 @@ const SEASONAL_STYLING_PLANS = {
             outfit: {
                 outerId: null,
                 topsId: 108,
-                bottomsId: 111, // バギーデニム
-                shoesName: 'サンダル/スニーカー'
+                bottomsId: 111 // バギーデニム
             }
         }
     },
@@ -5932,18 +5671,16 @@ const SEASONAL_STYLING_PLANS = {
             outfit: {
                 outerId: 1, // オーバードレープ ダブルトレンチコート
                 topsId: 6,  // チャコール ブーク ニット
-                bottomsId: 9, // ストレートレープセミフレアスラックス
-                shoesName: 'クラシック 白レザースニーカー'
+                bottomsId: 9 // ストレートレープセミフレアスラックス
             }
         },
         WOMEN: {
             title: (temp, w) => `気温${temp}℃・秋めく街に映える「フリースジャケット × ワイドデニム」`,
-            desc: (temp) => `気温${temp}℃の秋の風に寄り添う、ふんわり暖かい「フリースジャケット」にインディゴデニムを合わせた王道カジュアル。手持ちのスニーカーと合わせて親しみやすいスタイルに。`,
+            desc: (temp) => `気温${temp}℃の秋の風に寄り添う、ふんわり暖かい「フリースジャケット」にインディゴデニムを合わせた王道カジュアルスタイル。`,
             outfit: {
                 outerId: 101, // フリースジャケット
                 topsId: 106,  // ヘビーウェイトルーズクルーネックスウェット
-                bottomsId: 109, // ハイウエストワイドドレープタックトラウザー(インディゴデニム)
-                shoesName: '白レザースニーカー'
+                bottomsId: 109 // ハイウエストワイドドレープタックトラウザー(インディゴデニム)
             }
         }
     },
@@ -5954,8 +5691,7 @@ const SEASONAL_STYLING_PLANS = {
             outfit: {
                 outerId: 4, // バッファローチェックボアジップジャケット
                 topsId: 6, // チャコール ブーク ニット
-                bottomsId: 10, // 2WAYデタッチャブルナイロンカーゴパンツ
-                shoesName: 'ボリュームソールスニーカー'
+                bottomsId: 10 // 2WAYデタッチャブルナイロンカーゴパンツ
             }
         },
         WOMEN: {
@@ -5964,8 +5700,7 @@ const SEASONAL_STYLING_PLANS = {
             outfit: {
                 outerId: 102, // グリッドパフジャケット
                 topsId: 105, // シャギーニットオーバーサイズクルーネックセーター
-                bottomsId: 112, // タックイージーワイドスウェットパンツ
-                shoesName: 'スニーカー'
+                bottomsId: 112 // タックイージーワイドスウェットパンツ
             }
         }
     }
@@ -6017,7 +5752,7 @@ async function updateTodaySeasonalStyling() {
     const date = now.getDate();
     // 【関数呼出】getCurrentSeasonInfo()：現在の日付から季節（春・夏・秋・冬）と季節ラベルを判定する
     const seasonInfo = getCurrentSeasonInfo(now);
-    const gender = (AppState.studioGender === 'WOMEN') ? 'WOMEN' : 'MEN';
+    const gender = 'MEN';
 
     // 1. まず即座に愛知の推定気温で仮描画（待たずに即時表示）
     // 【関数呼出】calculateEstimatedTemperature()：気象庁APIが使えない時の代用として現在月・時間帯から名古屋の推定気温を計算する
@@ -6054,16 +5789,14 @@ function applyTodaySeasonalPresetLook() {
     const now = new Date();
     // 【関数呼出】getCurrentSeasonInfo()：現在の日付から季節（春・夏・秋・冬）と季節ラベルを判定する
     const seasonInfo = getCurrentSeasonInfo(now);
-    const gender = (AppState.studioGender === 'WOMEN') ? 'WOMEN' : 'MEN';
+    const gender = 'MEN';
     const planGroup = SEASONAL_STYLING_PLANS[seasonInfo.key] || SEASONAL_STYLING_PLANS.autumn;
     const plan = planGroup[gender] || planGroup.MEN;
 
     const newOutfit = {
-        hat: null,
         outer: null,
         tops: null,
-        bottoms: null,
-        shoes: null
+        bottoms: null
     };
 
     // アウター
@@ -6122,29 +5855,6 @@ function applyTodaySeasonalPresetLook() {
                 isOwned: false
             };
         }
-    }
-
-    // シューズ
-    const ownedShoes = AppState.myCloset.find(c => c.category === 'SHOES');
-    if (ownedShoes) {
-        newOutfit.shoes = {
-            id: ownedShoes.id,
-            name: ownedShoes.name,
-            category: ownedShoes.category,
-            color: ownedShoes.color,
-            isOwned: true,
-            image: ownedShoes.image
-        };
-    } else {
-        newOutfit.shoes = {
-            id: 'c_shoes_fallback',
-            name: plan.outfit.shoesName || 'クラシック 白レザースニーカー',
-            category: 'SHOES',
-            color: 'WHITE',
-            isOwned: true,
-            // 【関数呼出】getCategoryFallbackImage()：画像読み込み失敗時にカテゴリ別の代用画像パスを返す
-            image: getCategoryFallbackImage('SHOES')
-        };
     }
 
     AppState.currentOutfit = newOutfit;
@@ -6262,12 +5972,12 @@ function flushPendingStudioStateSync() {
     // 定数 targetUserId を宣言し、値（AppState.currentUser.id）をセットします
     const targetUserId = AppState.currentUser.id;
     // 元配列・元オブジェクトへの参照切り離し（ディープコピー）を作成して outfitSnapshot に保存します
-    const outfitSnapshot = JSON.parse(JSON.stringify(AppState.currentOutfit || { hat: null, outer: null, tops: null, bottoms: null, shoes: null }));
+    const outfitSnapshot = JSON.parse(JSON.stringify(AppState.currentOutfit || { outer: null, tops: null, bottoms: null }));
     // 元配列・元オブジェクトへの参照切り離し（ディープコピー）を作成して offsetsSnapshot に保存します
     // 【関数呼出】getDefaultFittingOffsets()：マネキン試着時の服の初期位置・サイズ倍率のデフォルト値を返す
     const offsetsSnapshot = JSON.parse(JSON.stringify(AppState.fittingOffsets || getDefaultFittingOffsets()));
-    // 定数 genderSnapshot を宣言し、値（(AppState.studioGender === 'WOMEN') ? …）をセットします
-    const genderSnapshot = (AppState.studioGender === 'WOMEN') ? 'WOMEN' : 'MEN';
+    // API互換用の固定値を渡します
+    const genderSnapshot = 'MEN';
     // 結果（sendStudioStateRequest(targetUserId, outfitSnaps…）を呼び出し元へ返却します
     // 【関数呼出】sendStudioStateRequest()：マネキンの着用服・位置調整・性別をMySQLまたは保存箱へ保存送信する
     return sendStudioStateRequest(targetUserId, outfitSnapshot, offsetsSnapshot, genderSnapshot);
@@ -6296,12 +6006,12 @@ function syncStudioStateToBackend(options = {}) {
     }
 
     // 元配列・元オブジェクトへの参照切り離し（ディープコピー）を作成して outfitSnapshot に保存します
-    const outfitSnapshot = JSON.parse(JSON.stringify(AppState.currentOutfit || { hat: null, outer: null, tops: null, bottoms: null, shoes: null }));
+    const outfitSnapshot = JSON.parse(JSON.stringify(AppState.currentOutfit || { outer: null, tops: null, bottoms: null }));
     // 元配列・元オブジェクトへの参照切り離し（ディープコピー）を作成して offsetsSnapshot に保存します
     // 【関数呼出】getDefaultFittingOffsets()：マネキン試着時の服の初期位置・サイズ倍率のデフォルト値を返す
     const offsetsSnapshot = JSON.parse(JSON.stringify(AppState.fittingOffsets || getDefaultFittingOffsets()));
-    // 定数 genderSnapshot を宣言し、値（(AppState.studioGender === 'WOMEN') ? …）をセットします
-    const genderSnapshot = (AppState.studioGender === 'WOMEN') ? 'WOMEN' : 'MEN';
+    // API互換用の固定値を渡します
+    const genderSnapshot = 'MEN';
     // 定数 seq を宣言し、値（++_studioStateSyncSeq）をセットします
     const seq = ++_studioStateSyncSeq;
 
@@ -6352,12 +6062,17 @@ async function syncStudioStateFromBackend() {
         // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
         const saved = (typeof lsGetJson === 'function') ? lsGetJson('manekin_ls_studio_' + targetUserId, null) : null;
         if (saved && typeof saved === 'object') {
-            AppState.currentOutfit = saved.current_outfit || { hat: null, outer: null, tops: null, bottoms: null, shoes: null };
+            const rawOutfit = saved.current_outfit || {};
+            AppState.currentOutfit = {
+                outer: rawOutfit.outer || null,
+                tops: rawOutfit.tops || null,
+                bottoms: rawOutfit.bottoms || null
+            };
             // 自動整列エンジン導入前の古い手動 x/y ズレが残らないよう、未バージョン時は位置を 0 に正規化します（ブランドサイズは保持）
             const rawOff = saved.fitting_offsets || getDefaultFittingOffsets();
             if (!rawOff._autoFitV2) {
                 const cleanOff = getDefaultFittingOffsets();
-                ['hat', 'outer', 'tops', 'bottoms', 'shoes'].forEach(k => {
+                ['outer', 'tops', 'bottoms'].forEach(k => {
                     if (rawOff[k] && rawOff[k].brandSize) {
                         cleanOff[k].brandSize = rawOff[k].brandSize;
                         cleanOff[k].scale = BRAND_SIZE_SCALES[rawOff[k].brandSize] || 100;
@@ -6368,17 +6083,13 @@ async function syncStudioStateFromBackend() {
             } else {
                 AppState.fittingOffsets = rawOff;
             }
-            AppState.studioGender = (saved.studio_gender === 'WOMEN') ? 'WOMEN' : 'MEN';
         } else {
-            AppState.currentOutfit = { hat: null, outer: null, tops: null, bottoms: null, shoes: null };
+            AppState.currentOutfit = { outer: null, tops: null, bottoms: null };
             // 【関数呼出】getDefaultFittingOffsets()：マネキン試着時の服の初期位置・サイズ倍率のデフォルト値を返す
             AppState.fittingOffsets = getDefaultFittingOffsets();
             AppState.fittingOffsets._autoFitV2 = true;
-            AppState.studioGender = 'MEN';
         }
-        // 【関数呼出】syncGenderToggleUI()：ツールバーのMEN／WOMEN性別ボタンの選択状態を最新に揃える
-        syncGenderToggleUI();
-        // 【関数呼出】renderMannequinStage()：中央のマネキン試着室（5部位の服レイヤー・着用バー・合計金額）を描き直す
+        // 【関数呼出】renderMannequinStage()：中央のマネキン試着室（3部位の服レイヤー・着用バー・合計金額）を描き直す
         if (typeof renderMannequinStage === 'function') renderMannequinStage();
         // 【関数呼出】renderStudioClosetList()：3列試着画面の左カラム「手持ちの服」一覧カードを描き直す
         if (typeof renderStudioClosetList === 'function') renderStudioClosetList();
@@ -6419,13 +6130,18 @@ async function syncStudioStateFromBackend() {
 
         // 条件（data.exists && data.studio_state）が成り立つか判定し、該当する場合の処理を実行します
         if (data.exists && data.studio_state) {
-            // アプリ全体状態 AppState.currentOutfit を最新値（data.studio_state.current_outfit || { …）に更新します
-            AppState.currentOutfit = data.studio_state.current_outfit || { hat: null, outer: null, tops: null, bottoms: null, shoes: null };
+            // アプリ全体状態 AppState.currentOutfit を3部位（outer/tops/bottoms）に正規化して更新します
+            const rawOutfit = data.studio_state.current_outfit || {};
+            AppState.currentOutfit = {
+                outer: rawOutfit.outer || null,
+                tops: rawOutfit.tops || null,
+                bottoms: rawOutfit.bottoms || null
+            };
             // 自動整列エンジン導入前の古い手動 x/y ズレが残らないよう、未バージョン時は位置を 0 に正規化します（ブランドサイズは保持）
             const rawOff = data.studio_state.fitting_offsets || getDefaultFittingOffsets();
             if (!rawOff._autoFitV2) {
                 const cleanOff = getDefaultFittingOffsets();
-                ['hat', 'outer', 'tops', 'bottoms', 'shoes'].forEach(k => {
+                ['outer', 'tops', 'bottoms'].forEach(k => {
                     if (rawOff[k] && rawOff[k].brandSize) {
                         cleanOff[k].brandSize = rawOff[k].brandSize;
                         cleanOff[k].scale = BRAND_SIZE_SCALES[rawOff[k].brandSize] || 100;
@@ -6436,22 +6152,16 @@ async function syncStudioStateFromBackend() {
             } else {
                 AppState.fittingOffsets = rawOff;
             }
-            // アプリ全体状態 AppState.studioGender を最新値（(data.studio_state.studio_gender === '…）に更新します
-            AppState.studioGender = (data.studio_state.studio_gender === 'WOMEN') ? 'WOMEN' : 'MEN';
             // 上記の if 条件に当てはまらなかった場合の分岐処理です
         } else {
-            // アプリ全体状態 AppState.currentOutfit を最新値（{ hat: null, outer: null, tops: null, …）に更新します
-            AppState.currentOutfit = { hat: null, outer: null, tops: null, bottoms: null, shoes: null };
+            // アプリ全体状態 AppState.currentOutfit を最新値（{ outer: null, tops: null, bottoms: null }）に更新します
+            AppState.currentOutfit = { outer: null, tops: null, bottoms: null };
             // アプリ全体状態 AppState.fittingOffsets を最新値（getDefaultFittingOffsets()）に更新します
             // 【関数呼出】getDefaultFittingOffsets()：マネキン試着時の服の初期位置・サイズ倍率のデフォルト値を返す
             AppState.fittingOffsets = getDefaultFittingOffsets();
             AppState.fittingOffsets._autoFitV2 = true;
-            // アプリ全体状態 AppState.studioGender を最新値（'MEN'）に更新します
-            AppState.studioGender = 'MEN';
         }
 
-        // 【関数呼出】syncGenderToggleUI()：ツールバーのMEN／WOMEN性別ボタンの選択状態を最新に揃える
-        syncGenderToggleUI();
         // 条件（typeof renderMannequinStage === 'function'）が成り立つか判定し、該当する場合の処理を実行します
         // 【関数呼出】renderMannequinStage()：中央のマネキン試着室（5部位の服レイヤー・着用バー・合計金額）を描き直す
         if (typeof renderMannequinStage === 'function') renderMannequinStage();
@@ -6494,7 +6204,7 @@ function handleSaveBodyProfile(e) {
 // ==========================================================================
 //  8. 日本語カテゴリ／カラーHEX変換・通知用補助ヘルパー関数
 // ==========================================================================
-// 英語カテゴリ('HAT'〜'SHOES')を見やすい日本語表示名へ変換する補助関数です
+// 英語カテゴリ('OUTER'/'TOPS'/'BOTTOMS')を見やすい日本語表示名へ変換する補助関数です
 function getCategoryNameJP(cat) {
     // 値（cat)）に応じて処理ケースを分岐する switch 文を開始します
     switch (cat) {
@@ -6504,10 +6214,6 @@ function getCategoryNameJP(cat) {
         case 'TOPS': return 'トップス';
         // 値が 'BOTTOMS' 系だった場合、対応値 'ボトムス' を即返却します
         case 'BOTTOMS': return 'ボトムス';
-        // 値が 'SHOES' 系だった場合、対応値 '靴' を即返却します
-        case 'SHOES': return '靴';
-        // 値が 'HAT' 系だった場合、対応値 '帽子' を即返却します
-        case 'HAT': case 'HATS': case 'CAP': return '帽子';
         // オブジェクトの 'default' プロパティ値を設定します
         default: return cat;
     }
@@ -6564,8 +6270,6 @@ window.syncStudioStateToBackend = syncStudioStateToBackend;
 window.syncStudioStateFromBackend = syncStudioStateFromBackend;
 // デバウンス待ち中の試着変更があれば先に MySQL へ確定送信してから後続処理へ進みます
 window.flushPendingStudioStateSync = flushPendingStudioStateSync;
-// 変数・配列項目 window.syncGenderToggleUI の値を更新・計算します
-window.syncGenderToggleUI = syncGenderToggleUI;
 // 変数・配列項目 window.bumpClosetMutationSeq の値を更新・計算します
 window.bumpClosetMutationSeq = bumpClosetMutationSeq;
 window.updateTodaySeasonalStyling = updateTodaySeasonalStyling;

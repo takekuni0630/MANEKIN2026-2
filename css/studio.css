@@ -1626,50 +1626,6 @@
     width: 100%;
 }
 
-/* セレクタ「.gender-toggle-wrap」に対するスタイル定義を開始します（対象: .gender-toggle-wrap） */
-.gender-toggle-wrap {
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
-    display: flex;
-    /* 背景の色・グラデーション・画像を一括で（var(--color-gray-bg)）に設定します */
-    background: var(--color-gray-bg);
-    /* 四角形の角の丸み（角丸半径）を 4px に設定します */
-    border-radius: 4px;
-    /* 要素周囲の枠線（太さ・線種・色）を 1px solid var(--color-gray-light) に設定します */
-    border: 1px solid var(--color-gray-light);
-    /* 領域からはみ出した中身の扱い（hidden で切り取り／auto でスクロール: hidden）を設定します */
-    overflow: hidden;
-    /* スペースが足りないときに縮める倍率（0 なら縮小禁止・現在 0）を指定します */
-    flex-shrink: 0;
-}
-
-/* ボタンパーツに対するスタイル定義を開始します（対象: .btn-gender） */
-.btn-gender {
-    /* 背景の色・グラデーション・画像を一括で（transparent）に設定します */
-    background: transparent;
-    /* 要素を囲む枠線（太さ 0px の none なら枠線消し）を指定します */
-    border: none;
-    /* 枠の内側余白（padding）を「上下 4px・左右 8px」に設定します */
-    padding: 4px 8px;
-    /* 文字の大きさ（フォントサイズ）を 0.72rem に設定します */
-    font-size: 0.72rem;
-    /* 文字の太さ（700＝太字、500〜600＝中太、400＝標準）を 600 に設定します */
-    font-weight: 600;
-    /* 文字色（テキストカラー）を var(--color-gray-dark) に設定します */
-    color: var(--color-gray-dark);
-    /* マウスカーソルを乗せたときの見た目（指マーク pointer）を指定します */
-    cursor: pointer;
-    /* テキストの自動折り返しを禁止（nowrap）して1行のままにします */
-    white-space: nowrap;
-}
-
-/* ボタンパーツの選択中(.active)に対するスタイル定義を開始します（対象: .btn-gender.active） */
-.btn-gender.active {
-    /* 背景の色・グラデーション・画像を一括で（var(--color-black)）に設定します */
-    background: var(--color-black);
-    /* 文字色（テキストカラー）を #ffffff に設定します */
-    color: #ffffff;
-}
-
 /* ボタンパーツに対するスタイル定義を開始します（対象: .btn-toolbar-clear） */
 .btn-toolbar-clear {
     /* 横並びインラインサイズでありつつ内部で Flexbox 配置を使えるようにします */
@@ -1893,20 +1849,6 @@
     filter: brightness(1.03);
 }
 
-/* セレクタ「.layer-shoes」に対するスタイル定義を開始します（対象: .layer-shoes） */
-.layer-shoes {
-    /* 基準位置の上端からの縦位置を 416px に指定します（足元・台座揃え） */
-    top: 416px;
-    /* 横幅を 114px に設定します */
-    width: 114px;
-    /* 高さを 56px に設定します */
-    height: 56px;
-    /* 足元基準でスケール変化するよう下端中央を基準点にします */
-    transform-origin: center bottom;
-    /* 重なり順（奥行き）の優先度を 3 に設定し、大きい値ほど手前に表示します */
-    z-index: 3;
-}
-
 /* セレクタ「.layer-bottoms」に対するスタイル定義を開始します（対象: .layer-bottoms） */
 .layer-bottoms {
     /* 基準位置の上端からの縦位置を 206px に指定します（トップス裾の少し下・ウエスト位置揃え） */
@@ -1949,20 +1891,6 @@
     z-index: 6;
 }
 
-/* セレクタ「.layer-hat」に対するスタイル定義を開始します（対象: .layer-hat） */
-.layer-hat {
-    /* 基準位置の上端からの縦位置を 14px に指定します（頭頂位置揃え） */
-    top: 14px;
-    /* 横幅を 96px に設定します */
-    width: 96px;
-    /* 高さを 52px に設定します */
-    height: 52px;
-    /* 頭頂基準でスケール変化するよう下端中央を基準点にします */
-    transform-origin: center bottom;
-    /* 重なり順（奥行き）の優先度を 7 に設定し、大きい値ほど手前に表示します */
-    z-index: 7;
-}
-
 /* セレクタ「.layer-content」に対するスタイル定義を開始します（対象: .layer-content） */
 .layer-content {
     /* 横幅を 100%（親要素いっぱい） に設定します */
@@ -1984,12 +1912,6 @@
 .layer-tops .layer-content,
 .layer-bottoms .layer-content {
     align-items: flex-start;
-}
-
-/* 帽子・靴は下端（頭頂／足元）基準で位置を自動揃えします */
-.layer-hat .layer-content,
-.layer-shoes .layer-content {
-    align-items: flex-end;
 }
 
 /* セレクタ「.layer-img」に対するスタイル定義を開始します（対象: .layer-img） */

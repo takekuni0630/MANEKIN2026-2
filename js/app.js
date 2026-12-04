@@ -40,18 +40,14 @@ const AppState = {
     // --- ここから試着室（MANEKIN AIスタジオ）用のデータ ---
     // 自分が持っている服のリスト（手持ち服の写真や、過去に購入した服）
     myCloset: [],
-    // マネキンが現在着ている服（帽子・アウター・トップス・ボトムス・靴の5箇所）
+    // マネキンが現在着ている服（アウター・トップス・ボトムスの3部位）
     currentOutfit: {
-        // 帽子スロット（未着用時は null）
-        hat: null,
         // アウタースロット（未着用時は null）
         outer: null,
         // トップススロット（未着用時は null）
         tops: null,
         // ボトムススロット（未着用時は null）
-        bottoms: null,
-        // シューズスロット（未着用時は null）
-        shoes: null
+        bottoms: null
     },
     // お気に入りのコーディネートとして保存したセットの一覧
     savedOutfits: [],

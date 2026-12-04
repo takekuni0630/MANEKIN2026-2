@@ -2354,20 +2354,16 @@ def clear_user_cart(user_id):
 # ==============================================================================
 #  10. マネキン着用状態・位置調整・性別永続化 API (/api/studio-state/*)
 # ==============================================================================
-# 試着マネキンの初期状態（5部位すべて未着用の空辞書）です
-DEFAULT_STUDIO_OUTFIT = {"hat": None, "outer": None, "tops": None, "bottoms": None, "shoes": None}
+# 試着マネキンの初期状態（3部位すべて未着用の空辞書）です
+DEFAULT_STUDIO_OUTFIT = {"outer": None, "tops": None, "bottoms": None}
 # 部位ごとの初期位置ズレ(X/Y)・拡大率・サイズ設定辞書です
 DEFAULT_FITTING_OFFSETS = {
-    # レスポンス／設定辞書の 'hat' 項目をセットします
-    "hat": {"x": 0, "y": 0, "scale": 100, "brandSize": "M", "customScale": 100},
     # レスポンス／設定辞書の 'tops' 項目をセットします
     "tops": {"x": 0, "y": 0, "scale": 100, "brandSize": "M", "customScale": 100},
     # レスポンス／設定辞書の 'outer' 項目をセットします
     "outer": {"x": 0, "y": 0, "scale": 100, "brandSize": "M", "customScale": 100},
     # レスポンス／設定辞書の 'bottoms' 項目をセットします
-    "bottoms": {"x": 0, "y": 0, "scale": 100, "brandSize": "M", "customScale": 100},
-    # レスポンス／設定辞書の 'shoes' 項目をセットします
-    "shoes": {"x": 0, "y": 0, "scale": 100, "brandSize": "M", "customScale": 100}
+    "bottoms": {"x": 0, "y": 0, "scale": 100, "brandSize": "M", "customScale": 100}
 }
 
 # URL パス「/api/studio-state/<int:user_id>」（HTTP メソッド: GET）へのリクエストを下の関数へ割り当てます
