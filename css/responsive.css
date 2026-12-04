@@ -154,10 +154,21 @@
 
     /* マネキン試着ステージに対するスタイル定義を開始します（対象: .mannequin-model-wrap） */
     .mannequin-model-wrap {
-        /* 横幅を 250px に設定します */
-        width: 250px;
-        /* 高さを 440px に設定します */
-        height: 440px;
+        /* 横幅を親幅に合わせ、左右並置しやすい上限 360px に設定します */
+        width: 100%;
+        max-width: 360px;
+        /* 高さを 460px に設定します */
+        height: 460px;
+    }
+
+    .mannequin-model-wrap.has-tops-and-outer .layer-tops {
+        left: 25%;
+        --pair-scale: 0.78;
+    }
+
+    .mannequin-model-wrap.has-tops-and-outer .layer-outer {
+        left: 75%;
+        --pair-scale: 0.78;
     }
 
     /* サイト下部フッターに対するスタイル定義を開始します（対象: .footer-top） */
@@ -1328,14 +1339,23 @@
 
     /* マネキン試着ステージに対するスタイル定義を開始します（対象: .mannequin-model-wrap） */
     .mannequin-model-wrap {
-        /* 横幅を 280px に設定します（!important で優先上書き） */
-        width: 280px !important;
+        /* 横幅を親幅いっぱい（上限 340px）に設定します */
+        width: 100% !important;
+        max-width: 340px;
         /* 高さを 480px に設定します（!important で優先上書き） */
         height: 480px !important;
         /* 要素の外側余白（margin）を「上下 0（余白なし）・左右 auto（ブラウザが自動で均等計算）」に設定します */
         margin: 0 auto;
-        /* 横幅の最大上限を 100%（親要素いっぱい） に制限し、はみ出しを防ぎます */
-        max-width: 100%;
+    }
+
+    .mannequin-model-wrap.has-tops-and-outer .layer-tops {
+        left: 25%;
+        --pair-scale: 0.76;
+    }
+
+    .mannequin-model-wrap.has-tops-and-outer .layer-outer {
+        left: 75%;
+        --pair-scale: 0.76;
     }
 
     /* マネキン着用ステージに対するスタイル定義を開始します（対象: .stage-brand-summary） */
@@ -1734,8 +1754,9 @@
 
     /* マネキン試着ステージに対するスタイル定義を開始します（対象: .mannequin-model-wrap） */
     .mannequin-model-wrap {
-        /* 横幅を 280px に設定します（!important で優先上書き） */
-        width: 280px !important;
+        /* 横幅を親幅いっぱい（上限 320px）に設定します */
+        width: 100% !important;
+        max-width: 320px;
         /* 高さを 480px に設定します（!important で優先上書き） */
         height: 480px !important;
         /* 要素の位置移動・拡大縮小・回転などの変形演出を行います（scale(0.88)） */
@@ -1744,5 +1765,15 @@
         transform-origin: center top;
         /* 要素の下側の外側余白を -55px に設定します */
         margin-bottom: -55px;
+    }
+
+    .mannequin-model-wrap.has-tops-and-outer .layer-tops {
+        left: 25%;
+        --pair-scale: 0.7;
+    }
+
+    .mannequin-model-wrap.has-tops-and-outer .layer-outer {
+        left: 75%;
+        --pair-scale: 0.7;
     }
 }

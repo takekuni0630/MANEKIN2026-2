@@ -971,6 +971,12 @@ function applySmartSlotFit(imgElem, slot) {
 function renderMannequinStage() {
     // 定数 outfit を宣言し、値（AppState.currentOutfit || {}）をセットします
     const outfit = AppState.currentOutfit || {};
+    // トップスとアウターが両方着用されているときは、左にトップス・右にアウターを並べて表示します
+    const modelWrap = document.getElementById('mannequin-model-wrap');
+    if (modelWrap) {
+        const hasBothUpper = !!(outfit.tops && outfit.tops.image) && !!(outfit.outer && outfit.outer.image);
+        modelWrap.classList.toggle('has-tops-and-outer', hasBothUpper);
+    }
     // 定数 slots を宣言し、値（['bottoms', 'tops', 'outer']）をセットします
     const slots = ['bottoms', 'tops', 'outer'];
 

@@ -1325,8 +1325,9 @@
 .mannequin-model-wrap {
     /* 元の位置を保ったまま、内部の子要素（absolute）が位置計算する基準点にします */
     position: relative;
-    /* 横幅を 280px に設定します */
-    width: 280px;
+    /* 横幅を親いっぱいに広げ、トップスとアウターの左右並置時も窮屈にならないよう最大 440px に設定します */
+    width: 100%;
+    max-width: 440px;
     /* 高さを 480px に設定します */
     height: 480px;
     /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
@@ -1384,8 +1385,8 @@
     position: absolute;
     /* 基準位置の左端からの横位置を 50% に指定します */
     left: 50%;
-    /* 要素の位置移動・拡大縮小・回転などの変形演出を行います（translate(calc(-50% + var(--offset-x, 0px)), var(--offset-y, 0px)) scale(var(--scale, 1))） */
-    transform: translate(calc(-50% + var(--offset-x, 0px)), var(--offset-y, 0px)) scale(var(--scale, 1));
+    /* 要素の位置移動・拡大縮小・回転などの変形演出を行います */
+    transform: translate(calc(-50% + var(--offset-x, 0px)), calc(var(--layout-y, 0px) + var(--offset-y, 0px))) scale(calc(var(--scale, 1) * var(--pair-scale, 1)));
     /* 拡大縮小・回転の基準となる中心座標（center center）を指定します */
     transform-origin: center center;
     /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
@@ -1400,10 +1401,25 @@
     pointer-events: none;
     /* ドラッグ操作やボタン連続クリック時に誤って文字選択されないようにします */
     user-select: none;
-    /* 色や位置などの数値変化をアニメーション化して滑らかに繋ぎます（transform 0.08s ease-out, filter 0.2s） */
-    transition: transform 0.08s ease-out, filter 0.2s;
+    /* 色や位置などの数値変化をアニメーション化して滑らかに繋ぎます */
+    transition: left 0.22s ease-out, transform 0.15s ease-out, filter 0.2s;
     /* 四角形の角の丸み（角丸半径）を 8px に設定します */
     border-radius: 8px;
+}
+
+/* トップスとアウターを同時に試着室へ表示するとき：トップスを左側・アウターを右側へ並べて見やすく配置します */
+.mannequin-model-wrap.has-tops-and-outer .layer-tops {
+    left: 26%;
+    --pair-scale: 0.9;
+}
+
+.mannequin-model-wrap.has-tops-and-outer .layer-outer {
+    left: 74%;
+    --pair-scale: 0.9;
+}
+
+.mannequin-model-wrap.has-tops-and-outer .layer-bottoms {
+    --layout-y: 16px;
 }
 
 /* セレクタ「.layer-slot.has-item」に対するスタイル定義を開始します（対象: .layer-slot.has-item） */
