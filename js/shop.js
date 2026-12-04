@@ -3132,12 +3132,7 @@ async function handlePlaceOrder() {
         // 【関数呼出】updateFavoriteBadges()：ヘッダーやマイページのお気に入り件数バッジの数字を最新に更新する
         updateFavoriteBadges();
         // スタジオのバッジ表示を更新します
-        // MANEKIN AIのお気に入り商品のバッジ
         if (typeof updateStudioBadges === 'function') updateStudioBadges();
-        // スタジオのお気に入りグリッドを再描画します
-        // MANEKIN AIのお気に入り商品のタブを開いた時の画面の一覧表示の個数を更新
-        // 【関数呼出】renderStudioFavoritesGrid()：スタジオ「お気に入り商品」タブの商品カード一覧を描き直す
-        if (typeof renderStudioFavoritesGrid === 'function') renderStudioFavoritesGrid();
         // スタジオのブランド一覧画面を再描画します
         // コーデ作成の右側のお気に入りブランドリスト
         // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
@@ -3871,10 +3866,6 @@ async function syncFavoritesFromBackend() {
         // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
         // コーデ作成の右側の配列
         if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
-        // スタジオのお気に入りグリッドを再描画します
-        // 【関数呼出】renderStudioFavoritesGrid()：スタジオ「お気に入り商品」タブの商品カード一覧を描き直す
-        // お気に入り商品タブの中身
-        if (typeof renderStudioFavoritesGrid === 'function') renderStudioFavoritesGrid();
         // お気に入り一覧画面を再描画します
         // 【関数呼出】renderFavoriteProducts()：お気に入り一覧画面（#favorites）にハート登録済みの服を並べて描き直す
         if (typeof renderFavoriteProducts === 'function') renderFavoriteProducts();
@@ -3939,8 +3930,6 @@ async function syncFavoritesFromBackend() {
                 // 条件（typeof renderStudioBrandList === 'function'）が成り立つか判定し、該当する場合の処理を実行します
                 // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
                 if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
-                // 【関数呼出】renderStudioFavoritesGrid()：スタジオ「お気に入り商品」タブの商品カード一覧を描き直す
-                if (typeof renderStudioFavoritesGrid === 'function') renderStudioFavoritesGrid();
                 // 条件（typeof renderFavoriteProducts === 'function'）が成り立つか判定し、該当する場合の処理を実行します
                 // 【関数呼出】renderFavoriteProducts()：お気に入り一覧画面（#favorites）にハート登録済みの服を並べて描き直す
                 if (typeof renderFavoriteProducts === 'function') renderFavoriteProducts();
@@ -4306,9 +4295,6 @@ function updateFavoriteBadges() {
     // HTML 要素 #mypage-fav-count を取得して変数 mypageFavCount に格納します
     // マイページのお気に入りアイテムの個数が何点かカウントするところ
     const mypageFavCount = document.getElementById('mypage-fav-count');
-    // HTML 要素 #studio-fav-badge を取得して変数 studioFavBadge に格納します
-    // MANEKIN STUDIO内のお気に入り商品の個数をカウントするところ
-    const studioFavBadge = document.getElementById('studio-fav-badge');
     // HTML 要素 #mob-brand-fav-cnt を取得して変数 mobBrandFavCnt に格納します
     // スマホ版のコーデ作成のブランド商品一覧の数
     const mobBrandFavCnt = document.getElementById('mob-brand-fav-cnt');
@@ -4317,8 +4303,6 @@ function updateFavoriteBadges() {
     if (iconBadge) iconBadge.textContent = count;
     // 条件（mypageFavCount）が成り立つか判定し、該当する場合の処理を実行します
     if (mypageFavCount) mypageFavCount.innerHTML = `${count} <span class="stat-unit">点</span>`;
-    // 条件（studioFavBadge）が成り立つか判定し、該当する場合の処理を実行します
-    if (studioFavBadge) studioFavBadge.textContent = count;
     // 条件（mobBrandFavCnt）が成り立つか判定し、該当する場合の処理を実行します
     if (mobBrandFavCnt) mobBrandFavCnt.textContent = count;
 }

@@ -60,12 +60,6 @@
 /* 画面横幅が 992px 以下のときに上書き適用されるメディアクエリ（タブレット横以下（ハンバーガーメニューへ切替）向けの調整ルールです） */
 @media screen and (max-width: 992px) {
 
-    /* メディアクエリ画面設計のみ: スタジオ上部のお気に入り商品タブを非表示にし、コーデ作成内の「お気に入り商品」列で一元化します */
-    .studio-tab-btn[data-studio-tab="favorites"],
-    #studio-pane-favorites {
-        display: none !important;
-    }
-
     /* メディアクエリ画面設計のみ: ブランド商品列のタイトルをお気に入り商品表示に切り替えます */
     .desktop-brand-title {
         display: none !important;
@@ -1135,12 +1129,6 @@
         flex-shrink: 0;
         /* テキストの自動折り返しを禁止（nowrap）して1行のままにします */
         white-space: nowrap;
-    }
-
-    /* スマホ画面のみスタジオ上部のお気に入り商品タブを非表示にし、コーデ作成内の「お気に入り商品」列で一元化します */
-    .studio-tab-btn[data-studio-tab="favorites"],
-    #studio-pane-favorites {
-        display: none !important;
     }
 
     /* MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-stats-grid） */

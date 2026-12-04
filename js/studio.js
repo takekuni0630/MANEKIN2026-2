@@ -7,19 +7,8 @@
 // ==========================================================================
 //  1. 定数・アップロード一時状態・スタジオタブ切り替え制御
 // ==========================================================================
-// MANEKIN AIスタジオ上部のメインタブ（ホーム / クローゼット / お気に入り / コーデ作成 / 保存済み / プロフィール）を切り替えます
+// MANEKIN AIスタジオ上部のメインタブ（ホーム / クローゼット / コーデ作成 / 保存済み）を切り替えます
 function switchStudioTab(tabKey) {
-    // メディアクエリの画面設計（992px以下）の時だけ、独立したお気に入り画面を開かず、コーデ作成画面内の「お気に入り商品」列へ誘導します
-    if (tabKey === 'favorites' && window.innerWidth <= 992) {
-        tabKey = 'create';
-        setTimeout(() => {
-            if (typeof switchMobileStudioView === 'function') {
-                // 【関数呼出】switchMobileStudioView()：スマホ表示時の「試着室／手持ち服／ブランド服」3タブを切り替える
-                switchMobileStudioView('brand');
-            }
-        }, 50);
-    }
-
     // アプリ全体状態 AppState.studioActiveTab を最新値（tabKey）に更新します
     AppState.studioActiveTab = tabKey;
 
@@ -53,11 +42,6 @@ function renderManekinStudio(activeTab = 'create') {
     const closetBadge = document.getElementById('studio-closet-badge');
     // 条件（closetBadge）が成り立つか判定し、該当する場合の処理を実行します
     if (closetBadge) closetBadge.textContent = AppState.myCloset.length;
-
-    // HTML 要素 #studio-fav-badge を取得して変数 favBadge に格納します
-    const favBadge = document.getElementById('studio-fav-badge');
-    // 条件（favBadge）が成り立つか判定し、該当する場合の処理を実行します
-    if (favBadge) favBadge.textContent = AppState.favorites.length;
 
     // HTML 要素 #studio-saved-badge を取得して変数 savedBadge に格納します
     const savedBadge = document.getElementById('studio-saved-badge');
@@ -122,12 +106,6 @@ function renderManekinStudio(activeTab = 'create') {
         case 'closet':
             // 【関数呼出】renderPaneClosetGrid()：スタジオ「マイクローゼット」タブの手持ち服カード一覧を描き直す
             renderPaneClosetGrid();
-            // 現在の case / ループ処理をここで抜けます
-            break;
-        // 値が 'favorites' だった場合の専用処理ルートです
-        case 'favorites':
-            // 【関数呼出】renderStudioFavoritesGrid()：スタジオ「お気に入り商品」タブの商品カード一覧を描き直す
-            renderStudioFavoritesGrid();
             // 現在の case / ループ処理をここで抜けます
             break;
         // 値が 'create' だった場合の専用処理ルートです
@@ -436,58 +414,6 @@ function handleStudioBrandFilter(cat) {
     });
     // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
     renderStudioBrandList();
-}
-
-
-// スタジオ「お気に入り商品」タブにハート登録済み商品カード一覧を描画します
-function renderStudioFavoritesGrid() {
-    // HTML 要素 #studio-fav-grid を取得して変数 grid に格納します
-    const grid = document.getElementById('studio-fav-grid');
-    // 条件（!grid）が成り立つか判定し、該当する場合の処理を実行します
-    if (!grid) return;
-
-    // 全商品マスター SAMPLE_PRODUCTS から条件に合う商品を検索・抽出して favProducts に入れます
-    const favProducts = SAMPLE_PRODUCTS.filter(p => AppState.favorites.includes(p.id));
-
-    // 対象データが 0 件（空）だった場合の専用メッセージ／空表示ルートを判定します
-    if (favProducts.length === 0) {
-        // テンプレートリテラルで組み立てた HTML を要素 grid 内に書き込んで画面を更新します
-        grid.innerHTML = `
-            <div class="closet-empty-card" >
-                <div class="closet-empty-icon">♥</div>
-                <h3 class="closet-empty-title">お気に入りに登録されたアイテムはありません</h3>
-                <p class="closet-empty-desc">商品一覧でお気に入り（ハート）を登録すると、ここに一覧表示されワンクリックでマネキンに着せ替えることができます。</p>
-                <a href="#items" class="btn btn-primary">商品コレクションを見る</a>
-            </div>
-            `;
-        // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
-        return;
-    }
-
-    // 配列の各アイテムを順番に加工・HTMLカード化して新しい配列に変換します
-    grid.innerHTML = favProducts.map(product => {
-        // 定数 isWearing を宣言し、値（isItemWearing(product)）をセットします
-        // 【関数呼出】isItemWearing()：指定した服が現在マネキンに着用されているかどうかを判定する
-        const isWearing = isItemWearing(product);
-        // 変数値を埋め込んだテンプレートリテラル文字列（HTMLカードやテキスト）を生成して呼び出し元へ返します
-        return `
-            <article class="product-card" data - id="${product.id}" >
-                <div class="product-img-wrapper" onclick="toggleWearItem(${product.id}, false); switchStudioTab('create');">
-                    <img src="${product.image}" alt="${product.name}" class="product-img" onerror="this.src='assets/images/men/スカイオックスフォードシャツ.png'">
-                    <span class="badge-new" style="background: var(--color-black);">試着する</span>
-                </div>
-                <div class="product-info">
-                    <span class="product-category">${product.category}</span>
-                    <h3 class="product-name" onclick="toggleWearItem(${product.id}, false); switchStudioTab('create');">${product.name}</h3>
-                    <p class="product-price">¥${product.price.toLocaleString()}</p>
-                    <button class="btn btn-primary btn-block btn-sm mt-2" onclick="toggleWearItem(${product.id}, false); switchStudioTab('create');">
-                        ${isWearing ? '試着中 (スタジオを開く)' : 'マネキンに着せて試着する'}
-                    </button>
-                </div>
-            </article>
-            `;
-        // 上で配列ごとに生成した HTML 文字列を 1 つの連続した HTML テキストに連結します
-    }).join('');
 }
 
 
