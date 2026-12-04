@@ -284,88 +284,8 @@ def grant_welcome_coupon(cursor, user_id):
     return False
 
 # ==============================================================================
-#  3. 商品カタログ取得 & ヘルスチェック API (/api/products, /api/health)
+#  3. ヘルスチェック API (/api/health)
 # ==============================================================================
-# URL パス「/api/products」（HTTP メソッド: GET）へのリクエストを下の関数へ割り当てます
-@app.route('/api/products', methods=['GET'])
-# 全商品一覧と各商品の色バリエーション画像配列を取得して JSON で返す GET API 関数です
-def get_all_products():
-    # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
-    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
-    conn = get_db_connection()
-    # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
-    if not conn:
-        # サーバー内部エラーまたは DB エラー（HTTP 500 Internal Server Error）を JSON で返します
-        return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
-
-    # データベースエラーや想定外例外でサーバーが落ちないよう try ブロックで監視を開始します
-    try:
-        # MySQL に SQL 命令を送るためのカーソルを取得します（with ブロック終了時に自動解放されます）
-        with conn.cursor() as cursor:
-            # 商品マスタ products テーブルから商品情報（全件または特定ID）を取得します
-            cursor.execute("SELECT * FROM `products` ORDER BY `id` ASC;")
-            # SQL 検索で取得した全商品行データのリストを受け取ります
-            products = cursor.fetchall()
-
-            # リスト・配列から要素を 1 件ずつ順番に取り出してループ処理します（for p in products）
-            for p in products:
-                # 共通展開サイズ一覧 ['S', 'M', 'L', 'XL'] を商品辞書へセットします
-                p['sizes'] = ["S", "M", "L", "XL"]
-
-        # 処理成功を示す HTTP ステータス 200 (OK) と共に JSON データをクライアントへ返却します
-        return jsonify({"status": "success", "products": products}), 200
-
-    # try ブロック内で例外エラーが発生したときに安全にエラー応答へ切り替える受け皿です
-    except Exception as e:
-        # サーバーを起動しているコンソール（黒い画面）へ実行ログや案内メッセージを出力します
-        print(f"[!] 商品取得エラー: {e}")
-        # サーバー内部エラーまたは DB エラー（HTTP 500 Internal Server Error）を JSON で返します
-        return jsonify({"status": "error", "message": str(e)}), 500
-    # 成功しても途中で return・エラーが起きても最後に必ず実行される後始末ブロックです
-    finally:
-        # 使い終わった MySQL データベース接続を閉じ、サーバーの接続リソースを解放します
-        conn.close()
-
-# URL パス「/api/products/<int:product_id>」（HTTP メソッド: GET）へのリクエストを下の関数へ割り当てます
-@app.route('/api/products/<int:product_id>', methods=['GET'])
-# URLで指定された商品ID 1件の詳細情報と色バリエーションを取得して返す GET API 関数です
-def get_product_detail(product_id):
-    # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
-    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
-    conn = get_db_connection()
-    # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
-    if not conn:
-        # サーバー内部エラーまたは DB エラー（HTTP 500 Internal Server Error）を JSON で返します
-        return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
-
-    # データベースエラーや想定外例外でサーバーが落ちないよう try ブロックで監視を開始します
-    try:
-        # MySQL に SQL 命令を送るためのカーソルを取得します（with ブロック終了時に自動解放されます）
-        with conn.cursor() as cursor:
-            # 商品マスタ products テーブルから商品情報（全件または特定ID）を取得します
-            cursor.execute("SELECT * FROM `products` WHERE `id` = %s;", (product_id,))
-            # 指定IDの商品を 1 件だけ辞書形式で取り出します
-            product = cursor.fetchone()
-            # データベース上に該当レコードが見つからなかった場合のチェックです
-            if not product:
-                # 指定した会員や商品が見つからない旨を HTTP 404 (Not Found) で返します
-                return jsonify({"status": "error", "message": "商品が見つかりません。"}), 404
-
-            # 共通展開サイズ一覧 ['S', 'M', 'L', 'XL'] を商品辞書へセットします
-            product['sizes'] = ["S", "M", "L", "XL"]
-
-        # 処理成功を示す HTTP ステータス 200 (OK) と共に JSON データをクライアントへ返却します
-        return jsonify({"status": "success", "product": product}), 200
-
-    # try ブロック内で例外エラーが発生したときに安全にエラー応答へ切り替える受け皿です
-    except Exception as e:
-        # サーバー内部エラーまたは DB エラー（HTTP 500 Internal Server Error）を JSON で返します
-        return jsonify({"status": "error", "message": str(e)}), 500
-    # 成功しても途中で return・エラーが起きても最後に必ず実行される後始末ブロックです
-    finally:
-        # 使い終わった MySQL データベース接続を閉じ、サーバーの接続リソースを解放します
-        conn.close()
-
 # URL パス「/api/health」（HTTP メソッド: GET）へのリクエストを下の関数へ割り当てます
 @app.route('/api/health', methods=['GET'])
 # Flask サーバーと MySQL 接続が生きているかを確認して返すヘルスチェック GET API 関数です
@@ -1066,90 +986,6 @@ def login_user():
         # 使い終わった MySQL データベース接続を閉じ、サーバーの接続リソースを解放します
         conn.close()
 
-# URL パス「/api/auth/demo」（HTTP メソッド: POST）へのリクエストを下の関数へ割り当てます
-@app.route('/api/auth/demo', methods=['POST'])
-# デモ体験用アカウント(demo@manekin.com)を検索（無ければ自動作成）し、ワンクリックログインさせる API です
-def demo_login_user():
-    # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
-    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
-    conn = get_db_connection()
-    # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
-    if not conn:
-        # サーバー内部エラーまたは DB エラー（HTTP 500 Internal Server Error）を JSON で返します
-        return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
-
-    # データベースエラーや想定外例外でサーバーが落ちないよう try ブロックで監視を開始します
-    try:
-        # MySQL に SQL 命令を送るためのカーソルを取得します（with ブロック終了時に自動解放されます）
-        with conn.cursor() as cursor:
-            # デモログイン用アカウント（demo@manekin.com）が既に users テーブルに登録済みか調べます
-            cursor.execute(
-                # 上のカーソルで実行する SELECT 検索 SQL 文です（%s に下のパラメータが安全に埋め込まれます）
-                "SELECT `id`, `name`, `email`, `points` FROM `users` WHERE `email` = %s;",
-                # 配列要素または直前の SQL プレースホルダへ渡す値（('demo@manekin.com',)）です
-                ('demo@manekin.com',)
-            )
-            # SQL で検索した会員 1 名分のユーザー情報辞書（または未存在時 None）を取得します
-            user = cursor.fetchone()
-            # データベース上に該当レコードが見つからなかった場合のチェックです
-            if not user:
-                # 新しい会員レコード（ポイントは0から！）を MySQL users テーブルへ登録します
-                cursor.execute(
-                    # 上のカーソルで実行する INSERT 新規登録 SQL 文です（%s に下の値が埋め込まれます）
-                    "INSERT INTO `users` (`name`, `email`, `password_hash`, `points`, `created_at`) VALUES (%s, %s, %s, 0, NOW());",
-                    # 直前の SQL クエリの %s に安全に埋め込むパラメータタプル ('テストユーザー（デモ）', 'demo@manekin.com', 'demo1234') です
-                    ('テストユーザー（デモ）', 'demo@manekin.com', 'demo1234')
-                )
-                # 受信データから取り出したユーザーIDを取得します
-                demo_uid = cursor.lastrowid
-                # 初期配布クーポン（初回限定 1割引クーポン）を付与（使用したら消滅）
-                # 【関数呼出】grant_welcome_coupon()：新規会員へ初回限定1割引クーポン（WELCOME10）を重複なしで付与する
-                if grant_welcome_coupon(cursor, demo_uid):
-                    conn.commit()
-                # デモログイン用アカウント（demo@manekin.com）が既に users テーブルに登録済みか調べます
-                cursor.execute(
-                    # 上のカーソルで実行する SELECT 検索 SQL 文です（%s に下のパラメータが安全に埋め込まれます）
-                    "SELECT `id`, `name`, `email`, `points` FROM `users` WHERE `email` = %s;",
-                    # 配列要素または直前の SQL プレースホルダへ渡す値（('demo@manekin.com',)）です
-                    ('demo@manekin.com',)
-                )
-                # SQL で検索した会員 1 名分のユーザー情報辞書（または未存在時 None）を取得します
-                user = cursor.fetchone()
-            # 条件式（if user and user.get('points') is None）が成り立つかチェックして処理を分岐します
-            if user and user.get('points') is None:
-                # 初期ポイントは 0 からスタートします
-                user['points'] = 0
-
-        # MySQL user_sessions テーブルに保存し Cookie へセットする乱数トークンを発行します
-        # 【関数呼出】create_user_session()：推測不可能なセッショントークンを発行しMySQLへ7日間期限で保存する
-        session_token = create_user_session(conn, user['id'])
-        # ここまでの INSERT / UPDATE / DELETE 変更を MySQL へ正式に確定保存（コミット）します
-        conn.commit()
-
-        # JSON レスポンスに Set-Cookie ヘッダを後から載せられる Response オブジェクトを作ります
-        resp = make_response(jsonify({
-            # API 処理の結果ステータス（'success' / 'error' / 'ok' / 'warning'）
-            "status": "success",
-            # ユーザー画面またはログに表示する処理結果・エラー案内メッセージ
-            "message": "テストアカウントでログインしました。",
-            # フロントエンド AppState.currentUser に格納する会員情報オブジェクト
-            "user": user
-        # ここまで組み立てた辞書を JSON 化し、HTTP ステータス 200 番を添えて返却します
-        }), 200)
-        # 応答オブジェクトに安全な HttpOnly セッションCookieを付与してからクライアントへ返却します
-        # 【関数呼出】attach_session_cookie()：レスポンスに安全なHttpOnlyログインセッションCookieを付与する
-        return attach_session_cookie(resp, session_token)
-    # try ブロック内で例外エラーが発生したときに安全にエラー応答へ切り替える受け皿です
-    except Exception as e:
-        # 途中でエラーが起きたため途中の変更をすべて取り消し（ロールバック）、データ不整合を防ぎます
-        conn.rollback()
-        # サーバー内部エラーまたは DB エラー（HTTP 500 Internal Server Error）を JSON で返します
-        return jsonify({"status": "error", "message": str(e)}), 500
-    # 成功しても途中で return・エラーが起きても最後に必ず実行される後始末ブロックです
-    finally:
-        # 使い終わった MySQL データベース接続を閉じ、サーバーの接続リソースを解放します
-        conn.close()
-
 # URL パス「/api/auth/me」（HTTP メソッド: GET）へのリクエストを下の関数へ割り当てます
 @app.route('/api/auth/me', methods=['GET'])
 # リクエストCookieのトークンを MySQL user_sessions と突合し、リロード後も現在ログイン中の会員を返します
@@ -1315,55 +1151,6 @@ def get_user_coupons():
         # MySQLデータベース接続を閉じます
         conn.close()
 
-# URL パス「/api/user/sync」（HTTP メソッド: POST）へのリクエストを下の関数へ割り当てます
-@app.route('/api/user/sync', methods=['POST'])
-# ユーザーの保有ポイント変更などを MySQL users テーブルへ反映する POST API 関数です
-def sync_user_data():
-    # フロントエンドから送られた JSON リクエストボディを辞書で受け取ります（空なら空辞書 {}）
-    req = request.get_json() or {}
-    # 受信データから取り出したユーザーIDを「1以上の整数」に検証・変換します
-    # 【関数呼出】parse_user_id()：受け取ったユーザーIDが「1以上の正しい整数」か検証して数値変換する
-    user_id = parse_user_id(req.get('user_id'))
-    # 有効な数値ユーザーIDが指定されていない場合のチェックです
-    if not user_id:
-        # 入力パラメータ不足・不正を示すエラー応答（HTTP 400 Bad Request）を JSON で返します
-        return jsonify({"status": "error", "message": "有効なuser_idが必要です。"}), 400
-
-    # 右辺の結果（req.get('points')）を変数 points に代入して以降の処理で使います
-    points = req.get('points')
-
-    # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
-    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
-    conn = get_db_connection()
-    # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
-    if not conn:
-        # サーバー内部エラーまたは DB エラー（HTTP 500 Internal Server Error）を JSON で返します
-        return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
-
-    # データベースエラーや想定外例外でサーバーが落ちないよう try ブロックで監視を開始します
-    try:
-        # MySQL に SQL 命令を送るためのカーソルを取得します（with ブロック終了時に自動解放されます）
-        with conn.cursor() as cursor:
-            # 条件式（if points is not None）が成り立つかチェックして処理を分岐します
-            if points is not None:
-                # 計算した最新の保有ポイント残高を users テーブルに上書き更新します
-                cursor.execute("UPDATE `users` SET `points` = %s WHERE `id` = %s;", (int(points), user_id))
-                # ここまでの INSERT / UPDATE / DELETE 変更を MySQL へ正式に確定保存（コミット）します
-                conn.commit()
-
-        # 処理成功を示す HTTP ステータス 200 (OK) と共に JSON データをクライアントへ返却します
-        return jsonify({"status": "success", "message": "会員ポイントをMySQLに保存しました。"}), 200
-    # try ブロック内で例外エラーが発生したときに安全にエラー応答へ切り替える受け皿です
-    except Exception as e:
-        # 途中でエラーが起きたため途中の変更をすべて取り消し（ロールバック）、データ不整合を防ぎます
-        conn.rollback()
-        # サーバー内部エラーまたは DB エラー（HTTP 500 Internal Server Error）を JSON で返します
-        return jsonify({"status": "error", "message": str(e)}), 500
-    # 成功しても途中で return・エラーが起きても最後に必ず実行される後始末ブロックです
-    finally:
-        # 使い終わった MySQL データベース接続を閉じ、サーバーの接続リソースを解放します
-        conn.close()
-
 # ==============================================================================
 #  6. アカウント別お気に入り管理 API (/api/favorites/*)
 # ==============================================================================
@@ -1477,70 +1264,6 @@ def toggle_favorite():
         conn.commit()
         # 処理成功を示す HTTP ステータス 200 (OK) と共に JSON データをクライアントへ返却します
         return jsonify({"status": "success", "action": action, "product_id": product_id, "size": size}), 200
-    # try ブロック内で例外エラーが発生したときに安全にエラー応答へ切り替える受け皿です
-    except Exception as e:
-        # 途中でエラーが起きたため途中の変更をすべて取り消し（ロールバック）、データ不整合を防ぎます
-        conn.rollback()
-        # サーバー内部エラーまたは DB エラー（HTTP 500 Internal Server Error）を JSON で返します
-        return jsonify({"status": "error", "message": str(e)}), 500
-    # 成功しても途中で return・エラーが起きても最後に必ず実行される後始末ブロックです
-    finally:
-        # 使い終わった MySQL データベース接続を閉じ、サーバーの接続リソースを解放します
-        conn.close()
-
-# URL パス「/api/favorites/sync」（HTTP メソッド: POST）へのリクエストを下の関数へ割り当てます
-@app.route('/api/favorites/sync', methods=['POST'])
-# 複数のお気に入り商品IDとサイズを重複時はサイズ更新でまとめて MySQL favorites へ登録します
-def sync_favorites():
-    # フロントエンドから送られた JSON リクエストボディを辞書で受け取ります（空なら空辞書 {}）
-    req = request.get_json() or {}
-    # 受信データから取り出したユーザーIDを「1以上の整数」に検証・変換します
-    # 【関数呼出】parse_user_id()：受け取ったユーザーIDが「1以上の正しい整数」か検証して数値変換する
-    user_id = parse_user_id(req.get('user_id'))
-    # 有効な数値ユーザーIDが指定されていない場合のチェックです
-    if not user_id:
-        # 入力パラメータ不足・不正を示すエラー応答（HTTP 400 Bad Request）を JSON で返します
-        return jsonify({"status": "error", "message": "有効なuser_idが必要です。"}), 400
-    # 右辺の結果（req.get('product_ids', [])）を変数 product_ids に代入して以降の処理で使います
-    product_ids = req.get('product_ids', [])
-    favorite_sizes = req.get('favorite_sizes', {}) or {}
-
-    # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
-    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
-    conn = get_db_connection()
-    # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
-    if not conn:
-        # サーバー内部エラーまたは DB エラー（HTTP 500 Internal Server Error）を JSON で返します
-        return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
-
-    # データベースエラーや想定外例外でサーバーが落ちないよう try ブロックで監視を開始します
-    try:
-        # MySQL に SQL 命令を送るためのカーソルを取得します（with ブロック終了時に自動解放されます）
-        with conn.cursor() as cursor:
-            # 不正なユーザーIDや退会済み会員への操作を防ぐため、users テーブルに会員が実在するか確認します
-            cursor.execute("SELECT `id` FROM `users` WHERE `id` = %s;", (user_id,))
-            # データベース上に該当レコードが見つからなかった場合のチェックです
-            if not cursor.fetchone():
-                # 指定した会員や商品が見つからない旨を HTTP 404 (Not Found) で返します
-                return jsonify({"status": "error", "message": "該当会員が見つかりません。"}), 404
-            # 右辺の結果（0）を変数 added に代入して以降の処理で使います
-            added = 0
-            # リスト・配列から要素を 1 件ずつ順番に取り出してループ処理します（for pid in product_ids）
-            for pid in product_ids:
-                sz = str(favorite_sizes.get(str(pid), 'M')).strip().upper()
-                if sz not in ('XS', 'S', 'M', 'L', 'XL'):
-                    sz = 'M'
-                # 指定の商品IDとサイズをユーザーのお気に入りとして favorites テーブルへ新規追加します
-                cursor.execute(
-                    "INSERT INTO `favorites` (`user_id`, `product_id`, `size`, `created_at`) VALUES (%s, %s, %s, NOW()) ON DUPLICATE KEY UPDATE `size` = VALUES(`size`);",
-                    (user_id, int(pid), sz)
-                )
-                # 変数 added に右辺の値（cursor.rowcount）を累計加算します
-                added += cursor.rowcount
-        # ここまでの INSERT / UPDATE / DELETE 変更を MySQL へ正式に確定保存（コミット）します
-        conn.commit()
-        # 処理成功を示す HTTP ステータス 200 (OK) と共に JSON データをクライアントへ返却します
-        return jsonify({"status": "success", "message": f"{added} 件のお気に入りをMySQLに同期しました。"}), 200
     # try ブロック内で例外エラーが発生したときに安全にエラー応答へ切り替える受け皿です
     except Exception as e:
         # 途中でエラーが起きたため途中の変更をすべて取り消し（ロールバック）、データ不整合を防ぎます
@@ -1730,83 +1453,8 @@ def delete_user_outfit(outfit_uid):
         conn.close()
 
 # ==============================================================================
-#  8. マネキン体型・仮想試着・マイクローゼット API (/api/manekin/*, /api/closet/*)
+#  8. マイクローゼット API (/api/closet/*)
 # ==============================================================================
-# アバター体型プロフィール API が返す既定体型パラメータ辞書です
-DEFAULT_AVATAR_PROFILE = {
-    # レスポンス／設定辞書の 'height_cm' 項目をセットします
-    "height_cm": 172.0,
-    # レスポンス／設定辞書の 'weight_kg' 項目をセットします
-    "weight_kg": 60.0,
-    # レスポンス／設定辞書の 'shoulder_width_cm' 項目をセットします
-    "shoulder_width_cm": 44,
-    # レスポンス／設定辞書の 'chest_cm' 項目をセットします
-    "chest_cm": 88,
-    # レスポンス／設定辞書の 'waist_cm' 項目をセットします
-    "waist_cm": 74,
-    # レスポンス／設定辞書の 'hip_cm' 項目をセットします
-    "hip_cm": 90,
-    # レスポンス／設定辞書の 'skin_tone' 項目をセットします
-    "skin_tone": "neutral",
-    # レスポンス／設定辞書の 'model_url' 項目をセットします
-    "model_url": "/assets/models/default_manekin.glb"
-}
-
-# URL パス「/api/manekin/avatar/<user_id>」（HTTP メソッド: GET）へのリクエストを下の関数へ割り当てます
-@app.route('/api/manekin/avatar/<user_id>', methods=['GET'])
-# マネキン用デフォルト体型データ辞書を返す互換GET API関数です
-def get_manekin_avatar(user_id):
-    # JSON 形式のレスポンス（HTTP ステータスコード付き）をフロントエンドへ返却します
-    return jsonify({
-        # API 処理の結果ステータス（'success' / 'error' / 'ok' / 'warning'）
-        "status": "success",
-        # 処理対象となっている会員の一意な数値 ID
-        "user_id": user_id,
-        # レスポンス／設定辞書の 'avatar' 項目をセットします
-        "avatar": DEFAULT_AVATAR_PROFILE,
-        # ユーザー画面またはログに表示する処理結果・エラー案内メッセージ
-        "message": "MANEKINアバターデータを正常に取得しました。"
-    # 直前で組み立てた JSON 辞書と HTTP ステータスコード 200 をセットでクライアントへ返却します
-    }), 200
-
-# URL パス「/api/manekin/try-on」（HTTP メソッド: POST）へのリクエストを下の関数へ割り当てます
-@app.route('/api/manekin/try-on', methods=['POST'])
-# バーチャル試着シミュレーション API の互換レスポンスを返します
-def manekin_virtual_try_on():
-    # フロントエンドから送られた JSON リクエストボディを辞書で受け取ります（空なら空辞書 {}）
-    req = request.get_json() or {}
-    # 右辺の結果（req.get("item_id")）を変数 item_id に代入して以降の処理で使います
-    item_id = req.get("item_id")
-    # 受信データから取り出したユーザーIDを「1以上の整数」に検証・変換します
-    user_id = req.get("user_id")
-
-    # JSON 形式のレスポンス（HTTP ステータスコード付き）をフロントエンドへ返却します
-    return jsonify({
-        # API 処理の結果ステータス（'success' / 'error' / 'ok' / 'warning'）
-        "status": "success",
-        # 処理対象となっている会員の一意な数値 ID
-        "user_id": user_id,
-        # レスポンス／設定辞書の 'item_id' 項目をセットします
-        "item_id": item_id,
-        # レスポンス／設定辞書の 'rendering_result' 項目をセットします
-        "rendering_result": {
-            # レスポンス／設定辞書の 'view_angle' 項目をセットします
-            "view_angle": "front",
-            # レスポンス／設定辞書の 'preview_image_url' 項目をセットします
-            "preview_image_url": "assets/images/item_jacket.jpg",
-            # レスポンス／設定辞書の 'fit_analysis' 項目をセットします
-            "fit_analysis": {
-                # レスポンス／設定辞書の 'fit_status' 項目をセットします
-                "fit_status": "OPTIMAL_FIT",
-                # レスポンス／設定辞書の 'description' 項目をセットします
-                "description": "ジャストサイズからややゆとりのあるリラックスフィットです。"
-            }
-        },
-        # レスポンス／設定辞書の 'timestamp' 項目をセットします
-        "timestamp": datetime.now().isoformat()
-    # 直前で組み立てた JSON 辞書と HTTP ステータスコード 200 をセットでクライアントへ返却します
-    }), 200
-
 # URL パス「/api/closet/<user_id>」（HTTP メソッド: GET）へのリクエストを下の関数へ割り当てます
 @app.route('/api/closet/<user_id>', methods=['GET'])
 # 指定 user_id のマイクローゼット服（登録服＋購入済み服）を MySQL closet_items から取得します
@@ -2037,57 +1685,6 @@ def delete_closet_item(item_uid):
     finally:
         # 使い終わった MySQL データベース接続を閉じ、サーバーの接続リソースを解放します
         conn.close()
-
-# URL パス「/api/ai-coordinate/recommend」（HTTP メソッド: POST）へのリクエストを下の関数へ割り当てます
-@app.route('/api/ai-coordinate/recommend', methods=['POST'])
-# 気温・天候・利用シーン条件からAIスタイリング提案メッセージを返す POST API 関数です
-def recommend_coordinates():
-    # フロントエンドから送られた JSON リクエストボディを辞書で受け取ります（空なら空辞書 {}）
-    req = request.get_json() or {}
-    # 右辺の結果（req.get("weather", "SUNNY")）を変数 weather に代入して以降の処理で使います
-    weather = req.get("weather", "SUNNY")
-    # 右辺の結果（req.get("temperature", 22)）を変数 temp に代入して以降の処理で使います
-    temp = req.get("temperature", 22)
-    # 右辺の結果（req.get("occasion", "CASUAL_DATE")）を変数 occasion に代入して以降の処理で使います
-    occasion = req.get("occasion", "CASUAL_DATE")
-
-    # 右辺の結果（(）を変数 ai_advice に代入して以降の処理で使います
-    ai_advice = (
-        # AI スタイリング診断の返却サンプル（メッセージまたは初期おすすめアイテム辞書）を設定します
-        f"気温{temp}℃・{weather}の日に最適なミニマルコーデです。"
-        # AI スタイリング診断の返却サンプル（メッセージまたは初期おすすめアイテム辞書）を設定します
-        f"{occasion}に合わせて、モノトーンで統一した清潔感のある装いをご提案します。"
-    )
-
-    # 右辺の結果（{）を変数 recommended_outfit に代入して以降の処理で使います
-    recommended_outfit = {
-        # レスポンス／設定辞書の 'title' 項目をセットします
-        "title": "都会的洗練 モノトーンレイヤードスタイル",
-        # レスポンス／設定辞書の 'styling_advice' 項目をセットします
-        "styling_advice": ai_advice,
-        # 含まれる商品アイテムリスト配列
-        "items": [
-            # 配列要素または直前の SQL プレースホルダへ渡す値（{"type": "BRAND_ITEM", "product_id": 2, "name）です
-            {"type": "BRAND_ITEM", "product_id": 2, "name": "スマート テーラード ジャケット", "role": "羽織り"},
-            # 配列要素または直前の SQL プレースホルダへ渡す値（{"type": "BRAND_ITEM", "product_id": 1, "name）です
-            {"type": "BRAND_ITEM", "product_id": 1, "name": "プレミアム コットン リラックス Tシャツ", "role": "インナー"},
-            # AI スタイリング診断の返却サンプル（メッセージまたは初期おすすめアイテム辞書）を設定します
-            {"type": "CLOSET_ITEM", "item_name": "私物の黒スキニーパンツ", "role": "ボトムス"}
-        ],
-        # レスポンス／設定辞書の 'confidence_score' 項目をセットします
-        "confidence_score": 0.94
-    }
-
-    # JSON 形式のレスポンス（HTTP ステータスコード付き）をフロントエンドへ返却します
-    return jsonify({
-        # API 処理の結果ステータス（'success' / 'error' / 'ok' / 'warning'）
-        "status": "success",
-        # レスポンス／設定辞書の 'condition' 項目をセットします
-        "condition": {"weather": weather, "temperature": temp, "occasion": occasion},
-        # レスポンス／設定辞書の 'recommendation' 項目をセットします
-        "recommendation": recommended_outfit
-    # 直前で組み立てた JSON 辞書と HTTP ステータスコード 200 をセットでクライアントへ返却します
-    }), 200
 
 # ==============================================================================
 #  9. アカウント別ショッピングカート同期 API (/api/cart/*)
@@ -2589,8 +2186,6 @@ def main():
     # サーバーを起動しているコンソール（黒い画面）へ実行ログや案内メッセージを出力します
     print("API一覧:")
     # サーバーを起動しているコンソール（黒い画面）へ実行ログや案内メッセージを出力します
-    print("  ・商品一覧 / 詳細      : GET  /api/products , GET /api/products/<id>")
-    # サーバーを起動しているコンソール（黒い画面）へ実行ログや案内メッセージを出力します
     print("  ・注文作成 / 確定      : POST /api/orders (MySQLに書き込み)")
     # サーバーを起動しているコンソール（黒い画面）へ実行ログや案内メッセージを出力します
     print("  ・購入履歴一覧        : GET  /api/orders (MySQLから取得)")
@@ -2601,7 +2196,7 @@ def main():
     # サーバーを起動しているコンソール（黒い画面）へ実行ログや案内メッセージを出力します
     print("  ・会員登録 / ログイン  : POST /api/auth/register , POST /api/auth/login , GET /api/auth/me , POST /api/auth/logout")
     # サーバーを起動しているコンソール（黒い画面）へ実行ログや案内メッセージを出力します
-    print("  ・MANEKIN 3D / AI機能 : /api/manekin/* , /api/closet/* , /api/ai-coordinate/*")
+    print("  ・マイクローゼット    : GET /api/closet/<user_id> , POST /api/closet/add , DELETE /api/closet/delete/<item_uid>")
     # サーバーを起動しているコンソール（黒い画面）へ実行ログや案内メッセージを出力します
     print("=" * 70)
     # 指定したホスト・ポートで開発用 Flask HTTP Web サーバーの待ち受けを開始します

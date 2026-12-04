@@ -748,8 +748,6 @@ window.switchMobileStudioView = switchMobileStudioView;
 window.handleSaveOutfit = handleSaveOutfit;
 // コーデ名の入力プリセット反映関数を公開します
 window.applyPresetName = applyPresetName;
-// おすすめルックの一括試着適用関数を公開します
-window.applyPresetLook = applyPresetLook;
 window.applyTodaySeasonalPresetLook = applyTodaySeasonalPresetLook;
 window.updateTodaySeasonalStyling = updateTodaySeasonalStyling;
 // 保存済みコーデをマネキンへワンクリック復元する関数を公開します

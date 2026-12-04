@@ -459,15 +459,6 @@ function handleStudioBrandFilter(cat) {
 }
 
 
-// 右カラムの「お気に入り商品のみ表示」トグルボタン状態を切り替えます
-function toggleBrandFavFilter(chk) {
-    // アプリ全体状態 AppState.studioBrandFavOnly を最新値（chk.checked）に更新します
-    AppState.studioBrandFavOnly = chk.checked;
-    // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
-    renderStudioBrandList();
-}
-
-
 // スタジオ「お気に入り商品」タブにハート登録済み商品カード一覧を描画します
 function renderStudioFavoritesGrid() {
     // HTML 要素 #studio-fav-grid を取得して変数 grid に格納します
@@ -4122,13 +4113,6 @@ function applyTodaySeasonalPresetLook() {
     switchStudioTab('create');
 }
 
-// 既存互換用ラッパー
-function applyPresetLook(lookKey) {
-    // 【関数呼出】applyTodaySeasonalPresetLook()：現在の季節・気温に合わせたおすすめコーデをマネキンへ一括着せ替えする
-    applyTodaySeasonalPresetLook();
-}
-
-
 // 再代入可能な変数 _studioStateSyncTimer を宣言し、値（null）をセットします
 let _studioStateSyncTimer = null;
 // 再代入可能な変数 _studioStateSyncSeq を宣言し、値（0）をセットします
@@ -4427,25 +4411,6 @@ async function syncStudioStateFromBackend() {
         // 開発者ツール(F12)のコンソールへデバッグ／エラーログを記録します
         console.warn('MySQLスタジオ状態取得エラー:', e);
     }
-}
-
-
-// 身長・体型・好みのテイスト設定をメモリ反映してスタジオプロフィール完了通知を出します
-function handleSaveBodyProfile(e) {
-    // 【関数呼出】preventDefault()：フォーム送信によるブラウザ標準のページ再読み込みを止める組み込み関数
-    e.preventDefault();
-    // HTML 要素 #body-height を取得して変数 height に格納します
-    const height = document.getElementById('body-height')?.value || 172;
-    // HTML 要素 #body-type を取得して変数 type に格納します
-    const type = document.getElementById('body-type')?.value || 'REGULAR';
-    // HTML 要素 #style-taste を取得して変数 taste に格納します
-    const taste = document.getElementById('style-taste')?.value || 'MINIMAL';
-
-    // アプリ全体状態 AppState.userBodyProfile を最新値（{ height, bodyType: type, styleTaste: …）に更新します
-    AppState.userBodyProfile = { height, bodyType: type, styleTaste: taste };
-
-    // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-    showToastNotification('体型および好みの設定を反映しました');
 }
 
 
