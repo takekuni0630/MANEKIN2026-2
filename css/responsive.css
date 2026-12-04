@@ -1097,16 +1097,8 @@
 
     /* ヘッダー・MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-header-card） */
     .studio-header-card {
-        /* Flexbox の並べる向きを「縦方向（上から下）」に設定します */
-        flex-direction: column;
-        /* 交差軸（通常は上下方向）の揃え位置を flex-start に設定します */
-        align-items: flex-start;
-        /* Flexbox や Grid で並べた要素どうしの間隔を 14px に設定します */
-        gap: 14px;
-        /* 枠の内側余白（padding）を「上下 18px・左右 16px」に設定します */
-        padding: 18px 16px;
-        /* 要素の下側の外側余白を 16px に設定します */
-        margin-bottom: 16px;
+        /* 要素の下側の外側余白を 14px に設定します */
+        margin-bottom: 14px;
     }
 
     /* MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-title） */

@@ -47,26 +47,8 @@ function switchStudioTab(tabKey) {
 }
 
 
-// スタジオ画面全体のヘッダー会員情報・件数バッジ・各タブの最新描画を統括して更新します
+// スタジオ画面全体の件数バッジ・各タブの最新描画を統括して更新します
 function renderManekinStudio(activeTab = 'create') {
-    // HTML 要素 #studio-user-name を取得して変数 userNameElem に格納します
-    const userNameElem = document.getElementById('studio-user-name');
-    // HTML 要素 #studio-avatar-char を取得して変数 avatarCharElem に格納します
-    const avatarCharElem = document.getElementById('studio-avatar-char');
-    // 条件（AppState.currentUser）が成り立つか判定し、該当する場合の処理を実行します
-    if (AppState.currentUser) {
-        // 条件（userNameElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (userNameElem) userNameElem.textContent = AppState.currentUser.name || '会員 様';
-        // 条件（avatarCharElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (avatarCharElem) avatarCharElem.textContent = (AppState.currentUser.name || 'M').charAt(0);
-        // 上記の if 条件に当てはまらなかった場合の分岐処理です
-    } else {
-        // 条件（userNameElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (userNameElem) userNameElem.textContent = 'ゲスト 様';
-        // 条件（avatarCharElem）が成り立つか判定し、該当する場合の処理を実行します
-        if (avatarCharElem) avatarCharElem.textContent = 'G';
-    }
-
     // HTML 要素 #studio-closet-badge を取得して変数 closetBadge に格納します
     const closetBadge = document.getElementById('studio-closet-badge');
     // 条件（closetBadge）が成り立つか判定し、該当する場合の処理を実行します

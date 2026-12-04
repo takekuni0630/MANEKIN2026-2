@@ -32,8 +32,8 @@ index.html
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap"
         rel="stylesheet">
-    <!-- メインのスタイルシート「css/style.css?v=20261204_v5」を読み込み、全CSSをサイトへ適用します -->
-    <link rel="stylesheet" href="css/style.css?v=20261204_v5">
+    <!-- メインのスタイルシート「css/style.css?v=20261204_v6」を読み込み、全CSSをサイトへ適用します -->
+    <link rel="stylesheet" href="css/style.css?v=20261204_v6">
     <!-- ここまで <head>（裏方設定・CSS読込エリア）の終了です -->
 </head>
 
@@ -1454,40 +1454,13 @@ index.html
         <section class="page-view" id="view-manekin-studio">
             <!-- 【container】ページ全体の横幅が広がりすぎないように最大幅を制限して中央揃えにするコンテナ枠（<div class="container studio-container">）を開始します -->
             <div class="container studio-container">
-                <!-- 【page-breadcrumb】「HOME > SHOP > 商品名」のように今いる階層をナビゲートするパンくずリスト枠（<div class="page-breadcrumb">）を開始します -->
-                <div class="page-breadcrumb">
-                    <!-- クリックで画面ハッシュを「#home」へ切り替える SPA リンクです（HOME > MANEKIN STUDIO） -->
-                    <a href="#home">HOME</a> &gt; <span>MANEKIN STUDIO</span>
-                </div>
-
-                <!-- 【カード型表示枠】関連する情報や画像・ボタンを1つにまとめたカードブロック（<div class="studio-header-card">）を開始します -->
+                <!-- スタジオ見出しエリア（タイトルと説明文のみ） -->
                 <div class="studio-header-card">
-                    <!-- 【studio-header-text】画面のレイアウトや配置を整えるブロック要素（<div class="studio-header-text">）を開始します -->
                     <div class="studio-header-text">
-                        <!-- 【studio-title-badge】画面のレイアウトや配置を整えるブロック要素（<div class="studio-title-badge">）を開始します -->
-                        <div class="studio-title-badge">
-                            <!-- インライン装飾／グルーピング用の <span> 要素（.badge-sparkle ✨ AI POWERED）です -->
-                            <span class="badge-sparkle">✨ AI POWERED</span>
-                            <!-- インライン装飾／グルーピング用の <span> 要素（.badge-exclusive MEMBER ONLY）です -->
-                            <span class="badge-exclusive">MEMBER ONLY</span>
-                        </div>
                         <!-- セクションの見出し（<h1>: MANEKIN AI STUDIO）を表示します -->
                         <h1 class="studio-title">MANEKIN AI STUDIO</h1>
                         <!-- 段落テキスト（.studio-subtitle: 手持ちの服とブランドアイテムをバーチャル試着。AIスタイリストが…）を表示します -->
                         <p class="studio-subtitle">手持ちの服とブランドアイテムをバーチャル試着。AIスタイリストがあなただけの最適なコーデを評価します。</p>
-                    </div>
-                    <!-- 【studio-header-user】画面のレイアウトや配置を整えるブロック要素（<div class="studio-header-user">）を開始します -->
-                    <div class="studio-header-user">
-                        <!-- 【user-chip】画面のレイアウトや配置を整えるブロック要素（<div class="user-chip">）を開始します -->
-                        <div class="user-chip">
-                            <!-- JavaScript で値や文言を動的に書き換えるインライン表示枠（#studio-avatar-char: 初期値 'G'）です -->
-                            <span class="user-chip-avatar" id="studio-avatar-char">G</span>
-                            <!-- 【user-chip-info】画面のレイアウトや配置を整えるブロック要素（<div class="user-chip-info">）を開始します -->
-                            <div class="user-chip-info">
-                                <!-- JavaScript で値や文言を動的に書き換えるインライン表示枠（#studio-user-name: 初期値 'ゲスト 様'）です -->
-                                <span class="user-chip-name" id="studio-user-name">ゲスト 様</span>
-                            </div>
-                        </div>
                     </div>
                 </div>
 
@@ -2398,7 +2371,7 @@ index.html
     <!-- 2番目にEC機能・会員認証・MySQL同期ロジック（shop.js）を読み込みます -->
     <script src="js/shop.js?v=20261204_v3"></script>
     <!-- 3番目にAI試着マネキンスタジオ機能（studio.js）を読み込みます -->
-    <script src="js/studio.js?v=20261204_v5"></script>
+    <script src="js/studio.js?v=20261204_v6"></script>
     <!-- 最後にアプリ起動初期化と画面ルーター（app.js）を読み込みます -->
     <script src="js/app.js?v=20261204_v3"></script>
     <!-- ここまで画面表示本体 </body> の終了です -->

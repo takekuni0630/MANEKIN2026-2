@@ -21,76 +21,8 @@
 
 /* ヘッダー・MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-header-card） */
 .studio-header-card {
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
-    display: flex;
-    /* 主軸（通常は横方向）の配置・間隔揃えを space-between に設定します */
-    justify-content: space-between;
-    /* 交差軸（通常は上下方向）の揃え位置を center に設定します */
-    align-items: center;
-    /* 背景の色・グラデーション・画像を一括で（#ffffff）に設定します */
-    background: #ffffff;
-    /* 要素周囲の枠線（太さ・線種・色）を 1px solid var(--color-gray-light) に設定します */
-    border: 1px solid var(--color-gray-light);
-    /* 四角形の角の丸み（角丸半径）を 8px に設定します */
-    border-radius: 8px;
-    /* 枠の内側余白（padding）を「上下 24px・左右 30px」に設定します */
-    padding: 24px 30px;
-    /* 要素の下側の外側余白を 24px に設定します */
-    margin-bottom: 24px;
-    /* 立体感を出す影や内枠リング（var(--shadow-subtle)）を付けます */
-    box-shadow: var(--shadow-subtle);
-}
-
-/* MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-title-badge） */
-.studio-title-badge {
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
-    display: flex;
-    /* 交差軸（通常は上下方向）の揃え位置を center に設定します */
-    align-items: center;
-    /* Flexbox や Grid で並べた要素どうしの間隔を 8px に設定します */
-    gap: 8px;
-    /* 要素の下側の外側余白を 8px に設定します */
-    margin-bottom: 8px;
-}
-
-/* セレクタ「.badge-sparkle」に対するスタイル定義を開始します（対象: .badge-sparkle） */
-.badge-sparkle {
-    /* 文字の大きさ（フォントサイズ）を 0.72rem に設定します */
-    font-size: 0.72rem;
-    /* 文字の太さ（700＝太字、500〜600＝中太、400＝標準）を 700 に設定します */
-    font-weight: 700;
-    /* 文字どうしの横間隔（トラッキング）を 0.08em に調整します */
-    letter-spacing: 0.08em;
-    /* 背景の色・グラデーション・画像を一括で（linear-gradient(135deg, #111111 0%, #444444 100%)）に設定します */
-    background: linear-gradient(135deg, #111111 0%, #444444 100%);
-    /* 文字色（テキストカラー）を #ffffff に設定します */
-    color: #ffffff;
-    /* 枠の内側余白（padding）を「上下 3px・左右 10px」に設定します */
-    padding: 3px 10px;
-    /* 四角形の角の丸み（角丸半径）を 20px に設定します */
-    border-radius: 20px;
-    /* 横並びインラインサイズでありつつ内部で Flexbox 配置を使えるようにします */
-    display: inline-flex;
-    /* 交差軸（通常は上下方向）の揃え位置を center に設定します */
-    align-items: center;
-}
-
-/* セレクタ「.badge-exclusive」に対するスタイル定義を開始します（対象: .badge-exclusive） */
-.badge-exclusive {
-    /* 文字の大きさ（フォントサイズ）を 0.7rem に設定します */
-    font-size: 0.7rem;
-    /* 文字の太さ（700＝太字、500〜600＝中太、400＝標準）を 600 に設定します */
-    font-weight: 600;
-    /* 文字どうしの横間隔（トラッキング）を 0.06em に調整します */
-    letter-spacing: 0.06em;
-    /* 要素周囲の枠線（太さ・線種・色）を 1px solid #111111 に設定します */
-    border: 1px solid #111111;
-    /* 文字色（テキストカラー）を #111111 に設定します */
-    color: #111111;
-    /* 枠の内側余白（padding）を「上下 2px・左右 8px」に設定します */
-    padding: 2px 8px;
-    /* 四角形の角の丸み（角丸半径）を 20px に設定します */
-    border-radius: 20px;
+    /* 要素の下側の外側余白を 20px に設定します */
+    margin-bottom: 20px;
 }
 
 /* MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-title） */
@@ -115,66 +47,6 @@
     color: var(--color-gray-medium);
     /* 要素の外側余白（margin）を全方向一律で 0（余白なし） に設定します */
     margin: 0;
-}
-
-/* セレクタ「.user-chip」に対するスタイル定義を開始します（対象: .user-chip） */
-.user-chip {
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
-    display: flex;
-    /* 交差軸（通常は上下方向）の揃え位置を center に設定します */
-    align-items: center;
-    /* Flexbox や Grid で並べた要素どうしの間隔を 12px に設定します */
-    gap: 12px;
-    /* 背景の色・グラデーション・画像を一括で（var(--color-gray-bg)）に設定します */
-    background: var(--color-gray-bg);
-    /* 枠の内側余白（padding）を「上下 8px・左右 16px」に設定します */
-    padding: 8px 16px;
-    /* 四角形の角の丸み（角丸半径）を 40px に設定します */
-    border-radius: 40px;
-    /* 要素周囲の枠線（太さ・線種・色）を 1px solid var(--color-gray-light) に設定します */
-    border: 1px solid var(--color-gray-light);
-}
-
-/* セレクタ「.user-chip-avatar」に対するスタイル定義を開始します（対象: .user-chip-avatar） */
-.user-chip-avatar {
-    /* 横幅を 38px に設定します */
-    width: 38px;
-    /* 高さを 38px に設定します */
-    height: 38px;
-    /* 背景の色・グラデーション・画像を一括で（var(--color-black)）に設定します */
-    background: var(--color-black);
-    /* 文字色（テキストカラー）を #ffffff に設定します */
-    color: #ffffff;
-    /* 角丸を 50% にして完全な正円・楕円形を作ります */
-    border-radius: 50%;
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
-    display: flex;
-    /* 交差軸（通常は上下方向）の揃え位置を center に設定します */
-    align-items: center;
-    /* 主軸（通常は横方向）の配置・間隔揃えを center に設定します */
-    justify-content: center;
-    /* 文字の太さ（700＝太字、500〜600＝中太、400＝標準）を 700 に設定します */
-    font-weight: 700;
-    /* 文字の大きさ（フォントサイズ）を 1rem に設定します */
-    font-size: 1rem;
-}
-
-/* セレクタ「.user-chip-info」に対するスタイル定義を開始します（対象: .user-chip-info） */
-.user-chip-info {
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
-    display: flex;
-    /* Flexbox の並べる向きを「縦方向（上から下）」に設定します */
-    flex-direction: column;
-}
-
-/* セレクタ「.user-chip-name」に対するスタイル定義を開始します（対象: .user-chip-name） */
-.user-chip-name {
-    /* 文字の大きさ（フォントサイズ）を 0.88rem に設定します */
-    font-size: 0.88rem;
-    /* 文字の太さ（700＝太字、500〜600＝中太、400＝標準）を 600 に設定します */
-    font-weight: 600;
-    /* 文字色（テキストカラー）を var(--color-black) に設定します */
-    color: var(--color-black);
 }
 
 /* ナビゲーションメニュー・MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-nav-tabs） */
