@@ -790,6 +790,7 @@ window.handleStudioBrandFilter = handleStudioBrandFilter;
 window.setStageBrandSize = setStageBrandSize;
 window.stepStageCustomScale = stepStageCustomScale;
 window.resetFittingOffsets = resetFittingOffsets;
+window.resetAllStageSizes = resetAllStageSizes;
 // 微調整値の確定保存関数を公開します
 window.applyFittingOffsets = applyFittingOffsets;
 // カテゴリ別のフォールバック画像取得関数を公開します

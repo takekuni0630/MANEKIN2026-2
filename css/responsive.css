@@ -1333,6 +1333,14 @@
         margin-top: 8px;
     }
 
+    .btn-stage-reset-size {
+        top: 10px;
+        left: 10px;
+        height: 36px;
+        padding: 0 10px;
+        font-size: 0.68rem;
+    }
+
     .btn-stage-save-outfit {
         top: 10px;
         right: 10px;

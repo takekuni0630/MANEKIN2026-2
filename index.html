@@ -32,8 +32,8 @@ index.html
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap"
         rel="stylesheet">
-    <!-- メインのスタイルシート「css/style.css?v=20261204_v16」を読み込み、全CSSをサイトへ適用します -->
-    <link rel="stylesheet" href="css/style.css?v=20261204_v16">
+    <!-- メインのスタイルシート「css/style.css?v=20261204_v17」を読み込み、全CSSをサイトへ適用します -->
+    <link rel="stylesheet" href="css/style.css?v=20261204_v17">
     <!-- ここまで <head>（裏方設定・CSS読込エリア）の終了です -->
 </head>
 
@@ -1652,6 +1652,19 @@ index.html
 
                             <!-- 【mannequin-stage-box】画面のレイアウトや配置を整えるブロック要素（<div id="mannequin-stage-box" class="mannequin-stage-box">）を開始します -->
                             <div class="mannequin-stage-box" id="mannequin-stage-box">
+                                <!-- 試着室左上に浮かぶ「デフォルトサイズに戻す」ボタンです -->
+                                <button type="button" id="btn-stage-reset-size" class="btn-stage-reset-size"
+                                    onclick="resetAllStageSizes()" title="すべての服をデフォルトサイズに戻す"
+                                    aria-label="デフォルトサイズに戻す">
+                                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none"
+                                        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                                        <path d="M3 3v5h5"></path>
+                                    </svg>
+                                    <span>デフォルトサイズ</span>
+                                </button>
+
                                 <!-- 試着室右上に浮かぶコーデ保存（ブックマーク）アイコンボタンです -->
                                 <button type="button" id="btn-stage-save-outfit" class="btn-stage-save-outfit"
                                     onclick="toggleStageSavePopover()" title="このコーデを保存" aria-label="このコーデを保存"
@@ -2052,9 +2065,9 @@ index.html
     <!-- 2番目にEC機能・会員認証・MySQL同期ロジック（shop.js）を読み込みます -->
     <script src="js/shop.js?v=20261204_v7"></script>
     <!-- 3番目にAI試着マネキンスタジオ機能（studio.js）を読み込みます -->
-    <script src="js/studio.js?v=20261204_v16"></script>
+    <script src="js/studio.js?v=20261204_v17"></script>
     <!-- 最後にアプリ起動初期化と画面ルーター（app.js）を読み込みます -->
-    <script src="js/app.js?v=20261204_v6"></script>
+    <script src="js/app.js?v=20261204_v7"></script>
     <!-- ここまで画面表示本体 </body> の終了です -->
 </body>
 

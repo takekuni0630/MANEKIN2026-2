@@ -1354,6 +1354,7 @@ function initStageGarmentDrag() {
                 e.target.closest('#stage-size-bar') ||
                 e.target.closest('#stage-save-popover') ||
                 e.target.closest('#btn-stage-save-outfit') ||
+                e.target.closest('#btn-stage-reset-size') ||
                 e.target.closest('#wearing-slots-bar')) {
                 return;
             }
@@ -1687,7 +1688,14 @@ function resetFittingOffsets(slotArg) {
     AppState.fittingOffsets._autoFitV2 = true;
 
     if (AppState.currentOutfit && AppState.currentOutfit[slotKey] && !AppState.currentOutfit[slotKey].isOwned) {
-        AppState.currentOutfit[slotKey].size = 'M';
+        const worn = AppState.currentOutfit[slotKey];
+        worn.size = 'M';
+        if (worn.id && AppState.favoriteSizes) {
+            AppState.favoriteSizes[String(worn.id)] = 'M';
+            if (typeof lsSetJson === 'function' && AppState.currentUser && AppState.currentUser.id && typeof isMobileLocalStorageMode === 'function' && isMobileLocalStorageMode()) {
+                lsSetJson(`manekin_ls_favorite_sizes_${AppState.currentUser.id}`, AppState.favoriteSizes);
+            }
+        }
     }
 
     applyFittingOffsets();
@@ -1695,6 +1703,54 @@ function resetFittingOffsets(slotArg) {
     if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
     syncStudioStateToBackend({ immediate: true });
     showToastNotification(`「${getCategoryNameJP(slotKey.toUpperCase())}」の位置とサイズをリセットしました`);
+}
+
+
+// 試着室内で着用中のすべての服をデフォルトサイズ（手持ち服 100% / ブランド商品 M）へ一括で戻します
+function resetAllStageSizes() {
+    const outfit = AppState.currentOutfit || {};
+    const slots = ['outer', 'tops', 'bottoms'];
+    const wornSlots = slots.filter(slot => outfit[slot] && outfit[slot].image);
+
+    if (wornSlots.length === 0) {
+        showToastNotification('マネキンに服が着用されていません');
+        return;
+    }
+
+    if (!AppState.fittingOffsets) {
+        AppState.fittingOffsets = (typeof getDefaultFittingOffsets === 'function') ? getDefaultFittingOffsets() : {};
+    }
+
+    let favSizeUpdated = false;
+    slots.forEach(slot => {
+        const prev = AppState.fittingOffsets[slot] || { x: 0, y: 0 };
+        AppState.fittingOffsets[slot] = {
+            x: Number(prev.x) || 0,
+            y: Number(prev.y) || 0,
+            scale: 100,
+            brandSize: 'M',
+            customScale: 100
+        };
+        const worn = outfit[slot];
+        if (worn && !worn.isOwned) {
+            worn.size = 'M';
+            if (worn.id && AppState.favoriteSizes) {
+                AppState.favoriteSizes[String(worn.id)] = 'M';
+                favSizeUpdated = true;
+            }
+        }
+    });
+    AppState.fittingOffsets._autoFitV2 = true;
+
+    if (favSizeUpdated && typeof lsSetJson === 'function' && AppState.currentUser && AppState.currentUser.id && typeof isMobileLocalStorageMode === 'function' && isMobileLocalStorageMode()) {
+        lsSetJson(`manekin_ls_favorite_sizes_${AppState.currentUser.id}`, AppState.favoriteSizes);
+    }
+
+    applyFittingOffsets();
+    syncStageSelectionUI();
+    if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
+    syncStudioStateToBackend({ immediate: true });
+    showToastNotification('デフォルトサイズ（100% / M）に戻しました');
 }
 
 
