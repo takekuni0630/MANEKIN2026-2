@@ -1669,7 +1669,7 @@ if (document.readyState === 'loading') {
 }
 
 
-// 試着室内で着用中のすべての服をデフォルトサイズ（手持ち服 100% / ブランド商品 M）へ一括で戻します
+// 試着室内で着用中のすべての服をデフォルトの位置（x:0, y:0）とサイズ（手持ち服 100% / ブランド商品 M）へ一括で戻します
 function resetAllStageSizes() {
     const outfit = AppState.currentOutfit || {};
     const slots = ['outer', 'tops', 'bottoms'];
@@ -1686,10 +1686,9 @@ function resetAllStageSizes() {
 
     let favSizeUpdated = false;
     slots.forEach(slot => {
-        const prev = AppState.fittingOffsets[slot] || { x: 0, y: 0 };
         AppState.fittingOffsets[slot] = {
-            x: Number(prev.x) || 0,
-            y: Number(prev.y) || 0,
+            x: 0,
+            y: 0,
             scale: 100,
             brandSize: 'M',
             customScale: 100
@@ -1713,7 +1712,7 @@ function resetAllStageSizes() {
     syncStageSelectionUI();
     if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
     syncStudioStateToBackend({ immediate: true });
-    showToastNotification('デフォルトサイズ（100% / M）に戻しました');
+    showToastNotification('デフォルトの位置・サイズに戻しました');
 }
 
 
