@@ -2539,8 +2539,6 @@ async function importOrderToCloset(idx) {
             // スタジオのブランド一覧画面を再描画します
             // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
             if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
-            // スタジオのアイテム一覧画面を再描画します
-            if (typeof renderStudioItems === 'function') renderStudioItems();
             // スタジオのクローゼット一覧画面を再描画します
             // 【関数呼出】renderStudioClosetList()：3列試着画面の左カラム「手持ちの服」一覧カードを描き直す
             if (typeof renderStudioClosetList === 'function') renderStudioClosetList();
@@ -2715,9 +2713,6 @@ async function importOrderToCloset(idx) {
         // スタジオのコーデ作成の右側で確認できるお気に入り一覧に保存できるかチェック
         // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
         if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
-        // 試着スタジオの試着室やアイテム全般の更新ができるかチェック
-        // 例：来ている服をステージに反映など
-        if (typeof renderStudioItems === 'function') renderStudioItems();
         // お気に入り商品一覧の更新ができるかチェック　
         // 【関数呼出】renderFavoriteProducts()：お気に入り一覧画面（#favorites）にハート登録済みの服を並べて描き直す
         if (window.location.hash === '#favorites') renderFavoriteProducts();
@@ -3131,15 +3126,10 @@ async function handlePlaceOrder() {
         // お気に入り削除するから数が減る更新がされるハートマークのバッジから
         // 【関数呼出】updateFavoriteBadges()：ヘッダーやマイページのお気に入り件数バッジの数字を最新に更新する
         updateFavoriteBadges();
-        // スタジオのバッジ表示を更新します
-        if (typeof updateStudioBadges === 'function') updateStudioBadges();
         // スタジオのブランド一覧画面を再描画します
         // コーデ作成の右側のお気に入りブランドリスト
         // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
         if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
-        // スタジオのアイテム一覧画面を再描画します
-        // MANEKINで見る事が出来るすべてのITEMを更新
-        if (typeof renderStudioItems === 'function') renderStudioItems();
         // お気に入り一覧画面を再描画します
         // MANEKIN関係なく開けるお気に入り一覧の更新
         // 【関数呼出】renderFavoriteProducts()：お気に入り一覧画面（#favorites）にハート登録済みの服を並べて描き直す
@@ -4104,8 +4094,6 @@ async function handleToggleFavorite(productId, selectedSize = null, options = {}
     // ヘッダーやナビのお気に入りバッジ数を更新します
     // 【関数呼出】updateFavoriteBadges()：ヘッダーやマイページのお気に入り件数バッジの数字を最新に更新する
     updateFavoriteBadges();
-    // スタジオのお気に入りバッジを更新します
-    if (typeof updateStudioBadges === 'function') updateStudioBadges();
     // 現在マネキンが着用しているブランド商品のサイズも即座に同期します
     if (typeof syncWornBrandSizesFromFavorites === 'function') syncWornBrandSizesFromFavorites();
     // スタジオのブランド一覧画面を更新します
