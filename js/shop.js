@@ -3626,9 +3626,6 @@ function renderMyPage() {
     // HTML 要素 #mypage-points を取得して変数 pointsEl に格納します
     // 保有ポイント
     const pointsEl = document.getElementById('mypage-points');
-    // HTML 要素 #mypage-order-count を取得して変数 orderCountEl に格納します
-    // 注文回数
-    const orderCountEl = document.getElementById('mypage-order-count');
     // HTML 要素 #orders-table-body を取得して変数 ordersTbody に格納します
     // 注文履歴の中の注文データが配列として表示される部分の骨組み
     const ordersTbody = document.getElementById('orders-table-body');
@@ -3682,12 +3679,6 @@ function renderMyPage() {
 
     // 定数 orderCount を宣言し、値（Array.isArray(AppState.orderHistory) ?…）をセットします
     const orderCount = Array.isArray(AppState.orderHistory) ? AppState.orderHistory.length : 0;
-    // 条件（orderCountEl）が成り立つか判定し、該当する場合の処理を実行します
-    // 注文履歴の中身があるなら　表示された注文の詳細がログインしたユーザーによって何回注文されたのか数えてmypageに表示される
-    if (orderCountEl) {
-        // テンプレートリテラルで組み立てた HTML を要素 orderCountEl 内に書き込んで画面を更新します
-        orderCountEl.innerHTML = `${orderCount} <span class="stat-unit">回</span>`;
-    }
 
     // 保有クーポン枚数の更新（初期配布クーポンなど）
     // クーポンの骨組み

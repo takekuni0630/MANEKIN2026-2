@@ -935,12 +935,17 @@
         font-size: 1.25rem;
     }
 
-    /* マイページ画面に対するスタイル定義を開始します（対象: .mypage-stats-grid） */
-    .mypage-stats-grid {
-        /* Grid の横方向の列数と幅の割り振り（1fr）を定義します */
-        grid-template-columns: 1fr;
-        /* Flexbox や Grid で並べた要素どうしの間隔を 12px に設定します */
-        gap: 12px;
+    /* マイページ会員ヘッダー内のポイント・クーポン2枚をスマホで綺麗に横並び表示します */
+    .mypage-header-stats {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        width: 100%;
+        gap: 10px;
+    }
+
+    .mypage-header-stats .stat-card {
+        min-width: 0;
+        padding: 10px 12px;
     }
 
     /* マイページ画面に対するスタイル定義を開始します（対象: .mypage-tabs） */

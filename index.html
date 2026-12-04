@@ -32,8 +32,8 @@ index.html
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap"
         rel="stylesheet">
-    <!-- メインのスタイルシート「css/style.css?v=20261204_v19」を読み込み、全CSSをサイトへ適用します -->
-    <link rel="stylesheet" href="css/style.css?v=20261204_v19">
+    <!-- メインのスタイルシート「css/style.css?v=20261204_v20」を読み込み、全CSSをサイトへ適用します -->
+    <link rel="stylesheet" href="css/style.css?v=20261204_v20">
     <!-- ここまで <head>（裏方設定・CSS読込エリア）の終了です -->
 </head>
 
@@ -1283,37 +1283,25 @@ index.html
                             <p class="user-display-email" id="mypage-user-email">ログインしていません</p>
                         </div>
                     </div>
+                    <!-- 【mypage-header-stats】保有ポイント・保有クーポンを会員ヘッダーカード内にコンパクト表示します -->
+                    <div class="mypage-header-stats">
+                        <div class="stat-card">
+                            <span class="stat-label">保有ポイント</span>
+                            <span class="stat-value" id="mypage-points">0 <span class="stat-unit">pt</span></span>
+                        </div>
+                        <div class="stat-card stat-card-clickable" id="mypage-coupon-card"
+                            onclick="openMyPageCouponsModal()" title="タップして保有クーポンを確認">
+                            <span class="stat-label">保有クーポン <span
+                                    style="font-size: 0.72rem; color: #15803d; font-weight: normal; margin-left: 2px;">(タップで確認
+                                    👆)</span></span>
+                            <span class="stat-value" id="mypage-coupon-count">0 <span class="stat-unit">枚</span></span>
+                        </div>
+                    </div>
                     <!-- 【mypage-actions-wrapper】画面のレイアウトや配置を整えるブロック要素（<div id="mypage-actions-wrapper" class="mypage-actions">）を開始します -->
                     <div class="mypage-actions" id="mypage-actions-wrapper">
                         <!-- クリックで画面ハッシュを「#login」へ切り替える SPA リンクです（ログイン） -->
                         <a href="#login" class="btn btn-primary btn-sm" id="mypage-action-btn"
                             style="padding: 6px 16px; font-weight: 700;">ログイン</a>
-                    </div>
-                </div>
-
-                <!-- 【mypage-stats-grid】画面のレイアウトや配置を整えるブロック要素（<div class="mypage-stats-grid">）を開始します -->
-                <div class="mypage-stats-grid">
-                    <!-- 【stat-card】「保有ポイント: 500pt」「保有クーポン: 2枚」などの数字を大きく見せるステータスカード枠（<div class="stat-card">）を開始します -->
-                    <div class="stat-card">
-                        <!-- インライン装飾／グルーピング用の <span> 要素（.stat-label 保有ポイント）です -->
-                        <span class="stat-label">保有ポイント</span>
-                        <!-- JavaScript で値や文言を動的に書き換えるインライン表示枠（#mypage-points: 初期値 '0 pt'）です -->
-                        <span class="stat-value" id="mypage-points">0 <span class="stat-unit">pt</span></span>
-                    </div>
-                    <!-- クーポン保有数カード（初期配布クーポンなど） -->
-                    <div class="stat-card stat-card-clickable" id="mypage-coupon-card"
-                        onclick="openMyPageCouponsModal()" title="タップして保有クーポンを確認">
-                        <span class="stat-label">保有クーポン <span
-                                style="font-size: 0.72rem; color: #15803d; font-weight: normal; margin-left: 2px;">(タップで確認
-                                👆)</span></span>
-                        <span class="stat-value" id="mypage-coupon-count">0 <span class="stat-unit">枚</span></span>
-                    </div>
-                    <!-- 【stat-card】「保有ポイント: 500pt」「保有クーポン: 2枚」などの数字を大きく見せるステータスカード枠（<div class="stat-card">）を開始します -->
-                    <div class="stat-card">
-                        <!-- インライン装飾／グルーピング用の <span> 要素（.stat-label ご注文回数）です -->
-                        <span class="stat-label">ご注文回数</span>
-                        <!-- JavaScript で値や文言を動的に書き換えるインライン表示枠（#mypage-order-count: 初期値 '0 回'）です -->
-                        <span class="stat-value" id="mypage-order-count">0 <span class="stat-unit">回</span></span>
                     </div>
                 </div>
 
@@ -2003,7 +1991,7 @@ index.html
     <!-- 最初に全24着の商品マスター配列（SAMPLE_PRODUCTS）を読み込みます -->
     <script src="js/products-data.js?v=20261204_v2"></script>
     <!-- 2番目にEC機能・会員認証・MySQL同期ロジック（shop.js）を読み込みます -->
-    <script src="js/shop.js?v=20261204_v8"></script>
+    <script src="js/shop.js?v=20261204_v9"></script>
     <!-- 3番目にAI試着マネキンスタジオ機能（studio.js）を読み込みます -->
     <script src="js/studio.js?v=20261204_v19"></script>
     <!-- 最後にアプリ起動初期化と画面ルーター（app.js）を読み込みます -->

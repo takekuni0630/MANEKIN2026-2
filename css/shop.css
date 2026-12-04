@@ -2187,32 +2187,25 @@
     color: var(--color-gray-medium);
 }
 
-/* マイページ画面に対するスタイル定義を開始します（対象: .mypage-stats-grid） */
-.mypage-stats-grid {
-    /* CSS Grid を有効にし、格子状（行と列のグリッド）に子要素を並べます */
-    display: grid;
-    /* Grid の横方向の列数と幅の割り振り（repeat(3, 1fr)）を定義します */
-    grid-template-columns: repeat(3, 1fr);
-    /* Flexbox や Grid で並べた要素どうしの間隔を 20px に設定します */
-    gap: 20px;
-    /* 要素の下側の外側余白を 32px に設定します */
-    margin-bottom: 32px;
+/* マイページ会員ヘッダー内の保有ポイント・保有クーポン横並びエリア */
+.mypage-header-stats {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 
 /* セレクタ「.stat-card」に対するスタイル定義を開始します（対象: .stat-card） */
 .stat-card {
-    /* 枠の内側余白（padding）を全方向一律で 24px に設定します */
-    padding: 24px;
-    /* 背景の塗りつぶし色を var(--color-white) に設定します */
+    padding: 12px 18px;
+    min-width: 140px;
+    border-radius: 6px;
     background-color: var(--color-white);
-    /* 要素周囲の枠線（太さ・線種・色）を 1px solid var(--color-gray-light) に設定します */
     border: 1px solid var(--color-gray-light);
-    /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
     display: flex;
-    /* Flexbox の並べる向きを「縦方向（上から下）」に設定します */
     flex-direction: column;
-    /* Flexbox や Grid で並べた要素どうしの間隔を 8px に設定します */
-    gap: 8px;
+    justify-content: center;
+    gap: 4px;
 }
 
 /* クリック可能な統計カード（保有クーポンなど） */
