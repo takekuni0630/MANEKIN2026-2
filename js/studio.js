@@ -5245,7 +5245,7 @@ function renderWeeklyStylingBanner() {
     }
     const avgPillElem = document.getElementById('weekly-avg-summary-pill');
     if (avgPillElem) {
-        avgPillElem.textContent = `${summary.icon} 週間平均 ${summary.avgTemp}℃（${summary.avgTempMin}〜${summary.avgTempMax}℃）・${summary.weatherSummaryText}`;
+        avgPillElem.innerHTML = `<span class="weekly-avg-temp">${summary.icon} 週間平均 ${summary.avgTemp}℃（${summary.avgTempMin}〜${summary.avgTempMax}℃）</span><span class="weekly-avg-weather">${summary.weatherSummaryText}</span>`;
     }
 
     // おすすめ1コーデのタイトル・理由・商品チップ
