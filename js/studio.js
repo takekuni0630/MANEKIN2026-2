@@ -972,497 +972,6 @@ function applySmartSlotFit(imgElem, slot) {
 }
 
 
-// ==========================================================================
-//  3.6 Gemini AI 画像生成連携（商品整形・AI試着画像・白背景透過・上限管理）
-// ==========================================================================
-const _aiImageQuotaState = {
-    checked: false,
-    configured: true,
-    quotaExceeded: false,
-    remaining: null,
-    limit: null
-};
-const _aiTryonResultCache = new Map();
-let _aiTryonDebounceTimer = null;
-let _aiTryonRequestSeq = 0;
-let _aiTryonModeEnabled = true;
-let _aiTryonActiveKey = '';
-
-function getAiApiBaseUrl() {
-    if (typeof getApiBaseUrl === 'function') return getApiBaseUrl();
-    if (typeof window !== 'undefined' && window.location) {
-        return (window.location.protocol === 'file:' || window.location.port !== '8080') ? 'http://127.0.0.1:8080' : '';
-    }
-    return 'http://127.0.0.1:8080';
-}
-
-// 白スタジオ背景生成画像の外周からフラッドフィルして透明PNG化します（服内部の白は保護）
-function removeSolidWhiteBackgroundToPng(srcDataUrl) {
-    if (!srcDataUrl || typeof document === 'undefined' || typeof Image === 'undefined') {
-        return Promise.resolve(srcDataUrl);
-    }
-    return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-            try {
-                const nw = img.naturalWidth || img.width;
-                const nh = img.naturalHeight || img.height;
-                if (!nw || !nh) return resolve(srcDataUrl);
-                const maxSide = 900;
-                const scale = Math.min(1, maxSide / Math.max(nw, nh));
-                const w = Math.max(1, Math.round(nw * scale));
-                const h = Math.max(1, Math.round(nh * scale));
-
-                const canvas = document.createElement('canvas');
-                canvas.width = w;
-                canvas.height = h;
-                const ctx = canvas.getContext('2d', { willReadFrequently: true });
-                ctx.drawImage(img, 0, 0, w, h);
-
-                const imgData = ctx.getImageData(0, 0, w, h);
-                const px = imgData.data;
-                const total = w * h;
-                const bgMask = new Uint8Array(total);
-                const queue = new Int32Array(total);
-                let head = 0;
-                let tail = 0;
-
-                // 四隅の実際の純白スタジオ背景色をサンプリングし、オフホワイトのマネキン本体や銀台座を誤透過しないように保護します
-                let bgR = 255, bgG = 255, bgB = 255, bgCnt = 0;
-                const cornerPts = [
-                    [Math.min(2, w - 1), Math.min(2, h - 1)],
-                    [Math.max(0, w - 3), Math.min(2, h - 1)],
-                    [Math.min(2, w - 1), Math.max(0, h - 3)],
-                    [Math.max(0, w - 3), Math.max(0, h - 3)]
-                ];
-                let sumR = 0, sumG = 0, sumB = 0;
-                cornerPts.forEach(([cx, cy]) => {
-                    const p = (cy * w + cx) * 4;
-                    if (px[p + 3] >= 200 && px[p] >= 235 && px[p + 1] >= 235 && px[p + 2] >= 235) {
-                        sumR += px[p];
-                        sumG += px[p + 1];
-                        sumB += px[p + 2];
-                        bgCnt++;
-                    }
-                });
-                if (bgCnt > 0) {
-                    bgR = Math.round(sumR / bgCnt);
-                    bgG = Math.round(sumG / bgCnt);
-                    bgB = Math.round(sumB / bgCnt);
-                }
-
-                const isNearWhite = (idx) => {
-                    const p = idx * 4;
-                    const a = px[p + 3];
-                    if (a < 25) return true;
-                    const r = px[p], g = px[p + 1], b = px[p + 2];
-                    const maxC = Math.max(r, g, b);
-                    const minC = Math.min(r, g, b);
-                    const dist = Math.hypot(r - bgR, g - bgG, b - bgB);
-                    return dist <= 18 && r >= 238 && g >= 238 && b >= 238 && (maxC - minC) <= 12;
-                };
-
-                const pushSeed = (x, y) => {
-                    const idx = y * w + x;
-                    if (!bgMask[idx] && isNearWhite(idx)) {
-                        bgMask[idx] = 1;
-                        queue[tail++] = idx;
-                    }
-                };
-
-                for (let x = 0; x < w; x++) {
-                    pushSeed(x, 0);
-                    pushSeed(x, h - 1);
-                }
-                for (let y = 1; y < h - 1; y++) {
-                    pushSeed(0, y);
-                    pushSeed(w - 1, y);
-                }
-
-                while (head < tail) {
-                    const idx = queue[head++];
-                    const x = idx % w;
-                    const y = (idx - x) / w;
-                    if (x > 0) pushSeed(x - 1, y);
-                    if (x < w - 1) pushSeed(x + 1, y);
-                    if (y > 0) pushSeed(x, y - 1);
-                    if (y < h - 1) pushSeed(x, y + 1);
-                }
-
-                for (let i = 0; i < total; i++) {
-                    if (bgMask[i]) {
-                        px[i * 4 + 3] = 0;
-                    } else {
-                        const x = i % w;
-                        const y = (i - x) / w;
-                        const touchesBg = (
-                            (x > 0 && bgMask[i - 1]) ||
-                            (x < w - 1 && bgMask[i + 1]) ||
-                            (y > 0 && bgMask[i - w]) ||
-                            (y < h - 1 && bgMask[i + w])
-                        );
-                        if (touchesBg) {
-                            const p = i * 4;
-                            const maxC = Math.max(px[p], px[p + 1], px[p + 2]);
-                            const minC = Math.min(px[p], px[p + 1], px[p + 2]);
-                            if (px[p] >= 232 && px[p + 1] >= 232 && px[p + 2] >= 232 && (maxC - minC) <= 14) {
-                                px[p + 3] = Math.min(px[p + 3], 125);
-                            }
-                        }
-                    }
-                }
-
-                ctx.putImageData(imgData, 0, 0);
-                resolve(canvas.toDataURL('image/png'));
-            } catch (err) {
-                resolve(srcDataUrl);
-            }
-        };
-        img.onerror = () => resolve(srcDataUrl);
-        img.src = srcDataUrl;
-    });
-}
-
-function _applyAiQuotaPayload(data) {
-    if (!data || typeof data !== 'object') return;
-    _aiImageQuotaState.checked = true;
-    if (typeof data.configured === 'boolean') _aiImageQuotaState.configured = data.configured;
-    if (typeof data.quota_exceeded === 'boolean') _aiImageQuotaState.quotaExceeded = data.quota_exceeded;
-    if (typeof data.remaining === 'number') _aiImageQuotaState.remaining = data.remaining;
-    if (typeof data.limit === 'number') _aiImageQuotaState.limit = data.limit;
-    if (data.code === 'QUOTA_EXCEEDED') _aiImageQuotaState.quotaExceeded = true;
-    if (data.code === 'API_KEY_MISSING' || data.code === 'API_KEY_INVALID') _aiImageQuotaState.configured = false;
-}
-
-async function fetchAiImageStatus() {
-    if (typeof isMobileLocalStorageMode === 'function' && isMobileLocalStorageMode()) {
-        _aiImageQuotaState.checked = true;
-        _aiImageQuotaState.configured = false;
-        return _aiImageQuotaState;
-    }
-    try {
-        const res = await fetch(`${getAiApiBaseUrl()}/api/ai-image/status`, {
-            credentials: 'include',
-            cache: 'no-store'
-        });
-        if (res.ok) {
-            const data = await res.json();
-            _applyAiQuotaPayload(data);
-        }
-    } catch (e) { }
-    return _aiImageQuotaState;
-}
-
-async function requestAiNormalizedGarmentImage({ image, category, name, isWornPhoto }) {
-    if (typeof isMobileLocalStorageMode === 'function' && isMobileLocalStorageMode()) {
-        return { ok: false, code: 'MOBILE_OFFLINE', message: 'オフライン版ではAI画像生成は利用できません。' };
-    }
-    try {
-        const res = await fetch(`${getAiApiBaseUrl()}/api/ai-image/normalize-garment`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify({
-                image,
-                category,
-                name,
-                is_worn_photo: !!isWornPhoto
-            })
-        });
-        const data = await res.json().catch(() => ({}));
-        _applyAiQuotaPayload(data);
-        if (!res.ok || data.status !== 'success' || !data.image) {
-            return {
-                ok: false,
-                code: data.code || (res.status === 429 ? 'QUOTA_EXCEEDED' : 'GENERATION_FAILED'),
-                message: data.message || '商品風画像の生成に失敗しました。'
-            };
-        }
-        const transparentPng = await removeSolidWhiteBackgroundToPng(data.image);
-        return {
-            ok: true,
-            image: transparentPng,
-            cached: !!data.cached,
-            remaining: data.remaining
-        };
-    } catch (err) {
-        return { ok: false, code: 'NETWORK_ERROR', message: err.message || 'サーバー接続エラー' };
-    }
-}
-
-async function requestAiTryonMannequinImage(payload) {
-    if (typeof isMobileLocalStorageMode === 'function' && isMobileLocalStorageMode()) {
-        return { ok: false, code: 'MOBILE_OFFLINE', message: 'オフライン版ではAI着用画像生成は利用できません。' };
-    }
-    try {
-        const res = await fetch(`${getAiApiBaseUrl()}/api/ai-image/tryon-mannequin`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify(payload)
-        });
-        const data = await res.json().catch(() => ({}));
-        _applyAiQuotaPayload(data);
-        if (!res.ok || data.status !== 'success' || !data.image) {
-            return {
-                ok: false,
-                code: data.code || (res.status === 429 ? 'QUOTA_EXCEEDED' : 'GENERATION_FAILED'),
-                message: data.message || 'マネキン着用画像の生成に失敗しました。'
-            };
-        }
-        const transparentPng = await removeSolidWhiteBackgroundToPng(data.image);
-        return {
-            ok: true,
-            image: transparentPng,
-            cached: !!data.cached,
-            remaining: data.remaining
-        };
-    } catch (err) {
-        return { ok: false, code: 'NETWORK_ERROR', message: err.message || 'サーバー接続エラー' };
-    }
-}
-
-function buildAiTryonOutfitKey(outfit) {
-    const safeOutfit = outfit || {};
-    return ['outer', 'tops', 'bottoms'].map(k => {
-        const it = safeOutfit[k];
-        if (!it || !it.image) return `${k}:none`;
-        const imgKey = it.image.startsWith('data:')
-            ? `data:${it.image.length}:${it.image.slice(0, 48)}:${it.image.slice(-24)}`
-            : it.image;
-        return `${k}:${it.id || ''}:${imgKey}`;
-    }).join('|');
-}
-
-function updateStageAiTryonUI({ state = 'hidden', imageUrl = '', message = '' } = {}) {
-    const modelWrap = document.getElementById('mannequin-model-wrap');
-    const aiLayer = document.getElementById('mannequin-ai-tryon-layer');
-    const aiImg = document.getElementById('mannequin-ai-tryon-img');
-    const loadingOverlay = document.getElementById('mannequin-ai-loading-overlay');
-    const bar = document.getElementById('stage-ai-tryon-bar');
-    const statusEl = document.getElementById('stage-ai-tryon-status');
-    const toggleBtn = document.getElementById('btn-toggle-ai-tryon');
-    const retryBtn = document.getElementById('btn-retry-ai-tryon');
-    const keyBtn = document.getElementById('btn-config-ai-key');
-
-    const showAiImage = (state === 'ready' && !!imageUrl && _aiTryonModeEnabled);
-    if (modelWrap) modelWrap.classList.toggle('has-ai-tryon-image', showAiImage);
-    if (aiLayer) aiLayer.style.display = showAiImage ? 'flex' : 'none';
-    if (loadingOverlay) loadingOverlay.style.display = (state === 'loading') ? 'flex' : 'none';
-    if (aiImg) {
-        if (showAiImage) aiImg.src = imageUrl;
-        else if (state === 'hidden') aiImg.removeAttribute('src');
-    }
-
-    if (!bar || !statusEl) return;
-    if (state === 'hidden') {
-        bar.style.display = 'none';
-        return;
-    }
-    bar.style.display = 'inline-flex';
-    statusEl.classList.remove('is-loading', 'is-quota-exceeded');
-    if (keyBtn) keyBtn.style.display = (state === 'unconfigured') ? 'inline-flex' : 'none';
-
-    if (state === 'loading') {
-        statusEl.classList.add('is-loading');
-        statusEl.textContent = '✨ AIマネキン着用画像を生成中...';
-        if (toggleBtn) toggleBtn.style.display = 'none';
-        if (retryBtn) retryBtn.style.display = 'none';
-    } else if (state === 'ready') {
-        const remTxt = (typeof _aiImageQuotaState.remaining === 'number') ? ` (残${_aiImageQuotaState.remaining}回)` : '';
-        statusEl.textContent = _aiTryonModeEnabled
-            ? `✨ AIマネキン着用表示中${remTxt}`
-            : `2D調整表示中${remTxt}`;
-        if (toggleBtn) {
-            toggleBtn.style.display = 'inline-flex';
-            toggleBtn.textContent = _aiTryonModeEnabled ? '2D調整表示' : '✨ AI着用表示';
-        }
-        if (retryBtn) retryBtn.style.display = 'inline-flex';
-    } else if (state === 'quota_exceeded') {
-        statusEl.classList.add('is-quota-exceeded');
-        statusEl.textContent = message || '本日のAI生成回数は終了しました（2D表示中）';
-        if (toggleBtn) toggleBtn.style.display = 'none';
-        if (retryBtn) retryBtn.style.display = 'none';
-    } else if (state === 'unconfigured') {
-        statusEl.textContent = 'AI着用画像生成:';
-        if (toggleBtn) toggleBtn.style.display = 'none';
-        if (retryBtn) retryBtn.style.display = 'none';
-    } else {
-        statusEl.textContent = message || '2D試着表示中';
-        if (toggleBtn) toggleBtn.style.display = 'none';
-        if (retryBtn) retryBtn.style.display = 'inline-flex';
-    }
-}
-
-function openAiKeyConfigModal() {
-    const modal = document.getElementById('ai-key-config-modal');
-    const input = document.getElementById('ai-gemini-key-input');
-    if (input) input.value = '';
-    if (modal) {
-        modal.classList.add('active');
-        if (input) setTimeout(() => input.focus(), 60);
-    }
-}
-
-function closeAiKeyConfigModal() {
-    const modal = document.getElementById('ai-key-config-modal');
-    if (modal) modal.classList.remove('active');
-}
-
-async function saveAiKeyConfig(e) {
-    if (e && e.preventDefault) e.preventDefault();
-    const input = document.getElementById('ai-gemini-key-input');
-    const btn = document.getElementById('btn-save-ai-key');
-    const apiKey = (input && input.value) ? input.value.trim() : '';
-    if (!apiKey) {
-        showToastNotification('⚠️ Gemini APIキーを入力してください');
-        return;
-    }
-
-    if (btn) {
-        btn.disabled = true;
-        btn.textContent = '保存中...';
-    }
-    try {
-        const res = await fetch(`${getAiApiBaseUrl()}/api/ai-image/config`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify({ api_key: apiKey })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || data.status !== 'success') {
-            throw new Error(data.message || 'APIキーの保存に失敗しました');
-        }
-        _applyAiQuotaPayload(data);
-        closeAiKeyConfigModal();
-        showToastNotification('✨ Gemini APIキーを保存しました！AIマネキン着用画像を生成します');
-        forceRegenerateAiTryon();
-    } catch (err) {
-        showToastNotification(`⚠️ ${err.message || 'サーバー接続を確認してください'}`);
-    } finally {
-        if (btn) {
-            btn.disabled = false;
-            btn.textContent = '保存してAI着用画像を生成';
-        }
-    }
-}
-
-function scheduleAiTryonGeneration(outfit, { force = false } = {}) {
-    if (_aiTryonDebounceTimer) {
-        clearTimeout(_aiTryonDebounceTimer);
-        _aiTryonDebounceTimer = null;
-    }
-    const safeOutfit = outfit || {};
-    const hasAnyGarment = !!(
-        (safeOutfit.outer && safeOutfit.outer.image) ||
-        (safeOutfit.tops && safeOutfit.tops.image) ||
-        (safeOutfit.bottoms && safeOutfit.bottoms.image)
-    );
-    if (!hasAnyGarment) {
-        _aiTryonActiveKey = '';
-        updateStageAiTryonUI({ state: 'hidden' });
-        return;
-    }
-
-    const key = buildAiTryonOutfitKey(safeOutfit);
-    _aiTryonActiveKey = key;
-
-    if (!_aiTryonModeEnabled && !force) {
-        const cached = _aiTryonResultCache.get(key);
-        if (cached) {
-            updateStageAiTryonUI({ state: 'ready', imageUrl: cached });
-        } else {
-            updateStageAiTryonUI({ state: '2d', message: '2D調整表示中' });
-        }
-        return;
-    }
-
-    if (!force && _aiTryonResultCache.has(key)) {
-        updateStageAiTryonUI({ state: 'ready', imageUrl: _aiTryonResultCache.get(key) });
-        return;
-    }
-
-    if (typeof isMobileLocalStorageMode === 'function' && isMobileLocalStorageMode()) {
-        updateStageAiTryonUI({ state: 'hidden' });
-        return;
-    }
-
-    if (_aiImageQuotaState.checked && !_aiImageQuotaState.configured) {
-        updateStageAiTryonUI({ state: 'unconfigured' });
-        return;
-    }
-    if (_aiImageQuotaState.quotaExceeded) {
-        updateStageAiTryonUI({ state: 'quota_exceeded', message: '本日のAI画像生成回数は終了しました（明日またお試しください）' });
-        return;
-    }
-
-    const seq = ++_aiTryonRequestSeq;
-    updateStageAiTryonUI({ state: 'loading' });
-
-    const runCall = async () => {
-        if (!_aiImageQuotaState.checked) {
-            await fetchAiImageStatus();
-        }
-        if (seq !== _aiTryonRequestSeq || _aiTryonActiveKey !== key) return;
-        if (!_aiImageQuotaState.configured) {
-            updateStageAiTryonUI({ state: 'unconfigured' });
-            return;
-        }
-        if (_aiImageQuotaState.quotaExceeded) {
-            updateStageAiTryonUI({ state: 'quota_exceeded', message: '本日のAI画像生成回数は終了しました（明日またお試しください）' });
-            return;
-        }
-
-        const payload = {
-            outer_image: safeOutfit.outer ? safeOutfit.outer.image : '',
-            outer_name: safeOutfit.outer ? safeOutfit.outer.name : '',
-            tops_image: safeOutfit.tops ? safeOutfit.tops.image : '',
-            tops_name: safeOutfit.tops ? safeOutfit.tops.name : '',
-            bottoms_image: safeOutfit.bottoms ? safeOutfit.bottoms.image : '',
-            bottoms_name: safeOutfit.bottoms ? safeOutfit.bottoms.name : ''
-        };
-
-        const res = await requestAiTryonMannequinImage(payload);
-        if (seq !== _aiTryonRequestSeq || _aiTryonActiveKey !== key) return;
-
-        if (res.ok && res.image) {
-            _aiTryonResultCache.set(key, res.image);
-            updateStageAiTryonUI({ state: 'ready', imageUrl: res.image });
-        } else if (res.code === 'QUOTA_EXCEEDED') {
-            updateStageAiTryonUI({ state: 'quota_exceeded', message: res.message || '本日のAI画像生成回数は終了しました' });
-            showToastNotification('⚠️ 本日のAI画像生成回数は終了しました（通常の2D試着で表示します）');
-        } else if (res.code === 'API_KEY_MISSING' || res.code === 'API_KEY_INVALID') {
-            updateStageAiTryonUI({ state: 'unconfigured' });
-        } else {
-            updateStageAiTryonUI({ state: 'error', message: 'AI生成エラー（2D試着表示中）' });
-        }
-    };
-
-    if (force) {
-        runCall();
-    } else {
-        _aiTryonDebounceTimer = setTimeout(runCall, 450);
-    }
-}
-
-function toggleAiTryonViewMode() {
-    _aiTryonModeEnabled = !_aiTryonModeEnabled;
-    if (_aiTryonActiveKey && _aiTryonResultCache.has(_aiTryonActiveKey)) {
-        updateStageAiTryonUI({ state: 'ready', imageUrl: _aiTryonResultCache.get(_aiTryonActiveKey) });
-    } else {
-        renderMannequinStage();
-    }
-}
-
-function forceRegenerateAiTryon() {
-    _aiTryonModeEnabled = true;
-    if (_aiTryonActiveKey) _aiTryonResultCache.delete(_aiTryonActiveKey);
-    const outfit = (typeof AppState !== 'undefined' && AppState.currentOutfit) ? AppState.currentOutfit : {};
-    scheduleAiTryonGeneration(outfit, { force: true });
-}
-
-
 // 中央「2. 試着室」の3部位画像レイヤー・着用中クイックスロットバー・ブランド品合計価格ボタンを再描画します
 function renderMannequinStage() {
     // 定数 outfit を宣言し、値（AppState.currentOutfit || {}）をセットします
@@ -1595,9 +1104,6 @@ function renderMannequinStage() {
 
     // 選択中の服に対する試着室内ダイレクトサイズバー・選択枠を同期します
     syncStageSelectionUI();
-
-    // 服が着用されているときはAI着用画像を生成して透過表示します
-    scheduleAiTryonGeneration(outfit);
 }
 
 
@@ -2998,8 +2504,8 @@ function cropGarmentRegionDataUrl(srcDataUrl, mode, bounds) {
     });
 }
 
-// 手持ち服登録確認モーダルを開き、AI判定結果・AI商品化画像・ジャンル修正UI・着用写真切抜きバーを表示します
-async function openClosetConfirmModal({ userId, originalDataUrl, bgRemovedDataUrl, aiNormalizedDataUrl, aiGenNotice, analysis, fileName }) {
+// 手持ち服登録確認モーダルを開き、AI判定結果・ジャンル修正UI・着用写真切抜きバーを表示します
+async function openClosetConfirmModal({ userId, bgRemovedDataUrl, analysis, fileName }) {
     const detectedCategory = (analysis && analysis.category) ? analysis.category : 'TOPS';
     const detectedColor = (analysis && analysis.color) ? analysis.color : 'BLACK';
     const isWorn = !!(analysis && analysis.isWornPhoto);
@@ -3010,12 +2516,8 @@ async function openClosetConfirmModal({ userId, originalDataUrl, bgRemovedDataUr
     _closetUploadDraft = {
         userId,
         fileName,
-        originalDataUrl: originalDataUrl || bgRemovedDataUrl,
         bgRemovedDataUrl,
-        rawPreviewUrl: bgRemovedDataUrl,
-        aiNormalizedDataUrl: aiNormalizedDataUrl || '',
-        imageSource: aiNormalizedDataUrl ? 'ai' : 'raw',
-        previewUrl: aiNormalizedDataUrl || bgRemovedDataUrl,
+        previewUrl: bgRemovedDataUrl,
         category: detectedCategory,
         color: detectedColor,
         isWornPhoto: isWorn,
@@ -3027,8 +2529,6 @@ async function openClosetConfirmModal({ userId, originalDataUrl, bgRemovedDataUr
     const modal = document.getElementById('closet-confirm-modal');
     const previewImg = document.getElementById('closet-confirm-preview-img');
     const aiBadge = document.getElementById('closet-confirm-ai-badge');
-    const aiGenStatus = document.getElementById('closet-confirm-ai-gen-status');
-    const sourceToggle = document.getElementById('closet-confirm-source-toggle');
     const cropBar = document.getElementById('closet-confirm-crop-bar');
     const nameInput = document.getElementById('closet-confirm-name');
     const colorSelect = document.getElementById('closet-confirm-color');
@@ -3037,22 +2537,6 @@ async function openClosetConfirmModal({ userId, originalDataUrl, bgRemovedDataUr
         aiBadge.textContent = isWorn
             ? `📸 着用写真を検出しました：AI推定「${getCategoryNameJP(detectedCategory)}」（必要なら下でジャンル変更可）`
             : `✨ AI推定：${getCategoryNameJP(detectedCategory)} / ${getColorNameJP(detectedColor)}（ワンタップで変更可能）`;
-    }
-    if (aiGenStatus) {
-        if (aiNormalizedDataUrl) {
-            aiGenStatus.style.display = 'block';
-            aiGenStatus.className = 'closet-confirm-ai-gen-status is-success';
-            aiGenStatus.textContent = '✨ AIでブランド商品と同じ整ったカタチ・真正面状態に再生成しました';
-        } else if (aiGenNotice) {
-            aiGenStatus.style.display = 'block';
-            aiGenStatus.className = 'closet-confirm-ai-gen-status is-warn';
-            aiGenStatus.textContent = aiGenNotice;
-        } else {
-            aiGenStatus.style.display = 'none';
-        }
-    }
-    if (sourceToggle) {
-        sourceToggle.style.display = aiNormalizedDataUrl ? 'flex' : 'none';
     }
     if (cropBar) {
         cropBar.style.display = isWorn ? 'block' : 'none';
@@ -3076,78 +2560,10 @@ async function openClosetConfirmModal({ userId, originalDataUrl, bgRemovedDataUr
 
     selectClosetConfirmCategory(detectedCategory, { skipCropAutoSwitch: true });
     await setClosetConfirmCropMode(defaultCropMode);
-    setClosetConfirmImageSource(aiNormalizedDataUrl ? 'ai' : 'raw');
     if (previewImg && _closetUploadDraft.previewUrl) {
         previewImg.src = _closetUploadDraft.previewUrl;
     }
     if (modal) modal.classList.add('active');
-}
-
-function setClosetConfirmImageSource(srcMode) {
-    if (!['ai', 'raw'].includes(srcMode)) return;
-    if (_closetUploadDraft) {
-        if (srcMode === 'ai' && _closetUploadDraft.aiNormalizedDataUrl) {
-            _closetUploadDraft.imageSource = 'ai';
-            _closetUploadDraft.previewUrl = _closetUploadDraft.aiNormalizedDataUrl;
-        } else {
-            _closetUploadDraft.imageSource = 'raw';
-            _closetUploadDraft.previewUrl = _closetUploadDraft.rawPreviewUrl || _closetUploadDraft.bgRemovedDataUrl;
-        }
-        const previewImg = document.getElementById('closet-confirm-preview-img');
-        if (previewImg) previewImg.src = _closetUploadDraft.previewUrl;
-    }
-    document.querySelectorAll('#closet-confirm-source-toggle .crop-mode-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-source-mode') === srcMode);
-    });
-}
-
-async function regenerateClosetConfirmWithAi() {
-    if (!_closetUploadDraft) return;
-    const draft = _closetUploadDraft;
-    const btn = document.getElementById('btn-closet-regen-ai');
-    const aiGenStatus = document.getElementById('closet-confirm-ai-gen-status');
-    const sourceToggle = document.getElementById('closet-confirm-source-toggle');
-    const nameInput = document.getElementById('closet-confirm-name');
-
-    if (btn) {
-        btn.disabled = true;
-        btn.textContent = '✨ AI商品化を生成中...';
-    }
-    if (aiGenStatus) {
-        aiGenStatus.style.display = 'block';
-        aiGenStatus.className = 'closet-confirm-ai-gen-status';
-        aiGenStatus.textContent = `⏳ 「${getCategoryNameJP(draft.category)}」を商品と同じきれいな状態に再生成しています...`;
-    }
-
-    const res = await requestAiNormalizedGarmentImage({
-        image: draft.originalDataUrl || draft.bgRemovedDataUrl,
-        category: draft.category,
-        name: (nameInput && nameInput.value) || '',
-        isWornPhoto: draft.isWornPhoto
-    });
-
-    if (btn) {
-        btn.disabled = false;
-        btn.textContent = '🔄 選択ジャンルで商品風に再生成';
-    }
-    if (!_closetUploadDraft || _closetUploadDraft !== draft) return;
-
-    if (res.ok && res.image) {
-        draft.aiNormalizedDataUrl = res.image;
-        if (sourceToggle) sourceToggle.style.display = 'flex';
-        setClosetConfirmImageSource('ai');
-        if (aiGenStatus) {
-            aiGenStatus.className = 'closet-confirm-ai-gen-status is-success';
-            const remTxt = (typeof res.remaining === 'number') ? `（本日残り ${res.remaining} 回）` : '';
-            aiGenStatus.textContent = `✨ 「${getCategoryNameJP(draft.category)}」の商品風画像を生成しました${remTxt}`;
-        }
-    } else {
-        if (aiGenStatus) {
-            aiGenStatus.className = 'closet-confirm-ai-gen-status is-warn';
-            aiGenStatus.textContent = res.message || 'AI生成に失敗しました（元の切抜き画像を使用できます）';
-        }
-        showToastNotification(res.message || '⚠️ AI再生成に失敗しました');
-    }
 }
 
 function closeClosetConfirmModal() {
@@ -3183,12 +2599,9 @@ async function setClosetConfirmCropMode(mode) {
     _closetUploadDraft.cropMode = mode;
     const cropped = await cropGarmentRegionDataUrl(_closetUploadDraft.bgRemovedDataUrl, mode, _closetUploadDraft.bounds);
     if (!_closetUploadDraft || _closetUploadDraft.cropMode !== mode) return;
-    _closetUploadDraft.rawPreviewUrl = cropped || _closetUploadDraft.bgRemovedDataUrl;
-    if (_closetUploadDraft.imageSource !== 'ai') {
-        _closetUploadDraft.previewUrl = _closetUploadDraft.rawPreviewUrl;
-        const previewImg = document.getElementById('closet-confirm-preview-img');
-        if (previewImg) previewImg.src = _closetUploadDraft.previewUrl;
-    }
+    _closetUploadDraft.previewUrl = cropped || _closetUploadDraft.bgRemovedDataUrl;
+    const previewImg = document.getElementById('closet-confirm-preview-img');
+    if (previewImg) previewImg.src = _closetUploadDraft.previewUrl;
 }
 
 async function confirmSaveClosetDraft() {
@@ -3210,9 +2623,7 @@ async function confirmSaveClosetDraft() {
     }
     try {
         updateDirectClosetProgress('📐 縦横比とサイズ感を自動整列中...', '試着室でズレずに揃うように画像を最適化しています', 78);
-        const sourceImg = (draft.imageSource === 'ai' && draft.aiNormalizedDataUrl)
-            ? draft.aiNormalizedDataUrl
-            : (draft.rawPreviewUrl || draft.bgRemovedDataUrl);
+        const sourceImg = draft.previewUrl || draft.bgRemovedDataUrl;
         const normalizedDataUrl = await normalizeGarmentImageDataUrl(sourceImg, 680);
         _trimmedStageGarmentCache.set(normalizedDataUrl, normalizedDataUrl);
 
@@ -3264,7 +2675,7 @@ function openAddClosetModal() {
     }
 }
 
-// ファイル選択直後に実行：AI背景削除 → 形状・色判定 → AI商品風再生成 → 確認モーダル表示
+// ファイル選択直後に実行：AI背景削除 → 形状・色判定 → 確認モーダル表示
 async function handleDirectClosetFileUpload(e) {
     const file = e && e.target && e.target.files ? e.target.files[0] : null;
     if (e && e.target) e.target.value = '';
@@ -3277,7 +2688,7 @@ async function handleDirectClosetFileUpload(e) {
     const userId = AppState.currentUser.id;
 
     try {
-        updateDirectClosetProgress('🪄 AIが服の背景を自動削除しています...', '服の輪郭を抽出しています', 12);
+        updateDirectClosetProgress('🪄 AIが服の背景を自動削除しています...', '服の輪郭を抽出しています', 18);
 
         // 1. 元画像を読み込みつつ AI 背景削除を実行（失敗時は元画像へフォールバック）
         const originalDataUrl = await new Promise((resolve, reject) => {
@@ -3302,7 +2713,7 @@ async function handleDirectClosetFileUpload(e) {
         }
 
         // 2. 形状（カテゴリ）＆代表カラーを AI 自動判定（着用写真・平置き両対応、ファイル名ヒント併用）
-        updateDirectClosetProgress('🔍 服の種類・カラーをAI判定中...', '着用写真・平置きを判別してジャンルを識別しています', 58);
+        updateDirectClosetProgress('🔍 服の種類・カラーをAI判定中...', '着用写真・平置きを判別してジャンルを識別しています', 68);
         const analysis = await analyzeClothingItemShape(bgRemovedDataUrl, file.name || '');
         if (analysis && !analysis.isValid) {
             hideDirectClosetProgress();
@@ -3310,41 +2721,11 @@ async function handleDirectClosetFileUpload(e) {
             return;
         }
 
-        // 3. 人が着ている服やシワ・崩れのある服を、商品写真と同じ綺麗な状態にAI再生成
-        let aiNormalizedDataUrl = '';
-        let aiGenNotice = '';
-        if (typeof isMobileLocalStorageMode !== 'function' || !isMobileLocalStorageMode()) {
-            if (!_aiImageQuotaState.checked) await fetchAiImageStatus();
-            if (!_aiImageQuotaState.configured) {
-                aiGenNotice = '※ .env に GEMINI_API_KEY を設定すると、着用写真やシワのある服を商品と同じ状態にAI再生成できます。';
-            } else if (_aiImageQuotaState.quotaExceeded) {
-                aiGenNotice = '本日のAI画像生成回数は終了しました（切り抜き画像で登録できます）。';
-            } else {
-                updateDirectClosetProgress('✨ 商品と同じ綺麗な状態にAI再生成中...', '着用写真やカタチの崩れを平置き商品風に整えています', 78);
-                const genRes = await requestAiNormalizedGarmentImage({
-                    image: originalDataUrl,
-                    category: analysis.category || 'TOPS',
-                    name: `${getColorNameJP(analysis.color || 'BLACK')} ${getCategoryNameJP(analysis.category || 'TOPS')}`,
-                    isWornPhoto: !!analysis.isWornPhoto
-                });
-                if (genRes.ok && genRes.image) {
-                    aiNormalizedDataUrl = genRes.image;
-                } else if (genRes.code === 'QUOTA_EXCEEDED') {
-                    aiGenNotice = genRes.message || '本日のAI画像生成回数は終了しました。';
-                } else if (genRes.code !== 'API_KEY_MISSING' && genRes.code !== 'API_KEY_INVALID') {
-                    aiGenNotice = 'AI商品化を一時スキップしました（下の再生成ボタンで再試行できます）。';
-                }
-            }
-        }
-
-        // 4. 確認モーダルを開き、AI再生成画像／元画像切替・ジャンル変更ができるようにします
+        // 3. 確認モーダルを開き、ジャンル変更・着用写真の切抜き確認ができるようにします
         hideDirectClosetProgress();
         await openClosetConfirmModal({
             userId,
-            originalDataUrl,
             bgRemovedDataUrl,
-            aiNormalizedDataUrl,
-            aiGenNotice,
             analysis,
             fileName: file.name || ''
         });
@@ -5797,12 +5178,3 @@ window.applyWeeklyForecastLook = applyWeeklyForecastLook;
 window.addWeeklyForecastItemsToCart = addWeeklyForecastItemsToCart;
 window.summarizeWeeklyWeather = summarizeWeeklyWeather;
 window.getWeeklyBestOutfitPlan = getWeeklyBestOutfitPlan;
-window.setClosetConfirmImageSource = setClosetConfirmImageSource;
-window.regenerateClosetConfirmWithAi = regenerateClosetConfirmWithAi;
-window.toggleAiTryonViewMode = toggleAiTryonViewMode;
-window.forceRegenerateAiTryon = forceRegenerateAiTryon;
-window.removeSolidWhiteBackgroundToPng = removeSolidWhiteBackgroundToPng;
-window.buildAiTryonOutfitKey = buildAiTryonOutfitKey;
-window.openAiKeyConfigModal = openAiKeyConfigModal;
-window.closeAiKeyConfigModal = closeAiKeyConfigModal;
-window.saveAiKeyConfig = saveAiKeyConfig;

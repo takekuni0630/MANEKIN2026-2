@@ -1398,14 +1398,6 @@
         flex-shrink: 0;
     }
 
-    .stage-ai-tryon-bar {
-        top: 54px;
-        right: 10px;
-        padding: 2px 6px 2px 8px;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-    }
-
     .closet-confirm-layout {
         grid-template-columns: 1fr;
     }
