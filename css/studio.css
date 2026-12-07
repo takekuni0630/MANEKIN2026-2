@@ -2996,126 +2996,7 @@
 }
 
 /* -------------------------------------------------------------------------- */
-/* 11. マイモデル（利用者の顔写真・肌の色・体型シルエット）ステージ再現 */
-/* -------------------------------------------------------------------------- */
-.btn-toolbar-avatar {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--color-dark);
-    background: #ffffff;
-    border: 1px solid var(--color-gray-light);
-    border-radius: 4px;
-    padding: 4px 8px;
-    cursor: pointer;
-    white-space: nowrap;
-    flex-shrink: 0;
-    transition: all var(--transition-fast);
-}
-
-.btn-toolbar-avatar:hover {
-    border-color: var(--color-black);
-}
-
-.btn-toolbar-avatar.is-active {
-    background: var(--color-black);
-    color: #ffffff;
-    border-color: var(--color-black);
-}
-
-.btn-stage-compare-mode {
-    position: absolute;
-    top: 56px;
-    left: 14px;
-    z-index: 25;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 0.70rem;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 20px;
-    background: rgba(255, 255, 255, 0.94);
-    color: #111111;
-    border: 1px solid #cbd5e1;
-    cursor: pointer;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-}
-
-.btn-stage-compare-mode.is-active {
-    background: #111111;
-    color: #ffffff;
-    border-color: #111111;
-}
-
-.mannequin-avatar-layer {
-    display: none;
-    position: absolute;
-    left: 50%;
-    top: 0;
-    transform: translateX(-50%);
-    width: 280px;
-    height: 480px;
-    pointer-events: none;
-    z-index: 2;
-}
-
-.mannequin-avatar-layer.is-active {
-    display: block;
-}
-
-.mannequin-avatar-body,
-.mannequin-avatar-svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-}
-
-.mannequin-avatar-face-wrap {
-    position: absolute;
-    left: 50%;
-    top: 17px;
-    width: 48px;
-    height: 60px;
-    transform: translate(-50%, var(--face-y, 0px)) scale(var(--face-scale, 1));
-    transform-origin: center center;
-    z-index: 7;
-    pointer-events: none;
-    border-radius: 50%;
-    overflow: hidden;
-    -webkit-mask-image: radial-gradient(ellipse 76% 80% at 50% 48%, #000000 62%, transparent 98%);
-    mask-image: radial-gradient(ellipse 76% 80% at 50% 48%, #000000 62%, transparent 98%);
-}
-
-.mannequin-avatar-face-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-}
-
-/* アバター着用重ね着時：体に沿った自然な密着影と重ね着の奥行きを付与します */
-.mannequin-model-wrap.has-avatar-active .layer-img {
-    filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.16));
-    border-radius: 0;
-}
-
-.mannequin-model-wrap.has-avatar-active.has-upper-and-bottoms .layer-tops .layer-img {
-    filter: drop-shadow(0 4px 5px rgba(15, 23, 42, 0.22));
-}
-
-.mannequin-model-wrap.has-avatar-active .layer-tops {
-    z-index: 5;
-}
-
-.mannequin-model-wrap.has-avatar-active .layer-outer {
-    z-index: 6;
-}
-
-/* -------------------------------------------------------------------------- */
-/* 12. 着用写真ジャンル確認＆切抜きモーダル / マイモデル設定モーダル / カテゴリプルダウン */
+/* 11. 着用写真ジャンル確認＆切抜きモーダル / カテゴリプルダウン */
 /* -------------------------------------------------------------------------- */
 .closet-cat-select {
     font-size: 0.72rem;
@@ -3128,8 +3009,7 @@
     cursor: pointer;
 }
 
-.closet-confirm-dialog,
-.avatar-modal-dialog {
+.closet-confirm-dialog {
     max-width: 680px !important;
 }
 
@@ -3144,8 +3024,7 @@
     margin-bottom: 14px;
 }
 
-.closet-confirm-layout,
-.avatar-modal-layout {
+.closet-confirm-layout {
     display: grid;
     grid-template-columns: 220px 1fr;
     gap: 18px;
@@ -3253,130 +3132,8 @@
     gap: 10px;
 }
 
-.avatar-preview-stage {
-    width: 100%;
-    height: 220px;
-    background: linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%);
-    border: 1px solid var(--color-gray-light);
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-}
-
-.avatar-modal-stage-inner {
-    position: relative;
-    width: 220px;
-    height: 190px;
-}
-
-.avatar-modal-stage-inner .mannequin-avatar-svg {
-    width: 100%;
-    height: 100%;
-}
-
-.avatar-modal-face-wrap {
-    position: absolute;
-    left: 50%;
-    top: 14px;
-    width: 58px;
-    height: 70px;
-    transform: translate(-50%, var(--face-y, 0px)) scale(var(--face-scale, 1));
-    transform-origin: center center;
-    border-radius: 50%;
-    overflow: hidden;
-    -webkit-mask-image: radial-gradient(ellipse 76% 80% at 50% 48%, #000000 62%, transparent 98%);
-    mask-image: radial-gradient(ellipse 76% 80% at 50% 48%, #000000 62%, transparent 98%);
-}
-
-.avatar-enable-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 10px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.avatar-control-block {
-    margin-bottom: 13px;
-}
-
-.avatar-photo-btn-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.avatar-skin-swatches {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-.skin-swatch-btn {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    border: 2px solid rgba(0, 0, 0, 0.15);
-    cursor: pointer;
-    transition: transform var(--transition-fast);
-}
-
-.skin-swatch-btn.active {
-    border: 2.5px solid #111111;
-    transform: scale(1.12);
-    box-shadow: 0 0 0 2px #ffffff inset;
-}
-
-.avatar-skin-picker {
-    width: 32px;
-    height: 28px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    padding: 1px;
-    cursor: pointer;
-    background: #ffffff;
-}
-
-.avatar-body-pills {
-    display: flex;
-    gap: 6px;
-}
-
-.avatar-body-btn {
-    flex: 1;
-    padding: 6px 10px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    border-radius: 6px;
-    border: 1px solid #cbd5e1;
-    background: #ffffff;
-    color: #334155;
-    cursor: pointer;
-}
-
-.avatar-body-btn.active {
-    background: #111111;
-    color: #ffffff;
-    border-color: #111111;
-}
-
-.avatar-slider-row {
-    display: grid;
-    grid-template-columns: 62px 1fr 44px;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.74rem;
-    color: #475569;
-    margin-bottom: 6px;
-}
-
 /* -------------------------------------------------------------------------- */
-/* 13. 1週間平均サマリーピル・AIリアル着用ステージ・商品風再生成モーダル装飾 */
+/* 12. 1週間平均サマリーピル・AIリアル着用ステージ・商品風再生成モーダル装飾 */
 /* -------------------------------------------------------------------------- */
 .weekly-avg-summary-pill {
     display: inline-flex;
@@ -3512,7 +3269,6 @@
     max-width: 480px !important;
 }
 
-.mannequin-model-wrap.has-ai-tryon-image .mannequin-avatar-layer,
 .mannequin-model-wrap.has-ai-tryon-image .layer-slot {
     opacity: 0;
     pointer-events: none;

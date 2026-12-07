@@ -1213,8 +1213,7 @@
         width: 100%;
     }
 
-    .closet-confirm-layout,
-    .avatar-modal-layout {
+    .closet-confirm-layout {
         grid-template-columns: 1fr;
     }
 

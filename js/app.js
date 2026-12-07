@@ -63,9 +63,7 @@ const AppState = {
     activeAdjustSlot: 'outer',
     // 各部位の服の位置ズレ（上下・左右）や拡大率の微調整データ
     // 【関数呼出】getDefaultFittingOffsets()：マネキン試着時の服の初期位置・サイズ倍率のデフォルト値を返す
-    fittingOffsets: getDefaultFittingOffsets(),
-    // 利用者の顔写真・肌色・シルエットなどのマイモデル設定（未設定時は null、studio.js で初期値補完）
-    avatarProfile: null
+    fittingOffsets: getDefaultFittingOffsets()
 };
 
 // 起動時 MySQL セッション復元が先に終わるまでルート判定を待たせるための同期制御変数

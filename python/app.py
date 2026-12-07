@@ -2624,7 +2624,7 @@ def normalize_garment_ai_image():
 
 @app.route('/api/ai-image/tryon-mannequin', methods=['POST'])
 def tryon_mannequin_ai_image():
-    """試着室に入った服（アウター/トップス/ボトムス）とユーザー設定（顔写真・肌色・体型）を元に、実際にマネキンが着ている試着画像を生成します"""
+    """試着室に入った服（アウター/トップス/ボトムス）を元に、実際に着用しているスタジオ画像を生成します"""
     req = request.get_json(silent=True) or {}
     outer_ref = req.get('outer_image') or ''
     tops_ref = req.get('tops_image') or ''
@@ -2632,7 +2632,6 @@ def tryon_mannequin_ai_image():
     outer_name = str(req.get('outer_name') or '')[:80]
     tops_name = str(req.get('tops_name') or '')[:80]
     bottoms_name = str(req.get('bottoms_name') or '')[:80]
-    avatar = req.get('avatar_profile') if isinstance(req.get('avatar_profile'), dict) else {}
 
     outer_bytes, outer_mime = _resolve_garment_image_bytes(outer_ref)
     tops_bytes, tops_mime = _resolve_garment_image_bytes(tops_ref)
@@ -2674,40 +2673,15 @@ def tryon_mannequin_ai_image():
         )
         img_idx += 1
 
-    avatar_enabled = bool(avatar.get('enabled', True))
-    skin_hex = str(avatar.get('skinColor') or '#E8BC9E').upper()
-    skin_customized = bool(avatar.get('skin_customized', False)) or (skin_hex != '#E8BC9E')
-    body_type = str(avatar.get('bodyType') or 'standard')
-    body_desc = {
-        'men': 'slim-shouldered lean male fashion boutique mannequin proportions',
-        'women': 'slender narrow-shouldered female fashion boutique mannequin proportions',
-        'standard': 'slim-shouldered balanced fashion store boutique mannequin proportions'
-    }.get(body_type, 'slim-shouldered boutique mannequin proportions')
-
-    face_bytes, face_mime = (None, None)
-    if avatar_enabled and avatar.get('faceImage'):
-        face_bytes, face_mime = _resolve_garment_image_bytes(avatar.get('faceImage'))
-
     socks_note = "wearing clean dark navy socks on the feet" if bottoms_bytes else "with minimalist mannequin feet"
-
-    if avatar_enabled and face_bytes:
-        image_parts.append((face_bytes, face_mime))
-        avatar_prompt = (
-            f"Use Image {img_idx} as the user's face reference: render a realistic full-body studio lookbook fashion model standing straight facing directly forward on a thin flat circular silver metal disc base, {socks_note}, with that exact person's face likeness, natural skin tone ({skin_hex}), and {body_desc} (narrow natural shoulders, arms relaxed vertically at sides, hands peeking out of sleeves)."
-        )
-    elif avatar_enabled and skin_customized:
-        avatar_prompt = (
-            f"Render a sleek, slim-shouldered headless/sculpted matte boutique fashion mannequin with smooth skin tone ({skin_hex}) and {body_desc}, standing straight facing directly forward on a thin flat circular silver metal disc base, {socks_note}, arms relaxed straight down at sides with hands emerging cleanly from the sleeve cuffs."
-        )
-    else:
-        avatar_prompt = (
-            f"Render a sleek, slim-shouldered matte off-white/warm-ivory featureless oval-head boutique store mannequin with {body_desc}, standing straight facing directly forward on a thin flat circular silver metal disc base, {socks_note}, arms relaxed straight down at sides with off-white mannequin hands emerging naturally from the sleeve cuffs."
-        )
+    mannequin_prompt = (
+        f"Render a sleek, slim-shouldered matte off-white/warm-ivory featureless oval-head boutique store mannequin, standing straight facing directly forward on a thin flat circular silver metal disc base, {socks_note}, arms relaxed straight down at sides with off-white mannequin hands emerging naturally from the sleeve cuffs."
+    )
 
     prompt = (
         "Generate a single clean full-body front-facing apparel e-commerce studio lookbook photograph showing a mannequin GENUINELY WEARING the reference garment(s) below:\n"
         + "\n".join(garment_instructions) + "\n"
-        + avatar_prompt + "\n"
+        + mannequin_prompt + "\n"
         "CRITICAL TAILORING & RESHAPING REQUIREMENTS: "
         "1) You MUST freely reshape, re-drape, tailor, fold, and adapt the 2D flat-lay or stiff shapes from the reference garment photos into natural 3D worn clothing molded realistically onto the mannequin's narrow shoulders, upper arms, forearms, chest, waist, and legs — with natural shoulder slope, vertical sleeve drape, subtle fabric creases, collar wrapping around the neck, and realistic gravity. NEVER paste flat splayed sleeves! "
         "2) Strictly preserve each garment's exact fabric texture, color, pattern, plaid/checks/stripes, buttons, zipper, collar style, and hem length. "
@@ -2719,12 +2693,7 @@ def tryon_mannequin_ai_image():
     for chunk in (
         outer_bytes or b'',
         tops_bytes or b'',
-        bottoms_bytes or b'',
-        b'1' if avatar_enabled else b'0',
-        b'1' if skin_customized else b'0',
-        skin_hex.encode('utf-8'),
-        body_type.encode('utf-8'),
-        face_bytes or b''
+        bottoms_bytes or b''
     ):
         key_hasher.update(b'|')
         key_hasher.update(chunk)

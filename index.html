@@ -32,8 +32,8 @@ index.html
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap"
         rel="stylesheet">
-    <!-- メインのスタイルシート「css/style.css?v=20261207_v25」を読み込み、全CSSをサイトへ適用します -->
-    <link rel="stylesheet" href="css/style.css?v=20261207_v25">
+    <!-- メインのスタイルシート「css/style.css?v=20261207_v27」を読み込み、全CSSをサイトへ適用します -->
+    <link rel="stylesheet" href="css/style.css?v=20261207_v27">
     <!-- ここまで <head>（裏方設定・CSS読込エリア）の終了です -->
 </head>
 
@@ -1578,10 +1578,6 @@ index.html
                                 </div>
                                 <!-- 【toolbar-right】画面のレイアウトや配置を整えるブロック要素（<div class="toolbar-right">）を開始します -->
                                 <div class="toolbar-right">
-                                    <button type="button" class="btn-toolbar-avatar" id="btn-open-avatar-modal"
-                                        onclick="openAvatarProfileModal()" title="自分の顔写真と肌の色を設定してマネキンに再現">
-                                        👤 顔・肌設定
-                                    </button>
                                     <!-- 押すと関数 clearMannequin() を実行する操作ボタン「着用中の服をすべて脱がせる」です -->
                                     <button class="btn-toolbar-clear" onclick="clearMannequin()" title="着用中の服をすべて脱がせる">
                                         <!-- 拡大してもぼやけないベクター形式の SVG アイコン（24x24）を描画します -->
@@ -1612,13 +1608,6 @@ index.html
                                         <path d="M3 3v5h5"></path>
                                     </svg>
                                     <span>デフォルトに戻す</span>
-                                </button>
-
-                                <!-- アバター着用時にトップス×アウター併用時だけ出せる比較切替ボタンです -->
-                                <button type="button" id="btn-stage-compare-mode" class="btn-stage-compare-mode"
-                                    onclick="toggleStageCompareMode()" style="display: none;"
-                                    title="着用表示と並べて比較を切り替えます">
-                                    並べて比較
                                 </button>
 
                                 <!-- AIリアル着用画像ステータス＆2D調整切替バー -->
@@ -1675,13 +1664,6 @@ index.html
 
                                 <!-- 【mannequin-model-wrap】画面のレイアウトや配置を整えるブロック要素（<div id="mannequin-model-wrap" class="mannequin-model-wrap">）を開始します -->
                                 <div class="mannequin-model-wrap" id="mannequin-model-wrap">
-                                    <!-- ユーザー自身の顔写真と肌の色を再現するマイモデルレイヤー -->
-                                    <div class="mannequin-avatar-layer" id="mannequin-avatar-layer" aria-hidden="true">
-                                        <div class="mannequin-avatar-body" id="mannequin-avatar-body"></div>
-                                        <div class="mannequin-avatar-face-wrap" id="mannequin-avatar-face-wrap" style="display: none;">
-                                            <img id="mannequin-avatar-face-img" class="mannequin-avatar-face-img" alt="マイ顔写真" draggable="false">
-                                        </div>
-                                    </div>
                                     <!-- 【layer-bottoms】画面のレイアウトや配置を整えるブロック要素（<div id="layer-bottoms" class="layer-slot layer-bottoms">）を開始します -->
                                     <div class="layer-slot layer-bottoms" id="layer-bottoms">
                                         <!-- レイアウト容器または JS が HTML カードを動的挿入するコンテナ枠（#layer-content-bottoms）です -->
@@ -1999,105 +1981,6 @@ index.html
         </div>
     </div>
 
-    <!-- マイモデル（顔写真＆肌の色）設定モーダル -->
-    <div class="modal-backdrop" id="avatar-profile-modal" role="dialog" aria-modal="true"
-        aria-labelledby="avatar-profile-modal-title">
-        <div class="modal-dialog avatar-modal-dialog">
-            <div class="modal-header">
-                <span class="modal-badge">MY AVATAR MODEL</span>
-                <button type="button" class="modal-close-btn" onclick="closeAvatarProfileModal()"
-                    aria-label="閉じる">&times;</button>
-            </div>
-            <div class="modal-body">
-                <h2 class="modal-title" id="avatar-profile-modal-title">顔写真・肌の色をマネキンに再現</h2>
-                <p class="modal-subtext">自分の顔写真と肌トーンを設定すると、試着室のマネキンに直接服を着せたイメージを確認できます。</p>
-                <input type="file" id="avatar-face-upload-input" accept="image/*" style="display: none;"
-                    onchange="handleAvatarFacePhotoUpload(event)">
-                <div class="avatar-modal-layout">
-                    <div class="avatar-preview-col">
-                        <div class="avatar-preview-stage" id="avatar-modal-preview"></div>
-                        <label class="avatar-enable-row">
-                            <input type="checkbox" id="avatar-enabled-toggle" onchange="updateAvatarModalPreview()">
-                            <span>試着室にマイモデル（顔・肌）を表示する</span>
-                        </label>
-                    </div>
-                    <div class="avatar-controls-col">
-                        <div class="avatar-control-block">
-                            <span class="closet-confirm-label">1. 顔写真を設定（自動切り抜き＆肌色抽出）</span>
-                            <div class="avatar-photo-btn-row">
-                                <button type="button" class="btn btn-primary btn-sm"
-                                    onclick="triggerAvatarFaceUpload()">📷 顔写真を選択・撮影</button>
-                                <button type="button" class="btn btn-secondary btn-sm"
-                                    onclick="reExtractAvatarSkinTone()">🎨 肌色を顔から再抽出</button>
-                                <button type="button" class="btn btn-secondary btn-sm"
-                                    onclick="clearAvatarFacePhoto()">外す</button>
-                            </div>
-                        </div>
-
-                        <div class="avatar-control-block">
-                            <span class="closet-confirm-label">2. 肌の色を選択</span>
-                            <div class="avatar-skin-swatches">
-                                <button type="button" class="skin-swatch-btn" data-skin="#FADFD0"
-                                    style="background:#FADFD0;" title="明るめピンク" onclick="setAvatarSkinColor('#FADFD0')"></button>
-                                <button type="button" class="skin-swatch-btn" data-skin="#F4CFB8"
-                                    style="background:#F4CFB8;" title="明るめ標準" onclick="setAvatarSkinColor('#F4CFB8')"></button>
-                                <button type="button" class="skin-swatch-btn" data-skin="#E8BC9E"
-                                    style="background:#E8BC9E;" title="標準オークル" onclick="setAvatarSkinColor('#E8BC9E')"></button>
-                                <button type="button" class="skin-swatch-btn" data-skin="#D9A482"
-                                    style="background:#D9A482;" title="健康的な小麦" onclick="setAvatarSkinColor('#D9A482')"></button>
-                                <button type="button" class="skin-swatch-btn" data-skin="#BE8560"
-                                    style="background:#BE8560;" title="ヘルシーブラウン" onclick="setAvatarSkinColor('#BE8560')"></button>
-                                <button type="button" class="skin-swatch-btn" data-skin="#8E5B3E"
-                                    style="background:#8E5B3E;" title="ディープブラウン" onclick="setAvatarSkinColor('#8E5B3E')"></button>
-                                <input type="color" id="avatar-skin-color-picker" class="avatar-skin-picker"
-                                    value="#E8BC9E" title="自由な肌色を選択" oninput="setAvatarSkinColor(this.value)">
-                            </div>
-                        </div>
-
-                        <div class="avatar-control-block">
-                            <span class="closet-confirm-label">3. 体型シルエット</span>
-                            <div class="avatar-body-pills">
-                                <button type="button" class="avatar-body-btn active" data-body-type="standard"
-                                    onclick="setAvatarBodyType('standard')">標準</button>
-                                <button type="button" class="avatar-body-btn" data-body-type="men"
-                                    onclick="setAvatarBodyType('men')">メンズ</button>
-                                <button type="button" class="avatar-body-btn" data-body-type="women"
-                                    onclick="setAvatarBodyType('women')">ウィメンズ</button>
-                            </div>
-                        </div>
-
-                        <div class="avatar-control-block">
-                            <span class="closet-confirm-label">4. 顔のなじませ微調整</span>
-                            <div class="avatar-slider-row">
-                                <span>サイズ</span>
-                                <input type="range" id="avatar-face-scale" min="75" max="130" value="100"
-                                    oninput="updateAvatarModalPreview()">
-                                <span id="avatar-face-scale-val">100%</span>
-                            </div>
-                            <div class="avatar-slider-row">
-                                <span>上下位置</span>
-                                <input type="range" id="avatar-face-offset-y" min="-16" max="16" value="0"
-                                    oninput="updateAvatarModalPreview()">
-                                <span id="avatar-face-offset-y-val">0px</span>
-                            </div>
-                            <div class="avatar-slider-row">
-                                <span>明るさ</span>
-                                <input type="range" id="avatar-face-brightness" min="80" max="120" value="100"
-                                    oninput="updateAvatarModalPreview()">
-                                <span id="avatar-face-brightness-val">100%</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-actions closet-confirm-actions">
-                    <button type="button" class="btn btn-secondary" onclick="closeAvatarProfileModal()">閉じる</button>
-                    <button type="button" class="btn btn-primary"
-                        onclick="saveAndCloseAvatarProfileModal()">保存して試着室に反映</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Gemini AI 画像生成 APIキー設定モーダル（ローカル .env 保存） -->
     <div class="modal-backdrop" id="ai-key-config-modal" role="dialog" aria-modal="true"
         aria-labelledby="ai-key-config-modal-title">
@@ -2257,9 +2140,9 @@ index.html
     <!-- 2番目にEC機能・会員認証・MySQL同期ロジック（shop.js）を読み込みます -->
     <script src="js/shop.js?v=20261207_fav_fix_v1"></script>
     <!-- 3番目にAI試着マネキンスタジオ機能（studio.js）を読み込みます -->
-    <script src="js/studio.js?v=20261207_v5"></script>
+    <script src="js/studio.js?v=20261207_v7"></script>
     <!-- 最後にアプリ起動初期化と画面ルーター（app.js）を読み込みます -->
-    <script src="js/app.js?v=20261207_v2"></script>
+    <script src="js/app.js?v=20261207_v3"></script>
     <!-- ここまで画面表示本体 </body> の終了です -->
 </body>
 
