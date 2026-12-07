@@ -5241,7 +5241,7 @@ function renderWeeklyStylingBanner() {
     // ヘッダーバッジ＆1週間平均気温サマリーピル
     const badgeElem = document.getElementById('today-styling-badge');
     if (badgeElem) {
-        badgeElem.innerHTML = `WEEKLY AI STYLING <span>${summary.dateRangeLabel} 名古屋</span>`;
+        badgeElem.innerHTML = `<span class="weekly-badge-title">WEEKLY AI STYLING</span><span class="weekly-badge-date">${summary.dateRangeLabel}</span><span class="weekly-badge-loc">名古屋</span>`;
     }
     const avgPillElem = document.getElementById('weekly-avg-summary-pill');
     if (avgPillElem) {
