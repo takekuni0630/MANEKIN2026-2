@@ -3096,7 +3096,16 @@
     display: block;
 }
 
-/* アバター着用重ね着時：アウターの肩・中央を違和感なく重ねる微調整 */
+/* アバター着用重ね着時：体に沿った自然な密着影と重ね着の奥行きを付与します */
+.mannequin-model-wrap.has-avatar-active .layer-img {
+    filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.16));
+    border-radius: 0;
+}
+
+.mannequin-model-wrap.has-avatar-active.has-upper-and-bottoms .layer-tops .layer-img {
+    filter: drop-shadow(0 4px 5px rgba(15, 23, 42, 0.22));
+}
+
 .mannequin-model-wrap.has-avatar-active .layer-tops {
     z-index: 5;
 }

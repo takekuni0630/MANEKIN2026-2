@@ -712,11 +712,13 @@ function migrateOldBrokenAssets() {
 // ==========================================================================
 //  画像サイズ正規化（透明余白の自動トリミング・縦横比厳守）
 // ==========================================================================
-// 試着室表示用の「余白トリミング済み画像＋解剖学的ランドマーク（肩ライン位置・重心・縦横比）」キャッシュ
+// 試着室表示用の「余白トリミング済み画像＋解剖学的ランドマーク＋3Dフィット補正画像」キャッシュ
 const _trimmedStageGarmentCache = new Map();
 const _garmentMetricsCache = new Map();
+const _fittedStageGarmentCache = new Map();
+const _openFrontOuterCache = new Map();
 
-// 画像の透明余白をぴったりトリミングし、元の縦横比を一切変えずに正規化PNGと解剖学的特徴（肩位置・重心）を同時計測します
+// 画像の透明余白をぴったりトリミングし、元の縦横比を一切変えずに正規化PNGと解剖学的特徴（肩位置・襟・身頃幅・ウエスト幅・重心）を同時計測します
 function analyzeAndNormalizeGarment(srcUrl, maxSide = 680) {
     return new Promise((resolve) => {
         if (!srcUrl) return resolve({ dataUrl: srcUrl, metrics: null });
@@ -753,8 +755,11 @@ function analyzeAndNormalizeGarment(srcUrl, maxSide = 680) {
                     }
                 }
 
-                // 2. 服本体の「肩ライン位置(shoulderFrac)」と「身頃の水平重心(centerXFrac)」を計測します
+                // 2. 服本体のランドマーク（肩ライン・襟元Y・身頃コア幅・ウエストバンド幅・水平重心）を精密計測します
                 let shoulderFrac = 0.16;
+                let collarYFrac = 0.04;
+                let torsoWidthFrac = 0.56;
+                let waistWidthFrac = 0.72;
                 let centerXFrac = 0.5;
                 if (maxX > minX && maxY > minY) {
                     const bW = maxX - minX + 1;
@@ -787,6 +792,78 @@ function analyzeAndNormalizeGarment(srcUrl, maxSide = 680) {
                     }
                     if (cxCnt > 20) {
                         centerXFrac = Math.max(0.38, Math.min(0.62, cxSum / cxCnt));
+                    }
+
+                    // 中央帯（44%〜56%）の最上端から実際の襟ぐり位置（collarYFrac）を計測します
+                    const colX1 = Math.max(minX, Math.round(minX + bW * 0.44));
+                    const colX2 = Math.min(maxX, Math.round(minX + bW * 0.56));
+                    for (let y = minY; y <= maxY; y++) {
+                        let hit = false;
+                        for (let x = colX1; x <= colX2; x++) {
+                            if (px[(y * sw + x) * 4 + 3] > 24) {
+                                hit = true;
+                                break;
+                            }
+                        }
+                        if (hit) {
+                            collarYFrac = Math.max(0.0, Math.min(0.30, (y - minY) / bH));
+                            break;
+                        }
+                    }
+
+                    // 胴体コア幅（y=55%〜80%）を中央から左右へ透明隙間(>2px)に当たるまで走査し、開いた袖を除いた身頃幅を算出します
+                    const centerPxX = Math.max(minX, Math.min(maxX, Math.round(minX + bW * centerXFrac)));
+                    const torsoY1 = Math.round(minY + bH * 0.55);
+                    const torsoY2 = Math.round(minY + bH * 0.80);
+                    const torsoSpans = [];
+                    for (let y = torsoY1; y <= torsoY2; y++) {
+                        let lEdge = centerPxX;
+                        let rEdge = centerPxX;
+                        let gapL = 0;
+                        for (let x = centerPxX; x >= minX; x--) {
+                            if (px[(y * sw + x) * 4 + 3] > 24) {
+                                lEdge = x;
+                                gapL = 0;
+                            } else if (++gapL > 2) {
+                                break;
+                            }
+                        }
+                        let gapR = 0;
+                        for (let x = centerPxX; x <= maxX; x++) {
+                            if (px[(y * sw + x) * 4 + 3] > 24) {
+                                rEdge = x;
+                                gapR = 0;
+                            } else if (++gapR > 2) {
+                                break;
+                            }
+                        }
+                        if (rEdge > lEdge) torsoSpans.push((rEdge - lEdge + 1) / bW);
+                    }
+                    if (torsoSpans.length >= 3) {
+                        torsoSpans.sort((a, b) => a - b);
+                        const medTorso = torsoSpans[Math.floor(torsoSpans.length / 2)];
+                        torsoWidthFrac = Math.max(0.38, Math.min(0.95, medTorso));
+                    }
+
+                    // ボトムスのウエストバンド幅（上部 y=3%〜12%）を計測して腰幅へピタッと合わせます
+                    const wY1 = Math.round(minY + bH * 0.03);
+                    const wY2 = Math.round(minY + bH * 0.12);
+                    let wSum = 0, wCnt = 0;
+                    for (let y = wY1; y <= wY2; y++) {
+                        let rMin = maxX + 1, rMax = -1;
+                        for (let x = minX; x <= maxX; x++) {
+                            if (px[(y * sw + x) * 4 + 3] > 24) {
+                                if (x < rMin) rMin = x;
+                                if (x > rMax) rMax = x;
+                            }
+                        }
+                        if (rMax >= rMin) {
+                            wSum += (rMax - rMin + 1) / bW;
+                            wCnt++;
+                        }
+                    }
+                    if (wCnt > 0) {
+                        waistWidthFrac = Math.max(0.35, Math.min(1.00, wSum / wCnt));
                     }
                 }
 
@@ -823,6 +900,9 @@ function analyzeAndNormalizeGarment(srcUrl, maxSide = 680) {
                     ratioWH: outW / outH,
                     ratioHW: outH / outW,
                     shoulderFrac,
+                    collarYFrac,
+                    torsoWidthFrac,
+                    waistWidthFrac,
                     centerXFrac
                 };
                 _garmentMetricsCache.set(srcUrl, metrics);
@@ -834,6 +914,118 @@ function analyzeAndNormalizeGarment(srcUrl, maxSide = 680) {
         };
         img.onerror = () => resolve({ dataUrl: srcUrl, metrics: null });
         img.src = srcUrl;
+    });
+}
+
+// 平置き服の輪郭内にだけ立体円柱シェーディング（体への巻き付き感）を付与します
+function applyBodyWrapShadingToCanvas(canvas, slot) {
+    if (!canvas || !canvas.width || !canvas.height) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.save();
+    ctx.globalCompositeOperation = 'source-atop';
+
+    // 体の丸みに沿う左右エッジシャドウ＋中央ハイライト
+    const horiz = ctx.createLinearGradient(0, 0, w, 0);
+    horiz.addColorStop(0.0, 'rgba(15, 23, 42, 0.14)');
+    horiz.addColorStop(0.16, 'rgba(15, 23, 42, 0.04)');
+    horiz.addColorStop(0.5, 'rgba(255, 255, 255, 0.06)');
+    horiz.addColorStop(0.84, 'rgba(15, 23, 42, 0.04)');
+    horiz.addColorStop(1.0, 'rgba(15, 23, 42, 0.14)');
+    ctx.fillStyle = horiz;
+    ctx.fillRect(0, 0, w, h);
+
+    // 首元・ウエスト・裾に自然な奥行きシャドウを追加
+    const vert = ctx.createLinearGradient(0, 0, 0, h);
+    if (slot === 'bottoms') {
+        vert.addColorStop(0.0, 'rgba(15, 23, 42, 0.10)');
+        vert.addColorStop(0.14, 'rgba(0, 0, 0, 0)');
+        vert.addColorStop(0.88, 'rgba(0, 0, 0, 0)');
+        vert.addColorStop(1.0, 'rgba(15, 23, 42, 0.08)');
+    } else {
+        vert.addColorStop(0.0, 'rgba(15, 23, 42, 0.07)');
+        vert.addColorStop(0.20, 'rgba(0, 0, 0, 0)');
+        vert.addColorStop(0.86, 'rgba(0, 0, 0, 0)');
+        vert.addColorStop(1.0, 'rgba(15, 23, 42, 0.10)');
+    }
+    ctx.fillStyle = vert;
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+}
+
+// 試着室専用に立体シェーディング（およびアウター前開き合成）を施したPNGを生成・キャッシュします（元画像は汚しません）
+async function getFittedStageImageAsync(srcUrl, slot, { openFront = false } = {}) {
+    const trimmedSrc = await getTrimmedStageImageAsync(srcUrl);
+    if (!trimmedSrc || typeof document === 'undefined' || typeof Image === 'undefined') {
+        return trimmedSrc;
+    }
+    const cacheMap = (slot === 'outer' && openFront) ? _openFrontOuterCache : _fittedStageGarmentCache;
+    const cacheKey = `${slot}:${openFront ? 'open:' : ''}${trimmedSrc}`;
+    if (cacheMap.has(cacheKey)) {
+        return cacheMap.get(cacheKey);
+    }
+
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+            try {
+                const w = img.naturalWidth || img.width;
+                const h = img.naturalHeight || img.height;
+                if (!w || !h) return resolve(trimmedSrc);
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+
+                if (slot === 'outer' && openFront) {
+                    // 肩幅・袖位置を保ったまま、前身頃中央だけを裾へ向けて自然に観音開きし、中のトップスを見せます
+                    const strips = 24;
+                    const stripH = h / strips;
+                    const halfW = w / 2;
+                    for (let i = 0; i < strips; i++) {
+                        const sy = i * stripH;
+                        const sh = (i === strips - 1) ? (h - sy) : (stripH + 0.5);
+                        const t = i / (strips - 1);
+                        const gapHalf = w * (t < 0.12 ? 0.015 : (0.02 + Math.min(0.115, (t - 0.12) * 0.13)));
+                        const sideTargetW = Math.max(4, halfW - gapHalf);
+                        ctx.drawImage(img, 0, sy, halfW, sh, 0, sy, sideTargetW, sh);
+                        ctx.drawImage(img, halfW, sy, halfW, sh, halfW + gapHalf, sy, sideTargetW, sh);
+
+                        // 開いた前立ての内側にうっすら落とし影を付けて羽織り立体感を出します
+                        const shadowW = Math.max(4, Math.round(w * 0.025));
+                        const lGrad = ctx.createLinearGradient(sideTargetW - shadowW, 0, sideTargetW, 0);
+                        lGrad.addColorStop(0, 'rgba(0,0,0,0)');
+                        lGrad.addColorStop(1, 'rgba(15,23,42,0.22)');
+                        ctx.save();
+                        ctx.globalCompositeOperation = 'source-atop';
+                        ctx.fillStyle = lGrad;
+                        ctx.fillRect(sideTargetW - shadowW, sy, shadowW, sh);
+                        const rStart = halfW + gapHalf;
+                        const rGrad = ctx.createLinearGradient(rStart, 0, rStart + shadowW, 0);
+                        rGrad.addColorStop(0, 'rgba(15,23,42,0.22)');
+                        rGrad.addColorStop(1, 'rgba(0,0,0,0)');
+                        ctx.fillStyle = rGrad;
+                        ctx.fillRect(rStart, sy, shadowW, sh);
+                        ctx.restore();
+                    }
+                } else {
+                    ctx.drawImage(img, 0, 0, w, h);
+                }
+
+                applyBodyWrapShadingToCanvas(canvas, slot);
+                const outUrl = canvas.toDataURL('image/png');
+                if (_garmentMetricsCache.has(trimmedSrc) && !_garmentMetricsCache.has(outUrl)) {
+                    _garmentMetricsCache.set(outUrl, _garmentMetricsCache.get(trimmedSrc));
+                }
+                cacheMap.set(cacheKey, outUrl);
+                resolve(outUrl);
+            } catch (e) {
+                resolve(trimmedSrc);
+            }
+        };
+        img.onerror = () => resolve(trimmedSrc);
+        img.src = trimmedSrc;
     });
 }
 
@@ -855,18 +1047,29 @@ async function getTrimmedStageImageAsync(srcUrl) {
     return trimmed;
 }
 
+// 体型タイプ別のマネキン身体寸法（SVG描画と服自動フィットの共通基準値）
+function getMannequinBodyMetrics(bodyType = 'standard') {
+    const key = (bodyType === 'men' || bodyType === 'women') ? bodyType : 'standard';
+    const map = {
+        men: { shoulderHalf: 54, chestHalf: 42, waistHalf: 35, hipHalf: 41, neckHalf: 12, armWidth: 11, neckBaseY: 91, shoulderY: 102, waistY: 214, hipY: 254, ankleY: 446 },
+        standard: { shoulderHalf: 50, chestHalf: 39, waistHalf: 32, hipHalf: 40, neckHalf: 11, armWidth: 10, neckBaseY: 91, shoulderY: 102, waistY: 214, hipY: 254, ankleY: 446 },
+        women: { shoulderHalf: 45, chestHalf: 35, waistHalf: 28, hipHalf: 42, neckHalf: 9.5, armWidth: 9, neckBaseY: 91, shoulderY: 102, waistY: 214, hipY: 254, ankleY: 446 }
+    };
+    return map[key];
+}
+
 // マネキン試着室（280x480）の解剖学的アンカー基準座標（位置・サイズ微調整なしで全身が完璧に揃います）
 const MANNEQUIN_ANCHORS = {
     SHOULDER_Y: 102,   // アウター・トップスの「実際の肩ライン」を揃える高さ（フードは自然に上へ出る）
-    TOPS_BODY_H: 136,  // トップスの肩〜裾の統一丈（102px → 238px）
-    OUTER_BODY_H: 148, // ショートアウターの肩〜裾の統一丈（102px → 250px：トップスを綺麗に包む）
-    COAT_BODY_H: 222,  // ロングコートの肩〜裾の統一丈（102px → 324px：自然な膝丈）
-    WAIST_Y: 218,      // ボトムスのウエスト開始位置（トップス裾238pxの内側20pxに自然に接続）
-    BOTTOMS_H: 228     // ボトムスのウエスト〜足首の統一丈（218px → 446px）
+    TOPS_BODY_H: 134,  // トップスの肩〜裾の統一丈（102px → 236px）
+    OUTER_BODY_H: 146, // ショートアウターの肩〜裾の統一丈（102px → 248px：トップスを綺麗に包む）
+    COAT_BODY_H: 220,  // ロングコートの肩〜裾の統一丈（102px → 322px：自然な膝丈）
+    WAIST_Y: 210,      // ボトムスのウエスト開始位置（トップス裾236pxと自然に接続）
+    BOTTOMS_H: 234     // ボトムスのウエスト〜足首の統一丈（210px → 444px）
 };
 
-// 試着室に服を表示するとき、各服本来の縦横比（naturalWidth / naturalHeight）を絶対に崩さず、
-// 「肩ライン」「ウエスト」「重心X」「足元」の解剖学的基準へ自動配置します（位置・サイズ微調整ゼロで綺麗に表示）
+// 試着室に服を表示するとき、各服本来の縦横比（naturalWidth / naturalHeight）を崩さず、
+// マネキンの肩幅・胸幅・腰幅・首元位置へ吸い付くように自動フィットさせます
 function applySmartSlotFit(imgElem, slot) {
     if (!imgElem) return;
     const nw = imgElem.naturalWidth || 0;
@@ -877,8 +1080,14 @@ function applySmartSlotFit(imgElem, slot) {
     const metrics = _garmentMetricsCache.get(origSrc) || _garmentMetricsCache.get(imgElem.src) || null;
     const ratioWH = nw / nh;
     const ratioHW = nh / nw;
-    const shoulderFrac = metrics ? metrics.shoulderFrac : (slot === 'outer' ? 0.20 : 0.16);
+    const shoulderFrac = metrics ? metrics.shoulderFrac : (slot === 'outer' ? 0.18 : 0.15);
+    const collarYFrac = (metrics && typeof metrics.collarYFrac === 'number') ? metrics.collarYFrac : 0.04;
+    const torsoWidthFrac = (metrics && typeof metrics.torsoWidthFrac === 'number') ? metrics.torsoWidthFrac : 0.56;
+    const waistWidthFrac = (metrics && typeof metrics.waistWidthFrac === 'number') ? metrics.waistWidthFrac : 0.72;
     const centerXFrac = metrics ? metrics.centerXFrac : 0.5;
+
+    const avatarProfile = (typeof getAvatarProfile === 'function') ? getAvatarProfile() : { bodyType: 'standard' };
+    const body = getMannequinBodyMetrics(avatarProfile.bodyType);
 
     let targetW = 0;
     let targetH = 0;
@@ -886,62 +1095,62 @@ function applySmartSlotFit(imgElem, slot) {
     let autoShiftX = 0;
 
     if (slot === 'tops') {
-        // 肩〜裾のボディ丈を全トップス統一（136px）にするため、フード等の肩上高さを除いた比率で全体高さを逆算します
+        // 身頃コア幅をマネキン胸幅へ合わせつつ、着丈基準とブレンドして袖が張る服でも体にフィットさせます
+        const desiredTorsoW = body.chestHalf * 2 * 1.18;
+        const wByTorso = desiredTorsoW / torsoWidthFrac;
         const bodyRatio = Math.max(0.55, 1 - shoulderFrac);
-        targetH = MANNEQUIN_ANCHORS.TOPS_BODY_H / bodyRatio;
-        targetW = targetH * ratioWH;
-        if (targetW > 186) {
-            targetW = 186;
-            targetH = targetW / ratioWH;
-        } else if (targetW < 122) {
-            targetW = 122;
-            targetH = Math.min(220, targetW / ratioWH);
-            targetW = targetH * ratioWH;
+        const desiredBodyH = (body.waistY + 22) - body.shoulderY;
+        const wByLen = (desiredBodyH / bodyRatio) * ratioWH;
+        targetW = wByTorso * 0.58 + wByLen * 0.42;
+        const minW = body.shoulderHalf * 2 * 1.06;
+        const maxW = body.shoulderHalf * 2 * 1.62;
+        targetW = Math.max(minW, Math.min(maxW, targetW));
+        targetH = targetW / ratioWH;
+
+        slotTop = Math.round(body.shoulderY - targetH * shoulderFrac);
+        const minCollarTop = body.neckBaseY - 6;
+        if (slotTop + targetH * collarYFrac < minCollarTop) {
+            slotTop = Math.ceil(minCollarTop - targetH * collarYFrac);
         }
-        // 実測した肩ライン（targetH * shoulderFrac）が正確に ANCHOR_SHOULDER_Y (102px) に一致するよう slot の top を決定！
-        slotTop = Math.max(18, Math.round(MANNEQUIN_ANCHORS.SHOULDER_Y - targetH * shoulderFrac));
+        slotTop = Math.max(18, slotTop);
         autoShiftX = Math.round((0.5 - centerXFrac) * targetW * 0.65);
     } else if (slot === 'outer') {
+        const desiredTorsoW = body.chestHalf * 2 * 1.32;
+        const wByTorso = desiredTorsoW / torsoWidthFrac;
         const bodyRatio = Math.max(0.55, 1 - shoulderFrac);
         const isLongCoat = (ratioHW > 1.38);
         const desiredBodyH = isLongCoat ? MANNEQUIN_ANCHORS.COAT_BODY_H : MANNEQUIN_ANCHORS.OUTER_BODY_H;
-        targetH = desiredBodyH / bodyRatio;
-        targetW = targetH * ratioWH;
-        if (isLongCoat) {
-            if (targetW < 152) {
-                targetW = 152;
-                targetH = Math.min(305, targetW / ratioWH);
-                targetW = targetH * ratioWH;
-            }
-            if (targetW > 206) {
-                targetW = 206;
-                targetH = targetW / ratioWH;
-            }
-        } else {
-            if (targetW > 206) {
-                targetW = 206;
-                targetH = targetW / ratioWH;
-            } else if (targetW < 154) {
-                targetW = 154;
-                targetH = Math.min(235, targetW / ratioWH);
-                targetW = targetH * ratioWH;
-            }
-        }
-        // アウターも肩ラインを正確に ANCHOR_SHOULDER_Y (102px) に揃えるので、中のトップスと肩が1mmもズレません！
-        slotTop = Math.max(14, Math.round(MANNEQUIN_ANCHORS.SHOULDER_Y - targetH * shoulderFrac));
-        autoShiftX = Math.round((0.5 - centerXFrac) * targetW * 0.65);
-    } else if (slot === 'bottoms') {
-        targetH = MANNEQUIN_ANCHORS.BOTTOMS_H;
-        targetW = targetH * ratioWH;
-        if (targetW > 168) {
-            targetW = 168;
-            targetH = targetW / ratioWH;
-        } else if (targetW < 96) {
-            targetW = 96;
-            targetH = Math.min(246, targetW / ratioWH);
+        const wByLen = (desiredBodyH / bodyRatio) * ratioWH;
+        targetW = wByTorso * 0.55 + wByLen * 0.45;
+        const minW = body.shoulderHalf * 2 * 1.18;
+        const maxW = body.shoulderHalf * 2 * 1.82;
+        targetW = Math.max(minW, Math.min(maxW, targetW));
+        targetH = targetW / ratioWH;
+        const maxOuterH = isLongCoat ? 305 : 230;
+        if (targetH > maxOuterH) {
+            targetH = maxOuterH;
             targetW = targetH * ratioWH;
         }
-        slotTop = MANNEQUIN_ANCHORS.WAIST_Y;
+
+        slotTop = Math.round((body.shoulderY - 2) - targetH * shoulderFrac);
+        const minCollarTop = body.neckBaseY - 8;
+        if (slotTop + targetH * collarYFrac < minCollarTop) {
+            slotTop = Math.ceil(minCollarTop - targetH * collarYFrac);
+        }
+        slotTop = Math.max(14, slotTop);
+        autoShiftX = Math.round((0.5 - centerXFrac) * targetW * 0.65);
+    } else if (slot === 'bottoms') {
+        const desiredWaistW = body.hipHalf * 2 * 1.04;
+        const wByWaist = desiredWaistW / waistWidthFrac;
+        const desiredLen = (body.ankleY + 2) - (body.waistY - 2);
+        const wByLen = desiredLen * ratioWH;
+        targetW = wByWaist * 0.52 + wByLen * 0.48;
+        const minW = body.hipHalf * 2 * 1.00;
+        const maxW = body.hipHalf * 2 * 1.90;
+        targetW = Math.max(minW, Math.min(maxW, targetW));
+        targetH = Math.min(254, targetW / ratioWH);
+        targetW = targetH * ratioWH;
+        slotTop = body.waistY - 4;
         autoShiftX = Math.round((0.5 - centerXFrac) * targetW * 0.65);
     }
 
@@ -975,7 +1184,7 @@ function applySmartSlotFit(imgElem, slot) {
 // ==========================================================================
 function getDefaultAvatarProfile() {
     return {
-        enabled: false,
+        enabled: true,
         skinColor: '#E8BC9E',
         bodyType: 'standard', // 'standard' | 'men' | 'women'
         faceImage: '',
@@ -1030,18 +1239,18 @@ function computeSkinShades(hex) {
     };
 }
 
-// MANNEQUIN_ANCHORS (SHOULDER_Y=102, WAIST_Y=218, BOTTOMS_H=228) に厳密一致する立体マネキンSVGを生成します
-function buildMannequinBodySvg(skinHex = '#E8BC9E', bodyType = 'standard', hasFacePhoto = false, viewBox = '0 0 280 480') {
+// getMannequinBodyMetrics() の身体寸法に厳密一致する立体マネキンSVGを生成します
+function buildMannequinBodySvg(skinHex = '#E8BC9E', bodyType = 'standard', hasFacePhoto = false, viewBox = '0 0 280 480', wornFlags = {}) {
     const shades = computeSkinShades(skinHex);
-    const isMen = bodyType === 'men';
-    const isWomen = bodyType === 'women';
-
-    const shoulderHalf = isMen ? 58 : (isWomen ? 48 : 53);
-    const chestHalf = isMen ? 44 : (isWomen ? 37 : 41);
-    const waistHalf = isMen ? 36 : (isWomen ? 29 : 33);
-    const hipHalf = isMen ? 43 : (isWomen ? 44 : 42);
-    const neckHalf = isMen ? 12.5 : (isWomen ? 10 : 11);
-    const armWidth = isMen ? 12 : (isWomen ? 9.5 : 11);
+    const body = getMannequinBodyMetrics(bodyType);
+    const shoulderHalf = body.shoulderHalf;
+    const chestHalf = body.chestHalf;
+    const waistHalf = body.waistHalf;
+    const hipHalf = body.hipHalf;
+    const neckHalf = body.neckHalf;
+    const armWidth = body.armWidth;
+    const armTuck = wornFlags && wornFlags.hasUpper ? 4 : 0;
+    const hasBottoms = !!(wornFlags && wornFlags.hasBottoms);
 
     const cx = 140;
     const sL = cx - shoulderHalf;
@@ -1062,6 +1271,13 @@ function buildMannequinBodySvg(skinHex = '#E8BC9E', bodyType = 'standard', hasFa
             <path d="M134 61 Q140 64 146 61" stroke="${shades.deepShadow}" stroke-width="1.2" fill="none" stroke-linecap="round"/>
         </g>
     `;
+
+    const shoesMarkup = hasBottoms ? `
+        <g class="mannequin-studio-shoes">
+            <path d="M${cx - 28} 449 L${cx - 35} 465 C${cx - 37} 469 ${cx - 21} 470 ${cx - 16} 466 L${cx - 13} 449 Z" fill="#1e293b"/>
+            <path d="M${cx + 13} 449 L${cx + 16} 466 C${cx + 21} 470 ${cx + 37} 469 ${cx + 35} 465 L${cx + 28} 449 Z" fill="#1e293b"/>
+        </g>
+    ` : '';
 
     return `
         <svg viewBox="${viewBox}" xmlns="http://www.w3.org/2000/svg" class="mannequin-avatar-svg" role="img" aria-label="マネキンシルエット">
@@ -1085,28 +1301,29 @@ function buildMannequinBodySvg(skinHex = '#E8BC9E', bodyType = 'standard', hasFa
             </defs>
 
             <!-- 足元接地シャドウ -->
-            <ellipse cx="140" cy="469" rx="56" ry="7" fill="rgba(15, 23, 42, 0.14)"/>
+            <ellipse cx="140" cy="469" rx="52" ry="7" fill="rgba(15, 23, 42, 0.14)"/>
 
-            <!-- 左腕・右手（肩幅を絞った自然なラインで袖口・手先を見せます） -->
-            <path d="M${sL + 3} 106 C${sL - 5} 128 ${sL - 8} 182 ${sL - 10} 234 C${sL - 11} 248 ${sL - 8} 262 ${sL - 4} 264 C${sL} 265 ${sL + 3} 254 ${sL + 5} 236 L${sL + armWidth} 168 L${cL + 2} 134 Z"
+            <!-- 左腕・右手（服着用時は袖内に収まるよう4px内側へ調整し、手先を自然に見せます） -->
+            <path d="M${sL + 3 + armTuck} 106 C${sL - 5 + armTuck} 128 ${sL - 8 + armTuck} 182 ${sL - 10 + armTuck} 234 C${sL - 11 + armTuck} 248 ${sL - 8 + armTuck} 262 ${sL - 4 + armTuck} 264 C${sL + armTuck} 265 ${sL + 3 + armTuck} 254 ${sL + 5 + armTuck} 236 L${sL + armWidth + armTuck} 168 L${cL + 2} 134 Z"
                   fill="url(#skinLimbGrad_${gradSuffix})" stroke="${shades.outline}" stroke-width="0.6" stroke-opacity="0.45"/>
-            <path d="M${sR - 3} 106 C${sR + 5} 128 ${sR + 8} 182 ${sR + 10} 234 C${sR + 11} 248 ${sR + 8} 262 ${sR + 4} 264 C${sR} 265 ${sR - 3} 254 ${sR - 5} 236 L${sR - armWidth} 168 L${cR - 2} 134 Z"
+            <path d="M${sR - 3 - armTuck} 106 C${sR + 5 - armTuck} 128 ${sR + 8 - armTuck} 182 ${sR + 10 - armTuck} 234 C${sR + 11 - armTuck} 248 ${sR + 8 - armTuck} 262 ${sR + 4 - armTuck} 264 C${sR - armTuck} 265 ${sR - 3 - armTuck} 254 ${sR - 5 - armTuck} 236 L${sR - armWidth - armTuck} 168 L${cR - 2} 134 Z"
                   fill="url(#skinLimbGrad_${gradSuffix})" stroke="${shades.outline}" stroke-width="0.6" stroke-opacity="0.45"/>
 
             <!-- 両脚・足首・足先 -->
             <path d="M${hL + 3} 256 L${cx - 32} 348 L${cx - 28} 448 L${cx - 34} 465 C${cx - 36} 468 ${cx - 21} 469 ${cx - 17} 466 L${cx - 14} 448 L${cx - 8} 346 L${cx - 3} 276 L${cx + 3} 276 L${cx + 8} 346 L${cx + 14} 448 L${cx + 17} 466 C${cx + 21} 469 ${cx + 36} 468 ${cx + 34} 465 L${cx + 28} 448 L${cx + 32} 348 L${hR - 3} 256 Z"
                   fill="url(#skinBodyGrad_${gradSuffix})" stroke="${shades.outline}" stroke-width="0.6" stroke-opacity="0.45"/>
+            ${shoesMarkup}
 
-            <!-- 胴体・腰（Y=102 肩ライン 〜 Y=218 ウエスト 〜 Y=262 ヒップ） -->
+            <!-- 胴体・腰（Y=102 肩ライン 〜 Y=214 ウエスト 〜 Y=260 ヒップ） -->
             <path d="M${cx - neckHalf} 88
                      Q${cx - neckHalf - 8} 97 ${sL} 102
-                     C${sL - 6} 104 ${sL - 4} 118 ${cL} 132
+                     C${sL - 5} 104 ${sL - 3} 118 ${cL} 132
                      L${wL} 214
                      C${hL} 226 ${hL - 2} 248 ${hL + 3} 260
                      Q${cx} 274 ${hR - 3} 260
                      C${hR + 2} 248 ${hR} 226 ${wR} 214
                      L${cR} 132
-                     C${sR + 4} 118 ${sR + 6} 104 ${sR} 102
+                     C${sR + 3} 118 ${sR + 5} 104 ${sR} 102
                      Q${cx + neckHalf + 8} 97 ${cx + neckHalf} 88 Z"
                   fill="url(#skinBodyGrad_${gradSuffix})" stroke="${shades.outline}" stroke-width="0.7" stroke-opacity="0.45"/>
 
@@ -1114,7 +1331,7 @@ function buildMannequinBodySvg(skinHex = '#E8BC9E', bodyType = 'standard', hasFa
             <path d="M${cx - neckHalf} 68 L${cx - neckHalf} 94 Q${cx} 104 ${cx + neckHalf} 94 L${cx + neckHalf} 68 Z"
                   fill="url(#skinBodyGrad_${gradSuffix})"/>
             <ellipse cx="140" cy="74" rx="${neckHalf}" ry="5" fill="${shades.deepShadow}" opacity="0.22"/>
-            <path d="M${cx - 22} 106 Q${cx - 8} 110 ${cx - 2} 108 M${cx + 22} 106 Q${cx + 8} 110 ${cx + 2} 108"
+            <path d="M${cx - 20} 106 Q${cx - 7} 110 ${cx - 2} 108 M${cx + 20} 106 Q${cx + 7} 110 ${cx + 2} 108"
                   stroke="${shades.deepShadow}" stroke-width="1.2" fill="none" opacity="0.32" stroke-linecap="round"/>
 
             <!-- 頭部（Y=18..74） -->
@@ -1159,7 +1376,11 @@ function renderMannequinAvatar() {
     }
 
     const hasFace = !!(profile.faceImage && typeof profile.faceImage === 'string');
-    bodyEl.innerHTML = buildMannequinBodySvg(profile.skinColor, profile.bodyType, hasFace, '0 0 280 480');
+    const wornFlags = {
+        hasUpper: !!(outfit.tops && outfit.tops.image) || !!(outfit.outer && outfit.outer.image),
+        hasBottoms: !!(outfit.bottoms && outfit.bottoms.image)
+    };
+    bodyEl.innerHTML = buildMannequinBodySvg(profile.skinColor, profile.bodyType, hasFace, '0 0 280 480', wornFlags);
 
     if (faceWrap && faceImg) {
         if (hasFace) {
@@ -1917,13 +2138,19 @@ function renderMannequinStage() {
     // 定数 outfit を宣言し、値（AppState.currentOutfit || {}）をセットします
     const outfit = AppState.currentOutfit || {};
     const avatarProfile = getAvatarProfile();
-    // トップスとアウターが両方着用されているとき：アバター有効時は重ね着（比較ON時のみ左右並置）
+    // トップスとアウターが両方着用されているとき：アバター有効時は前開き重ね着（比較ON時のみ左右並置）
     const modelWrap = document.getElementById('mannequin-model-wrap');
+    const hasBothUpper = !!(outfit.tops && outfit.tops.image) && !!(outfit.outer && outfit.outer.image);
+    const useSideBySide = hasBothUpper && (!avatarProfile.enabled || !!avatarProfile.compareMode);
+    const hasUpperAndBottoms = !!(
+        ((outfit.tops && outfit.tops.image) || (outfit.outer && outfit.outer.image)) &&
+        (outfit.bottoms && outfit.bottoms.image)
+    );
+    const useOpenFrontOuter = hasBothUpper && !!avatarProfile.enabled && !useSideBySide;
     if (modelWrap) {
-        const hasBothUpper = !!(outfit.tops && outfit.tops.image) && !!(outfit.outer && outfit.outer.image);
-        const useSideBySide = hasBothUpper && (!avatarProfile.enabled || !!avatarProfile.compareMode);
         modelWrap.classList.toggle('has-tops-and-outer', useSideBySide);
         modelWrap.classList.toggle('has-avatar-active', !!avatarProfile.enabled && !useSideBySide);
+        modelWrap.classList.toggle('has-upper-and-bottoms', hasUpperAndBottoms);
     }
     renderMannequinAvatar();
     // 定数 slots を宣言し、値（['bottoms', 'tops', 'outer']）をセットします
@@ -1951,20 +2178,27 @@ function renderMannequinStage() {
                 // 定数 fallback を宣言し、値（getCategoryFallbackImage(item.category…）をセットします
                 // 【関数呼出】getCategoryFallbackImage()：画像読み込み失敗時にカテゴリ別の代用画像パスを返す
                 const fallback = getCategoryFallbackImage(item.category);
-                // キャッシュ済みの余白トリミング画像があれば即利用し、未キャッシュなら非同期トリミングして差し替えます（縦横比・サイズ感統一）
+                // キャッシュ済みの立体シェーディング／前開き済み画像があれば即利用し、未キャッシュなら非同期生成して差し替えます
                 const originalSrc = item.image;
-                const displaySrc = _trimmedStageGarmentCache.get(originalSrc) || originalSrc;
+                const trimmedCached = _trimmedStageGarmentCache.get(originalSrc);
+                const useOpenFront = (slot === 'outer' && useOpenFrontOuter);
+                const fittedCached = trimmedCached
+                    ? (useOpenFront
+                        ? _openFrontOuterCache.get(`outer:open:${trimmedCached}`)
+                        : _fittedStageGarmentCache.get(`${slot}:${trimmedCached}`))
+                    : null;
+                const displaySrc = fittedCached || trimmedCached || originalSrc;
                 layerContent.innerHTML = `<img src="${displaySrc}" alt="${item.name}" class="layer-img" draggable="false" data-orig-src="${originalSrc}" onload="applySmartSlotFit(this, '${slot}')" onerror="this.onerror=null;this.src='${fallback}';">`;
                 const renderedImg = layerContent.querySelector('img.layer-img');
                 if (renderedImg && renderedImg.complete && renderedImg.naturalWidth > 0) {
                     applySmartSlotFit(renderedImg, slot);
                 }
-                if (!_trimmedStageGarmentCache.has(originalSrc) || !_garmentMetricsCache.has(originalSrc)) {
-                    getTrimmedStageImageAsync(originalSrc).then(trimmedSrc => {
+                if (!fittedCached || !_garmentMetricsCache.has(originalSrc)) {
+                    getFittedStageImageAsync(originalSrc, slot, { openFront: useOpenFront }).then(fittedSrc => {
                         const currentImg = layerContent.querySelector('img.layer-img');
                         if (!currentImg || currentImg.getAttribute('data-orig-src') !== originalSrc) return;
-                        if (trimmedSrc && trimmedSrc !== currentImg.src) {
-                            currentImg.src = trimmedSrc;
+                        if (fittedSrc && fittedSrc !== currentImg.src) {
+                            currentImg.src = fittedSrc;
                         } else if (currentImg.complete && currentImg.naturalWidth > 0) {
                             applySmartSlotFit(currentImg, slot);
                         }
@@ -6293,3 +6527,4 @@ window.toggleAiTryonViewMode = toggleAiTryonViewMode;
 window.forceRegenerateAiTryon = forceRegenerateAiTryon;
 window.removeSolidWhiteBackgroundToPng = removeSolidWhiteBackgroundToPng;
 window.buildAiTryonOutfitKey = buildAiTryonOutfitKey;
+window.getMannequinBodyMetrics = getMannequinBodyMetrics;
