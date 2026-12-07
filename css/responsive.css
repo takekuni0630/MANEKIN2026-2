@@ -171,6 +171,11 @@
         --pair-scale: 0.78;
     }
 
+    .mannequin-model-wrap.has-tops-and-outer .layer-bottoms {
+        --layout-y: 6px;
+        --pair-scale: 0.78;
+    }
+
     /* サイト下部フッターに対するスタイル定義を開始します（対象: .footer-top） */
     .footer-top {
         /* CSS Grid を有効にし、格子状（行と列のグリッド）に子要素を並べます */
@@ -1378,6 +1383,11 @@
         --pair-scale: 0.76;
     }
 
+    .mannequin-model-wrap.has-tops-and-outer .layer-bottoms {
+        --layout-y: 4px;
+        --pair-scale: 0.76;
+    }
+
     /* マネキン着用ステージに対するスタイル定義を開始します（対象: .stage-brand-summary） */
     .stage-brand-summary {
         /* 枠の内側余白（padding）を「上下 10px・左右 12px」に設定します */
@@ -1802,6 +1812,11 @@
 
     .mannequin-model-wrap.has-tops-and-outer .layer-outer {
         left: 75%;
+        --pair-scale: 0.7;
+    }
+
+    .mannequin-model-wrap.has-tops-and-outer .layer-bottoms {
+        --layout-y: 0px;
         --pair-scale: 0.7;
     }
 }

@@ -940,7 +940,7 @@ const MANNEQUIN_ANCHORS = {
     OUTER_BODY_H: 146, // ショートアウターの肩〜裾の統一丈（102px → 248px：トップスを綺麗に包む）
     COAT_BODY_H: 220,  // ロングコートの肩〜裾の統一丈（102px → 322px：自然な膝丈）
     WAIST_Y: 210,      // ボトムスのウエスト開始位置（トップス裾236pxと自然に接続）
-    BOTTOMS_H: 234     // ボトムスのウエスト〜足首の統一丈（210px → 444px）
+    BOTTOMS_H: 214     // ボトムスのウエスト〜足首の統一丈（トップス・アウターとバランスを合わせた比率）
 };
 
 // 試着室に服を表示するとき、各服本来の縦横比（naturalWidth / naturalHeight）を崩さず、
@@ -1008,12 +1008,12 @@ function applySmartSlotFit(imgElem, slot) {
     } else if (slot === 'bottoms') {
         targetH = MANNEQUIN_ANCHORS.BOTTOMS_H;
         targetW = targetH * ratioWH;
-        if (targetW > 168) {
-            targetW = 168;
+        if (targetW > 134) {
+            targetW = 134;
             targetH = targetW / ratioWH;
-        } else if (targetW < 96) {
-            targetW = 96;
-            targetH = Math.min(246, targetW / ratioWH);
+        } else if (targetW < 88) {
+            targetW = 88;
+            targetH = Math.min(226, targetW / ratioWH);
             targetW = targetH * ratioWH;
         }
         slotTop = MANNEQUIN_ANCHORS.WAIST_Y;

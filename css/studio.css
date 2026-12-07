@@ -1369,7 +1369,8 @@
 }
 
 .mannequin-model-wrap.has-tops-and-outer .layer-bottoms {
-    --layout-y: 16px;
+    --layout-y: 8px;
+    --pair-scale: 0.88;
 }
 
 /* セレクタ「.layer-slot.has-item」に対するスタイル定義を開始します（対象: .layer-slot.has-item） */
