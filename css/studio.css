@@ -3034,43 +3034,6 @@
     object-fit: contain;
 }
 
-.closet-confirm-crop-bar {
-    margin-top: 10px;
-}
-
-.crop-bar-label {
-    display: block;
-    font-size: 0.70rem;
-    font-weight: 700;
-    color: var(--color-gray-medium);
-    margin-bottom: 5px;
-}
-
-.crop-bar-btns {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-}
-
-.crop-mode-btn {
-    flex: 1;
-    font-size: 0.70rem;
-    font-weight: 600;
-    padding: 5px 6px;
-    border-radius: 5px;
-    border: 1px solid #cbd5e1;
-    background: #ffffff;
-    color: #334155;
-    cursor: pointer;
-    white-space: nowrap;
-}
-
-.crop-mode-btn.active {
-    background: #111111;
-    color: #ffffff;
-    border-color: #111111;
-}
-
 .closet-confirm-label {
     display: block;
     font-size: 0.76rem;
@@ -3107,6 +3070,104 @@
 .closet-confirm-input {
     width: 100%;
     margin-bottom: 12px;
+}
+
+.closet-color-dropdown {
+    position: relative;
+    width: 100%;
+}
+
+.closet-color-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    background: #ffffff;
+    color: var(--color-dark);
+    margin-bottom: 0;
+}
+
+.closet-color-option-content {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.closet-color-chevron {
+    font-size: 0.85rem;
+    color: #64748b;
+    transition: transform var(--transition-fast);
+}
+
+.closet-color-dropdown.is-open .closet-color-chevron {
+    transform: rotate(180deg);
+}
+
+.closet-color-menu {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 4px);
+    max-height: 220px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+    padding: 4px;
+    z-index: 60;
+}
+
+.closet-color-dropdown.is-open .closet-color-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.closet-color-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #1e293b;
+    font-size: 0.84rem;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--transition-fast);
+}
+
+.closet-color-option:hover {
+    background: #f1f5f9;
+}
+
+.closet-color-option.active {
+    background: #111111;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.closet-color-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.22);
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: inline-block;
+}
+
+.closet-color-option.active .closet-color-dot {
+    border-color: rgba(255, 255, 255, 0.55);
 }
 
 .closet-confirm-actions {

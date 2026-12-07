@@ -2464,54 +2464,11 @@ async function updateClosetItemCategory(itemId, newCategory) {
 // アップロード確認モーダルで編集中の手持ち服ドラフト
 let _closetUploadDraft = null;
 
-// 着用写真の全身から上半身・下半身だけを Canvas で切り抜きます
-function cropGarmentRegionDataUrl(srcDataUrl, mode, bounds) {
-    if (!srcDataUrl || mode === 'full' || typeof document === 'undefined' || typeof Image === 'undefined') {
-        return Promise.resolve(srcDataUrl);
-    }
-    return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-            try {
-                const nw = img.naturalWidth || img.width;
-                const nh = img.naturalHeight || img.height;
-                if (!nw || !nh) return resolve(srcDataUrl);
-                const safeBounds = bounds || { upperStartY: 0.20, upperEndY: 0.68, lowerStartY: 0.45 };
-                let y1Frac = 0;
-                let y2Frac = 1;
-                if (mode === 'upper') {
-                    y1Frac = Math.max(0, Math.min(0.45, safeBounds.upperStartY ?? 0.20));
-                    y2Frac = Math.max(y1Frac + 0.25, Math.min(0.85, safeBounds.upperEndY ?? 0.68));
-                } else if (mode === 'lower') {
-                    y1Frac = Math.max(0.25, Math.min(0.70, safeBounds.lowerStartY ?? 0.45));
-                    y2Frac = 1.0;
-                }
-                const sy = Math.floor(nh * y1Frac);
-                const sh = Math.max(10, Math.ceil(nh * (y2Frac - y1Frac)));
-                const c = document.createElement('canvas');
-                c.width = nw;
-                c.height = sh;
-                const ctx = c.getContext('2d');
-                ctx.clearRect(0, 0, nw, sh);
-                ctx.drawImage(img, 0, sy, nw, sh, 0, 0, nw, sh);
-                resolve(c.toDataURL('image/png'));
-            } catch (err) {
-                resolve(srcDataUrl);
-            }
-        };
-        img.onerror = () => resolve(srcDataUrl);
-        img.src = srcDataUrl;
-    });
-}
-
-// 手持ち服登録確認モーダルを開き、AI判定結果・ジャンル修正UI・着用写真切抜きバーを表示します
+// 手持ち服登録確認モーダルを開き、全体そのままの画像・AI判定結果・ジャンル＆カラー修正UIを表示します
 async function openClosetConfirmModal({ userId, bgRemovedDataUrl, analysis, fileName }) {
     const detectedCategory = (analysis && analysis.category) ? analysis.category : 'TOPS';
     const detectedColor = (analysis && analysis.color) ? analysis.color : 'BLACK';
     const isWorn = !!(analysis && analysis.isWornPhoto);
-    const defaultCropMode = (isWorn && (detectedCategory === 'TOPS' || detectedCategory === 'OUTER'))
-        ? 'upper'
-        : ((isWorn && detectedCategory === 'BOTTOMS') ? 'lower' : 'full');
 
     _closetUploadDraft = {
         userId,
@@ -2521,35 +2478,18 @@ async function openClosetConfirmModal({ userId, bgRemovedDataUrl, analysis, file
         category: detectedCategory,
         color: detectedColor,
         isWornPhoto: isWorn,
-        bounds: (analysis && analysis.garmentCropBounds) || { upperStartY: 0.20, upperEndY: 0.68, lowerStartY: 0.45 },
-        cropMode: defaultCropMode,
         customNameEdited: false
     };
 
     const modal = document.getElementById('closet-confirm-modal');
     const previewImg = document.getElementById('closet-confirm-preview-img');
     const aiBadge = document.getElementById('closet-confirm-ai-badge');
-    const cropBar = document.getElementById('closet-confirm-crop-bar');
     const nameInput = document.getElementById('closet-confirm-name');
-    const colorSelect = document.getElementById('closet-confirm-color');
 
     if (aiBadge) {
         aiBadge.textContent = isWorn
             ? `📸 着用写真を検出しました：AI推定「${getCategoryNameJP(detectedCategory)}」（必要なら下でジャンル変更可）`
             : `✨ AI推定：${getCategoryNameJP(detectedCategory)} / ${getColorNameJP(detectedColor)}（ワンタップで変更可能）`;
-    }
-    if (cropBar) {
-        cropBar.style.display = isWorn ? 'block' : 'none';
-    }
-    if (colorSelect) {
-        colorSelect.value = detectedColor;
-        colorSelect.onchange = () => {
-            if (!_closetUploadDraft) return;
-            _closetUploadDraft.color = colorSelect.value;
-            if (!_closetUploadDraft.customNameEdited && nameInput) {
-                nameInput.value = `${getColorNameJP(_closetUploadDraft.color)} ${getCategoryNameJP(_closetUploadDraft.category)}`;
-            }
-        };
     }
     if (nameInput) {
         nameInput.value = `${getColorNameJP(detectedColor)} ${getCategoryNameJP(detectedCategory)}`;
@@ -2558,21 +2498,48 @@ async function openClosetConfirmModal({ userId, bgRemovedDataUrl, analysis, file
         };
     }
 
-    selectClosetConfirmCategory(detectedCategory, { skipCropAutoSwitch: true });
-    await setClosetConfirmCropMode(defaultCropMode);
+    selectClosetConfirmCategory(detectedCategory);
+    selectClosetConfirmColor(detectedColor);
     if (previewImg && _closetUploadDraft.previewUrl) {
         previewImg.src = _closetUploadDraft.previewUrl;
     }
     if (modal) modal.classList.add('active');
 }
 
+function closeClosetConfirmColorDropdown() {
+    const dd = document.getElementById('closet-color-dropdown');
+    const trigger = document.getElementById('closet-color-trigger');
+    if (dd) dd.classList.remove('is-open');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+}
+
+function toggleClosetConfirmColorDropdown(e) {
+    if (e && e.stopPropagation) e.stopPropagation();
+    const dd = document.getElementById('closet-color-dropdown');
+    const trigger = document.getElementById('closet-color-trigger');
+    if (!dd) return;
+    const willOpen = !dd.classList.contains('is-open');
+    dd.classList.toggle('is-open', willOpen);
+    if (trigger) trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+}
+
+if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('click', (e) => {
+        const dd = document.getElementById('closet-color-dropdown');
+        if (dd && dd.classList.contains('is-open') && e && e.target && (!dd.contains || !dd.contains(e.target))) {
+            closeClosetConfirmColorDropdown();
+        }
+    });
+}
+
 function closeClosetConfirmModal() {
+    closeClosetConfirmColorDropdown();
     const modal = document.getElementById('closet-confirm-modal');
     if (modal) modal.classList.remove('active');
     _closetUploadDraft = null;
 }
 
-function selectClosetConfirmCategory(cat, options = {}) {
+function selectClosetConfirmCategory(cat) {
     if (!['OUTER', 'TOPS', 'BOTTOMS'].includes(cat)) return;
     if (_closetUploadDraft) {
         _closetUploadDraft.category = cat;
@@ -2580,28 +2547,50 @@ function selectClosetConfirmCategory(cat, options = {}) {
         if (nameInput && !_closetUploadDraft.customNameEdited) {
             nameInput.value = `${getColorNameJP(_closetUploadDraft.color)} ${getCategoryNameJP(cat)}`;
         }
-        if (!options.skipCropAutoSwitch && _closetUploadDraft.isWornPhoto) {
-            const autoCrop = (cat === 'BOTTOMS') ? 'lower' : 'upper';
-            setClosetConfirmCropMode(autoCrop);
-        }
     }
     document.querySelectorAll('#closet-confirm-cat-grid .closet-cat-btn').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-confirm-cat') === cat);
     });
 }
 
-async function setClosetConfirmCropMode(mode) {
-    if (!['full', 'upper', 'lower'].includes(mode)) return;
-    document.querySelectorAll('#closet-confirm-crop-bar .crop-mode-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-crop-mode') === mode);
+function selectClosetConfirmColor(colorKey) {
+    const safeColor = String(colorKey || 'BLACK').toUpperCase();
+    const colorInput = document.getElementById('closet-confirm-color');
+    if (colorInput) colorInput.value = safeColor;
+
+    const triggerLabel = document.getElementById('closet-color-trigger-label');
+    const triggerDot = document.getElementById('closet-color-trigger-dot');
+    const labelMap = {
+        BLACK: 'ブラック',
+        WHITE: 'ホワイト',
+        CHARCOAL: 'チャコール',
+        GREY: 'グレー',
+        NAVY: 'ネイビー',
+        BLUE: 'ブルー・水色',
+        BEIGE: 'ベージュ',
+        BROWN: 'ブラウン',
+        GREEN: 'グリーン・カーキ',
+        RED: 'レッド・ワイン',
+        PINK: 'ピンク',
+        PURPLE: 'パープル',
+        YELLOW: 'イエロー'
+    };
+    if (triggerLabel) triggerLabel.textContent = labelMap[safeColor] || getColorNameJP(safeColor);
+    if (triggerDot) triggerDot.style.background = getColorHex(safeColor);
+
+    if (_closetUploadDraft) {
+        _closetUploadDraft.color = safeColor;
+        const nameInput = document.getElementById('closet-confirm-name');
+        if (nameInput && !_closetUploadDraft.customNameEdited) {
+            nameInput.value = `${getColorNameJP(safeColor)} ${getCategoryNameJP(_closetUploadDraft.category)}`;
+        }
+    }
+    document.querySelectorAll('#closet-confirm-color-menu .closet-color-option').forEach(btn => {
+        const isActive = btn.getAttribute('data-confirm-color') === safeColor;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
     });
-    if (!_closetUploadDraft) return;
-    _closetUploadDraft.cropMode = mode;
-    const cropped = await cropGarmentRegionDataUrl(_closetUploadDraft.bgRemovedDataUrl, mode, _closetUploadDraft.bounds);
-    if (!_closetUploadDraft || _closetUploadDraft.cropMode !== mode) return;
-    _closetUploadDraft.previewUrl = cropped || _closetUploadDraft.bgRemovedDataUrl;
-    const previewImg = document.getElementById('closet-confirm-preview-img');
-    if (previewImg) previewImg.src = _closetUploadDraft.previewUrl;
+    closeClosetConfirmColorDropdown();
 }
 
 async function confirmSaveClosetDraft() {
@@ -5166,7 +5155,8 @@ window.updateClosetItemCategory = updateClosetItemCategory;
 window.openClosetConfirmModal = openClosetConfirmModal;
 window.closeClosetConfirmModal = closeClosetConfirmModal;
 window.selectClosetConfirmCategory = selectClosetConfirmCategory;
-window.setClosetConfirmCropMode = setClosetConfirmCropMode;
+window.selectClosetConfirmColor = selectClosetConfirmColor;
+window.toggleClosetConfirmColorDropdown = toggleClosetConfirmColorDropdown;
 window.confirmSaveClosetDraft = confirmSaveClosetDraft;
 window.decodeWmoWeather = decodeWmoWeather;
 window.fetchWeeklyWeatherForecast = fetchWeeklyWeatherForecast;
