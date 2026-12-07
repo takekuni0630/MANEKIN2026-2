@@ -1369,8 +1369,8 @@
 }
 
 .mannequin-model-wrap.has-tops-and-outer .layer-bottoms {
-    --layout-y: 8px;
-    --pair-scale: 0.88;
+    --layout-y: 0px;
+    --pair-scale: 0.9;
 }
 
 /* セレクタ「.layer-slot.has-item」に対するスタイル定義を開始します（対象: .layer-slot.has-item） */
@@ -1414,43 +1414,31 @@
 
 /* セレクタ「.layer-bottoms」に対するスタイル定義を開始します（対象: .layer-bottoms） */
 .layer-bottoms {
-    /* 基準位置の上端からの縦位置を 206px に指定します（トップス裾の少し下・ウエスト位置揃え） */
-    top: 206px;
-    /* 横幅を 176px に設定します */
-    width: 176px;
-    /* 高さを 238px に設定します（脚長ファッションバランス 1 : 1.53） */
-    height: 238px;
-    /* ウエスト位置を固定してサイズ差を自然に広げるため上端中央を基準点にします */
+    /* 試着室の全スロットを同じ 3:4 比率（156x208px）に統一します */
+    top: 242px;
+    width: 156px;
+    height: 208px;
     transform-origin: center top;
-    /* 重なり順（奥行き）の優先度を 4 に設定し、大きい値ほど手前に表示します */
     z-index: 4;
 }
 
 /* セレクタ「.layer-tops」に対するスタイル定義を開始します（対象: .layer-tops） */
 .layer-tops {
-    /* 基準位置の上端からの縦位置を 74px に指定します（肩ライン揃え） */
-    top: 74px;
-    /* 横幅を 196px に設定します */
-    width: 196px;
-    /* 高さを 162px に設定します（自然な上半身丈でボトムスと綺麗に繋がる） */
-    height: 162px;
-    /* 肩ラインを固定してサイズ差（XS〜XL）を自然に広げるため上端中央を基準点にします */
-    transform-origin: center top;
-    /* 重なり順（奥行き）の優先度を 5 に設定し、大きい値ほど手前に表示します */
+    /* 試着室の全スロットを同じ 3:4 比率（156x208px）に統一します */
+    top: 28px;
+    width: 156px;
+    height: 208px;
+    transform-origin: center bottom;
     z-index: 5;
 }
 
 /* セレクタ「.layer-outer」に対するスタイル定義を開始します（対象: .layer-outer） */
 .layer-outer {
-    /* 基準位置の上端からの縦位置を 66px に指定します（トップスの肩を自然に包む位置） */
-    top: 66px;
-    /* 横幅を 214px に設定します */
-    width: 214px;
-    /* 高さを 285px に設定します（ショートジャケットは176px、ロングコートは最大275pxへ自動フィット） */
-    height: 285px;
-    /* 肩ラインを固定してサイズ差（XS〜XL）を自然に広げるため上端中央を基準点にします */
-    transform-origin: center top;
-    /* 重なり順（奥行き）の優先度を 6 に設定し、大きい値ほど手前に表示します */
+    /* 試着室の全スロットを同じ 3:4 比率（156x208px）に統一します */
+    top: 28px;
+    width: 156px;
+    height: 208px;
+    transform-origin: center bottom;
     z-index: 6;
 }
 
@@ -1479,21 +1467,16 @@
 
 /* セレクタ「.layer-img」に対するスタイル定義を開始します（対象: .layer-img） */
 .layer-img {
-    /* 元の縦横比（アスペクト比）を絶対に崩さず枠内に収めます */
-    width: auto;
-    height: auto;
-    /* 横幅の最大上限を 100%（親要素いっぱい） に制限し、はみ出しを防ぎます */
+    /* 試着室の全画像を同じ 3:4 比率の統一フレームへ収めます */
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 3 / 4;
     max-width: 100%;
-    /* 縦方向の最大高さを 100%（親要素いっぱい） に制限します */
     max-height: 100%;
-    /* 画像全体が見切れないように縦横比維持で枠内に収めます（contain） */
     object-fit: contain;
     display: block;
-    /* プロパティ filter を drop-shadow(0 8px 18px rgba(0, 0, 0, 0.16)) に設定します */
     filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.16));
-    /* 四角形の角の丸み（角丸半径）を 6px に設定します */
     border-radius: 6px;
-    /* @keyframes で定義した動きのアニメーション（wearPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275)）を再生させます */
     animation: wearPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 

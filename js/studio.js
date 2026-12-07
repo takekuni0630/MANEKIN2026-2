@@ -933,113 +933,40 @@ async function getTrimmedStageImageAsync(srcUrl) {
     return trimmed;
 }
 
-// 試着室ステージ（280x480）の解剖学的アンカー基準座標（位置・サイズ微調整なしで全身が綺麗に揃います）
-const MANNEQUIN_ANCHORS = {
-    SHOULDER_Y: 102,   // アウター・トップスの「実際の肩ライン」を揃える高さ（フードは自然に上へ出る）
-    TOPS_BODY_H: 134,  // トップスの肩〜裾の統一丈（102px → 236px）
-    OUTER_BODY_H: 146, // ショートアウターの肩〜裾の統一丈（102px → 248px：トップスを綺麗に包む）
-    COAT_BODY_H: 220,  // ロングコートの肩〜裾の統一丈（102px → 322px：自然な膝丈）
-    WAIST_Y: 210,      // ボトムスのウエスト開始位置（トップス裾236pxと自然に接続）
-    BOTTOMS_H: 214     // ボトムスのウエスト〜足首の統一丈（トップス・アウターとバランスを合わせた比率）
+// 試着室ステージ（480px高）の全スロット統一フレーム（すべて同じ 3:4 比率 = 156x208px で揃えます）
+const STAGE_UNIFORM_BOX = {
+    WIDTH: 156,
+    HEIGHT: 208,
+    UPPER_TOP: 28,
+    BOTTOMS_TOP: 242
 };
 
-// 試着室に服を表示するとき、各服本来の縦横比（naturalWidth / naturalHeight）を崩さず、
-// 「肩ライン」「ウエスト」「重心X」の基準へ自動配置します
+// 試着室に表示されるすべての服画像（アウター・トップス・ボトムス）を同じ 3:4 比率の統一フレームに揃えて配置します
 function applySmartSlotFit(imgElem, slot) {
     if (!imgElem) return;
-    const nw = imgElem.naturalWidth || 0;
-    const nh = imgElem.naturalHeight || 0;
-    if (!nw || !nh) return;
 
-    const origSrc = imgElem.getAttribute('data-orig-src') || imgElem.src;
-    const metrics = _garmentMetricsCache.get(origSrc) || _garmentMetricsCache.get(imgElem.src) || null;
-    const ratioWH = nw / nh;
-    const ratioHW = nh / nw;
-    const shoulderFrac = metrics ? metrics.shoulderFrac : (slot === 'outer' ? 0.20 : 0.16);
-    const centerXFrac = metrics ? metrics.centerXFrac : 0.5;
+    const targetW = STAGE_UNIFORM_BOX.WIDTH;
+    const targetH = STAGE_UNIFORM_BOX.HEIGHT;
+    const slotTop = (slot === 'bottoms') ? STAGE_UNIFORM_BOX.BOTTOMS_TOP : STAGE_UNIFORM_BOX.UPPER_TOP;
 
-    let targetW = 0;
-    let targetH = 0;
-    let slotTop = null;
-    let autoShiftX = 0;
+    imgElem.style.width = `${targetW}px`;
+    imgElem.style.height = `${targetH}px`;
+    imgElem.style.aspectRatio = '3 / 4';
+    imgElem.style.maxWidth = 'none';
+    imgElem.style.maxHeight = 'none';
+    imgElem.style.objectFit = 'contain';
+    imgElem.style.objectPosition = (slot === 'bottoms') ? 'center top' : 'center bottom';
+    imgElem.style.transform = '';
 
-    if (slot === 'tops') {
-        const bodyRatio = Math.max(0.55, 1 - shoulderFrac);
-        targetH = MANNEQUIN_ANCHORS.TOPS_BODY_H / bodyRatio;
-        targetW = targetH * ratioWH;
-        if (targetW > 186) {
-            targetW = 186;
-            targetH = targetW / ratioWH;
-        } else if (targetW < 122) {
-            targetW = 122;
-            targetH = Math.min(220, targetW / ratioWH);
-            targetW = targetH * ratioWH;
-        }
-        slotTop = Math.max(18, Math.round(MANNEQUIN_ANCHORS.SHOULDER_Y - targetH * shoulderFrac));
-        autoShiftX = Math.round((0.5 - centerXFrac) * targetW * 0.65);
-    } else if (slot === 'outer') {
-        const bodyRatio = Math.max(0.55, 1 - shoulderFrac);
-        const isLongCoat = (ratioHW > 1.38);
-        const desiredBodyH = isLongCoat ? MANNEQUIN_ANCHORS.COAT_BODY_H : MANNEQUIN_ANCHORS.OUTER_BODY_H;
-        targetH = desiredBodyH / bodyRatio;
-        targetW = targetH * ratioWH;
-        if (isLongCoat) {
-            if (targetW < 152) {
-                targetW = 152;
-                targetH = Math.min(305, targetW / ratioWH);
-                targetW = targetH * ratioWH;
-            }
-            if (targetW > 206) {
-                targetW = 206;
-                targetH = targetW / ratioWH;
-            }
+    const slotElem = document.getElementById(`layer-${slot}`);
+    if (slotElem) {
+        slotElem.style.top = `${slotTop}px`;
+        slotElem.style.width = `${targetW}px`;
+        slotElem.style.height = `${targetH}px`;
+        if (slot === 'bottoms') {
+            slotElem.style.transformOrigin = '50% 0%';
         } else {
-            if (targetW > 206) {
-                targetW = 206;
-                targetH = targetW / ratioWH;
-            } else if (targetW < 154) {
-                targetW = 154;
-                targetH = Math.min(235, targetW / ratioWH);
-                targetW = targetH * ratioWH;
-            }
-        }
-        slotTop = Math.max(14, Math.round(MANNEQUIN_ANCHORS.SHOULDER_Y - targetH * shoulderFrac));
-        autoShiftX = Math.round((0.5 - centerXFrac) * targetW * 0.65);
-    } else if (slot === 'bottoms') {
-        targetH = MANNEQUIN_ANCHORS.BOTTOMS_H;
-        targetW = targetH * ratioWH;
-        if (targetW > 134) {
-            targetW = 134;
-            targetH = targetW / ratioWH;
-        } else if (targetW < 88) {
-            targetW = 88;
-            targetH = Math.min(226, targetW / ratioWH);
-            targetW = targetH * ratioWH;
-        }
-        slotTop = MANNEQUIN_ANCHORS.WAIST_Y;
-        autoShiftX = Math.round((0.5 - centerXFrac) * targetW * 0.65);
-    }
-
-    if (targetW > 0 && targetH > 0) {
-        imgElem.style.width = `${Math.round(targetW)}px`;
-        imgElem.style.height = `${Math.round(targetH)}px`;
-        imgElem.style.maxWidth = 'none';
-        imgElem.style.maxHeight = 'none';
-        imgElem.style.objectFit = 'contain';
-        imgElem.style.transform = autoShiftX !== 0 ? `translateX(${autoShiftX}px)` : '';
-
-        const slotElem = document.getElementById(`layer-${slot}`);
-        if (slotElem && slotTop !== null) {
-            slotElem.style.top = `${slotTop}px`;
-            slotElem.style.width = `${Math.round(targetW)}px`;
-            slotElem.style.height = `${Math.round(targetH)}px`;
-            if (slot === 'tops' || slot === 'outer') {
-                slotElem.style.transformOrigin = `50% ${Math.round(shoulderFrac * 100)}%`;
-            } else if (slot === 'bottoms') {
-                slotElem.style.transformOrigin = '50% 0%';
-            } else {
-                slotElem.style.transformOrigin = '50% 100%';
-            }
+            slotElem.style.transformOrigin = '50% 100%';
         }
     }
 }
@@ -5334,7 +5261,7 @@ function renderWeeklyStylingBanner() {
     const itemsElem = document.getElementById('weekly-recommend-items');
     if (itemsElem) {
         itemsElem.innerHTML = plan.brandItems.map(p => `
-            <a href="#product?id=${p.id}" class="weekly-prod-chip" title="${p.name}の詳細を見る">
+            <a href="#item-detail?id=${p.id}" class="weekly-prod-chip" title="${p.name}の詳細を見る">
                 <img src="${p.image}" alt="${p.name}" class="weekly-prod-thumb">
                 <span class="weekly-prod-meta">
                     <span class="weekly-prod-cat">${getCategoryNameJP(p.category)}</span>
