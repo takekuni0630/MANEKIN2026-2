@@ -253,6 +253,8 @@ function ensureMobileUserInitialized(user) {
 function purgeAllManekinLocalStorage() {
     // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     const isMobile = isMobileLocalStorageMode();
+    const savedUser = lsGetJsonDirect('manekin_ls_current_user', null);
+    const hasDemoSession = !!(savedUser && (savedUser.isDemo || savedUser.email === 'demo@manekin.jp'));
     [window.localStorage, window.sessionStorage].forEach(storage => {
         if (!storage) return;
         try {
@@ -260,7 +262,16 @@ function purgeAllManekinLocalStorage() {
             for (let i = 0; i < storage.length; i++) {
                 const k = storage.key(i);
                 if (!k || !k.startsWith('manekin')) continue;
-                if (isMobile && storage === window.localStorage && k.startsWith('manekin_ls_')) {
+                // 未ログイン用お気に入り＆フォールバック保存は削除対象から保護します
+                if (storage === window.localStorage && (
+                    k === 'manekin_guest_favorites' ||
+                    k === 'manekin_guest_favorite_sizes' ||
+                    k.startsWith('manekin_fallback_favorites_') ||
+                    k.startsWith('manekin_fallback_favorite_sizes_')
+                )) {
+                    continue;
+                }
+                if ((isMobile || hasDemoSession) && storage === window.localStorage && k.startsWith('manekin_ls_')) {
                     continue;
                 }
                 targetKeys.push(k);
@@ -332,21 +343,23 @@ function isServerUserId(uid) {
 //     ログイン中ならそのユーザー情報を取り出して画面に反映します
 // ==========================================================================
 async function restoreAuthSessionFromBackend() {
-    // テストアカウントまたはスマホ版の場合は localStorage からログインセッションを復元します
+    // PCブラウザ上でもテストアカウント（簡単ログイン）セッションが保存されていれば優先復元します
+    const savedDemoOrMobileUser = lsGetJsonDirect('manekin_ls_current_user', null);
+    if (savedDemoOrMobileUser && (savedDemoOrMobileUser.isDemo || savedDemoOrMobileUser.email === 'demo@manekin.jp')) {
+        savedDemoOrMobileUser.isLocalStorage = true;
+        savedDemoOrMobileUser.isDemo = true;
+        return savedDemoOrMobileUser;
+    }
+
+    // スマホ版の場合は localStorage からログインセッションを復元します
     // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (isMobileLocalStorageMode()) {
         // 【関数呼出】lsGetJsonDirect()：ブラウザの保存箱（localStorage）からJSONデータをそのまま取り出す
-        const savedUser = lsGetJsonDirect('manekin_ls_current_user', null);
+        const savedUser = savedDemoOrMobileUser;
         // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
         if (savedUser && isServerUserId(savedUser.id)) {
             savedUser.isLocalStorage = true;
             if (savedUser.email === 'demo@manekin.jp') savedUser.isDemo = true;
-            // 【関数呼出】ensureMobileUserInitialized()：スマホ版ユーザー用の初期データ（クローゼットや試着状態）を準備する
-            ensureMobileUserInitialized(savedUser);
-            return savedUser;
-        }
-        // テストアカウントとして保存されている場合はバックエンドに問い合わせず即座に復元
-        if (savedUser && (savedUser.isDemo || savedUser.email === 'demo@manekin.jp')) {
             // 【関数呼出】ensureMobileUserInitialized()：スマホ版ユーザー用の初期データ（クローゼットや試着状態）を準備する
             ensureMobileUserInitialized(savedUser);
             return savedUser;
@@ -460,8 +473,20 @@ function getDefaultFittingOffsets() {
 //     お気に入り、クローゼットなどをサーバーから読み込んで画面を更新します
 // ==========================================================================
 async function applyAccountSession(user, options = {}) {
-    // ブラウザ旧ストレージに残っていた manekin* データを完全消去して MySQL 単一運用を保ちます
-    // 前の人の情報(古いやつ)だけ消す
+    // 定数 wasGuest を宣言し、値（!AppState.currentUser）をセットします
+    const wasGuest = !AppState.currentUser;
+    // ログイン前に未ログイン状態で保存していたお気に入りを掃除前に退避します
+    const guestFavSnap = (typeof getGuestFavoritesSnapshot === 'function')
+        ? getGuestFavoritesSnapshot()
+        : { ids: [], sizes: {} };
+    const mergeFavIds = Array.isArray(options.mergeGuestFavorites)
+        ? options.mergeGuestFavorites
+        : (wasGuest ? guestFavSnap.ids : []);
+    const mergeFavSizes = (options.mergeGuestFavoriteSizes && typeof options.mergeGuestFavoriteSizes === 'object')
+        ? options.mergeGuestFavoriteSizes
+        : (wasGuest ? guestFavSnap.sizes : {});
+
+    // ブラウザ旧ストレージに残っていた manekin* データを整理して MySQL 単一運用を保ちます
     // 【関数呼出】purgeAllManekinLocalStorage()：PC版利用時に不要な古いスマホ用localStorageデータを掃除する
     purgeAllManekinLocalStorage();
 
@@ -472,8 +497,6 @@ async function applyAccountSession(user, options = {}) {
         await flushPendingStudioStateSync();
     }
 
-    // 定数 wasGuest を宣言し、値（!AppState.currentUser）をセットします
-    const wasGuest = !AppState.currentUser;
     // 定数 guestCartSnapshot を宣言し、値（(options.preserveGuestCart && wasGuest…）をセットします
     const guestCartSnapshot = (options.preserveGuestCart && wasGuest && Array.isArray(AppState.cart))
         // 三項演算子・真(True)の場合の選択値（JSON.parse(JSON.stringify(AppState.cart))）
@@ -485,10 +508,9 @@ async function applyAccountSession(user, options = {}) {
 
     // アプリ全体状態 AppState.orderHistory を最新値（[]）に更新します
     AppState.orderHistory = [];
-    // アプリ全体状態 AppState.favorites を最新値（[]）に更新します
-    AppState.favorites = [];
-    // 商品ごとのお気に入り選択サイズマップも初期化します
-    AppState.favoriteSizes = {};
+    // ログイン時の引き継ぎ分があれば初期表示から即反映し、ログアウト時はクリアします
+    AppState.favorites = (user && mergeFavIds.length > 0) ? [...mergeFavIds] : [];
+    AppState.favoriteSizes = (user && mergeFavSizes && typeof mergeFavSizes === 'object') ? { ...mergeFavSizes } : {};
     // アプリ全体状態 AppState.cart を最新値（[]）に更新します
     AppState.cart = [];
     // アプリ全体状態 AppState.myCloset を最新値（[]）に更新します
@@ -542,6 +564,9 @@ async function applyAccountSession(user, options = {}) {
 
     // アプリ全体状態 AppState.currentUser を最新値（user）に更新します
     AppState.currentUser = user;
+    if (isMobileLocalStorageMode() && typeof ensureMobileUserInitialized === 'function') {
+        ensureMobileUserInitialized(user);
+    }
 
     try {
         // 条件（typeof renderMannequinStage === 'function'）が成り立つか判定し、該当する場合の処理を実行します
@@ -589,8 +614,15 @@ async function applyAccountSession(user, options = {}) {
             syncCartFromBackend({ mergeItems: guestCartSnapshot }),
             // 【関数呼出】syncOrdersFromBackend()：ログイン会員の過去の注文履歴をMySQLまたは保存箱から読み込んで反映する
             syncOrdersFromBackend(),
-            // 【関数呼出】syncFavoritesFromBackend()：お気に入り（ハート登録）商品一覧をMySQLまたは保存箱から読み込む
-            syncFavoritesFromBackend(),
+            // 【関数呼出】syncFavoritesFromBackend()：お気に入り（ハート登録）商品一覧をMySQLまたは保存箱から読み込む（ゲスト時の登録分も統合）
+            syncFavoritesFromBackend({
+                mergeFavorites: mergeFavIds,
+                mergeFavoriteSizes: mergeFavSizes
+            }).then(() => {
+                if (mergeFavIds.length > 0 && typeof clearGuestFavoritesStorage === 'function') {
+                    clearGuestFavoritesStorage();
+                }
+            }),
             // 関連モジュール側に関数が定義されている場合のみ、その同期・補助処理を呼び出します
             // 関数がまだ読み込まれていない場合でも、エラーにならないように何もしない完了状態(Promise.resolve)を返す
             // 【関数呼出】syncClosetFromBackend()：手持ち服一覧（登録服＋購入済み服）をMySQLまたは保存箱から読み込む
@@ -3626,6 +3658,8 @@ function renderMyPage() {
     // HTML 要素 #mypage-points を取得して変数 pointsEl に格納します
     // 保有ポイント
     const pointsEl = document.getElementById('mypage-points');
+    // HTML 要素 #mypage-fav-count を取得して変数 mypageFavCount に格納します
+    const mypageFavCount = document.getElementById('mypage-fav-count');
     // HTML 要素 #orders-table-body を取得して変数 ordersTbody に格納します
     // 注文履歴の中の注文データが配列として表示される部分の骨組み
     const ordersTbody = document.getElementById('orders-table-body');
@@ -3788,6 +3822,72 @@ function renderMyPage() {
 
 // _favoritesMutationSeq は「お気に入り（ハート）が追加・解除された回数（バージョン番号）」を数えるカウンターです（通信のズレで古いデータに上書きされるのを防ぐため）
 let _favoritesMutationSeq = 0;
+// お気に入り追加・解除のPOST通信が連続しても順番どおり完了させ、遷移時のGETレースを防ぐ直列化Promiseチェーンです
+let _favoriteWriteChain = Promise.resolve();
+
+/**
+ * メモリ上とゲスト用localStorageにある未ログイン時お気に入り（ID配列＋サイズ辞書）を重複排除して取得します
+ */
+function getGuestFavoritesSnapshot() {
+    const idSet = new Set();
+    const sizes = {};
+    try {
+        const storedIds = JSON.parse(localStorage.getItem('manekin_guest_favorites') || '[]');
+        if (Array.isArray(storedIds)) {
+            storedIds.forEach(id => {
+                const n = Number(id);
+                if (n > 0 && !isNaN(n)) idSet.add(n);
+            });
+        }
+        const storedSizes = JSON.parse(localStorage.getItem('manekin_guest_favorite_sizes') || '{}');
+        if (storedSizes && typeof storedSizes === 'object') {
+            Object.entries(storedSizes).forEach(([k, v]) => {
+                if (v) sizes[String(k)] = String(v).toUpperCase();
+            });
+        }
+    } catch (_) { }
+
+    if (typeof AppState !== 'undefined' && (!AppState.currentUser || !isServerUserId(AppState.currentUser.id))) {
+        if (Array.isArray(AppState.favorites)) {
+            AppState.favorites.forEach(id => {
+                const n = Number(id);
+                if (n > 0 && !isNaN(n)) idSet.add(n);
+            });
+        }
+        if (AppState.favoriteSizes && typeof AppState.favoriteSizes === 'object') {
+            Object.entries(AppState.favoriteSizes).forEach(([k, v]) => {
+                if (v) sizes[String(k)] = String(v).toUpperCase();
+            });
+        }
+    }
+    return { ids: Array.from(idSet), sizes };
+}
+
+/**
+ * ログイン会員へ引き継ぎ済みのゲスト用お気に入り一時ストレージを削除します
+ */
+function clearGuestFavoritesStorage() {
+    try {
+        localStorage.removeItem('manekin_guest_favorites');
+        localStorage.removeItem('manekin_guest_favorite_sizes');
+    } catch (_) { }
+}
+
+/**
+ * お気に入り変更後に画面全体（バッジ・詳細・試着室ブランド一覧・各商品一覧・マイページ）を一括同期します
+ */
+function _refreshAllFavoriteViews() {
+    updateFavoriteBadges();
+    if (AppState.currentDetailId && typeof syncAllFavoriteButtons === 'function') {
+        syncAllFavoriteButtons(AppState.currentDetailId, AppState.favorites.includes(Number(AppState.currentDetailId)));
+    }
+    if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
+    if (typeof renderFavoriteProducts === 'function') renderFavoriteProducts();
+    if (typeof renderHomeProducts === 'function') renderHomeProducts();
+    if (typeof renderCatalogProducts === 'function') renderCatalogProducts();
+    if (typeof renderNewItems === 'function') renderNewItems();
+    if (typeof renderMyPage === 'function') renderMyPage();
+}
 
 // ==========================================================================
 
@@ -3799,148 +3899,159 @@ let _favoritesMutationSeq = 0;
 //  ・画面上のすべてのハートボタンの見た目同期と、ヘッダー件数バッジの更新
 //  ・マイページ（ポイント残高、注文履歴、お気に入り服）の描画
 // ==========================================================================
-// 【関数】syncFavoritesFromBackend()
-// 【役割】データベースから「ハートを付けたお気に入りの服」の一覧を取り寄せるお気に入り集め係
+// 【関数】syncFavoritesFromBackend(options)
+// 【役割】データベースまたはローカル保存箱から「ハートを付けたお気に入りの服」の一覧を取り寄せて安全に統合するお気に入り集め係
 // 【具体的な処理内容】
-//   ・自分がハートを付けた服の一覧をサーバーから読み込んで、
-//     画面上のハートマークを赤色（ON）にします
+//   ・自分がハートを付けた服の一覧を読み込んで、ゲスト時お気に入りや未送信データと統合し、
+//     画面上のハートマークおよび MANEKIN AI ブランド商品欄に確実に反映します
 // ==========================================================================
-async function syncFavoritesFromBackend() {
+async function syncFavoritesFromBackend(options = {}) {
+    const mergeFavorites = Array.isArray(options.mergeFavorites)
+        ? options.mergeFavorites.map(id => Number(id)).filter(id => id > 0 && !isNaN(id))
+        : [];
+    const mergeFavoriteSizes = (options.mergeFavoriteSizes && typeof options.mergeFavoriteSizes === 'object')
+        ? options.mergeFavoriteSizes
+        : {};
+
     // 未ログイン時はゲスト用ストレージから復元します
     // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (!AppState.currentUser || !isServerUserId(AppState.currentUser.id)) {
         try {
-            // 端末のlocalStorageからゲスト用のお気に入りJSON文字列を取り出します
-            const guestFavs = JSON.parse(localStorage.getItem('manekin_guest_favorites') || '[]');
-            // 配列であれば数値型に変換してお気に入り配列に入れます
-            if (Array.isArray(guestFavs)) {
-                AppState.favorites = guestFavs.map(id => Number(id));
-            }
-            const guestFavSizes = JSON.parse(localStorage.getItem('manekin_guest_favorite_sizes') || '{}');
-            if (guestFavSizes && typeof guestFavSizes === 'object') {
-                AppState.favoriteSizes = guestFavSizes;
-            }
+            const snap = getGuestFavoritesSnapshot();
+            const mergedSet = new Set([...snap.ids, ...mergeFavorites]);
+            AppState.favorites = Array.from(mergedSet);
+            AppState.favoriteSizes = { ...snap.sizes, ...mergeFavoriteSizes };
         } catch (_) { }
-        // ヘッダーやナビのお気に入りバッジ件数を更新します
-        // 【関数呼出】updateFavoriteBadges()：ヘッダーやマイページのお気に入り件数バッジの数字を最新に更新する
-        updateFavoriteBadges();
-        // ここで処理を終了します
+        _refreshAllFavoriteViews();
         return;
     }
     // ログイン中の会員IDを取得します
     const targetUserId = AppState.currentUser.id;
 
-    // スマホ版の場合は localStorage からお気に入り一覧を取得します
+    // スマホ版／テストアカウントの場合は localStorage からお気に入り一覧を取得・統合します
     // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (isMobileLocalStorageMode()) {
-        // localStorageからこの会員専用のお気に入り配列を取り出します
-        // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
         const savedFavs = lsGetJson(`manekin_ls_favorites_${targetUserId}`, []);
         const savedFavSizes = lsGetJson(`manekin_ls_favorite_sizes_${targetUserId}`, {});
-        // 数値型に変換してお気に入り一覧にセットします
-        AppState.favorites = Array.isArray(savedFavs) ? savedFavs.map(id => Number(id)) : [];
-        AppState.favoriteSizes = (savedFavSizes && typeof savedFavSizes === 'object') ? savedFavSizes : {};
+        const fbFavs = lsGetJsonDirect(`manekin_fallback_favorites_${targetUserId}`, []);
+        const fbFavSizes = lsGetJsonDirect(`manekin_fallback_favorite_sizes_${targetUserId}`, {});
+
+        const mergedSet = new Set([
+            ...(Array.isArray(savedFavs) ? savedFavs.map(id => Number(id)).filter(id => id > 0 && !isNaN(id)) : []),
+            ...(Array.isArray(fbFavs) ? fbFavs.map(id => Number(id)).filter(id => id > 0 && !isNaN(id)) : []),
+            ...mergeFavorites
+        ]);
+        const mergedSizes = {
+            ...(savedFavSizes && typeof savedFavSizes === 'object' ? savedFavSizes : {}),
+            ...(fbFavSizes && typeof fbFavSizes === 'object' ? fbFavSizes : {}),
+            ...mergeFavoriteSizes
+        };
+
+        AppState.favorites = Array.from(mergedSet);
+        AppState.favoriteSizes = mergedSizes;
+        lsSetJson(`manekin_ls_favorites_${targetUserId}`, AppState.favorites);
+        lsSetJson(`manekin_ls_favorite_sizes_${targetUserId}`, AppState.favoriteSizes);
+        try {
+            localStorage.removeItem(`manekin_fallback_favorites_${targetUserId}`);
+            localStorage.removeItem(`manekin_fallback_favorite_sizes_${targetUserId}`);
+        } catch (_) { }
+
         if (typeof syncWornBrandSizesFromFavorites === 'function') syncWornBrandSizesFromFavorites();
-        // お気に入り件数バッジを更新します
-        // 【関数呼出】updateFavoriteBadges()：ヘッダーやマイページのお気に入り件数バッジの数字を最新に更新する
-        updateFavoriteBadges();
-        // 商品詳細画面からお気に入り商品を追加するとき
-        // 商品詳細モーダルが開いていれば詳細のハートボタン表示を同期します
-        if (AppState.currentDetailId && typeof syncAllFavoriteButtons === 'function') {
-            // 【関数呼出】syncAllFavoriteButtons()：画面内にある同じ商品のハートボタン（赤／白抜き）を一斉に揃える
-            // 現在のお気に入り商品の詳細からお気に入り登録したときに　
-            // お気に入り一覧に詳細がちゃんと保存されていたら(trueだったら)ハートの色を赤に変える
-            syncAllFavoriteButtons(AppState.currentDetailId, AppState.favorites.includes(AppState.currentDetailId));
-        }
-        // スタジオのブランド一覧を再描画します
-        // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
-        // コーデ作成の右側の配列
-        if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
-        // お気に入り一覧画面を再描画します
-        // 【関数呼出】renderFavoriteProducts()：お気に入り一覧画面（#favorites）にハート登録済みの服を並べて描き直す
-        if (typeof renderFavoriteProducts === 'function') renderFavoriteProducts();
-        // ホーム画面の商品一覧を再描画します
-        // 【関数呼出】renderHomeProducts()：トップ画面（HOME）のおすすめ商品・新着商品一覧を描き直す
-        if (typeof renderHomeProducts === 'function') renderHomeProducts();
-        // カタログ画面の商品一覧を再描画します
-        // 【関数呼出】renderCatalogProducts()：商品一覧画面（CATALOG）をカテゴリ・並び替え条件で描き直す
-        if (typeof renderCatalogProducts === 'function') renderCatalogProducts();
-        // 新着商品一覧を再描画します
-        // 【関数呼出】renderNewItems()：新作一覧画面にNEWタグ付きの服だけを並べて描き直す
-        if (typeof renderNewItems === 'function') renderNewItems();
-        // マイページ画面を再描画します
-        // 【関数呼出】renderMyPage()：マイページ画面（会員情報・ポイント・注文履歴・クーポン枚数等）を描き直す
-        if (typeof renderMyPage === 'function') renderMyPage();
-        // スマホ版の処理をここで終了します
+        _refreshAllFavoriteViews();
         return;
     }
 
-    // _favoritesMutationSeq は「お気に入りデータが更新された回数（バージョン番号）」を数える数字です
-    // お気に入り一覧をサーバーに取りに行く直前の回数（例: 3回目）を変数 fetchStartSeq にメモしておきます
-    // （※通信している間にハートを押して4回目に進んだ場合、遅れて届いた古いデータで画面が元に戻るのを防ぐため）
+    // 進行中の♡登録・解除POST完了を必ず待機し、登録直後の画面遷移で古いDB一覧に上書きされるのを防ぎます
+    await _favoriteWriteChain.catch(() => {});
+    if (!AppState.currentUser || String(AppState.currentUser.id) !== String(targetUserId)) return;
+
+    // フォールバック一時保存があれば読み込みます
+    const fbFavs = lsGetJsonDirect(`manekin_fallback_favorites_${targetUserId}`, []);
+    const fbFavSizes = lsGetJsonDirect(`manekin_fallback_favorite_sizes_${targetUserId}`, {});
+    const localExtraIds = [
+        ...(Array.isArray(fbFavs) ? fbFavs.map(id => Number(id)).filter(id => id > 0 && !isNaN(id)) : []),
+        ...mergeFavorites
+    ];
+    const localExtraSizes = {
+        ...(fbFavSizes && typeof fbFavSizes === 'object' ? fbFavSizes : {}),
+        ...mergeFavoriteSizes
+    };
+
     const fetchStartSeq = _favoritesMutationSeq;
-    // 通信失敗や処理エラーで画面が止まらないよう try ブロックで監視開始します
     try {
-        // Flask バックエンド API（/api/favorites）へ非同期リクエストを送信し、応答を待ち受けます
-        // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
         const res = await fetch(`${getApiBaseUrl()}/api/favorites?user_id=${targetUserId}`, {
-            // Cookie（HttpOnly の manekin_session）を API リクエストに同梱送信する必須指定です
             credentials: 'include',
-            // ブラウザが昔の通信結果をキャッシュ再利用しないよう 'no-store' を指定します
             cache: 'no-store'
         });
-        // 条件（res.ok）が成り立つか判定し、該当する場合の処理を実行します
-        if (res.ok) {
-            // サーバーから届いた HTTP レスポンスボディを JSON オブジェクトとして読み取り data に入れます
-            const data = await res.json();
-            // まだログインしていない（またはサーバー発行会員IDでない）状態かを安全チェックします
-            if (!AppState.currentUser || String(AppState.currentUser.id) !== String(targetUserId)) return;
+        if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        if (!AppState.currentUser || String(AppState.currentUser.id) !== String(targetUserId)) return;
+        if (fetchStartSeq !== _favoritesMutationSeq) return;
 
-            // 通信中にお気に入り登録・削除を切り替える
-            // その結果、最新の状態は「登録されている状態（ON）」になっている
-            // 通信中に起きた切り替えなので、あとから「登録されていない古い状態」の返事が遅れてくる
-            // 「今は登録されている状態（最新）なんだから、古い『登録されてない』データで画面を上書きせず、最新の『登録されている状態』を優先して表示する」
-            if (fetchStartSeq !== _favoritesMutationSeq) return;
-            // 条件（Array.isArray(data.favorites)）が成り立つか判定し、該当する場合の処理を実行します
-            if (Array.isArray(data.favorites)) {
-                // アプリ全体状態 AppState.favorites を最新値（data.favorites）に更新します
-                AppState.favorites = data.favorites.map(id => Number(id));
-                // 商品ごとの登録サイズ辞書も最新値に更新します
-                AppState.favoriteSizes = (data.favorite_sizes && typeof data.favorite_sizes === 'object') ? data.favorite_sizes : {};
-                if (typeof syncWornBrandSizesFromFavorites === 'function') syncWornBrandSizesFromFavorites();
-                // 【関数呼出】updateFavoriteBadges()：ヘッダーやマイページのお気に入り件数バッジの数字を最新に更新する
-                updateFavoriteBadges();
-                // 条件（AppState.currentDetailId && typeof syncAllFavoriteBu…）が成り立つか判定し、該当する場合の処理を実行します
-                if (AppState.currentDetailId && typeof syncAllFavoriteButtons === 'function') {
-                    // 【関数呼出】syncAllFavoriteButtons()：画面内にある同じ商品のハートボタン（赤／白抜き）を一斉に揃える
-                    // 現在のお気に入り商品の詳細からお気に入り登録したときに　
-                    // お気に入り一覧に詳細がちゃんと保存されていたら(trueだったら)ハートの色を赤に変える
-                    syncAllFavoriteButtons(AppState.currentDetailId, AppState.favorites.includes(AppState.currentDetailId));
+        if (Array.isArray(data.favorites)) {
+            const serverIds = data.favorites.map(id => Number(id)).filter(id => id > 0 && !isNaN(id));
+            const serverIdSet = new Set(serverIds);
+            const serverSizes = (data.favorite_sizes && typeof data.favorite_sizes === 'object') ? data.favorite_sizes : {};
+
+            const mergedSet = new Set([...serverIds, ...localExtraIds]);
+            const mergedIds = Array.from(mergedSet);
+            const mergedSizes = { ...serverSizes };
+            Object.entries(localExtraSizes).forEach(([k, v]) => {
+                if (v && !mergedSizes[k]) mergedSizes[k] = String(v).toUpperCase();
+            });
+
+            AppState.favorites = mergedIds;
+            AppState.favoriteSizes = mergedSizes;
+            if (typeof syncWornBrandSizesFromFavorites === 'function') syncWornBrandSizesFromFavorites();
+            _refreshAllFavoriteViews();
+
+            // ゲスト登録分・未送信フォールバック分でサーバー未登録のものがあればMySQLへ保存同期します
+            const missingIds = mergedIds.filter(id => !serverIdSet.has(id));
+            if (missingIds.length > 0) {
+                let allSynced = true;
+                for (const pid of missingIds) {
+                    const sz = mergedSizes[String(pid)] || 'M';
+                    try {
+                        const tRes = await fetch(`${getApiBaseUrl()}/api/favorites/toggle`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            credentials: 'include',
+                            body: JSON.stringify({ product_id: pid, user_id: targetUserId, action: 'add', size: sz })
+                        });
+                        if (!tRes.ok) allSynced = false;
+                    } catch (_) {
+                        allSynced = false;
+                    }
                 }
-                // 条件（typeof renderStudioBrandList === 'function'）が成り立つか判定し、該当する場合の処理を実行します
-                // 【関数呼出】renderStudioBrandList()：3列試着画面の右カラム「ブランド商品」一覧を描き直す
-                if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
-                // 条件（typeof renderFavoriteProducts === 'function'）が成り立つか判定し、該当する場合の処理を実行します
-                // 【関数呼出】renderFavoriteProducts()：お気に入り一覧画面（#favorites）にハート登録済みの服を並べて描き直す
-                if (typeof renderFavoriteProducts === 'function') renderFavoriteProducts();
-                // 条件（typeof renderHomeProducts === 'function'）が成り立つか判定し、該当する場合の処理を実行します
-                // 【関数呼出】renderHomeProducts()：トップ画面（HOME）のおすすめ商品・新着商品一覧を描き直す
-                if (typeof renderHomeProducts === 'function') renderHomeProducts();
-                // 条件（typeof renderCatalogProducts === 'function'）が成り立つか判定し、該当する場合の処理を実行します
-                // 【関数呼出】renderCatalogProducts()：商品一覧画面（CATALOG）をカテゴリ・並び替え条件で描き直す
-                if (typeof renderCatalogProducts === 'function') renderCatalogProducts();
-                // 条件（typeof renderNewItems === 'function'）が成り立つか判定し、該当する場合の処理を実行します
-                // 【関数呼出】renderNewItems()：新作一覧画面にNEWタグ付きの服だけを並べて描き直す
-                if (typeof renderNewItems === 'function') renderNewItems();
-                // 条件（typeof renderMyPage === 'function'）が成り立つか判定し、該当する場合の処理を実行します
-                // 【関数呼出】renderMyPage()：マイページ画面（会員情報・ポイント・注文履歴・クーポン枚数等）を描き直す
-                if (typeof renderMyPage === 'function') renderMyPage();
+                if (allSynced) {
+                    try {
+                        localStorage.removeItem(`manekin_fallback_favorites_${targetUserId}`);
+                        localStorage.removeItem(`manekin_fallback_favorite_sizes_${targetUserId}`);
+                    } catch (_) { }
+                }
+            } else {
+                try {
+                    localStorage.removeItem(`manekin_fallback_favorites_${targetUserId}`);
+                    localStorage.removeItem(`manekin_fallback_favorite_sizes_${targetUserId}`);
+                } catch (_) { }
             }
         }
-        // try ブロック内で通信エラーや例外が発生したときに受け止めて安全に処理する catch ブロックです
     } catch (e) {
-        // 開発者ツール(F12)のコンソールへデバッグ／エラーログを記録します
-        console.warn('MySQLお気に入り取得エラー:', e);
+        console.warn('MySQLお気に入り取得エラー (現在値・フォールバック保持):', e);
+        // 取得エラー時も現在メモリ上のお気に入りを絶対に初期化せず、フォールバック保存があれば統合して表示を保ちます
+        const existingIds = Array.isArray(AppState.favorites)
+            ? AppState.favorites.map(id => Number(id)).filter(id => id > 0 && !isNaN(id))
+            : [];
+        const preservedSet = new Set([...existingIds, ...localExtraIds]);
+        AppState.favorites = Array.from(preservedSet);
+        AppState.favoriteSizes = {
+            ...(AppState.favoriteSizes && typeof AppState.favoriteSizes === 'object' ? AppState.favoriteSizes : {}),
+            ...localExtraSizes
+        };
+        if (typeof syncWornBrandSizesFromFavorites === 'function') syncWornBrandSizesFromFavorites();
+        _refreshAllFavoriteViews();
     }
 }
 
@@ -4142,35 +4253,40 @@ async function handleToggleFavorite(productId, selectedSize = null, options = {}
         return;
     }
 
-    // PC版 MySQL モード（Pythonサーバーへリクエスト送信）
-    try {
-        // バックエンドAPI（/api/favorites/toggle）へPOST送信してお気に入りとサイズをMySQLに保存します
-        // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
-        const res = await fetch(`${getApiBaseUrl()}/api/favorites/toggle`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify({
-                product_id: numId,
-                user_id: targetUserId,
-                action: apiAction,
-                size: normalizedSize
-            })
-        });
-        if (!res.ok) throw new Error('Favorite toggle API response not ok');
-        await res.json().catch(() => ({}));
-        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
-        showToast(successToastMsg);
-    } catch (e) {
-        console.warn('MySQLお気に入り更新エラー (フォールバック保存):', e);
+    // PC版 MySQL モード（Pythonサーバーへリクエスト送信：直列化チェーンで遷移時GETとの競合を防止）
+    const snapshotFavs = [...AppState.favorites];
+    const snapshotSizes = { ...AppState.favoriteSizes };
+    const writePromise = _favoriteWriteChain.catch(() => {}).then(async () => {
         try {
-            // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
-            lsSetJson(`manekin_ls_favorites_${targetUserId}`, AppState.favorites);
-            lsSetJson(`manekin_ls_favorite_sizes_${targetUserId}`, AppState.favoriteSizes);
-        } catch (_) { }
-        // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
-        showToast(successToastMsg);
-    }
+            const res = await fetch(`${getApiBaseUrl()}/api/favorites/toggle`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({
+                    product_id: numId,
+                    user_id: targetUserId,
+                    action: apiAction,
+                    size: normalizedSize
+                })
+            });
+            if (!res.ok) throw new Error('Favorite toggle API response not ok');
+            await res.json().catch(() => ({}));
+            try {
+                localStorage.removeItem(`manekin_fallback_favorites_${targetUserId}`);
+                localStorage.removeItem(`manekin_fallback_favorite_sizes_${targetUserId}`);
+            } catch (_) { }
+            // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
+            showToast(successToastMsg);
+        } catch (e) {
+            console.warn('MySQLお気に入り更新エラー (直接フォールバック保存):', e);
+            lsSetJsonDirect(`manekin_fallback_favorites_${targetUserId}`, snapshotFavs);
+            lsSetJsonDirect(`manekin_fallback_favorite_sizes_${targetUserId}`, snapshotSizes);
+            // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
+            showToast(successToastMsg);
+        }
+    });
+    _favoriteWriteChain = writePromise.catch(() => {});
+    await writePromise;
 }
 
 // ==========================================================================
@@ -4558,28 +4674,29 @@ async function handleDemoLogin(e) {
         demoUser.isDemo = true;
     }
 
+    // 未ログイン時に登録していたお気に入りをログイン前に退避します
+    const guestFavSnap = getGuestFavoritesSnapshot();
+
     // スマホ版用の初期データ（マイクローゼット等）を準備します
-    // 【関数呼出】ensureMobileUserInitialized()：スマホ版ユーザー用の初期データ（クローゼットや試着状態）を準備する
-    ensureMobileUserInitialized(demoUser);
     // localStorageに現在ログイン中のユーザーとして保存します
     // 【関数呼出】lsSetJsonDirect()：ブラウザの保存箱（localStorage）へJSONデータをそのまま保存する
     lsSetJsonDirect('manekin_ls_current_user', demoUser);
 
-    // ログイン中のユーザーとしてAppStateにセットします
-    AppState.currentUser = demoUser;
     const postLoginTargetHash = (target === 'manekin') ? '#manekin-studio' : '#home';
-    // ログインした瞬間に即座に遷移先（MANEKIN AI経由なら試着スタジオ、それ以外はHOME）へ切り替えます
+    // 先に会員データ・ゲストお気に入り統合を反映してから遷移します（遷移時の空配列上書きを防止）
+    await applyAccountSession(demoUser, {
+        preserveGuestCart,
+        mergeGuestFavorites: guestFavSnap.ids,
+        mergeGuestFavoriteSizes: guestFavSnap.sizes
+    });
     await redirectToHome(demoUser, { targetHash: postLoginTargetHash });
 
     // ログイン成功アラートを表示します
     alert('ログインされました（テストアカウント）\n※データベース接続なしで全機能をご利用いただけます');
 
-    // アラートOK直後にも確実に遷移先表示を維持します
-    await redirectToHome(demoUser, { silentToast: true, targetHash: postLoginTargetHash });
-
-    // 関連処理 applyAccountSession() を呼び出してデータを復元し、再度遷移先画面を保証します
-    await applyAccountSession(demoUser, { preserveGuestCart });
-    await redirectToHome(demoUser, { silentToast: true, targetHash: postLoginTargetHash });
+    if (postLoginTargetHash === '#manekin-studio' && typeof renderStudioBrandList === 'function') {
+        renderStudioBrandList();
+    }
 }
 
 // ==========================================================================
@@ -4742,20 +4859,24 @@ async function handleLogin(e) {
         // 条件（passEl）が成り立つか判定し、該当する場合の処理を実行します
         if (passEl) passEl.value = '';
 
-        // ログインした瞬間に即座に遷移先（MANEKIN AI経由なら試着スタジオ、それ以外はHOME）へ切り替える
-        AppState.currentUser = loggedInUser;
+        // 未ログイン時に登録していたお気に入りをログイン前に退避します
+        const guestFavSnap = getGuestFavoritesSnapshot();
         const postLoginTargetHash = (target === 'manekin') ? '#manekin-studio' : '#home';
+
+        // 先に会員データ・ゲストお気に入り統合を反映してから遷移します
+        await applyAccountSession(loggedInUser, {
+            preserveGuestCart,
+            mergeGuestFavorites: guestFavSnap.ids,
+            mergeGuestFavoriteSizes: guestFavSnap.sizes
+        });
         await redirectToHome(loggedInUser, { targetHash: postLoginTargetHash });
 
         // ログイン成功アラートを表示
         alert('ログインされました');
 
-        // アラートOK直後にも確実に遷移先表示を維持
-        await redirectToHome(loggedInUser, { silentToast: true, targetHash: postLoginTargetHash });
-
-        // 関連処理 applyAccountSession() を呼び出してデータを復元し、再度遷移先画面を保証します
-        await applyAccountSession(loggedInUser, { preserveGuestCart });
-        await redirectToHome(loggedInUser, { silentToast: true, targetHash: postLoginTargetHash });
+        if (postLoginTargetHash === '#manekin-studio' && typeof renderStudioBrandList === 'function') {
+            renderStudioBrandList();
+        }
     }
 }
 
@@ -4953,20 +5074,24 @@ async function handleRegister(e) {
         // 条件（passEl）が成り立つか判定し、該当する場合の処理を実行します
         if (passEl) passEl.value = '';
 
-        // 登録・ログインした瞬間に即座に遷移先（MANEKIN AI経由なら試着スタジオ、それ以外はHOME）へ切り替える
-        AppState.currentUser = newUser;
+        // 未ログイン時に登録していたお気に入りを登録完了前に退避します
+        const guestFavSnap = getGuestFavoritesSnapshot();
         const postLoginTargetHash = (target === 'manekin') ? '#manekin-studio' : '#home';
+
+        // 先に会員データ・ゲストお気に入り統合を反映してから遷移します
+        await applyAccountSession(newUser, {
+            preserveGuestCart,
+            mergeGuestFavorites: guestFavSnap.ids,
+            mergeGuestFavoriteSizes: guestFavSnap.sizes
+        });
         await redirectToHome(newUser, { targetHash: postLoginTargetHash });
 
         // 会員登録・ログイン成功アラートを表示
         alert('ログインされました');
 
-        // アラートOK直後にも確実に遷移先表示を維持
-        await redirectToHome(newUser, { silentToast: true, targetHash: postLoginTargetHash });
-
-        // 関連処理 applyAccountSession() を呼び出してデータを復元し、再度遷移先画面を保証します
-        await applyAccountSession(newUser, { preserveGuestCart });
-        await redirectToHome(newUser, { silentToast: true, targetHash: postLoginTargetHash });
+        if (postLoginTargetHash === '#manekin-studio' && typeof renderStudioBrandList === 'function') {
+            renderStudioBrandList();
+        }
     }
 }
 

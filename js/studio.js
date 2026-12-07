@@ -281,8 +281,9 @@ function renderStudioBrandList() {
 
     // 定数 favIds を宣言し、値（Array.isArray(AppState.favorites) ? Ap…）をセットします
     const favIds = Array.isArray(AppState.favorites) ? AppState.favorites : [];
+    const favIdSet = new Set(favIds.map(id => Number(id)).filter(id => !isNaN(id) && id > 0));
     // 全商品マスター SAMPLE_PRODUCTS から条件に合う商品を検索・抽出して allFavProducts に入れます
-    const allFavProducts = SAMPLE_PRODUCTS.filter(p => favIds.includes(p.id));
+    const allFavProducts = SAMPLE_PRODUCTS.filter(p => favIdSet.has(Number(p.id)));
 
     // HTML 要素 #mob-brand-fav-cnt を取得して変数 mobBrandFavCnt に格納します
     const mobBrandFavCnt = document.getElementById('mob-brand-fav-cnt');

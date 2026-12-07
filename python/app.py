@@ -196,6 +196,20 @@ def ensure_account_tables():
                     cursor.execute("ALTER TABLE `orders` ADD COLUMN `coupon_discount` int(11) NOT NULL DEFAULT 0 AFTER `coupon_code`;")
                 except Exception:
                     pass
+            # お気に入り商品テーブル `favorites` が無ければ自動作成します
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS `favorites` (
+                  `id` int(11) NOT NULL AUTO_INCREMENT,
+                  `user_id` int(11) NOT NULL,
+                  `product_id` int(11) NOT NULL,
+                  `size` varchar(10) NOT NULL DEFAULT 'M',
+                  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+                  PRIMARY KEY (`id`),
+                  KEY `idx_fav_user` (`user_id`),
+                  KEY `idx_fav_user_prod` (`user_id`, `product_id`),
+                  CONSTRAINT `fk_fav_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            """)
             # favorites テーブルにお気に入り登録時の選択サイズ（XS〜XL）を保存する size カラムが無ければ自動追加します
             cursor.execute("SHOW COLUMNS FROM `favorites` LIKE 'size';")
             if not cursor.fetchone():
@@ -1158,6 +1172,8 @@ def get_user_coupons():
 @app.route('/api/favorites', methods=['GET'])
 # 指定 user_id がお気に入り登録している商品ID一覧と商品ごとの選択サイズを MySQL favorites から取得します
 def get_favorites():
+    if not _tables_ensured:
+        ensure_account_tables()
     # 受信データから取り出したユーザーIDを「1以上の整数」に検証・変換します
     # 【関数呼出】parse_user_id()：受け取ったユーザーIDが「1以上の正しい整数」か検証して数値変換する
     user_id = parse_user_id(request.args.get('user_id', None))
@@ -1206,6 +1222,8 @@ def get_favorites():
 @app.route('/api/favorites/toggle', methods=['POST'])
 # お気に入り登録の「追加（サイズ付き）／サイズ変更／解除」を保存する POST API 関数です
 def toggle_favorite():
+    if not _tables_ensured:
+        ensure_account_tables()
     # フロントエンドから送られた JSON リクエストボディを辞書で受け取ります（空なら空辞書 {}）
     req = request.get_json() or {}
     # 右辺の結果（req.get('product_id')）を変数 product_id に代入して以降の処理で使います

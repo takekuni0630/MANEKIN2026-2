@@ -131,6 +131,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 // 未ログイン状態の注文リストは空として安全に同期終了します
                 // 【関数呼出】syncOrdersFromBackend()：ログイン会員の過去の注文履歴をMySQLまたは保存箱から読み込んで反映する
                 await syncOrdersFromBackend();
+                // 未ログイン時に端末へ保存していたお気に入り（ハート登録）も起動時に復元して反映します
+                if (typeof syncFavoritesFromBackend === 'function') await syncFavoritesFromBackend();
             }
             // 成功・失敗に関わらず最後に必ず実行される後処理ブロックです
         } finally {
