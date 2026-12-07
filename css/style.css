@@ -16,4 +16,4 @@
 @import url('studio.css?v=20261207_v27');
 
 /* 4. レスポンシブ対応スタイル（最後に読み込むことでPC・タブレット・スマホ幅用のデザインで上書きできます） */
-@import url('responsive.css?v=20261207_v22');
+@import url('responsive.css?v=20261207_v23');

@@ -196,47 +196,68 @@
 
     /* サイト全体から var(--変数名) で参照できる共通CSS変数の定義ブロックを開始します */
     :root {
-        /* 画面上部固定ヘッダーの高さ（72px）を共通変数として管理します（上余白計算にも利用） */
-        --header-height: 64px;
+        /* 画面上部固定ヘッダーの高さをスマホ向けにスッキリ 58px に設定します */
+        --header-height: 58px;
     }
 
     /* セレクタ「html, body」に対するスタイル定義を開始します（対象: html, body） */
     html,
     body {
-        /* 横幅を 100%（親要素いっぱい） に設定します */
         width: 100%;
-        /* 横幅の最大上限を 100%（親要素いっぱい） に制限し、はみ出しを防ぎます */
         max-width: 100%;
-        /* 横方向のはみ出し制御（hidden で横スクロールバー発生等を調整）を設定します */
         overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
     }
 
     /* セレクタ「.container」に対するスタイル定義を開始します（対象: .container） */
     .container {
-        /* 横幅を 100%（親要素いっぱい） に設定します */
         width: 100%;
-        /* 横幅の最大上限を 100%（親要素いっぱい） に制限し、はみ出しを防ぎます */
         max-width: 100%;
-        /* 左側の内側余白を max(16px, env(safe-area-inset-left)) に設定します */
         padding-left: max(16px, env(safe-area-inset-left));
-        /* 右側の内側余白を max(16px, env(safe-area-inset-right)) に設定します */
         padding-right: max(16px, env(safe-area-inset-right));
-        /* width / height の計算に枠線(border)と内側余白(padding)を含め、サイズ崩れを防ぎます */
         box-sizing: border-box;
     }
 
     /* セレクタ「.main-content」に対するスタイル定義を開始します（対象: .main-content） */
     .main-content {
-        /* 要素の上側の外側余白を 64px に設定します */
-        margin-top: 64px;
-        /* 横幅を 100%（親要素いっぱい） に設定します */
+        margin-top: 58px;
         width: 100%;
-        /* 横幅の最大上限を 100%（親要素いっぱい） に制限し、はみ出しを防ぎます */
         max-width: 100%;
-        /* どんなに画面が狭くても最低 0（余白なし） の横幅を保つ（0 の場合はフレックス縮みバグ防止）ようにします */
         min-width: 0;
-        /* width / height の計算に枠線(border)と内側余白(padding)を含め、サイズ崩れを防ぎます */
         box-sizing: border-box;
+    }
+
+    /* スマホ全体でボタンやモーダルが窮屈にならないよう余白と文字サイズを統一します */
+    .btn {
+        min-height: 40px;
+        font-size: 0.82rem;
+        border-radius: 8px;
+        letter-spacing: 0.02em;
+    }
+
+    .btn-sm,
+    .btn-outline-xs {
+        min-height: 32px;
+        padding: 5px 10px;
+        font-size: 0.74rem;
+        white-space: nowrap;
+    }
+
+    .modal-dialog {
+        width: calc(100% - 24px);
+        max-height: 88vh;
+        overflow-y: auto;
+        border-radius: 14px;
+    }
+
+    .modal-body {
+        padding: 18px 16px;
+    }
+
+    .modal-title {
+        font-size: 1.08rem;
+        line-height: 1.38;
     }
 
     /* セレクタ「.page-container」に対するスタイル定義を開始します（対象: .page-container） */
@@ -293,26 +314,20 @@
 
     /* セレクタ「.logo-text」に対するスタイル定義を開始します（対象: .logo-text） */
     .logo-text {
-        /* 文字の大きさ（フォントサイズ）を 1.25rem に設定します */
-        font-size: 1.25rem;
-        /* 文字どうしの横間隔（トラッキング）を 0.12em に調整します */
-        letter-spacing: 0.12em;
+        font-size: 1.12rem;
+        letter-spacing: 0.1em;
     }
 
     /* セレクタ「.logo-subtext」に対するスタイル定義を開始します（対象: .logo-subtext） */
     .logo-subtext {
-        /* 文字の大きさ（フォントサイズ）を 0.55rem に設定します */
-        font-size: 0.55rem;
-        /* 文字どうしの横間隔（トラッキング）を 0.2em に調整します */
-        letter-spacing: 0.2em;
+        font-size: 0.5rem;
+        letter-spacing: 0.18em;
     }
 
     /* ボタンパーツに対するスタイル定義を開始します（対象: .tool-icon-btn） */
     .tool-icon-btn {
-        /* 横幅を 38px に設定します */
-        width: 38px;
-        /* 高さを 38px に設定します */
-        height: 38px;
+        width: 36px;
+        height: 36px;
     }
 
     /* トップ画面ヒーローバナーに対するスタイル定義を開始します（対象: .hero-section） */
@@ -653,12 +668,37 @@
 
     /* セレクタ「.catalog-controls」に対するスタイル定義を開始します（対象: .catalog-controls） */
     .catalog-controls {
-        /* Flexbox の並べる向きを「縦方向（上から下）」に設定します */
         flex-direction: column;
-        /* 交差軸（通常は上下方向）の揃え位置を flex-start に設定します */
-        align-items: flex-start;
-        /* Flexbox や Grid で並べた要素どうしの間隔を 12px に設定します */
-        gap: 12px;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .category-filters,
+    .closet-filter-bar,
+    .mini-filter-bar {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 6px;
+        width: 100%;
+        padding-bottom: 2px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .category-filters::-webkit-scrollbar,
+    .closet-filter-bar::-webkit-scrollbar,
+    .mini-filter-bar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .category-filters .filter-btn,
+    .closet-filter-bar .filter-pill,
+    .mini-filter-bar .mini-chip {
+        flex-shrink: 0;
+        white-space: nowrap;
+        font-size: 0.74rem;
+        padding: 6px 12px;
     }
 
     /* ボタンパーツ・ショッピングカートに対するスタイル定義を開始します（対象: .cart-btn-label） */
@@ -1102,84 +1142,226 @@
 
     /* MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-container） */
     .studio-container {
-        /* 枠の内側余白（padding）を「上 16px・左右 12px・下 60px」に設定します */
-        padding: 16px 12px 60px;
-        /* 横幅の最大上限を 100%（親要素いっぱい） に制限し、はみ出しを防ぎます */
+        padding: 14px 14px max(76px, env(safe-area-inset-bottom) + 56px);
         max-width: 100%;
-        /* 横方向のはみ出し制御（hidden で横スクロールバー発生等を調整）を設定します */
         overflow-x: hidden;
-        /* width / height の計算に枠線(border)と内側余白(padding)を含め、サイズ崩れを防ぎます */
         box-sizing: border-box;
     }
 
     /* ヘッダー・MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-header-card） */
     .studio-header-card {
-        /* 要素の下側の外側余白を 14px に設定します */
-        margin-bottom: 14px;
+        margin-bottom: 10px;
     }
 
     /* MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-title） */
     .studio-title {
-        /* 文字の大きさ（フォントサイズ）を 1.25rem に設定します */
-        font-size: 1.25rem;
+        font-size: 1.12rem;
+        letter-spacing: 0.05em;
     }
 
-    /* ナビゲーションメニュー・MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-nav-tabs） */
+    /* ナビゲーションメニュー・MANEKIN AI試着スタジオ：3タブすべてを均等幅で1画面内にスッキリ収めます */
     .studio-nav-tabs {
-        /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
-        display: flex;
-        /* Flexbox や Grid で並べた要素どうしの間隔を 8px に設定します */
-        gap: 8px;
-        /* 横方向のはみ出し制御（auto で横スクロールバー発生等を調整）を設定します（!important で優先上書き） */
-        overflow-x: auto !important;
-        /* iOS サファリ等で慣性付きの滑らかなタッチスクロールを有効にします */
-        -webkit-overflow-scrolling: touch;
-        /* Firefox 向けスクロールバーの太さ（none）を設定します */
-        scrollbar-width: none;
-        /* 横幅を 100%（親要素いっぱい） に設定します（!important で優先上書き） */
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 2px;
+        overflow: visible !important;
         width: 100% !important;
-        /* 横幅の最大上限を 100%（親要素いっぱい） に制限し、はみ出しを防ぎます（!important で優先上書き） */
         max-width: 100% !important;
-        /* width / height の計算に枠線(border)と内側余白(padding)を含め、サイズ崩れを防ぎます */
         box-sizing: border-box;
-        /* 要素の下側の外側余白を 16px に設定します */
-        margin-bottom: 16px;
+        padding-bottom: 0;
+        margin-bottom: 14px;
     }
 
-    /* ナビゲーションメニュー・MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-nav-tabs::-webkit-scrollbar） */
     .studio-nav-tabs::-webkit-scrollbar {
-        /* この要素を画面に表示せずレイアウト領域ごと隠します */
         display: none;
     }
 
-    /* ボタンパーツ・MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-tab-btn） */
+    /* ボタンパーツ・MANEKIN AI試着スタジオ：文字見切れや横スクロールを防ぎ、実サービスのようなタブバーにします */
     .studio-tab-btn {
-        /* スペースが足りないときに縮める倍率（0 なら縮小禁止・現在 0）を指定します */
-        flex-shrink: 0;
-        /* テキストの自動折り返しを禁止（nowrap）して1行のままにします */
+        width: 100%;
+        min-width: 0;
+        justify-content: center;
+        padding: 10px 4px;
+        font-size: 0.72rem;
+        gap: 4px;
+        letter-spacing: -0.02em;
         white-space: nowrap;
+        flex-shrink: 1;
     }
 
-    /* MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-recommend-banner） */
+    .studio-tab-btn .tab-svg,
+    .studio-tab-btn .tab-highlight-tag {
+        display: none;
+    }
+
+    .studio-tab-btn .tab-badge {
+        font-size: 0.64rem;
+        padding: 1px 5px;
+        line-height: 1.3;
+    }
+
+    /* WEEKLY AI STYLING カード：スマホで圧迫感なく一目で全体が見渡せるコンパクト構成にします */
     .studio-recommend-banner {
         flex-direction: column;
         align-items: stretch;
         gap: 10px;
-        padding: 12px 14px;
-        margin-bottom: 12px;
+        padding: 14px;
+        border-radius: 14px;
+        margin-bottom: 14px;
+    }
+
+    .weekly-header-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: nowrap;
+    }
+
+    .weekly-header-left {
+        flex: 1;
+        min-width: 0;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+    }
+
+    .banner-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.64rem;
+        padding: 3px 9px;
+        letter-spacing: 0.03em;
+        white-space: nowrap;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.3;
+    }
+
+    .banner-badge span {
+        font-weight: 500;
+        opacity: 0.85;
+    }
+
+    .weekly-avg-summary-pill {
+        font-size: 0.70rem;
+        padding: 3px 9px;
+        line-height: 1.35;
+        border-radius: 8px;
+        max-width: 100%;
+    }
+
+    .weekly-gender-toggle {
+        flex-shrink: 0;
+        padding: 2px;
+        border-radius: 7px;
+    }
+
+    .weekly-gender-btn {
+        padding: 4px 8px;
+        font-size: 0.68rem;
+        white-space: nowrap;
+    }
+
+    .weekly-selected-detail {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding-top: 8px;
     }
 
     .banner-title {
-        font-size: 0.84rem;
-        line-height: 1.5;
+        font-size: 0.90rem;
+        line-height: 1.35;
+        letter-spacing: 0.01em;
     }
 
     .banner-title-sp-br {
         display: inline;
     }
 
-    .banner-actions .btn-primary {
+    .weekly-styling-reason {
+        font-size: 0.74rem;
+        line-height: 1.5;
+        color: rgba(255, 255, 255, 0.78);
+        margin: 2px 0 8px;
+    }
+
+    /* おすすめ3商品を横並びの均等3列ミニカードにして視認性とバランスを大幅に改善します */
+    .weekly-recommend-items {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
         width: 100%;
+    }
+
+    .weekly-prod-chip {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 5px;
+        padding: 6px;
+        width: 100%;
+        max-width: none;
+        box-sizing: border-box;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.09);
+        border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .weekly-prod-thumb {
+        width: 100%;
+        height: 66px;
+        padding: 4px;
+        object-fit: contain;
+        background: #ffffff;
+        border-radius: 6px;
+        box-sizing: border-box;
+    }
+
+    .weekly-prod-meta {
+        gap: 1px;
+    }
+
+    .weekly-prod-cat {
+        font-size: 0.58rem;
+        line-height: 1.2;
+        color: rgba(255, 255, 255, 0.65);
+    }
+
+    .weekly-prod-name {
+        font-size: 0.68rem;
+        line-height: 1.3;
+        font-weight: 600;
+    }
+
+    .weekly-prod-price {
+        font-size: 0.72rem;
+        line-height: 1.25;
+    }
+
+    /* 2つのアクションボタンを横2列にスッキリ収めて高さをコンパクトに保ちます */
+    .weekly-cta-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .weekly-cta-group .btn-primary,
+    .weekly-cta-group .weekly-cart-btn {
+        width: 100%;
+        min-height: 40px;
+        padding: 8px 6px;
+        font-size: 0.74rem;
+        border-radius: 8px;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        letter-spacing: -0.01em;
     }
 
     .weekly-forecast-strip {
@@ -1195,27 +1377,12 @@
         flex-shrink: 0;
     }
 
-    .weekly-selected-detail {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
-    }
-
-    .weekly-avg-summary-pill {
-        font-size: 0.70rem;
-        padding: 3px 8px;
-    }
-
     .stage-ai-tryon-bar {
-        top: 58px;
+        top: 54px;
         right: 10px;
         padding: 2px 6px 2px 8px;
         flex-wrap: wrap;
         justify-content: flex-end;
-    }
-
-    .weekly-cta-group {
-        width: 100%;
     }
 
     .closet-confirm-layout {
@@ -1224,57 +1391,54 @@
 
     /* セレクタ「.category-radio-grid」に対するスタイル定義を開始します（対象: .category-radio-grid） */
     .category-radio-grid {
-        /* Grid の横方向の列数と幅の割り振り（1fr）を定義します */
         grid-template-columns: 1fr;
     }
 
     /* MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-workspace-grid） */
     .studio-workspace-grid {
-        /* Grid の横方向の列数と幅の割り振り（1fr）を定義します（!important で優先上書き） */
         grid-template-columns: 1fr !important;
-        /* Flexbox や Grid で並べた要素どうしの間隔を 0 に設定します（!important で優先上書き） */
         gap: 0 !important;
     }
 
-    /* MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-mobile-tabs） */
+    /* モバイル切替タブ：アプリ風セグメントバーにしてタップしやすくスッキリ整えます */
     .studio-mobile-tabs {
-        /* CSS Grid を有効にし、格子状（行と列のグリッド）に子要素を並べます */
         display: grid;
-        /* Grid の横方向の列数と幅の割り振り（repeat(3, 1fr)）を定義します */
-        grid-template-columns: repeat(3, 1fr);
-        /* Flexbox や Grid で並べた要素どうしの間隔を 6px に設定します */
-        gap: 6px;
-        /* 要素の下側の外側余白を 14px に設定します */
-        margin-bottom: 14px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 4px;
+        padding: 4px;
+        background: #f1f5f9;
+        border-radius: 10px;
+        margin-bottom: 12px;
     }
 
-    /* ボタンパーツに対するスタイル定義を開始します（対象: .mobile-tab-btn） */
     .mobile-tab-btn {
-        /* テキストの自動折り返しを禁止（nowrap）して1行のままにします（!important で優先上書き） */
         white-space: nowrap !important;
-        /* 文字の大きさ（フォントサイズ）を 0.74rem に設定します */
-        font-size: 0.74rem;
-        /* 枠の内側余白（padding）を「上下 8px・左右 3px」に設定します */
-        padding: 8px 3px;
-        /* 文字やインライン要素の水平揃え（left / center / right）を center に設定します */
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 9px 4px;
+        min-height: 36px;
         text-align: center;
-        /* 領域からはみ出した中身の扱い（hidden で切り取り／auto でスクロール: hidden）を設定します */
         overflow: hidden;
-        /* 枠からはみ出たテキスト末尾を「...」で自動省略表示させます */
         text-overflow: ellipsis;
-        /* 文字どうしの横間隔（トラッキング）を -0.01em に調整します */
-        letter-spacing: -0.01em;
+        letter-spacing: -0.02em;
+        border: none;
+        border-radius: 7px;
+        background: transparent;
+        color: #475569;
+    }
+
+    .mobile-tab-btn.active {
+        background: #111111;
+        color: #ffffff;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
     }
 
     /* MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-col） */
     .studio-col {
-        /* この要素を画面に表示せずレイアウト領域ごと隠します（!important で優先上書き） */
         display: none !important;
-        /* 横幅を 100%（親要素いっぱい） に設定します（!important で優先上書き） */
         width: 100% !important;
-        /* 枠の内側余白（padding）を「上下 14px・左右 12px」に設定します */
-        padding: 14px 12px;
-        /* width / height の計算に枠線(border)と内側余白(padding)を含め、サイズ崩れを防ぎます */
+        padding: 14px;
+        border-radius: 12px;
         box-sizing: border-box;
     }
 
@@ -1818,5 +1982,21 @@
     .mannequin-model-wrap.has-tops-and-outer .layer-bottoms {
         --layout-y: 0px;
         --pair-scale: 0.7;
+    }
+
+    .studio-tab-btn {
+        font-size: 0.66rem;
+        padding: 9px 2px;
+    }
+
+    .mobile-tab-btn {
+        font-size: 0.66rem;
+        padding: 8px 2px;
+    }
+
+    .weekly-cta-group .btn-primary,
+    .weekly-cta-group .weekly-cart-btn {
+        font-size: 0.68rem;
+        padding: 8px 4px;
     }
 }

@@ -5208,12 +5208,12 @@ function getWeeklyBestOutfitPlan(summary, genderKey = _weeklyStylingGender) {
     const bottomsProd = findProd(override.bottomsId);
     const brandItems = [outerProd, topsProd, bottomsProd].filter(Boolean);
     const totalPrice = brandItems.reduce((sum, p) => sum + (Number(p.price) || 0), 0);
-    const headlineParts = brandItems.map(p => p.name.length > 15 ? `${p.name.slice(0, 15)}…` : p.name);
+    const tagShort = String(override.tag || '').replace(/^週間ベスト・/, '');
 
     return {
         tier: plan.tier,
         badgeTag: override.tag,
-        headline: `週間ベストコーデ：${headlineParts.join(' × ')}`,
+        headline: `週間ベストコーデ｜${tagShort || '今週のおすすめ'}`,
         reason: override.reason,
         outerProd,
         topsProd,
@@ -5241,11 +5241,11 @@ function renderWeeklyStylingBanner() {
     // ヘッダーバッジ＆1週間平均気温サマリーピル
     const badgeElem = document.getElementById('today-styling-badge');
     if (badgeElem) {
-        badgeElem.innerHTML = `WEEKLY AI STYLING ・ <span>${summary.dateRangeLabel} 愛知・名古屋 (${cache.provider || '週間予報'})</span>`;
+        badgeElem.innerHTML = `WEEKLY AI STYLING <span>${summary.dateRangeLabel} 名古屋</span>`;
     }
     const avgPillElem = document.getElementById('weekly-avg-summary-pill');
     if (avgPillElem) {
-        avgPillElem.textContent = `${summary.icon} 1週間平均 ${summary.avgTemp}℃（最高${summary.avgTempMax}℃ / 最低${summary.avgTempMin}℃）・${summary.weatherSummaryText}`;
+        avgPillElem.textContent = `${summary.icon} 週間平均 ${summary.avgTemp}℃（${summary.avgTempMin}〜${summary.avgTempMax}℃）・${summary.weatherSummaryText}`;
     }
 
     // おすすめ1コーデのタイトル・理由・商品チップ
@@ -5274,11 +5274,11 @@ function renderWeeklyStylingBanner() {
 
     const applyBtn = document.getElementById('btn-apply-today-styling');
     if (applyBtn) {
-        applyBtn.textContent = 'この週間おすすめを試着';
+        applyBtn.textContent = '週間コーデを試着';
     }
     const cartBtn = document.getElementById('btn-cart-weekly-styling');
     if (cartBtn) {
-        cartBtn.textContent = `一式カートへ (¥${plan.totalPrice.toLocaleString()})`;
+        cartBtn.textContent = `一式カート (¥${plan.totalPrice.toLocaleString()})`;
     }
 }
 
