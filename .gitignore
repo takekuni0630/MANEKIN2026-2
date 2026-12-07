@@ -29,3 +29,8 @@ ENV/
 Thumbs.db
 # Windows がフォルダ表示設定用に作成する隠しファイルを除外します
 desktop.ini
+
+# AI生成画像のキャッシュ・日次上限状態ファイルを除外します
+python/ai_image_quota.json
+python/ai_image_cache/
+

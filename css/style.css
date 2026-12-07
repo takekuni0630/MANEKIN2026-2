@@ -13,7 +13,7 @@
 @import url('shop.css?v=20261204_v3');
 
 /* 3. MANEKIN AI試着スタジオ用スタイル（3列レイアウト、クローゼット、位置調整パネル）を読み込みます */
-@import url('studio.css?v=20261207_v20');
+@import url('studio.css?v=20261207_v21');
 
 /* 4. レスポンシブ対応スタイル（最後に読み込むことでPC・タブレット・スマホ幅用のデザインで上書きできます） */
-@import url('responsive.css?v=20261207_v19');
+@import url('responsive.css?v=20261207_v20');

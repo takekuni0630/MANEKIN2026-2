@@ -21,6 +21,13 @@ import string
 from datetime import datetime
 # ログインセッション用に暗号学的に安全な推測困難トークンを作る secrets を読み込みます
 import secrets
+import base64
+import hashlib
+import mimetypes
+import threading
+import urllib.request
+import urllib.error
+import urllib.parse
 
 # Web サーバー本体の Flask、JSON応答の jsonify、受信取得の request 等を読み込みます
 # pyrefly: ignore[missing-import]
@@ -2185,6 +2192,475 @@ def serve_static(path):
     resp.headers['Access-Control-Allow-Methods'] = 'GET, OPTIONS'
     resp.headers['Access-Control-Allow-Headers'] = '*'
     return resp
+
+
+# ==============================================================================
+#  10. Gemini API 商品整形＆マネキン試着画像生成 & 1日上限管理 (/api/ai-image/*)
+# ==============================================================================
+_PROJECT_ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_PYTHON_DIR = os.path.dirname(os.path.abspath(__file__))
+AI_IMAGE_QUOTA_FILE = os.path.join(_PYTHON_DIR, 'ai_image_quota.json')
+AI_IMAGE_CACHE_DIR = os.path.join(_PYTHON_DIR, 'ai_image_cache')
+_ai_image_lock = threading.Lock()
+_DEFAULT_GEMINI_IMAGE_MODELS = [
+    'gemini-2.5-flash-image',
+    'gemini-3.1-flash-image-preview',
+    'gemini-3.1-flash-image',
+    'gemini-2.0-flash-preview-image-generation'
+]
+
+
+def _load_local_env():
+    """プロジェクトルートおよび python/.env を軽量パースし未設定の環境変数を読み込みます"""
+    for env_path in (os.path.join(_PROJECT_ROOT_DIR, '.env'), os.path.join(_PYTHON_DIR, '.env')):
+        if not os.path.isfile(env_path):
+            continue
+        try:
+            with open(env_path, 'r', encoding='utf-8') as f:
+                for raw_line in f:
+                    line = raw_line.strip()
+                    if not line or line.startswith('#') or '=' not in line:
+                        continue
+                    key, val = line.split('=', 1)
+                    key = key.strip()
+                    val = val.strip()
+                    if len(val) >= 2 and ((val[0] == '"' and val[-1] == '"') or (val[0] == "'" and val[-1] == "'")):
+                        val = val[1:-1]
+                    if key and (key not in os.environ or os.environ.get(key) in ('', 'your_gemini_api_key_here')):
+                        os.environ[key] = val
+        except Exception as e:
+            print(f"[!] .env 読み込み警告 ({env_path}): {e}")
+
+
+_load_local_env()
+
+
+def _get_ai_image_daily_limit():
+    raw = str(os.environ.get('AI_IMAGE_DAILY_LIMIT') or os.environ.get('AI_LAYER_DAILY_LIMIT') or '15').strip()
+    try:
+        val = int(raw)
+        return val if val > 0 else 15
+    except (TypeError, ValueError):
+        return 15
+
+
+def _read_ai_image_quota():
+    today = datetime.now().strftime('%Y-%m-%d')
+    default_state = {'date': today, 'used': 0, 'api_exhausted': False}
+    if not os.path.isfile(AI_IMAGE_QUOTA_FILE):
+        return default_state
+    try:
+        with open(AI_IMAGE_QUOTA_FILE, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+        if not isinstance(data, dict) or data.get('date') != today:
+            return default_state
+        return {
+            'date': today,
+            'used': max(0, int(data.get('used') or 0)),
+            'api_exhausted': bool(data.get('api_exhausted', False))
+        }
+    except Exception:
+        return default_state
+
+
+def _save_ai_image_quota(state):
+    try:
+        with open(AI_IMAGE_QUOTA_FILE, 'w', encoding='utf-8') as f:
+            json.dump(state, f, ensure_ascii=False, indent=2)
+    except Exception as e:
+        print(f"[!] AI上限状態の保存失敗: {e}")
+
+
+def _resolve_garment_image_bytes(image_ref):
+    """data: URL（手持ち服・顔写真）またはワークスペース相対パス（ブランド服）から画像バイト列とMIMEを返します"""
+    if not image_ref or not isinstance(image_ref, str):
+        return None, None
+    ref = image_ref.strip()
+
+    if ref.startswith('data:'):
+        if ';base64,' not in ref:
+            return None, None
+        header, b64_part = ref.split(';base64,', 1)
+        mime = header[5:].strip() or 'image/png'
+        try:
+            return base64.b64decode(b64_part), mime
+        except Exception:
+            return None, None
+
+    parsed_path = urllib.parse.urlparse(ref).path if ('://' in ref or ref.startswith('/')) else ref.split('?', 1)[0]
+    rel_path = urllib.parse.unquote(parsed_path).lstrip('/\\')
+    candidate = os.path.abspath(os.path.join(_PROJECT_ROOT_DIR, rel_path))
+    root_abs = os.path.abspath(_PROJECT_ROOT_DIR)
+    if not (candidate == root_abs or candidate.startswith(root_abs + os.sep)):
+        return None, None
+    if not os.path.isfile(candidate):
+        return None, None
+
+    mime, _ = mimetypes.guess_type(candidate)
+    if not mime or not mime.startswith('image/'):
+        mime = 'image/png'
+    try:
+        with open(candidate, 'rb') as f:
+            return f.read(), mime
+    except Exception:
+        return None, None
+
+
+def _call_gemini_image_generation(prompt, image_parts):
+    """Gemini REST API を呼び出してプロンプト＋参照画像群から画像を生成します"""
+    api_key = str(os.environ.get('GEMINI_API_KEY', '')).strip()
+    if not api_key or api_key == 'your_gemini_api_key_here':
+        return {'ok': False, 'code': 'API_KEY_MISSING', 'message': 'GEMINI_API_KEY が未設定です（.env ファイルに API キーを設定してください）。'}
+
+    models = []
+    custom_model = str(os.environ.get('GEMINI_IMAGE_MODEL', '')).strip()
+    if custom_model:
+        models.append(custom_model)
+    for m in _DEFAULT_GEMINI_IMAGE_MODELS:
+        if m not in models:
+            models.append(m)
+
+    parts = [{'text': prompt}]
+    for img_bytes, img_mime in (image_parts or []):
+        if img_bytes:
+            parts.append({
+                'inline_data': {
+                    'mime_type': img_mime or 'image/png',
+                    'data': base64.b64encode(img_bytes).decode('ascii')
+                }
+            })
+
+    payload_bytes = json.dumps({
+        'contents': [{'parts': parts}],
+        'generationConfig': {
+            'responseModalities': ['TEXT', 'IMAGE']
+        }
+    }).encode('utf-8')
+
+    last_error = '画像生成に失敗しました。'
+    for model_id in models:
+        endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(model_id)}:generateContent?key={urllib.parse.quote(api_key)}"
+        req_obj = urllib.request.Request(
+            endpoint,
+            data=payload_bytes,
+            headers={'Content-Type': 'application/json'},
+            method='POST'
+        )
+        try:
+            with urllib.request.urlopen(req_obj, timeout=50) as resp:
+                body_json = json.loads(resp.read().decode('utf-8'))
+        except urllib.error.HTTPError as http_err:
+            err_raw = ''
+            try:
+                err_raw = http_err.read().decode('utf-8', errors='replace')
+            except Exception:
+                err_raw = str(http_err)
+            err_lower = err_raw.lower()
+            print(f"[!] Gemini HTTP {http_err.code} ({model_id}): {err_raw[:400]}")
+
+            if http_err.code == 429 or 'resource_exhausted' in err_lower or 'quota' in err_lower or 'rate limit' in err_lower:
+                return {
+                    'ok': False,
+                    'code': 'QUOTA_EXCEEDED',
+                    'message': '本日のAI画像生成回数は終了しました（明日またお試しください）。',
+                    'detail': err_raw[:300]
+                }
+            if http_err.code in (401, 403) and ('api key' in err_lower or 'permission' in err_lower):
+                return {'ok': False, 'code': 'API_KEY_INVALID', 'message': 'Gemini APIキーが無効または権限不足です（.env の設定をご確認ください）。'}
+            if http_err.code in (404, 400):
+                last_error = f"モデル {model_id} が利用できません: {err_raw[:160]}"
+                continue
+            last_error = f"Gemini API エラー ({http_err.code})"
+            continue
+        except Exception as ex:
+            print(f"[!] Gemini 通信例外 ({model_id}): {ex}")
+            last_error = f"Gemini API との通信に失敗しました: {ex}"
+            continue
+
+        for cand in (body_json.get('candidates') or []):
+            cand_parts = ((cand.get('content') or {}).get('parts') or [])
+            for part in cand_parts:
+                inline = part.get('inlineData') or part.get('inline_data')
+                if inline and inline.get('data'):
+                    out_mime = inline.get('mimeType') or inline.get('mime_type') or 'image/png'
+                    try:
+                        out_bytes = base64.b64decode(inline['data'])
+                        return {'ok': True, 'bytes': out_bytes, 'mime': out_mime, 'model': model_id}
+                    except Exception:
+                        pass
+        last_error = 'AIから画像データが返されませんでした。'
+
+    return {'ok': False, 'code': 'GENERATION_FAILED', 'message': last_error}
+
+
+def _serve_cached_or_generate_ai_image(cache_key_bytes, prompt, image_parts):
+    """キャッシュ確認 -> APIキー＆日次上限チェック -> Gemini呼び出し -> キャッシュ保存＆回数カウントを共通実行します"""
+    _load_local_env()
+    cache_hash = hashlib.sha256(cache_key_bytes).hexdigest()
+    cache_path = os.path.join(AI_IMAGE_CACHE_DIR, f"{cache_hash}.png")
+    limit = _get_ai_image_daily_limit()
+
+    if os.path.isfile(cache_path):
+        try:
+            with open(cache_path, 'rb') as cf:
+                cached_b64 = base64.b64encode(cf.read()).decode('ascii')
+            with _ai_image_lock:
+                quota = _read_ai_image_quota()
+            used = quota['used']
+            exceeded = bool(quota['api_exhausted'] or used >= limit)
+            return jsonify({
+                'status': 'success',
+                'image': f"data:image/png;base64,{cached_b64}",
+                'cached': True,
+                'used': used,
+                'limit': limit,
+                'remaining': 0 if exceeded else max(0, limit - used),
+                'quota_exceeded': exceeded
+            }), 200
+        except Exception:
+            pass
+
+    api_key = str(os.environ.get('GEMINI_API_KEY', '')).strip()
+    if not api_key or api_key == 'your_gemini_api_key_here':
+        return jsonify({
+            'status': 'error',
+            'code': 'API_KEY_MISSING',
+            'configured': False,
+            'message': 'AI画像生成を使うには .env ファイルに GEMINI_API_KEY を設定してください。'
+        }), 503
+
+    with _ai_image_lock:
+        quota = _read_ai_image_quota()
+        if quota['api_exhausted'] or quota['used'] >= limit:
+            return jsonify({
+                'status': 'error',
+                'code': 'QUOTA_EXCEEDED',
+                'quota_exceeded': True,
+                'date': quota['date'],
+                'used': quota['used'],
+                'limit': limit,
+                'remaining': 0,
+                'message': '本日のAI画像生成回数は終了しました（明日またお試しください）。'
+            }), 429
+
+    result = _call_gemini_image_generation(prompt, image_parts)
+
+    if not result.get('ok'):
+        code = result.get('code') or 'GENERATION_FAILED'
+        if code == 'QUOTA_EXCEEDED':
+            with _ai_image_lock:
+                quota = _read_ai_image_quota()
+                quota['api_exhausted'] = True
+                _save_ai_image_quota(quota)
+            return jsonify({
+                'status': 'error',
+                'code': 'QUOTA_EXCEEDED',
+                'quota_exceeded': True,
+                'date': quota['date'],
+                'used': quota['used'],
+                'limit': limit,
+                'remaining': 0,
+                'message': result.get('message')
+            }), 429
+        http_status = 503 if code in ('API_KEY_MISSING', 'API_KEY_INVALID') else 502
+        return jsonify({
+            'status': 'error',
+            'code': code,
+            'message': result.get('message') or 'AI画像生成に失敗しました。'
+        }), http_status
+
+    gen_bytes = result['bytes']
+    gen_mime = result.get('mime') or 'image/png'
+    try:
+        os.makedirs(AI_IMAGE_CACHE_DIR, exist_ok=True)
+        with open(cache_path, 'wb') as cf:
+            cf.write(gen_bytes)
+    except Exception as e:
+        print(f"[!] AI画像キャッシュ保存失敗: {e}")
+
+    with _ai_image_lock:
+        quota = _read_ai_image_quota()
+        quota['used'] = quota['used'] + 1
+        _save_ai_image_quota(quota)
+        used = quota['used']
+        exceeded = bool(quota['api_exhausted'] or used >= limit)
+
+    return jsonify({
+        'status': 'success',
+        'image': f"data:{gen_mime};base64,{base64.b64encode(gen_bytes).decode('ascii')}",
+        'cached': False,
+        'model': result.get('model'),
+        'used': used,
+        'limit': limit,
+        'remaining': 0 if exceeded else max(0, limit - used),
+        'quota_exceeded': exceeded
+    }), 200
+
+
+@app.route('/api/ai-image/status', methods=['GET'])
+def get_ai_image_status():
+    """本日のAI画像生成残回数およびAPIキー設定状況を返します"""
+    _load_local_env()
+    api_key = str(os.environ.get('GEMINI_API_KEY', '')).strip()
+    configured = bool(api_key and api_key != 'your_gemini_api_key_here')
+    limit = _get_ai_image_daily_limit()
+    with _ai_image_lock:
+        quota = _read_ai_image_quota()
+    used = quota['used']
+    quota_exceeded = bool(quota['api_exhausted'] or used >= limit)
+    remaining = 0 if quota_exceeded else max(0, limit - used)
+    return jsonify({
+        'status': 'success',
+        'configured': configured,
+        'date': quota['date'],
+        'used': used,
+        'limit': limit,
+        'remaining': remaining,
+        'quota_exceeded': quota_exceeded
+    }), 200
+
+
+@app.route('/api/ai-image/normalize-garment', methods=['POST'])
+def normalize_garment_ai_image():
+    """着用写真やシワ・崩れのある手持ち服写真を、ECブランド商品と同じ端正な平置き/ゴーストマネキン商品写真へ再生成します"""
+    req = request.get_json(silent=True) or {}
+    img_ref = req.get('image') or ''
+    category = str(req.get('category') or 'TOPS').upper()
+    if category not in ('OUTER', 'TOPS', 'BOTTOMS'):
+        category = 'TOPS'
+    name = str(req.get('name') or '')[:80]
+    is_worn = bool(req.get('is_worn_photo', False))
+
+    img_bytes, img_mime = _resolve_garment_image_bytes(img_ref)
+    if not img_bytes:
+        return jsonify({'status': 'error', 'code': 'INVALID_IMAGES', 'message': '服の画像データを読み込めませんでした。'}), 400
+
+    cat_target_desc = {
+        'OUTER': 'ONLY the outer jacket/coat',
+        'TOPS': 'ONLY the upper top/shirt/knit/hoodie',
+        'BOTTOMS': 'ONLY the trousers/pants/skirt/bottoms'
+    }[category]
+    worn_note = "The input photograph shows a person wearing clothes; extract and reconstruct the garment cleanly without any person." if is_worn else "Reconstruct and neaten any wrinkles, folds, skew, or awkward angles."
+    name_note = f" Garment hint: {name}." if name else ""
+
+    prompt = (
+        f"Transform {cat_target_desc} from the reference photograph into a pristine, symmetrical, front-facing e-commerce catalog studio product photograph (clean ghost-mannequin / neatly shaped apparel product shot).{name_note} "
+        f"{worn_note} "
+        "CRITICAL REQUIREMENTS: "
+        "1) Extract and isolate ONLY the specified garment category with straight, balanced, well-ironed, catalog-ready proportions matching professional online apparel product photos. "
+        "2) Strictly preserve the exact fabric texture, color tone, patterns, prints, buttons, zippers, pockets, stitching, and collar/cuff details of the reference garment. "
+        "3) Completely REMOVE any human body, head, face, neck, skin, hands, arms, legs, footwear, other garment categories, hangers, clips, mirrors, or room backgrounds. "
+        "4) Center the single reconstructed garment upright on a completely solid pure white (#FFFFFF) studio background with no cast floor shadow and clean even margins."
+    )
+
+    cache_key = f"normalize_v1|{category}|".encode('utf-8') + img_bytes
+    return _serve_cached_or_generate_ai_image(cache_key, prompt, [(img_bytes, img_mime)])
+
+
+@app.route('/api/ai-image/tryon-mannequin', methods=['POST'])
+def tryon_mannequin_ai_image():
+    """試着室に入った服（アウター/トップス/ボトムス）とユーザー設定（顔写真・肌色・体型）を元に、実際にマネキンが着ている試着画像を生成します"""
+    req = request.get_json(silent=True) or {}
+    outer_ref = req.get('outer_image') or ''
+    tops_ref = req.get('tops_image') or ''
+    bottoms_ref = req.get('bottoms_image') or ''
+    outer_name = str(req.get('outer_name') or '')[:80]
+    tops_name = str(req.get('tops_name') or '')[:80]
+    bottoms_name = str(req.get('bottoms_name') or '')[:80]
+    avatar = req.get('avatar_profile') if isinstance(req.get('avatar_profile'), dict) else {}
+
+    outer_bytes, outer_mime = _resolve_garment_image_bytes(outer_ref)
+    tops_bytes, tops_mime = _resolve_garment_image_bytes(tops_ref)
+    bottoms_bytes, bottoms_mime = _resolve_garment_image_bytes(bottoms_ref)
+
+    if not outer_bytes and not tops_bytes and not bottoms_bytes:
+        return jsonify({'status': 'error', 'code': 'INVALID_IMAGES', 'message': '試着する服の画像がありません。'}), 400
+
+    image_parts = []
+    garment_instructions = []
+    img_idx = 1
+
+    if outer_bytes:
+        image_parts.append((outer_bytes, outer_mime))
+        desc = f" ({outer_name})" if outer_name else ""
+        if tops_bytes:
+            garment_instructions.append(
+                f"- Image {img_idx} is the OUTERWEAR{desc}: wear it naturally draped OVER the inner top, with the front worn OPEN down the center so the inner top underneath is clearly visible."
+            )
+        else:
+            garment_instructions.append(
+                f"- Image {img_idx} is the OUTERWEAR{desc}: wear it naturally fitted on the upper torso."
+            )
+        img_idx += 1
+
+    if tops_bytes:
+        image_parts.append((tops_bytes, tops_mime))
+        desc = f" ({tops_name})" if tops_name else ""
+        garment_instructions.append(
+            f"- Image {img_idx} is the INNER TOP{desc}: wear it neatly fitted underneath any outerwear (or as the main top)."
+        )
+        img_idx += 1
+
+    if bottoms_bytes:
+        image_parts.append((bottoms_bytes, bottoms_mime))
+        desc = f" ({bottoms_name})" if bottoms_name else ""
+        garment_instructions.append(
+            f"- Image {img_idx} is the BOTTOMS{desc}: wear it cleanly tailored from waist to ankle."
+        )
+        img_idx += 1
+
+    avatar_enabled = bool(avatar.get('enabled', False))
+    skin_hex = str(avatar.get('skinColor') or '#E8BC9E')
+    body_type = str(avatar.get('bodyType') or 'standard')
+    body_desc = {
+        'men': 'slim-shouldered lean male fashion mannequin/model proportions',
+        'women': 'slender narrow-shouldered female fashion mannequin/model proportions',
+        'standard': 'slim-shouldered well-proportioned minimalist fashion mannequin proportions'
+    }.get(body_type, 'slim-shouldered fashion mannequin proportions')
+
+    face_bytes, face_mime = (None, None)
+    if avatar_enabled and avatar.get('faceImage'):
+        face_bytes, face_mime = _resolve_garment_image_bytes(avatar.get('faceImage'))
+
+    if avatar_enabled and face_bytes:
+        image_parts.append((face_bytes, face_mime))
+        avatar_prompt = (
+            f"Use Image {img_idx} as the user's face reference: render a realistic full-body studio lookbook fashion model/mannequin with that exact person's face likeness, natural hair/expression, and skin tone ({skin_hex}), built with {body_desc} (never overly broad shoulders)."
+        )
+    elif avatar_enabled:
+        avatar_prompt = (
+            f"Render a sleek, slim-shouldered headless/sculpted studio fashion mannequin with realistic skin tone ({skin_hex}) and {body_desc} (never overly broad shoulders)."
+        )
+    else:
+        avatar_prompt = (
+            f"Render a clean, refined, slim-shouldered neutral fashion boutique mannequin with {body_desc} (narrow balanced shoulders) genuinely wearing the garments in 3D."
+        )
+
+    prompt = (
+        "Generate a single full-body front-facing apparel studio try-on photograph where a mannequin/model is ACTUALLY WEARING the exact provided garment(s) with realistic 3D fit, natural fabric drape, realistic shoulder/sleeve attachment, and crisp layering:\n"
+        + "\n".join(garment_instructions) + "\n"
+        + avatar_prompt + "\n"
+        "CRITICAL REQUIREMENTS: "
+        "1) Preserve 100% of every garment's exact colors, patterns, fabrics, collars, zippers, buttons, pockets, and silhouettes from the reference images. "
+        "2) If an item category is omitted (e.g., no bottoms provided), keep the remaining mannequin legs neutral/minimal or clean studio mannequin finish. "
+        "3) Keep the entire figure centered upright, full body visible head-to-toe, arms relaxed naturally at sides, on a completely solid pure white (#FFFFFF) flat studio background with NO props, NO scenery, and NO dark background."
+    )
+
+    key_hasher = hashlib.sha256(b'tryon_v1')
+    for chunk in (
+        outer_bytes or b'',
+        tops_bytes or b'',
+        bottoms_bytes or b'',
+        b'1' if avatar_enabled else b'0',
+        skin_hex.encode('utf-8'),
+        body_type.encode('utf-8'),
+        face_bytes or b''
+    ):
+        key_hasher.update(b'|')
+        key_hasher.update(chunk)
+
+    return _serve_cached_or_generate_ai_image(key_hasher.digest(), prompt, image_parts)
+
 
 # テーブル確認後に起動案内をコンソール表示し、ポート 8080 で Flask Webサーバーを立ち上げるメイン関数です
 def main():

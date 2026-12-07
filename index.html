@@ -32,8 +32,8 @@ index.html
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap"
         rel="stylesheet">
-    <!-- メインのスタイルシート「css/style.css?v=20261207_v22」を読み込み、全CSSをサイトへ適用します -->
-    <link rel="stylesheet" href="css/style.css?v=20261207_v22">
+    <!-- メインのスタイルシート「css/style.css?v=20261207_v23」を読み込み、全CSSをサイトへ適用します -->
+    <link rel="stylesheet" href="css/style.css?v=20261207_v23">
     <!-- ここまで <head>（裏方設定・CSS読込エリア）の終了です -->
 </head>
 
@@ -1483,12 +1483,12 @@ index.html
 
                 <!-- 【studio-pane-create】画面のレイアウトや配置を整えるブロック要素（<div id="studio-pane-create" class="studio-pane active">）を開始します -->
                 <div class="studio-pane active" id="studio-pane-create">
-                    <!-- 1週間先まで見渡せる WEEKLY AI STYLING 予報＆おすすめコーデカード -->
+                    <!-- 1週間先の平均気温・天候から最適な1着コーデを提案する WEEKLY AI STYLING カード -->
                     <div class="studio-recommend-banner" id="weekly-styling-banner">
                         <div class="weekly-header-row">
                             <div class="weekly-header-left">
                                 <div class="banner-badge" id="today-styling-badge">WEEKLY AI STYLING</div>
-                                <div class="weekly-weather-alert" id="weekly-weather-alert" style="display: none;"></div>
+                                <span class="weekly-avg-summary-pill" id="weekly-avg-summary-pill">週間平均気温を取得中...</span>
                             </div>
                             <div class="weekly-gender-toggle" id="weekly-gender-toggle" role="group" aria-label="提案コーデ性別切替">
                                 <button type="button" class="weekly-gender-btn active" data-weekly-gender="MEN"
@@ -1498,21 +1498,18 @@ index.html
                             </div>
                         </div>
 
-                        <!-- 7日間の予報ストリップ（クリックでその日のコーデに切替） -->
-                        <div class="weekly-forecast-strip" id="weekly-forecast-strip" role="tablist" aria-label="1週間の天気予報"></div>
-
-                        <!-- 選択中の日の詳細提案・アイテム・アクション -->
+                        <!-- 1週間の平均気温・天候に1番合うおすすめ1コーデ -->
                         <div class="weekly-selected-detail">
                             <div class="banner-info">
-                                <h3 class="banner-title" id="today-styling-title">1週間の天気に合わせたおすすめコーデ</h3>
-                                <p class="weekly-styling-reason" id="weekly-styling-reason">日付を選ぶと気温・天候に最適なコーデを自動提案します。</p>
+                                <h3 class="banner-title" id="today-styling-title">1週間の平均気温に最適なベストコーデ</h3>
+                                <p class="weekly-styling-reason" id="weekly-styling-reason">向こう7日間の平均気温・天気をもとに最適な1コーデを算出します。</p>
                                 <div class="weekly-recommend-items" id="weekly-recommend-items"></div>
                             </div>
                             <div class="banner-actions weekly-cta-group">
                                 <button type="button" class="btn btn-primary" id="btn-apply-today-styling"
-                                    onclick="applyWeeklyForecastLook()">この日のコーデを試着する</button>
+                                    onclick="applyWeeklyForecastLook()">このおすすめを試着する</button>
                                 <button type="button" class="btn weekly-cart-btn" id="btn-cart-weekly-styling"
-                                    onclick="addWeeklyForecastItemsToCart()">おすすめをカートへ</button>
+                                    onclick="addWeeklyForecastItemsToCart()">一式カートへ</button>
                             </div>
                         </div>
                     </div>
@@ -1624,6 +1621,15 @@ index.html
                                     並べて比較
                                 </button>
 
+                                <!-- AIリアル着用画像ステータス＆2D調整切替バー -->
+                                <div class="stage-ai-tryon-bar" id="stage-ai-tryon-bar" style="display: none;">
+                                    <span class="stage-ai-tryon-status" id="stage-ai-tryon-status">✨ AIマネキン着用表示</span>
+                                    <button type="button" class="stage-ai-tryon-btn" id="btn-toggle-ai-tryon"
+                                        onclick="toggleAiTryonViewMode()">2D調整表示</button>
+                                    <button type="button" class="stage-ai-tryon-btn" id="btn-retry-ai-tryon"
+                                        onclick="forceRegenerateAiTryon()" title="AI着用画像を再生成">🔄</button>
+                                </div>
+
                                 <!-- 試着室右上に浮かぶコーデ保存（ブックマーク）アイコンボタンです -->
                                 <button type="button" id="btn-stage-save-outfit" class="btn-stage-save-outfit"
                                     onclick="toggleStageSavePopover()" title="このコーデを保存" aria-label="このコーデを保存"
@@ -1694,6 +1700,10 @@ index.html
                                         <div class="layer-content" id="layer-content-outer"></div>
                                         <button type="button" class="layer-resize-handle" data-resize-slot="outer"
                                             aria-label="ドラッグでアウターのサイズを変更" title="ドラッグでサイズ変更">⤢</button>
+                                    </div>
+                                    <!-- AIが生成した「実際にマネキンが服を着ている画像（背景透過済み）」を表示するレイヤー -->
+                                    <div class="mannequin-ai-tryon-layer" id="mannequin-ai-tryon-layer" style="display: none;">
+                                        <img id="mannequin-ai-tryon-img" class="mannequin-ai-tryon-img" alt="AIマネキン着用イメージ" draggable="false">
                                     </div>
                                 </div>
 
@@ -1915,11 +1925,20 @@ index.html
             <div class="modal-body">
                 <h2 class="modal-title" id="closet-confirm-modal-title">服のジャンル・登録内容を確認</h2>
                 <div class="closet-confirm-ai-badge" id="closet-confirm-ai-badge">AIがカテゴリとカラーを自動推定しました</div>
+                <div class="closet-confirm-ai-gen-status" id="closet-confirm-ai-gen-status" style="display: none;"></div>
                 <div class="closet-confirm-layout">
                     <div class="closet-confirm-preview-col">
                         <div class="closet-confirm-preview-box">
                             <img id="closet-confirm-preview-img" class="closet-confirm-preview-img" alt="登録服プレビュー">
                         </div>
+                        <div class="closet-confirm-source-toggle" id="closet-confirm-source-toggle" style="display: none;">
+                            <button type="button" class="crop-mode-btn active" data-source-mode="ai"
+                                onclick="setClosetConfirmImageSource('ai')">✨ AI商品化画像</button>
+                            <button type="button" class="crop-mode-btn" data-source-mode="raw"
+                                onclick="setClosetConfirmImageSource('raw')">元の切抜き画像</button>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm closet-regen-btn" id="btn-closet-regen-ai"
+                            onclick="regenerateClosetConfirmWithAi()">🔄 選択ジャンルで商品風に再生成</button>
                         <div class="closet-confirm-crop-bar" id="closet-confirm-crop-bar" style="display: none;">
                             <span class="crop-bar-label">着用写真の切抜き範囲:</span>
                             <div class="crop-bar-btns">
@@ -2199,7 +2218,7 @@ index.html
     <!-- 2番目にEC機能・会員認証・MySQL同期ロジック（shop.js）を読み込みます -->
     <script src="js/shop.js?v=20261207_fav_fix_v1"></script>
     <!-- 3番目にAI試着マネキンスタジオ機能（studio.js）を読み込みます -->
-    <script src="js/studio.js?v=20261207_v2"></script>
+    <script src="js/studio.js?v=20261207_v3"></script>
     <!-- 最後にアプリ起動初期化と画面ルーター（app.js）を読み込みます -->
     <script src="js/app.js?v=20261207_v2"></script>
     <!-- ここまで画面表示本体 </body> の終了です -->

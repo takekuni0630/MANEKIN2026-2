@@ -1036,12 +1036,12 @@ function buildMannequinBodySvg(skinHex = '#E8BC9E', bodyType = 'standard', hasFa
     const isMen = bodyType === 'men';
     const isWomen = bodyType === 'women';
 
-    const shoulderHalf = isMen ? 76 : (isWomen ? 62 : 69);
-    const chestHalf = isMen ? 52 : (isWomen ? 44 : 48);
-    const waistHalf = isMen ? 42 : (isWomen ? 33 : 38);
-    const hipHalf = isMen ? 48 : (isWomen ? 49 : 46);
-    const neckHalf = isMen ? 14 : (isWomen ? 11 : 12.5);
-    const armWidth = isMen ? 15 : (isWomen ? 11.5 : 13);
+    const shoulderHalf = isMen ? 58 : (isWomen ? 48 : 53);
+    const chestHalf = isMen ? 44 : (isWomen ? 37 : 41);
+    const waistHalf = isMen ? 36 : (isWomen ? 29 : 33);
+    const hipHalf = isMen ? 43 : (isWomen ? 44 : 42);
+    const neckHalf = isMen ? 12.5 : (isWomen ? 10 : 11);
+    const armWidth = isMen ? 12 : (isWomen ? 9.5 : 11);
 
     const cx = 140;
     const sL = cx - shoulderHalf;
@@ -1087,10 +1087,10 @@ function buildMannequinBodySvg(skinHex = '#E8BC9E', bodyType = 'standard', hasFa
             <!-- 足元接地シャドウ -->
             <ellipse cx="140" cy="469" rx="56" ry="7" fill="rgba(15, 23, 42, 0.14)"/>
 
-            <!-- 左腕・右手（服の袖の下から自然に見える袖口・手先） -->
-            <path d="M${sL + 4} 106 C${sL - 10} 128 ${sL - 15} 182 ${sL - 17} 234 C${sL - 18} 248 ${sL - 14} 262 ${sL - 9} 264 C${sL - 4} 265 ${sL - 1} 254 ${sL + 1} 236 L${sL + armWidth} 168 L${cL + 2} 134 Z"
+            <!-- 左腕・右手（肩幅を絞った自然なラインで袖口・手先を見せます） -->
+            <path d="M${sL + 3} 106 C${sL - 5} 128 ${sL - 8} 182 ${sL - 10} 234 C${sL - 11} 248 ${sL - 8} 262 ${sL - 4} 264 C${sL} 265 ${sL + 3} 254 ${sL + 5} 236 L${sL + armWidth} 168 L${cL + 2} 134 Z"
                   fill="url(#skinLimbGrad_${gradSuffix})" stroke="${shades.outline}" stroke-width="0.6" stroke-opacity="0.45"/>
-            <path d="M${sR - 4} 106 C${sR + 10} 128 ${sR + 15} 182 ${sR + 17} 234 C${sR + 18} 248 ${sR + 14} 262 ${sR + 9} 264 C${sR + 4} 265 ${sR + 1} 254 ${sR - 1} 236 L${sR - armWidth} 168 L${cR - 2} 134 Z"
+            <path d="M${sR - 3} 106 C${sR + 5} 128 ${sR + 8} 182 ${sR + 10} 234 C${sR + 11} 248 ${sR + 8} 262 ${sR + 4} 264 C${sR} 265 ${sR - 3} 254 ${sR - 5} 236 L${sR - armWidth} 168 L${cR - 2} 134 Z"
                   fill="url(#skinLimbGrad_${gradSuffix})" stroke="${shades.outline}" stroke-width="0.6" stroke-opacity="0.45"/>
 
             <!-- 両脚・足首・足先 -->
@@ -1494,6 +1494,424 @@ function saveAndCloseAvatarProfileModal() {
 }
 
 
+// ==========================================================================
+//  3.6 Gemini AI 画像生成連携（商品整形・リアルマネキン試着画像・白背景透過・上限管理）
+// ==========================================================================
+const _aiImageQuotaState = {
+    checked: false,
+    configured: true,
+    quotaExceeded: false,
+    remaining: null,
+    limit: null
+};
+const _aiTryonResultCache = new Map();
+let _aiTryonDebounceTimer = null;
+let _aiTryonRequestSeq = 0;
+let _aiTryonModeEnabled = true;
+let _aiTryonActiveKey = '';
+
+function getAiApiBaseUrl() {
+    if (typeof getApiBaseUrl === 'function') return getApiBaseUrl();
+    if (typeof window !== 'undefined' && window.location) {
+        return (window.location.protocol === 'file:' || window.location.port !== '8080') ? 'http://127.0.0.1:8080' : '';
+    }
+    return 'http://127.0.0.1:8080';
+}
+
+// 白スタジオ背景生成画像の外周からフラッドフィルして透明PNG化します（服内部の白は保護）
+function removeSolidWhiteBackgroundToPng(srcDataUrl) {
+    if (!srcDataUrl || typeof document === 'undefined' || typeof Image === 'undefined') {
+        return Promise.resolve(srcDataUrl);
+    }
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+            try {
+                const nw = img.naturalWidth || img.width;
+                const nh = img.naturalHeight || img.height;
+                if (!nw || !nh) return resolve(srcDataUrl);
+                const maxSide = 900;
+                const scale = Math.min(1, maxSide / Math.max(nw, nh));
+                const w = Math.max(1, Math.round(nw * scale));
+                const h = Math.max(1, Math.round(nh * scale));
+
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                ctx.drawImage(img, 0, 0, w, h);
+
+                const imgData = ctx.getImageData(0, 0, w, h);
+                const px = imgData.data;
+                const total = w * h;
+                const bgMask = new Uint8Array(total);
+                const queue = new Int32Array(total);
+                let head = 0;
+                let tail = 0;
+
+                const isNearWhite = (idx) => {
+                    const p = idx * 4;
+                    const a = px[p + 3];
+                    if (a < 25) return true;
+                    const r = px[p], g = px[p + 1], b = px[p + 2];
+                    const maxC = Math.max(r, g, b);
+                    const minC = Math.min(r, g, b);
+                    return r >= 228 && g >= 228 && b >= 228 && (maxC - minC) <= 24;
+                };
+
+                const pushSeed = (x, y) => {
+                    const idx = y * w + x;
+                    if (!bgMask[idx] && isNearWhite(idx)) {
+                        bgMask[idx] = 1;
+                        queue[tail++] = idx;
+                    }
+                };
+
+                for (let x = 0; x < w; x++) {
+                    pushSeed(x, 0);
+                    pushSeed(x, h - 1);
+                }
+                for (let y = 1; y < h - 1; y++) {
+                    pushSeed(0, y);
+                    pushSeed(w - 1, y);
+                }
+
+                while (head < tail) {
+                    const idx = queue[head++];
+                    const x = idx % w;
+                    const y = (idx - x) / w;
+                    if (x > 0) pushSeed(x - 1, y);
+                    if (x < w - 1) pushSeed(x + 1, y);
+                    if (y > 0) pushSeed(x, y - 1);
+                    if (y < h - 1) pushSeed(x, y + 1);
+                }
+
+                for (let i = 0; i < total; i++) {
+                    if (bgMask[i]) {
+                        px[i * 4 + 3] = 0;
+                    } else {
+                        const x = i % w;
+                        const y = (i - x) / w;
+                        const touchesBg = (
+                            (x > 0 && bgMask[i - 1]) ||
+                            (x < w - 1 && bgMask[i + 1]) ||
+                            (y > 0 && bgMask[i - w]) ||
+                            (y < h - 1 && bgMask[i + w])
+                        );
+                        if (touchesBg) {
+                            const p = i * 4;
+                            const lum = (px[p] + px[p + 1] + px[p + 2]) / 3;
+                            if (lum > 215) {
+                                px[p + 3] = Math.min(px[p + 3], 115);
+                            }
+                        }
+                    }
+                }
+
+                ctx.putImageData(imgData, 0, 0);
+                resolve(canvas.toDataURL('image/png'));
+            } catch (err) {
+                resolve(srcDataUrl);
+            }
+        };
+        img.onerror = () => resolve(srcDataUrl);
+        img.src = srcDataUrl;
+    });
+}
+
+function _applyAiQuotaPayload(data) {
+    if (!data || typeof data !== 'object') return;
+    _aiImageQuotaState.checked = true;
+    if (typeof data.configured === 'boolean') _aiImageQuotaState.configured = data.configured;
+    if (typeof data.quota_exceeded === 'boolean') _aiImageQuotaState.quotaExceeded = data.quota_exceeded;
+    if (typeof data.remaining === 'number') _aiImageQuotaState.remaining = data.remaining;
+    if (typeof data.limit === 'number') _aiImageQuotaState.limit = data.limit;
+    if (data.code === 'QUOTA_EXCEEDED') _aiImageQuotaState.quotaExceeded = true;
+    if (data.code === 'API_KEY_MISSING' || data.code === 'API_KEY_INVALID') _aiImageQuotaState.configured = false;
+}
+
+async function fetchAiImageStatus() {
+    if (typeof isMobileLocalStorageMode === 'function' && isMobileLocalStorageMode()) {
+        _aiImageQuotaState.checked = true;
+        _aiImageQuotaState.configured = false;
+        return _aiImageQuotaState;
+    }
+    try {
+        const res = await fetch(`${getAiApiBaseUrl()}/api/ai-image/status`, {
+            credentials: 'include',
+            cache: 'no-store'
+        });
+        if (res.ok) {
+            const data = await res.json();
+            _applyAiQuotaPayload(data);
+        }
+    } catch (e) { }
+    return _aiImageQuotaState;
+}
+
+async function requestAiNormalizedGarmentImage({ image, category, name, isWornPhoto }) {
+    if (typeof isMobileLocalStorageMode === 'function' && isMobileLocalStorageMode()) {
+        return { ok: false, code: 'MOBILE_OFFLINE', message: 'オフライン版ではAI画像生成は利用できません。' };
+    }
+    try {
+        const res = await fetch(`${getAiApiBaseUrl()}/api/ai-image/normalize-garment`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({
+                image,
+                category,
+                name,
+                is_worn_photo: !!isWornPhoto
+            })
+        });
+        const data = await res.json().catch(() => ({}));
+        _applyAiQuotaPayload(data);
+        if (!res.ok || data.status !== 'success' || !data.image) {
+            return {
+                ok: false,
+                code: data.code || (res.status === 429 ? 'QUOTA_EXCEEDED' : 'GENERATION_FAILED'),
+                message: data.message || '商品風画像の生成に失敗しました。'
+            };
+        }
+        const transparentPng = await removeSolidWhiteBackgroundToPng(data.image);
+        return {
+            ok: true,
+            image: transparentPng,
+            cached: !!data.cached,
+            remaining: data.remaining
+        };
+    } catch (err) {
+        return { ok: false, code: 'NETWORK_ERROR', message: err.message || 'サーバー接続エラー' };
+    }
+}
+
+async function requestAiTryonMannequinImage(payload) {
+    if (typeof isMobileLocalStorageMode === 'function' && isMobileLocalStorageMode()) {
+        return { ok: false, code: 'MOBILE_OFFLINE', message: 'オフライン版ではAI着用画像生成は利用できません。' };
+    }
+    try {
+        const res = await fetch(`${getAiApiBaseUrl()}/api/ai-image/tryon-mannequin`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        _applyAiQuotaPayload(data);
+        if (!res.ok || data.status !== 'success' || !data.image) {
+            return {
+                ok: false,
+                code: data.code || (res.status === 429 ? 'QUOTA_EXCEEDED' : 'GENERATION_FAILED'),
+                message: data.message || 'マネキン着用画像の生成に失敗しました。'
+            };
+        }
+        const transparentPng = await removeSolidWhiteBackgroundToPng(data.image);
+        return {
+            ok: true,
+            image: transparentPng,
+            cached: !!data.cached,
+            remaining: data.remaining
+        };
+    } catch (err) {
+        return { ok: false, code: 'NETWORK_ERROR', message: err.message || 'サーバー接続エラー' };
+    }
+}
+
+function buildAiTryonOutfitKey(outfit, avatarProfile) {
+    const safeOutfit = outfit || {};
+    const p = avatarProfile || {};
+    const slotStr = ['outer', 'tops', 'bottoms'].map(k => {
+        const it = safeOutfit[k];
+        if (!it || !it.image) return `${k}:none`;
+        const imgKey = it.image.startsWith('data:')
+            ? `data:${it.image.length}:${it.image.slice(0, 48)}:${it.image.slice(-24)}`
+            : it.image;
+        return `${k}:${it.id || ''}:${imgKey}`;
+    }).join('|');
+    const faceKey = (p.enabled && p.faceImage)
+        ? `face:${p.faceImage.length}:${p.faceImage.slice(-24)}`
+        : 'face:none';
+    return `${slotStr}||av:${p.enabled ? 1 : 0}:${p.skinColor || ''}:${p.bodyType || ''}:${faceKey}`;
+}
+
+function updateStageAiTryonUI({ state = 'hidden', imageUrl = '', message = '' } = {}) {
+    const modelWrap = document.getElementById('mannequin-model-wrap');
+    const aiLayer = document.getElementById('mannequin-ai-tryon-layer');
+    const aiImg = document.getElementById('mannequin-ai-tryon-img');
+    const bar = document.getElementById('stage-ai-tryon-bar');
+    const statusEl = document.getElementById('stage-ai-tryon-status');
+    const toggleBtn = document.getElementById('btn-toggle-ai-tryon');
+    const retryBtn = document.getElementById('btn-retry-ai-tryon');
+
+    const showAiImage = (state === 'ready' && !!imageUrl && _aiTryonModeEnabled);
+    if (modelWrap) modelWrap.classList.toggle('has-ai-tryon-image', showAiImage);
+    if (aiLayer) aiLayer.style.display = showAiImage ? 'flex' : 'none';
+    if (aiImg) {
+        if (showAiImage) aiImg.src = imageUrl;
+        else if (state === 'hidden') aiImg.removeAttribute('src');
+    }
+
+    if (!bar || !statusEl) return;
+    if (state === 'hidden') {
+        bar.style.display = 'none';
+        return;
+    }
+    bar.style.display = 'inline-flex';
+    statusEl.classList.remove('is-loading', 'is-quota-exceeded');
+
+    if (state === 'loading') {
+        statusEl.classList.add('is-loading');
+        statusEl.textContent = '✨ AIマネキン着用画像を生成中...';
+        if (toggleBtn) toggleBtn.style.display = 'none';
+        if (retryBtn) retryBtn.style.display = 'none';
+    } else if (state === 'ready') {
+        const remTxt = (typeof _aiImageQuotaState.remaining === 'number') ? ` (残${_aiImageQuotaState.remaining}回)` : '';
+        statusEl.textContent = _aiTryonModeEnabled
+            ? `✨ AIマネキン着用表示中${remTxt}`
+            : `2D調整表示中${remTxt}`;
+        if (toggleBtn) {
+            toggleBtn.style.display = 'inline-flex';
+            toggleBtn.textContent = _aiTryonModeEnabled ? '2D調整表示' : '✨ AI着用表示';
+        }
+        if (retryBtn) retryBtn.style.display = 'inline-flex';
+    } else if (state === 'quota_exceeded') {
+        statusEl.classList.add('is-quota-exceeded');
+        statusEl.textContent = message || '本日のAI生成回数は終了しました（2D表示中）';
+        if (toggleBtn) toggleBtn.style.display = 'none';
+        if (retryBtn) retryBtn.style.display = 'none';
+    } else if (state === 'unconfigured') {
+        statusEl.textContent = '2D試着表示（.envにAPIキー設定でAI生成可）';
+        if (toggleBtn) toggleBtn.style.display = 'none';
+        if (retryBtn) retryBtn.style.display = 'none';
+    } else {
+        statusEl.textContent = message || '2D試着表示中';
+        if (toggleBtn) toggleBtn.style.display = 'none';
+        if (retryBtn) retryBtn.style.display = 'inline-flex';
+    }
+}
+
+function scheduleAiTryonGeneration(outfit, avatarProfile, { force = false } = {}) {
+    if (_aiTryonDebounceTimer) {
+        clearTimeout(_aiTryonDebounceTimer);
+        _aiTryonDebounceTimer = null;
+    }
+    const safeOutfit = outfit || {};
+    const hasAnyGarment = !!(
+        (safeOutfit.outer && safeOutfit.outer.image) ||
+        (safeOutfit.tops && safeOutfit.tops.image) ||
+        (safeOutfit.bottoms && safeOutfit.bottoms.image)
+    );
+    if (!hasAnyGarment) {
+        _aiTryonActiveKey = '';
+        updateStageAiTryonUI({ state: 'hidden' });
+        return;
+    }
+
+    const key = buildAiTryonOutfitKey(safeOutfit, avatarProfile);
+    _aiTryonActiveKey = key;
+
+    if (!_aiTryonModeEnabled && !force) {
+        const cached = _aiTryonResultCache.get(key);
+        if (cached) {
+            updateStageAiTryonUI({ state: 'ready', imageUrl: cached });
+        } else {
+            updateStageAiTryonUI({ state: '2d', message: '2D調整表示中' });
+        }
+        return;
+    }
+
+    if (!force && _aiTryonResultCache.has(key)) {
+        updateStageAiTryonUI({ state: 'ready', imageUrl: _aiTryonResultCache.get(key) });
+        return;
+    }
+
+    if (typeof isMobileLocalStorageMode === 'function' && isMobileLocalStorageMode()) {
+        updateStageAiTryonUI({ state: 'hidden' });
+        return;
+    }
+
+    if (_aiImageQuotaState.checked && !_aiImageQuotaState.configured) {
+        updateStageAiTryonUI({ state: 'unconfigured' });
+        return;
+    }
+    if (_aiImageQuotaState.quotaExceeded) {
+        updateStageAiTryonUI({ state: 'quota_exceeded', message: '本日のAI画像生成回数は終了しました（明日またお試しください）' });
+        return;
+    }
+
+    const seq = ++_aiTryonRequestSeq;
+    updateStageAiTryonUI({ state: 'loading' });
+
+    const runCall = async () => {
+        if (!_aiImageQuotaState.checked) {
+            await fetchAiImageStatus();
+        }
+        if (seq !== _aiTryonRequestSeq || _aiTryonActiveKey !== key) return;
+        if (!_aiImageQuotaState.configured) {
+            updateStageAiTryonUI({ state: 'unconfigured' });
+            return;
+        }
+        if (_aiImageQuotaState.quotaExceeded) {
+            updateStageAiTryonUI({ state: 'quota_exceeded', message: '本日のAI画像生成回数は終了しました（明日またお試しください）' });
+            return;
+        }
+
+        const payload = {
+            outer_image: safeOutfit.outer ? safeOutfit.outer.image : '',
+            outer_name: safeOutfit.outer ? safeOutfit.outer.name : '',
+            tops_image: safeOutfit.tops ? safeOutfit.tops.image : '',
+            tops_name: safeOutfit.tops ? safeOutfit.tops.name : '',
+            bottoms_image: safeOutfit.bottoms ? safeOutfit.bottoms.image : '',
+            bottoms_name: safeOutfit.bottoms ? safeOutfit.bottoms.name : '',
+            avatar_profile: {
+                enabled: !!(avatarProfile && avatarProfile.enabled),
+                skinColor: (avatarProfile && avatarProfile.skinColor) || '#E8BC9E',
+                bodyType: (avatarProfile && avatarProfile.bodyType) || 'standard',
+                faceImage: (avatarProfile && avatarProfile.enabled && avatarProfile.faceImage) ? avatarProfile.faceImage : ''
+            }
+        };
+
+        const res = await requestAiTryonMannequinImage(payload);
+        if (seq !== _aiTryonRequestSeq || _aiTryonActiveKey !== key) return;
+
+        if (res.ok && res.image) {
+            _aiTryonResultCache.set(key, res.image);
+            updateStageAiTryonUI({ state: 'ready', imageUrl: res.image });
+        } else if (res.code === 'QUOTA_EXCEEDED') {
+            updateStageAiTryonUI({ state: 'quota_exceeded', message: res.message || '本日のAI画像生成回数は終了しました' });
+            showToastNotification('⚠️ 本日のAI画像生成回数は終了しました（通常の2D試着で表示します）');
+        } else if (res.code === 'API_KEY_MISSING' || res.code === 'API_KEY_INVALID') {
+            updateStageAiTryonUI({ state: 'unconfigured' });
+        } else {
+            updateStageAiTryonUI({ state: 'error', message: 'AI生成エラー（2D試着表示中）' });
+        }
+    };
+
+    if (force) {
+        runCall();
+    } else {
+        _aiTryonDebounceTimer = setTimeout(runCall, 450);
+    }
+}
+
+function toggleAiTryonViewMode() {
+    _aiTryonModeEnabled = !_aiTryonModeEnabled;
+    if (_aiTryonActiveKey && _aiTryonResultCache.has(_aiTryonActiveKey)) {
+        updateStageAiTryonUI({ state: 'ready', imageUrl: _aiTryonResultCache.get(_aiTryonActiveKey) });
+    } else {
+        renderMannequinStage();
+    }
+}
+
+function forceRegenerateAiTryon() {
+    _aiTryonModeEnabled = true;
+    if (_aiTryonActiveKey) _aiTryonResultCache.delete(_aiTryonActiveKey);
+    const outfit = (typeof AppState !== 'undefined' && AppState.currentOutfit) ? AppState.currentOutfit : {};
+    scheduleAiTryonGeneration(outfit, getAvatarProfile(), { force: true });
+}
+
+
 // 中央「2. 試着室」の3部位画像レイヤー・着用中クイックスロットバー・ブランド品合計価格ボタンを再描画します
 function renderMannequinStage() {
     // 定数 outfit を宣言し、値（AppState.currentOutfit || {}）をセットします
@@ -1629,6 +2047,9 @@ function renderMannequinStage() {
 
     // 選択中の服に対する試着室内ダイレクトサイズバー・選択枠を同期します
     syncStageSelectionUI();
+
+    // 服が着用されているときはAIで「実際にマネキンが服を着ている画像」を生成して透過表示します
+    scheduleAiTryonGeneration(outfit, avatarProfile);
 }
 
 
@@ -3033,8 +3454,8 @@ function cropGarmentRegionDataUrl(srcDataUrl, mode, bounds) {
     });
 }
 
-// 手持ち服登録確認モーダルを開き、AI判定結果とジャンル修正UI・着用写真切抜きバーを表示します
-async function openClosetConfirmModal({ userId, bgRemovedDataUrl, analysis, fileName }) {
+// 手持ち服登録確認モーダルを開き、AI判定結果・AI商品化画像・ジャンル修正UI・着用写真切抜きバーを表示します
+async function openClosetConfirmModal({ userId, originalDataUrl, bgRemovedDataUrl, aiNormalizedDataUrl, aiGenNotice, analysis, fileName }) {
     const detectedCategory = (analysis && analysis.category) ? analysis.category : 'TOPS';
     const detectedColor = (analysis && analysis.color) ? analysis.color : 'BLACK';
     const isWorn = !!(analysis && analysis.isWornPhoto);
@@ -3045,8 +3466,12 @@ async function openClosetConfirmModal({ userId, bgRemovedDataUrl, analysis, file
     _closetUploadDraft = {
         userId,
         fileName,
+        originalDataUrl: originalDataUrl || bgRemovedDataUrl,
         bgRemovedDataUrl,
-        previewUrl: bgRemovedDataUrl,
+        rawPreviewUrl: bgRemovedDataUrl,
+        aiNormalizedDataUrl: aiNormalizedDataUrl || '',
+        imageSource: aiNormalizedDataUrl ? 'ai' : 'raw',
+        previewUrl: aiNormalizedDataUrl || bgRemovedDataUrl,
         category: detectedCategory,
         color: detectedColor,
         isWornPhoto: isWorn,
@@ -3058,14 +3483,32 @@ async function openClosetConfirmModal({ userId, bgRemovedDataUrl, analysis, file
     const modal = document.getElementById('closet-confirm-modal');
     const previewImg = document.getElementById('closet-confirm-preview-img');
     const aiBadge = document.getElementById('closet-confirm-ai-badge');
+    const aiGenStatus = document.getElementById('closet-confirm-ai-gen-status');
+    const sourceToggle = document.getElementById('closet-confirm-source-toggle');
     const cropBar = document.getElementById('closet-confirm-crop-bar');
     const nameInput = document.getElementById('closet-confirm-name');
     const colorSelect = document.getElementById('closet-confirm-color');
 
     if (aiBadge) {
         aiBadge.textContent = isWorn
-            ? `📸 着用写真を検出しました：AI推定「${getCategoryNameJP(detectedCategory)}」（必要なら下でジャンル・切抜きを調整）`
+            ? `📸 着用写真を検出しました：AI推定「${getCategoryNameJP(detectedCategory)}」（必要なら下でジャンル変更可）`
             : `✨ AI推定：${getCategoryNameJP(detectedCategory)} / ${getColorNameJP(detectedColor)}（ワンタップで変更可能）`;
+    }
+    if (aiGenStatus) {
+        if (aiNormalizedDataUrl) {
+            aiGenStatus.style.display = 'block';
+            aiGenStatus.className = 'closet-confirm-ai-gen-status is-success';
+            aiGenStatus.textContent = '✨ AIでブランド商品と同じ整ったカタチ・真正面状態に再生成しました';
+        } else if (aiGenNotice) {
+            aiGenStatus.style.display = 'block';
+            aiGenStatus.className = 'closet-confirm-ai-gen-status is-warn';
+            aiGenStatus.textContent = aiGenNotice;
+        } else {
+            aiGenStatus.style.display = 'none';
+        }
+    }
+    if (sourceToggle) {
+        sourceToggle.style.display = aiNormalizedDataUrl ? 'flex' : 'none';
     }
     if (cropBar) {
         cropBar.style.display = isWorn ? 'block' : 'none';
@@ -3089,10 +3532,78 @@ async function openClosetConfirmModal({ userId, bgRemovedDataUrl, analysis, file
 
     selectClosetConfirmCategory(detectedCategory, { skipCropAutoSwitch: true });
     await setClosetConfirmCropMode(defaultCropMode);
+    setClosetConfirmImageSource(aiNormalizedDataUrl ? 'ai' : 'raw');
     if (previewImg && _closetUploadDraft.previewUrl) {
         previewImg.src = _closetUploadDraft.previewUrl;
     }
     if (modal) modal.classList.add('active');
+}
+
+function setClosetConfirmImageSource(srcMode) {
+    if (!['ai', 'raw'].includes(srcMode)) return;
+    if (_closetUploadDraft) {
+        if (srcMode === 'ai' && _closetUploadDraft.aiNormalizedDataUrl) {
+            _closetUploadDraft.imageSource = 'ai';
+            _closetUploadDraft.previewUrl = _closetUploadDraft.aiNormalizedDataUrl;
+        } else {
+            _closetUploadDraft.imageSource = 'raw';
+            _closetUploadDraft.previewUrl = _closetUploadDraft.rawPreviewUrl || _closetUploadDraft.bgRemovedDataUrl;
+        }
+        const previewImg = document.getElementById('closet-confirm-preview-img');
+        if (previewImg) previewImg.src = _closetUploadDraft.previewUrl;
+    }
+    document.querySelectorAll('#closet-confirm-source-toggle .crop-mode-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-source-mode') === srcMode);
+    });
+}
+
+async function regenerateClosetConfirmWithAi() {
+    if (!_closetUploadDraft) return;
+    const draft = _closetUploadDraft;
+    const btn = document.getElementById('btn-closet-regen-ai');
+    const aiGenStatus = document.getElementById('closet-confirm-ai-gen-status');
+    const sourceToggle = document.getElementById('closet-confirm-source-toggle');
+    const nameInput = document.getElementById('closet-confirm-name');
+
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = '✨ AI商品化を生成中...';
+    }
+    if (aiGenStatus) {
+        aiGenStatus.style.display = 'block';
+        aiGenStatus.className = 'closet-confirm-ai-gen-status';
+        aiGenStatus.textContent = `⏳ 「${getCategoryNameJP(draft.category)}」を商品と同じきれいな状態に再生成しています...`;
+    }
+
+    const res = await requestAiNormalizedGarmentImage({
+        image: draft.originalDataUrl || draft.bgRemovedDataUrl,
+        category: draft.category,
+        name: (nameInput && nameInput.value) || '',
+        isWornPhoto: draft.isWornPhoto
+    });
+
+    if (btn) {
+        btn.disabled = false;
+        btn.textContent = '🔄 選択ジャンルで商品風に再生成';
+    }
+    if (!_closetUploadDraft || _closetUploadDraft !== draft) return;
+
+    if (res.ok && res.image) {
+        draft.aiNormalizedDataUrl = res.image;
+        if (sourceToggle) sourceToggle.style.display = 'flex';
+        setClosetConfirmImageSource('ai');
+        if (aiGenStatus) {
+            aiGenStatus.className = 'closet-confirm-ai-gen-status is-success';
+            const remTxt = (typeof res.remaining === 'number') ? `（本日残り ${res.remaining} 回）` : '';
+            aiGenStatus.textContent = `✨ 「${getCategoryNameJP(draft.category)}」の商品風画像を生成しました${remTxt}`;
+        }
+    } else {
+        if (aiGenStatus) {
+            aiGenStatus.className = 'closet-confirm-ai-gen-status is-warn';
+            aiGenStatus.textContent = res.message || 'AI生成に失敗しました（元の切抜き画像を使用できます）';
+        }
+        showToastNotification(res.message || '⚠️ AI再生成に失敗しました');
+    }
 }
 
 function closeClosetConfirmModal() {
@@ -3128,9 +3639,12 @@ async function setClosetConfirmCropMode(mode) {
     _closetUploadDraft.cropMode = mode;
     const cropped = await cropGarmentRegionDataUrl(_closetUploadDraft.bgRemovedDataUrl, mode, _closetUploadDraft.bounds);
     if (!_closetUploadDraft || _closetUploadDraft.cropMode !== mode) return;
-    _closetUploadDraft.previewUrl = cropped || _closetUploadDraft.bgRemovedDataUrl;
-    const previewImg = document.getElementById('closet-confirm-preview-img');
-    if (previewImg) previewImg.src = _closetUploadDraft.previewUrl;
+    _closetUploadDraft.rawPreviewUrl = cropped || _closetUploadDraft.bgRemovedDataUrl;
+    if (_closetUploadDraft.imageSource !== 'ai') {
+        _closetUploadDraft.previewUrl = _closetUploadDraft.rawPreviewUrl;
+        const previewImg = document.getElementById('closet-confirm-preview-img');
+        if (previewImg) previewImg.src = _closetUploadDraft.previewUrl;
+    }
 }
 
 async function confirmSaveClosetDraft() {
@@ -3152,7 +3666,9 @@ async function confirmSaveClosetDraft() {
     }
     try {
         updateDirectClosetProgress('📐 縦横比とサイズ感を自動整列中...', '試着室でズレずに揃うように画像を最適化しています', 78);
-        const sourceImg = draft.previewUrl || draft.bgRemovedDataUrl;
+        const sourceImg = (draft.imageSource === 'ai' && draft.aiNormalizedDataUrl)
+            ? draft.aiNormalizedDataUrl
+            : (draft.rawPreviewUrl || draft.bgRemovedDataUrl);
         const normalizedDataUrl = await normalizeGarmentImageDataUrl(sourceImg, 680);
         _trimmedStageGarmentCache.set(normalizedDataUrl, normalizedDataUrl);
 
@@ -3204,7 +3720,7 @@ function openAddClosetModal() {
     }
 }
 
-// ファイル選択直後に実行：AI背景削除 → 形状・色判定 → 縦横比維持サイズ正規化 → マイクローゼットへ自動登録して即表示します
+// ファイル選択直後に実行：AI背景削除 → 形状・色判定 → AI商品風再生成 → 確認モーダル表示
 async function handleDirectClosetFileUpload(e) {
     const file = e && e.target && e.target.files ? e.target.files[0] : null;
     if (e && e.target) e.target.value = '';
@@ -3242,7 +3758,7 @@ async function handleDirectClosetFileUpload(e) {
         }
 
         // 2. 形状（カテゴリ）＆代表カラーを AI 自動判定（着用写真・平置き両対応、ファイル名ヒント併用）
-        updateDirectClosetProgress('🔍 服の種類・カラーをAI判定中...', '着用写真・平置きを判別してジャンルを識別しています', 62);
+        updateDirectClosetProgress('🔍 服の種類・カラーをAI判定中...', '着用写真・平置きを判別してジャンルを識別しています', 58);
         const analysis = await analyzeClothingItemShape(bgRemovedDataUrl, file.name || '');
         if (analysis && !analysis.isValid) {
             hideDirectClosetProgress();
@@ -3250,11 +3766,41 @@ async function handleDirectClosetFileUpload(e) {
             return;
         }
 
-        // 3. 確認モーダルを開き、AI判定ジャンルの確認・修正や着用写真の切抜き調整ができるようにします
+        // 3. 人が着ている服やシワ・崩れのある服を、商品写真と同じ綺麗な状態にAI再生成
+        let aiNormalizedDataUrl = '';
+        let aiGenNotice = '';
+        if (typeof isMobileLocalStorageMode !== 'function' || !isMobileLocalStorageMode()) {
+            if (!_aiImageQuotaState.checked) await fetchAiImageStatus();
+            if (!_aiImageQuotaState.configured) {
+                aiGenNotice = '※ .env に GEMINI_API_KEY を設定すると、着用写真やシワのある服を商品と同じ状態にAI再生成できます。';
+            } else if (_aiImageQuotaState.quotaExceeded) {
+                aiGenNotice = '本日のAI画像生成回数は終了しました（切り抜き画像で登録できます）。';
+            } else {
+                updateDirectClosetProgress('✨ 商品と同じ綺麗な状態にAI再生成中...', '着用写真やカタチの崩れを平置き商品風に整えています', 78);
+                const genRes = await requestAiNormalizedGarmentImage({
+                    image: originalDataUrl,
+                    category: analysis.category || 'TOPS',
+                    name: `${getColorNameJP(analysis.color || 'BLACK')} ${getCategoryNameJP(analysis.category || 'TOPS')}`,
+                    isWornPhoto: !!analysis.isWornPhoto
+                });
+                if (genRes.ok && genRes.image) {
+                    aiNormalizedDataUrl = genRes.image;
+                } else if (genRes.code === 'QUOTA_EXCEEDED') {
+                    aiGenNotice = genRes.message || '本日のAI画像生成回数は終了しました。';
+                } else if (genRes.code !== 'API_KEY_MISSING' && genRes.code !== 'API_KEY_INVALID') {
+                    aiGenNotice = 'AI商品化を一時スキップしました（下の再生成ボタンで再試行できます）。';
+                }
+            }
+        }
+
+        // 4. 確認モーダルを開き、AI再生成画像／元画像切替・ジャンル変更ができるようにします
         hideDirectClosetProgress();
         await openClosetConfirmModal({
             userId,
+            originalDataUrl,
             bgRemovedDataUrl,
+            aiNormalizedDataUrl,
+            aiGenNotice,
             analysis,
             fileName: file.name || ''
         });
@@ -5014,62 +5560,151 @@ function getWeeklyOutfitPlanForDay(dayObj, dayIdx = 0, genderKey = _weeklyStylin
     };
 }
 
-// 1週間予報カード全体を描画します
+// 1週間の天気予報を集計し、7日間の平均気温・平均最高/最低・代表天候を算出します
+function summarizeWeeklyWeather(daysInput) {
+    const days = (Array.isArray(daysInput) && daysInput.length > 0)
+        ? daysInput
+        : buildEstimatedWeeklyDays(new Date());
+    const n = days.length;
+    let sumMin = 0, sumMax = 0, sumMid = 0, rainyDays = 0, snowyDays = 0;
+    days.forEach(d => {
+        const mn = Number(d.tempMin ?? 10);
+        const mx = Number(d.tempMax ?? 18);
+        sumMin += mn;
+        sumMax += mx;
+        sumMid += (mn + mx) / 2;
+        if (d.isRain || (Number(d.pop) || 0) >= 55) rainyDays++;
+        if (d.isSnow) snowyDays++;
+    });
+
+    const avgTemp = Number((sumMid / n).toFixed(1));
+    const avgTempMin = Math.round(sumMin / n);
+    const avgTempMax = Math.round(sumMax / n);
+    const dominantIsSnow = snowyDays >= 2;
+    const dominantIsRain = !dominantIsSnow && rainyDays >= 3;
+
+    let icon = '☀️';
+    let weatherSummaryText = '晴れ中心';
+    if (dominantIsSnow) {
+        icon = '❄️';
+        weatherSummaryText = '雪・冷え込み中心';
+    } else if (dominantIsRain) {
+        icon = '🌧️';
+        weatherSummaryText = `雨の日多め (${rainyDays}日)`;
+    } else if (rainyDays >= 1) {
+        icon = '⛅';
+        weatherSummaryText = `晴れ・曇り中心 (雨${rainyDays}日)`;
+    }
+
+    const first = days[0];
+    const last = days[n - 1];
+    const dateRangeLabel = `${first.month}/${first.date}〜${last.month}/${last.date}`;
+
+    return {
+        dateRangeLabel,
+        avgTemp,
+        avgTempMin,
+        avgTempMax,
+        rainyDays,
+        snowyDays,
+        icon,
+        weatherSummaryText,
+        dominantIsRain,
+        dominantIsSnow
+    };
+}
+
+// 1週間の平均気温・代表天候に1番合うベストコーデを1つ算出します
+function getWeeklyBestOutfitPlan(summary, genderKey = _weeklyStylingGender) {
+    const s = summary || summarizeWeeklyWeather();
+    const synthDay = {
+        dayLabel: '週間平均',
+        tempMin: s.avgTempMin,
+        tempMax: s.avgTempMax,
+        pop: s.dominantIsRain ? 65 : 20,
+        icon: s.icon,
+        weatherText: s.weatherSummaryText,
+        isRain: s.dominantIsRain,
+        isSnow: s.dominantIsSnow
+    };
+
+    const plan = getWeeklyOutfitPlanForDay(synthDay, 0, genderKey);
+    const products = (typeof SAMPLE_PRODUCTS !== 'undefined' && Array.isArray(SAMPLE_PRODUCTS)) ? SAMPLE_PRODUCTS : [];
+    const gender = (genderKey === 'WOMEN') ? 'WOMEN' : 'MEN';
+    const avgT = Number(s.avgTemp ?? 15);
+    const swing = s.avgTempMax - s.avgTempMin;
+
+    // 平均気温ベースでもう一段階精密に最適1着を決定
+    let override = null;
+    if (avgT <= 10 || s.dominantIsSnow) {
+        override = gender === 'WOMEN'
+            ? { outerId: 15, topsId: 17, bottomsId: 21, tag: '週間ベスト・防寒', reason: `1週間平均 ${avgT}℃（最低平均${s.avgTempMin}℃）の寒さに、スタンドカラーパフジャケット×シャギーニットが今週のベスト。` }
+            : { outerId: 4, topsId: 6, bottomsId: 10, tag: '週間ベスト・防寒', reason: `1週間平均 ${avgT}℃（最低平均${s.avgTempMin}℃）の寒さに、暖かなボアジャケット×ニットの組み合わせが最適です。` };
+    } else if (s.dominantIsRain) {
+        override = gender === 'WOMEN'
+            ? { outerId: 16, topsId: 19, bottomsId: 21, tag: '週間ベスト・雨対策', reason: `今週は雨予報が多め（平均${avgT}℃）。風雨に強いレザージャケット×ジップパーカーが安心です。` }
+            : { outerId: 1, topsId: 7, bottomsId: 10, tag: '週間ベスト・撥水', reason: `今週は雨の日が多め（平均${avgT}℃）。撥水ギャバジン素材のトレンチコート×ナイロンカーゴが活躍します。` };
+    } else if (avgT <= 17) {
+        override = gender === 'WOMEN'
+            ? { outerId: 13, topsId: 17, bottomsId: 22, tag: '週間ベスト・羽織り', reason: `1週間平均 ${avgT}℃（寒暖差${swing}℃）には、軽くて暖かいフリースジャケット×シャギーニットの重ね着が最適です。` }
+            : { outerId: 1, topsId: 6, bottomsId: 9, tag: '週間ベスト・寒暖差', reason: `1週間平均 ${avgT}℃（寒暖差${swing}℃）には、トレンチコート×ニット×美脚スラックスの組み合わせが1番映えます。` };
+    } else if (avgT <= 22) {
+        override = gender === 'WOMEN'
+            ? { outerId: 13, topsId: 19, bottomsId: 22, tag: '週間ベスト・快適', reason: `1週間平均 ${avgT}℃の過ごしやすい1週間。フルジップパーカー×ライトデニムがバランス抜群です。` }
+            : { outerId: 2, topsId: 7, bottomsId: 11, tag: '週間ベスト・快適', reason: `1週間平均 ${avgT}℃の過ごしやすい1週間。テーラードジャケット×オックスフォードシャツが好印象です。` };
+    } else {
+        override = gender === 'WOMEN'
+            ? { outerId: null, topsId: 20, bottomsId: 22, tag: '週間ベスト・軽快', reason: `1週間平均 ${avgT}℃の暖かさに合わせて、シアーカットソー×ライトブルーデニムの軽快コーデがおすすめです。` }
+            : { outerId: null, topsId: 7, bottomsId: 11, tag: '週間ベスト・軽快', reason: `1週間平均 ${avgT}℃の暖かさに、オックスフォードシャツ×アンクルスラックスの爽やかな1コーデが最適です。` };
+    }
+
+    const findProd = (pid) => (pid ? products.find(p => p.id === pid) || null : null);
+    const outerProd = findProd(override.outerId);
+    const topsProd = findProd(override.topsId);
+    const bottomsProd = findProd(override.bottomsId);
+    const brandItems = [outerProd, topsProd, bottomsProd].filter(Boolean);
+    const totalPrice = brandItems.reduce((sum, p) => sum + (Number(p.price) || 0), 0);
+    const headlineParts = brandItems.map(p => p.name.length > 15 ? `${p.name.slice(0, 15)}…` : p.name);
+
+    return {
+        tier: plan.tier,
+        badgeTag: override.tag,
+        headline: `週間ベストコーデ：${headlineParts.join(' × ')}`,
+        reason: override.reason,
+        outerProd,
+        topsProd,
+        bottomsProd,
+        brandItems,
+        totalPrice
+    };
+}
+
+// 1週間予報カード全体を描画します（1週間の平均気温・天候に基づくベスト1コーデ表示）
 function renderWeeklyStylingBanner() {
     const cache = _weeklyStylingWeatherCache;
     const days = (cache && Array.isArray(cache.days) && cache.days.length > 0)
         ? cache.days
         : buildEstimatedWeeklyDays(new Date());
 
-    if (_selectedWeeklyDayIndex < 0 || _selectedWeeklyDayIndex >= days.length) {
-        _selectedWeeklyDayIndex = 0;
-    }
-    const activeDay = days[_selectedWeeklyDayIndex];
-    const plan = getWeeklyOutfitPlanForDay(activeDay, _selectedWeeklyDayIndex, _weeklyStylingGender);
-    const highlight = buildWeeklyWeatherHighlight(days);
+    const summary = summarizeWeeklyWeather(days);
+    const plan = getWeeklyBestOutfitPlan(summary, _weeklyStylingGender);
 
     // 性別トグルボタン状態
     document.querySelectorAll('#weekly-gender-toggle .weekly-gender-btn').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-weekly-gender') === _weeklyStylingGender);
     });
 
-    // ヘッダーバッジ＆先取りアラート
+    // ヘッダーバッジ＆1週間平均気温サマリーピル
     const badgeElem = document.getElementById('today-styling-badge');
     if (badgeElem) {
-        badgeElem.innerHTML = `WEEKLY AI STYLING ・ <span>愛知・名古屋 7日間予報 (${cache.provider || '週間予報'})</span>`;
+        badgeElem.innerHTML = `WEEKLY AI STYLING ・ <span>${summary.dateRangeLabel} 愛知・名古屋 (${cache.provider || '週間予報'})</span>`;
     }
-    const alertElem = document.getElementById('weekly-weather-alert');
-    if (alertElem) {
-        if (highlight) {
-            alertElem.style.display = 'inline-flex';
-            alertElem.textContent = highlight.text;
-            alertElem.onclick = () => selectWeeklyForecastDay(highlight.dayIndex);
-        } else {
-            alertElem.style.display = 'none';
-        }
+    const avgPillElem = document.getElementById('weekly-avg-summary-pill');
+    if (avgPillElem) {
+        avgPillElem.textContent = `${summary.icon} 1週間平均 ${summary.avgTemp}℃（最高${summary.avgTempMax}℃ / 最低${summary.avgTempMin}℃）・${summary.weatherSummaryText}`;
     }
 
-    // 7日分の日付チップ描画
-    const stripElem = document.getElementById('weekly-forecast-strip');
-    if (stripElem) {
-        stripElem.innerHTML = days.map((d, idx) => {
-            const isSelected = idx === _selectedWeeklyDayIndex;
-            const dPlan = getWeeklyOutfitPlanForDay(d, idx, _weeklyStylingGender);
-            return `
-                <button type="button" class="weekly-day-card ${isSelected ? 'is-selected' : ''}"
-                    role="tab" aria-selected="${isSelected ? 'true' : 'false'}"
-                    onclick="selectWeeklyForecastDay(${idx})">
-                    <span class="wd-day-label">${d.dayLabel}</span>
-                    <span class="wd-date-sub">${d.month}/${d.date}(${d.weekday})</span>
-                    <span class="wd-weather-icon">${d.icon}</span>
-                    <span class="wd-temp-range"><span class="wd-tmax">${d.tempMax}°</span>/<span class="wd-tmin">${d.tempMin}°</span></span>
-                    <span class="wd-tag">${dPlan.badgeTag}</span>
-                </button>
-            `;
-        }).join('');
-    }
-
-    // 選択日の提案タイトル・理由・商品チップ
+    // おすすめ1コーデのタイトル・理由・商品チップ
     const titleElem = document.getElementById('today-styling-title');
     if (titleElem) {
         titleElem.textContent = plan.headline;
@@ -5095,7 +5730,7 @@ function renderWeeklyStylingBanner() {
 
     const applyBtn = document.getElementById('btn-apply-today-styling');
     if (applyBtn) {
-        applyBtn.textContent = `${activeDay.dayLabel}のおすすめを試着`;
+        applyBtn.textContent = 'この週間おすすめを試着';
     }
     const cartBtn = document.getElementById('btn-cart-weekly-styling');
     if (cartBtn) {
@@ -5136,15 +5771,13 @@ async function updateTodaySeasonalStyling() {
     }
 }
 
-// 選択中の曜日（または先取り予報）のコーデをマネキンへワンクリック試着させます
-function applyWeeklyForecastLook(dayIdx = _selectedWeeklyDayIndex) {
+// 1週間の平均気温・天候に最適なおすすめコーデをマネキンへワンクリック試着させます
+function applyWeeklyForecastLook() {
     const days = (_weeklyStylingWeatherCache.days && _weeklyStylingWeatherCache.days.length === 7)
         ? _weeklyStylingWeatherCache.days
         : buildEstimatedWeeklyDays(new Date());
-    const safeIdx = Math.max(0, Math.min(days.length - 1, parseInt(dayIdx, 10) || 0));
-    _selectedWeeklyDayIndex = safeIdx;
-    const activeDay = days[safeIdx];
-    const plan = getWeeklyOutfitPlanForDay(activeDay, safeIdx, _weeklyStylingGender);
+    const summary = summarizeWeeklyWeather(days);
+    const plan = getWeeklyBestOutfitPlan(summary, _weeklyStylingGender);
 
     const makeWorn = (prod) => {
         if (!prod) return null;
@@ -5167,21 +5800,20 @@ function applyWeeklyForecastLook(dayIdx = _selectedWeeklyDayIndex) {
         bottoms: makeWorn(plan.bottomsProd)
     };
     syncStudioStateToBackend({ immediate: true });
-    showToastNotification(`【${activeDay.dateLabel} ${activeDay.tempMin}〜${activeDay.tempMax}℃】${plan.badgeTag}コーデを試着室にセットしました`);
+    showToastNotification(`【1週間平均 ${summary.avgTemp}℃】${plan.badgeTag}コーデを試着室にセットしました`);
     switchStudioTab('create');
     if (typeof switchMobileStudioView === 'function') {
         switchMobileStudioView('mannequin');
     }
 }
 
-// 選択中の曜日の提案ブランド服をまとめてカートに追加し、そのまま購入へ導きます
-async function addWeeklyForecastItemsToCart(dayIdx = _selectedWeeklyDayIndex) {
+// 1週間おすすめコーデのブランド服をまとめてカートに追加し、そのまま購入へ導きます
+async function addWeeklyForecastItemsToCart() {
     const days = (_weeklyStylingWeatherCache.days && _weeklyStylingWeatherCache.days.length === 7)
         ? _weeklyStylingWeatherCache.days
         : buildEstimatedWeeklyDays(new Date());
-    const safeIdx = Math.max(0, Math.min(days.length - 1, parseInt(dayIdx, 10) || 0));
-    const activeDay = days[safeIdx];
-    const plan = getWeeklyOutfitPlanForDay(activeDay, safeIdx, _weeklyStylingGender);
+    const summary = summarizeWeeklyWeather(days);
+    const plan = getWeeklyBestOutfitPlan(summary, _weeklyStylingGender);
     if (!plan.brandItems || plan.brandItems.length === 0) return;
 
     if (!Array.isArray(AppState.cart)) AppState.cart = [];
@@ -5220,12 +5852,12 @@ async function addWeeklyForecastItemsToCart(dayIdx = _selectedWeeklyDayIndex) {
             }
         }
     }
-    showToastNotification(`🛒 ${activeDay.dateLabel}のおすすめアイテム（${plan.brandItems.length}点）をカートに追加しました！`);
+    showToastNotification(`🛒 週間おすすめコーデ（${plan.brandItems.length}点）をカートに追加しました！`);
 }
 
 // 既存コード互換ラッパー
 function applyTodaySeasonalPresetLook() {
-    applyWeeklyForecastLook(_selectedWeeklyDayIndex);
+    applyWeeklyForecastLook();
 }
 
 // 再代入可能な変数 _studioStateSyncTimer を宣言し、値（null）をセットします
@@ -5653,3 +6285,11 @@ window.selectWeeklyForecastDay = selectWeeklyForecastDay;
 window.setWeeklyStylingGender = setWeeklyStylingGender;
 window.applyWeeklyForecastLook = applyWeeklyForecastLook;
 window.addWeeklyForecastItemsToCart = addWeeklyForecastItemsToCart;
+window.summarizeWeeklyWeather = summarizeWeeklyWeather;
+window.getWeeklyBestOutfitPlan = getWeeklyBestOutfitPlan;
+window.setClosetConfirmImageSource = setClosetConfirmImageSource;
+window.regenerateClosetConfirmWithAi = regenerateClosetConfirmWithAi;
+window.toggleAiTryonViewMode = toggleAiTryonViewMode;
+window.forceRegenerateAiTryon = forceRegenerateAiTryon;
+window.removeSolidWhiteBackgroundToPng = removeSolidWhiteBackgroundToPng;
+window.buildAiTryonOutfitKey = buildAiTryonOutfitKey;
