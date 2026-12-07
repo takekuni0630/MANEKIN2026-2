@@ -2520,6 +2520,71 @@ def get_ai_image_status():
     }), 200
 
 
+@app.route('/api/ai-image/config', methods=['POST'])
+def configure_ai_image_key():
+    """ローカル環境限定で .env へ GEMINI_API_KEY を保存し即時有効化します"""
+    remote = str(request.remote_addr or '')
+    if remote not in ('127.0.0.1', '::1', 'localhost'):
+        return jsonify({'status': 'error', 'message': 'この設定操作はローカルホストからのみ許可されています。'}), 403
+
+    req = request.get_json(silent=True) or {}
+    api_key = str(req.get('api_key') or '').strip()
+    if not api_key or len(api_key) < 10 or api_key == 'your_gemini_api_key_here':
+        return jsonify({'status': 'error', 'message': '有効な Gemini API キーを入力してください。'}), 400
+
+    env_path = os.path.join(_PROJECT_ROOT_DIR, '.env')
+    existing_lines = []
+    if os.path.isfile(env_path):
+        try:
+            with open(env_path, 'r', encoding='utf-8') as f:
+                existing_lines = f.read().splitlines()
+        except Exception:
+            existing_lines = []
+
+    new_lines = []
+    replaced_key = False
+    has_limit = False
+    for line in existing_lines:
+        stripped = line.strip()
+        if stripped.startswith('GEMINI_API_KEY='):
+            new_lines.append(f'GEMINI_API_KEY={api_key}')
+            replaced_key = True
+        else:
+            if stripped.startswith('AI_IMAGE_DAILY_LIMIT='):
+                has_limit = True
+            new_lines.append(line)
+
+    if not replaced_key:
+        new_lines.append(f'GEMINI_API_KEY={api_key}')
+    if not has_limit:
+        new_lines.append('AI_IMAGE_DAILY_LIMIT=15')
+
+    try:
+        with open(env_path, 'w', encoding='utf-8') as f:
+            f.write('\n'.join(new_lines) + '\n')
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': f'.env ファイルへの保存に失敗しました: {e}'}), 500
+
+    os.environ['GEMINI_API_KEY'] = api_key
+    with _ai_image_lock:
+        quota = _read_ai_image_quota()
+        quota['api_exhausted'] = False
+        _save_ai_image_quota(quota)
+
+    limit = _get_ai_image_daily_limit()
+    used = quota['used']
+    quota_exceeded = bool(used >= limit)
+    return jsonify({
+        'status': 'success',
+        'configured': True,
+        'date': quota['date'],
+        'used': used,
+        'limit': limit,
+        'remaining': 0 if quota_exceeded else max(0, limit - used),
+        'quota_exceeded': quota_exceeded
+    }), 200
+
+
 @app.route('/api/ai-image/normalize-garment', methods=['POST'])
 def normalize_garment_ai_image():
     """着用写真やシワ・崩れのある手持ち服写真を、ECブランド商品と同じ端正な平置き/ゴーストマネキン商品写真へ再生成します"""
@@ -2609,49 +2674,54 @@ def tryon_mannequin_ai_image():
         )
         img_idx += 1
 
-    avatar_enabled = bool(avatar.get('enabled', False))
-    skin_hex = str(avatar.get('skinColor') or '#E8BC9E')
+    avatar_enabled = bool(avatar.get('enabled', True))
+    skin_hex = str(avatar.get('skinColor') or '#E8BC9E').upper()
+    skin_customized = bool(avatar.get('skin_customized', False)) or (skin_hex != '#E8BC9E')
     body_type = str(avatar.get('bodyType') or 'standard')
     body_desc = {
-        'men': 'slim-shouldered lean male fashion mannequin/model proportions',
-        'women': 'slender narrow-shouldered female fashion mannequin/model proportions',
-        'standard': 'slim-shouldered well-proportioned minimalist fashion mannequin proportions'
-    }.get(body_type, 'slim-shouldered fashion mannequin proportions')
+        'men': 'slim-shouldered lean male fashion boutique mannequin proportions',
+        'women': 'slender narrow-shouldered female fashion boutique mannequin proportions',
+        'standard': 'slim-shouldered balanced fashion store boutique mannequin proportions'
+    }.get(body_type, 'slim-shouldered boutique mannequin proportions')
 
     face_bytes, face_mime = (None, None)
     if avatar_enabled and avatar.get('faceImage'):
         face_bytes, face_mime = _resolve_garment_image_bytes(avatar.get('faceImage'))
 
+    socks_note = "wearing clean dark navy socks on the feet" if bottoms_bytes else "with minimalist mannequin feet"
+
     if avatar_enabled and face_bytes:
         image_parts.append((face_bytes, face_mime))
         avatar_prompt = (
-            f"Use Image {img_idx} as the user's face reference: render a realistic full-body studio lookbook fashion model/mannequin with that exact person's face likeness, natural hair/expression, and skin tone ({skin_hex}), built with {body_desc} (never overly broad shoulders)."
+            f"Use Image {img_idx} as the user's face reference: render a realistic full-body studio lookbook fashion model standing straight facing directly forward on a thin flat circular silver metal disc base, {socks_note}, with that exact person's face likeness, natural skin tone ({skin_hex}), and {body_desc} (narrow natural shoulders, arms relaxed vertically at sides, hands peeking out of sleeves)."
         )
-    elif avatar_enabled:
+    elif avatar_enabled and skin_customized:
         avatar_prompt = (
-            f"Render a sleek, slim-shouldered headless/sculpted studio fashion mannequin with realistic skin tone ({skin_hex}) and {body_desc} (never overly broad shoulders)."
+            f"Render a sleek, slim-shouldered headless/sculpted matte boutique fashion mannequin with smooth skin tone ({skin_hex}) and {body_desc}, standing straight facing directly forward on a thin flat circular silver metal disc base, {socks_note}, arms relaxed straight down at sides with hands emerging cleanly from the sleeve cuffs."
         )
     else:
         avatar_prompt = (
-            f"Render a clean, refined, slim-shouldered neutral fashion boutique mannequin with {body_desc} (narrow balanced shoulders) genuinely wearing the garments in 3D."
+            f"Render a sleek, slim-shouldered matte off-white/warm-ivory featureless oval-head boutique store mannequin with {body_desc}, standing straight facing directly forward on a thin flat circular silver metal disc base, {socks_note}, arms relaxed straight down at sides with off-white mannequin hands emerging naturally from the sleeve cuffs."
         )
 
     prompt = (
-        "Generate a single full-body front-facing apparel studio try-on photograph where a mannequin/model is ACTUALLY WEARING the exact provided garment(s) with realistic 3D fit, natural fabric drape, realistic shoulder/sleeve attachment, and crisp layering:\n"
+        "Generate a single clean full-body front-facing apparel e-commerce studio lookbook photograph showing a mannequin GENUINELY WEARING the reference garment(s) below:\n"
         + "\n".join(garment_instructions) + "\n"
         + avatar_prompt + "\n"
-        "CRITICAL REQUIREMENTS: "
-        "1) Preserve 100% of every garment's exact colors, patterns, fabrics, collars, zippers, buttons, pockets, and silhouettes from the reference images. "
-        "2) If an item category is omitted (e.g., no bottoms provided), keep the remaining mannequin legs neutral/minimal or clean studio mannequin finish. "
-        "3) Keep the entire figure centered upright, full body visible head-to-toe, arms relaxed naturally at sides, on a completely solid pure white (#FFFFFF) flat studio background with NO props, NO scenery, and NO dark background."
+        "CRITICAL TAILORING & RESHAPING REQUIREMENTS: "
+        "1) You MUST freely reshape, re-drape, tailor, fold, and adapt the 2D flat-lay or stiff shapes from the reference garment photos into natural 3D worn clothing molded realistically onto the mannequin's narrow shoulders, upper arms, forearms, chest, waist, and legs — with natural shoulder slope, vertical sleeve drape, subtle fabric creases, collar wrapping around the neck, and realistic gravity. NEVER paste flat splayed sleeves! "
+        "2) Strictly preserve each garment's exact fabric texture, color, pattern, plaid/checks/stripes, buttons, zipper, collar style, and hem length. "
+        "3) When BOTH outerwear and an inner top are supplied, the outer jacket/coat MUST be worn naturally open down the center front so the inner top's collar, chest placket, and lower hem peek out clearly underneath. "
+        "4) Pure solid crisp white (#FFFFFF) seamless studio background with even soft studio lighting, full figure visible from head top to thin circular silver disc stand base, and zero dark props or background scenery."
     )
 
-    key_hasher = hashlib.sha256(b'tryon_v1')
+    key_hasher = hashlib.sha256(b'tryon_v2_boutique')
     for chunk in (
         outer_bytes or b'',
         tops_bytes or b'',
         bottoms_bytes or b'',
         b'1' if avatar_enabled else b'0',
+        b'1' if skin_customized else b'0',
         skin_hex.encode('utf-8'),
         body_type.encode('utf-8'),
         face_bytes or b''

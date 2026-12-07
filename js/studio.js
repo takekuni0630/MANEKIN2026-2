@@ -1770,6 +1770,30 @@ function removeSolidWhiteBackgroundToPng(srcDataUrl) {
                 let head = 0;
                 let tail = 0;
 
+                // 四隅の実際の純白スタジオ背景色をサンプリングし、オフホワイトのマネキン本体や銀台座を誤透過しないように保護します
+                let bgR = 255, bgG = 255, bgB = 255, bgCnt = 0;
+                const cornerPts = [
+                    [Math.min(2, w - 1), Math.min(2, h - 1)],
+                    [Math.max(0, w - 3), Math.min(2, h - 1)],
+                    [Math.min(2, w - 1), Math.max(0, h - 3)],
+                    [Math.max(0, w - 3), Math.max(0, h - 3)]
+                ];
+                let sumR = 0, sumG = 0, sumB = 0;
+                cornerPts.forEach(([cx, cy]) => {
+                    const p = (cy * w + cx) * 4;
+                    if (px[p + 3] >= 200 && px[p] >= 235 && px[p + 1] >= 235 && px[p + 2] >= 235) {
+                        sumR += px[p];
+                        sumG += px[p + 1];
+                        sumB += px[p + 2];
+                        bgCnt++;
+                    }
+                });
+                if (bgCnt > 0) {
+                    bgR = Math.round(sumR / bgCnt);
+                    bgG = Math.round(sumG / bgCnt);
+                    bgB = Math.round(sumB / bgCnt);
+                }
+
                 const isNearWhite = (idx) => {
                     const p = idx * 4;
                     const a = px[p + 3];
@@ -1777,7 +1801,8 @@ function removeSolidWhiteBackgroundToPng(srcDataUrl) {
                     const r = px[p], g = px[p + 1], b = px[p + 2];
                     const maxC = Math.max(r, g, b);
                     const minC = Math.min(r, g, b);
-                    return r >= 228 && g >= 228 && b >= 228 && (maxC - minC) <= 24;
+                    const dist = Math.hypot(r - bgR, g - bgG, b - bgB);
+                    return dist <= 18 && r >= 238 && g >= 238 && b >= 238 && (maxC - minC) <= 12;
                 };
 
                 const pushSeed = (x, y) => {
@@ -1821,9 +1846,10 @@ function removeSolidWhiteBackgroundToPng(srcDataUrl) {
                         );
                         if (touchesBg) {
                             const p = i * 4;
-                            const lum = (px[p] + px[p + 1] + px[p + 2]) / 3;
-                            if (lum > 215) {
-                                px[p + 3] = Math.min(px[p + 3], 115);
+                            const maxC = Math.max(px[p], px[p + 1], px[p + 2]);
+                            const minC = Math.min(px[p], px[p + 1], px[p + 2]);
+                            if (px[p] >= 232 && px[p + 1] >= 232 && px[p + 2] >= 232 && (maxC - minC) <= 14) {
+                                px[p + 3] = Math.min(px[p + 3], 125);
                             }
                         }
                     }
@@ -1960,14 +1986,17 @@ function updateStageAiTryonUI({ state = 'hidden', imageUrl = '', message = '' } 
     const modelWrap = document.getElementById('mannequin-model-wrap');
     const aiLayer = document.getElementById('mannequin-ai-tryon-layer');
     const aiImg = document.getElementById('mannequin-ai-tryon-img');
+    const loadingOverlay = document.getElementById('mannequin-ai-loading-overlay');
     const bar = document.getElementById('stage-ai-tryon-bar');
     const statusEl = document.getElementById('stage-ai-tryon-status');
     const toggleBtn = document.getElementById('btn-toggle-ai-tryon');
     const retryBtn = document.getElementById('btn-retry-ai-tryon');
+    const keyBtn = document.getElementById('btn-config-ai-key');
 
     const showAiImage = (state === 'ready' && !!imageUrl && _aiTryonModeEnabled);
     if (modelWrap) modelWrap.classList.toggle('has-ai-tryon-image', showAiImage);
     if (aiLayer) aiLayer.style.display = showAiImage ? 'flex' : 'none';
+    if (loadingOverlay) loadingOverlay.style.display = (state === 'loading') ? 'flex' : 'none';
     if (aiImg) {
         if (showAiImage) aiImg.src = imageUrl;
         else if (state === 'hidden') aiImg.removeAttribute('src');
@@ -1980,6 +2009,7 @@ function updateStageAiTryonUI({ state = 'hidden', imageUrl = '', message = '' } 
     }
     bar.style.display = 'inline-flex';
     statusEl.classList.remove('is-loading', 'is-quota-exceeded');
+    if (keyBtn) keyBtn.style.display = (state === 'unconfigured') ? 'inline-flex' : 'none';
 
     if (state === 'loading') {
         statusEl.classList.add('is-loading');
@@ -2002,13 +2032,67 @@ function updateStageAiTryonUI({ state = 'hidden', imageUrl = '', message = '' } 
         if (toggleBtn) toggleBtn.style.display = 'none';
         if (retryBtn) retryBtn.style.display = 'none';
     } else if (state === 'unconfigured') {
-        statusEl.textContent = '2D試着表示（.envにAPIキー設定でAI生成可）';
+        statusEl.textContent = 'AI着用画像生成:';
         if (toggleBtn) toggleBtn.style.display = 'none';
         if (retryBtn) retryBtn.style.display = 'none';
     } else {
         statusEl.textContent = message || '2D試着表示中';
         if (toggleBtn) toggleBtn.style.display = 'none';
         if (retryBtn) retryBtn.style.display = 'inline-flex';
+    }
+}
+
+function openAiKeyConfigModal() {
+    const modal = document.getElementById('ai-key-config-modal');
+    const input = document.getElementById('ai-gemini-key-input');
+    if (input) input.value = '';
+    if (modal) {
+        modal.classList.add('active');
+        if (input) setTimeout(() => input.focus(), 60);
+    }
+}
+
+function closeAiKeyConfigModal() {
+    const modal = document.getElementById('ai-key-config-modal');
+    if (modal) modal.classList.remove('active');
+}
+
+async function saveAiKeyConfig(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const input = document.getElementById('ai-gemini-key-input');
+    const btn = document.getElementById('btn-save-ai-key');
+    const apiKey = (input && input.value) ? input.value.trim() : '';
+    if (!apiKey) {
+        showToastNotification('⚠️ Gemini APIキーを入力してください');
+        return;
+    }
+
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = '保存中...';
+    }
+    try {
+        const res = await fetch(`${getAiApiBaseUrl()}/api/ai-image/config`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ api_key: apiKey })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.status !== 'success') {
+            throw new Error(data.message || 'APIキーの保存に失敗しました');
+        }
+        _applyAiQuotaPayload(data);
+        closeAiKeyConfigModal();
+        showToastNotification('✨ Gemini APIキーを保存しました！AIマネキン着用画像を生成します');
+        forceRegenerateAiTryon();
+    } catch (err) {
+        showToastNotification(`⚠️ ${err.message || 'サーバー接続を確認してください'}`);
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = '保存してAI着用画像を生成';
+        }
     }
 }
 
@@ -2088,6 +2172,7 @@ function scheduleAiTryonGeneration(outfit, avatarProfile, { force = false } = {}
             avatar_profile: {
                 enabled: !!(avatarProfile && avatarProfile.enabled),
                 skinColor: (avatarProfile && avatarProfile.skinColor) || '#E8BC9E',
+                skin_customized: !!(avatarProfile && avatarProfile.skinColor && String(avatarProfile.skinColor).toUpperCase() !== '#E8BC9E'),
                 bodyType: (avatarProfile && avatarProfile.bodyType) || 'standard',
                 faceImage: (avatarProfile && avatarProfile.enabled && avatarProfile.faceImage) ? avatarProfile.faceImage : ''
             }
@@ -6528,3 +6613,6 @@ window.forceRegenerateAiTryon = forceRegenerateAiTryon;
 window.removeSolidWhiteBackgroundToPng = removeSolidWhiteBackgroundToPng;
 window.buildAiTryonOutfitKey = buildAiTryonOutfitKey;
 window.getMannequinBodyMetrics = getMannequinBodyMetrics;
+window.openAiKeyConfigModal = openAiKeyConfigModal;
+window.closeAiKeyConfigModal = closeAiKeyConfigModal;
+window.saveAiKeyConfig = saveAiKeyConfig;
