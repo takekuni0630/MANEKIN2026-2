@@ -1177,6 +1177,34 @@
         width: 100%;
     }
 
+    .weekly-forecast-strip {
+        display: flex;
+        overflow-x: auto;
+        gap: 6px;
+        padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .weekly-day-card {
+        min-width: 72px;
+        flex-shrink: 0;
+    }
+
+    .weekly-selected-detail {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .weekly-cta-group {
+        width: 100%;
+    }
+
+    .closet-confirm-layout,
+    .avatar-modal-layout {
+        grid-template-columns: 1fr;
+    }
+
     /* セレクタ「.category-radio-grid」に対するスタイル定義を開始します（対象: .category-radio-grid） */
     .category-radio-grid {
         /* Grid の横方向の列数と幅の割り振り（1fr）を定義します */

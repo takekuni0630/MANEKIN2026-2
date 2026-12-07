@@ -234,16 +234,15 @@
 /* 2. コーデ作成上部 TODAY'S AI STYLING コンパクトバー */
 /* -------------------------------------------------------------------------- */
 .studio-recommend-banner {
-    background: linear-gradient(135deg, #111111 0%, #262626 100%);
+    background: linear-gradient(135deg, #111111 0%, #232323 100%);
     color: #ffffff;
-    border-radius: 10px;
-    padding: 12px 18px;
+    border-radius: 12px;
+    padding: 14px 18px;
     margin-bottom: 16px;
     box-shadow: var(--shadow-subtle);
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
+    flex-direction: column;
+    gap: 12px;
 }
 
 .banner-info {
@@ -2743,4 +2742,626 @@
 
 .fav-size-dialog {
     max-width: 500px !important;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 10. WEEKLY AI STYLING（1週間天気予報＆購入連動おすすめコーデ） */
+/* -------------------------------------------------------------------------- */
+.weekly-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.weekly-header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.weekly-weather-alert {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #fde68a;
+    background: rgba(251, 191, 36, 0.14);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    padding: 3px 10px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: background var(--transition-fast);
+}
+
+.weekly-weather-alert:hover {
+    background: rgba(251, 191, 36, 0.24);
+}
+
+.weekly-gender-toggle {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 6px;
+    padding: 2px;
+    gap: 2px;
+}
+
+.weekly-gender-btn {
+    background: transparent;
+    color: #cbd5e1;
+    border: none;
+    padding: 4px 10px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.weekly-gender-btn.active {
+    background: #ffffff;
+    color: #111111;
+}
+
+.weekly-forecast-strip {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.weekly-day-card {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 7px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    text-align: center;
+}
+
+.weekly-day-card:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+.weekly-day-card.is-selected {
+    background: #ffffff;
+    color: #111111;
+    border-color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.wd-day-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.wd-date-sub {
+    font-size: 0.65rem;
+    opacity: 0.78;
+}
+
+.wd-weather-icon {
+    font-size: 1.15rem;
+    line-height: 1.2;
+    margin: 1px 0;
+}
+
+.wd-temp-range {
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.wd-tmax {
+    color: #fda4af;
+}
+
+.weekly-day-card.is-selected .wd-tmax {
+    color: #dc2626;
+}
+
+.wd-tmin {
+    color: #93c5fd;
+}
+
+.weekly-day-card.is-selected .wd-tmin {
+    color: #2563eb;
+}
+
+.wd-tag {
+    font-size: 0.60rem;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.16);
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.weekly-day-card.is-selected .wd-tag {
+    background: #111111;
+    color: #ffffff;
+}
+
+.weekly-selected-detail {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.weekly-styling-reason {
+    font-size: 0.78rem;
+    color: #d1d5db;
+    margin: 2px 0 6px;
+    line-height: 1.45;
+}
+
+.weekly-recommend-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.weekly-prod-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    border-radius: 8px;
+    padding: 5px 10px 5px 6px;
+    color: #ffffff;
+    text-decoration: none;
+    max-width: 240px;
+    transition: background var(--transition-fast);
+}
+
+.weekly-prod-chip:hover {
+    background: rgba(255, 255, 255, 0.20);
+}
+
+.weekly-prod-thumb {
+    width: 34px;
+    height: 40px;
+    object-fit: contain;
+    background: #ffffff;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+.weekly-prod-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.weekly-prod-cat {
+    font-size: 0.60rem;
+    color: #9ca3af;
+    font-weight: 700;
+}
+
+.weekly-prod-name {
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.weekly-prod-price {
+    font-size: 0.70rem;
+    color: #fde68a;
+    font-weight: 700;
+}
+
+.weekly-cta-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.weekly-cart-btn {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 7px 14px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    border-radius: 6px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.weekly-cart-btn:hover {
+    background: rgba(255, 255, 255, 0.26);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 11. マイモデル（利用者の顔写真・肌の色・体型シルエット）ステージ再現 */
+/* -------------------------------------------------------------------------- */
+.btn-toolbar-avatar {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--color-dark);
+    background: #ffffff;
+    border: 1px solid var(--color-gray-light);
+    border-radius: 4px;
+    padding: 4px 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all var(--transition-fast);
+}
+
+.btn-toolbar-avatar:hover {
+    border-color: var(--color-black);
+}
+
+.btn-toolbar-avatar.is-active {
+    background: var(--color-black);
+    color: #ffffff;
+    border-color: var(--color-black);
+}
+
+.btn-stage-compare-mode {
+    position: absolute;
+    top: 44px;
+    left: 12px;
+    z-index: 25;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.70rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.94);
+    color: #111111;
+    border: 1px solid #cbd5e1;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.btn-stage-compare-mode.is-active {
+    background: #111111;
+    color: #ffffff;
+    border-color: #111111;
+}
+
+.mannequin-avatar-layer {
+    display: none;
+    position: absolute;
+    left: 50%;
+    top: 0;
+    transform: translateX(-50%);
+    width: 280px;
+    height: 480px;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.mannequin-avatar-layer.is-active {
+    display: block;
+}
+
+.mannequin-avatar-body,
+.mannequin-avatar-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.mannequin-avatar-face-wrap {
+    position: absolute;
+    left: 50%;
+    top: 17px;
+    width: 48px;
+    height: 60px;
+    transform: translate(-50%, var(--face-y, 0px)) scale(var(--face-scale, 1));
+    transform-origin: center center;
+    z-index: 7;
+    pointer-events: none;
+    border-radius: 50%;
+    overflow: hidden;
+    -webkit-mask-image: radial-gradient(ellipse 76% 80% at 50% 48%, #000000 62%, transparent 98%);
+    mask-image: radial-gradient(ellipse 76% 80% at 50% 48%, #000000 62%, transparent 98%);
+}
+
+.mannequin-avatar-face-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* アバター着用重ね着時：アウターの肩・中央を違和感なく重ねる微調整 */
+.mannequin-model-wrap.has-avatar-active .layer-tops {
+    z-index: 5;
+}
+
+.mannequin-model-wrap.has-avatar-active .layer-outer {
+    z-index: 6;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 12. 着用写真ジャンル確認＆切抜きモーダル / マイモデル設定モーダル / カテゴリプルダウン */
+/* -------------------------------------------------------------------------- */
+.closet-cat-select {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--color-dark);
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 2px 6px;
+    cursor: pointer;
+}
+
+.closet-confirm-dialog,
+.avatar-modal-dialog {
+    max-width: 680px !important;
+}
+
+.closet-confirm-ai-badge {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #1e293b;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    padding: 7px 12px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+}
+
+.closet-confirm-layout,
+.avatar-modal-layout {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 18px;
+    align-items: start;
+}
+
+.closet-confirm-preview-box {
+    width: 100%;
+    height: 230px;
+    background: repeating-conic-gradient(#f3f4f6 0% 25%, #ffffff 0% 50%) 50% / 16px 16px;
+    border: 1px solid var(--color-gray-light);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 8px;
+}
+
+.closet-confirm-preview-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.closet-confirm-crop-bar {
+    margin-top: 10px;
+}
+
+.crop-bar-label {
+    display: block;
+    font-size: 0.70rem;
+    font-weight: 700;
+    color: var(--color-gray-medium);
+    margin-bottom: 5px;
+}
+
+.crop-bar-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.crop-mode-btn {
+    flex: 1;
+    font-size: 0.70rem;
+    font-weight: 600;
+    padding: 5px 6px;
+    border-radius: 5px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.crop-mode-btn.active {
+    background: #111111;
+    color: #ffffff;
+    border-color: #111111;
+}
+
+.closet-confirm-label {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--color-dark);
+    margin-bottom: 6px;
+}
+
+.closet-confirm-cat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+.closet-cat-btn {
+    padding: 9px 6px;
+    font-size: 0.80rem;
+    font-weight: 700;
+    border-radius: 6px;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.closet-cat-btn.active {
+    background: #111111;
+    color: #ffffff;
+    border-color: #111111;
+}
+
+.closet-confirm-input {
+    width: 100%;
+    margin-bottom: 12px;
+}
+
+.closet-confirm-actions {
+    margin-top: 18px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.avatar-preview-stage {
+    width: 100%;
+    height: 220px;
+    background: linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%);
+    border: 1px solid var(--color-gray-light);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.avatar-modal-stage-inner {
+    position: relative;
+    width: 220px;
+    height: 190px;
+}
+
+.avatar-modal-stage-inner .mannequin-avatar-svg {
+    width: 100%;
+    height: 100%;
+}
+
+.avatar-modal-face-wrap {
+    position: absolute;
+    left: 50%;
+    top: 14px;
+    width: 58px;
+    height: 70px;
+    transform: translate(-50%, var(--face-y, 0px)) scale(var(--face-scale, 1));
+    transform-origin: center center;
+    border-radius: 50%;
+    overflow: hidden;
+    -webkit-mask-image: radial-gradient(ellipse 76% 80% at 50% 48%, #000000 62%, transparent 98%);
+    mask-image: radial-gradient(ellipse 76% 80% at 50% 48%, #000000 62%, transparent 98%);
+}
+
+.avatar-enable-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.avatar-control-block {
+    margin-bottom: 13px;
+}
+
+.avatar-photo-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.avatar-skin-swatches {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.skin-swatch-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+    transition: transform var(--transition-fast);
+}
+
+.skin-swatch-btn.active {
+    border: 2.5px solid #111111;
+    transform: scale(1.12);
+    box-shadow: 0 0 0 2px #ffffff inset;
+}
+
+.avatar-skin-picker {
+    width: 32px;
+    height: 28px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 1px;
+    cursor: pointer;
+    background: #ffffff;
+}
+
+.avatar-body-pills {
+    display: flex;
+    gap: 6px;
+}
+
+.avatar-body-btn {
+    flex: 1;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    cursor: pointer;
+}
+
+.avatar-body-btn.active {
+    background: #111111;
+    color: #ffffff;
+    border-color: #111111;
+}
+
+.avatar-slider-row {
+    display: grid;
+    grid-template-columns: 62px 1fr 44px;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.74rem;
+    color: #475569;
+    margin-bottom: 6px;
 }

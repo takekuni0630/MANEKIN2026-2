@@ -32,8 +32,8 @@ index.html
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap"
         rel="stylesheet">
-    <!-- メインのスタイルシート「css/style.css?v=20261204_v21」を読み込み、全CSSをサイトへ適用します -->
-    <link rel="stylesheet" href="css/style.css?v=20261204_v21">
+    <!-- メインのスタイルシート「css/style.css?v=20261207_v22」を読み込み、全CSSをサイトへ適用します -->
+    <link rel="stylesheet" href="css/style.css?v=20261207_v22">
     <!-- ここまで <head>（裏方設定・CSS読込エリア）の終了です -->
 </head>
 
@@ -1483,15 +1483,37 @@ index.html
 
                 <!-- 【studio-pane-create】画面のレイアウトや配置を整えるブロック要素（<div id="studio-pane-create" class="studio-pane active">）を開始します -->
                 <div class="studio-pane active" id="studio-pane-create">
-                    <!-- 簡略化した TODAY'S AI STYLING コンパクトバー（気象庁の気温連動おすすめを1クリック試着） -->
-                    <div class="studio-recommend-banner">
-                        <div class="banner-info">
-                            <div class="banner-badge" id="today-styling-badge">TODAY'S AI STYLING</div>
-                            <h3 class="banner-title" id="today-styling-title">季節に合わせたおすすめコーデ</h3>
+                    <!-- 1週間先まで見渡せる WEEKLY AI STYLING 予報＆おすすめコーデカード -->
+                    <div class="studio-recommend-banner" id="weekly-styling-banner">
+                        <div class="weekly-header-row">
+                            <div class="weekly-header-left">
+                                <div class="banner-badge" id="today-styling-badge">WEEKLY AI STYLING</div>
+                                <div class="weekly-weather-alert" id="weekly-weather-alert" style="display: none;"></div>
+                            </div>
+                            <div class="weekly-gender-toggle" id="weekly-gender-toggle" role="group" aria-label="提案コーデ性別切替">
+                                <button type="button" class="weekly-gender-btn active" data-weekly-gender="MEN"
+                                    onclick="setWeeklyStylingGender('MEN')">MEN</button>
+                                <button type="button" class="weekly-gender-btn" data-weekly-gender="WOMEN"
+                                    onclick="setWeeklyStylingGender('WOMEN')">WOMEN</button>
+                            </div>
                         </div>
-                        <div class="banner-actions">
-                            <button type="button" class="btn btn-primary" id="btn-apply-today-styling"
-                                onclick="applyTodaySeasonalPresetLook()">おすすめを試着する</button>
+
+                        <!-- 7日間の予報ストリップ（クリックでその日のコーデに切替） -->
+                        <div class="weekly-forecast-strip" id="weekly-forecast-strip" role="tablist" aria-label="1週間の天気予報"></div>
+
+                        <!-- 選択中の日の詳細提案・アイテム・アクション -->
+                        <div class="weekly-selected-detail">
+                            <div class="banner-info">
+                                <h3 class="banner-title" id="today-styling-title">1週間の天気に合わせたおすすめコーデ</h3>
+                                <p class="weekly-styling-reason" id="weekly-styling-reason">日付を選ぶと気温・天候に最適なコーデを自動提案します。</p>
+                                <div class="weekly-recommend-items" id="weekly-recommend-items"></div>
+                            </div>
+                            <div class="banner-actions weekly-cta-group">
+                                <button type="button" class="btn btn-primary" id="btn-apply-today-styling"
+                                    onclick="applyWeeklyForecastLook()">この日のコーデを試着する</button>
+                                <button type="button" class="btn weekly-cart-btn" id="btn-cart-weekly-styling"
+                                    onclick="addWeeklyForecastItemsToCart()">おすすめをカートへ</button>
+                            </div>
                         </div>
                     </div>
 
@@ -1559,6 +1581,10 @@ index.html
                                 </div>
                                 <!-- 【toolbar-right】画面のレイアウトや配置を整えるブロック要素（<div class="toolbar-right">）を開始します -->
                                 <div class="toolbar-right">
+                                    <button type="button" class="btn-toolbar-avatar" id="btn-open-avatar-modal"
+                                        onclick="openAvatarProfileModal()" title="自分の顔写真と肌の色を設定してマネキンに再現">
+                                        👤 顔・肌設定
+                                    </button>
                                     <!-- 押すと関数 clearMannequin() を実行する操作ボタン「着用中の服をすべて脱がせる」です -->
                                     <button class="btn-toolbar-clear" onclick="clearMannequin()" title="着用中の服をすべて脱がせる">
                                         <!-- 拡大してもぼやけないベクター形式の SVG アイコン（24x24）を描画します -->
@@ -1589,6 +1615,13 @@ index.html
                                         <path d="M3 3v5h5"></path>
                                     </svg>
                                     <span>デフォルトに戻す</span>
+                                </button>
+
+                                <!-- アバター着用時にトップス×アウター併用時だけ出せる比較切替ボタンです -->
+                                <button type="button" id="btn-stage-compare-mode" class="btn-stage-compare-mode"
+                                    onclick="toggleStageCompareMode()" style="display: none;"
+                                    title="着用表示と並べて比較を切り替えます">
+                                    並べて比較
                                 </button>
 
                                 <!-- 試着室右上に浮かぶコーデ保存（ブックマーク）アイコンボタンです -->
@@ -1634,6 +1667,13 @@ index.html
 
                                 <!-- 【mannequin-model-wrap】画面のレイアウトや配置を整えるブロック要素（<div id="mannequin-model-wrap" class="mannequin-model-wrap">）を開始します -->
                                 <div class="mannequin-model-wrap" id="mannequin-model-wrap">
+                                    <!-- ユーザー自身の顔写真と肌の色を再現するマイモデルレイヤー -->
+                                    <div class="mannequin-avatar-layer" id="mannequin-avatar-layer" aria-hidden="true">
+                                        <div class="mannequin-avatar-body" id="mannequin-avatar-body"></div>
+                                        <div class="mannequin-avatar-face-wrap" id="mannequin-avatar-face-wrap" style="display: none;">
+                                            <img id="mannequin-avatar-face-img" class="mannequin-avatar-face-img" alt="マイ顔写真" draggable="false">
+                                        </div>
+                                    </div>
                                     <!-- 【layer-bottoms】画面のレイアウトや配置を整えるブロック要素（<div id="layer-bottoms" class="layer-slot layer-bottoms">）を開始します -->
                                     <div class="layer-slot layer-bottoms" id="layer-bottoms">
                                         <!-- レイアウト容器または JS が HTML カードを動的挿入するコンテナ枠（#layer-content-bottoms）です -->
@@ -1863,6 +1903,174 @@ index.html
         </div>
     </div>
 
+    <!-- 手持ち服登録時のジャンル確認＆着用写真クイック切抜きモーダル -->
+    <div class="modal-backdrop" id="closet-confirm-modal" role="dialog" aria-modal="true"
+        aria-labelledby="closet-confirm-modal-title">
+        <div class="modal-dialog closet-confirm-dialog">
+            <div class="modal-header">
+                <span class="modal-badge">AI CLOSET CHECK</span>
+                <button type="button" class="modal-close-btn" onclick="closeClosetConfirmModal()"
+                    aria-label="閉じる">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h2 class="modal-title" id="closet-confirm-modal-title">服のジャンル・登録内容を確認</h2>
+                <div class="closet-confirm-ai-badge" id="closet-confirm-ai-badge">AIがカテゴリとカラーを自動推定しました</div>
+                <div class="closet-confirm-layout">
+                    <div class="closet-confirm-preview-col">
+                        <div class="closet-confirm-preview-box">
+                            <img id="closet-confirm-preview-img" class="closet-confirm-preview-img" alt="登録服プレビュー">
+                        </div>
+                        <div class="closet-confirm-crop-bar" id="closet-confirm-crop-bar" style="display: none;">
+                            <span class="crop-bar-label">着用写真の切抜き範囲:</span>
+                            <div class="crop-bar-btns">
+                                <button type="button" class="crop-mode-btn active" data-crop-mode="full"
+                                    onclick="setClosetConfirmCropMode('full')">全体そのまま</button>
+                                <button type="button" class="crop-mode-btn" data-crop-mode="upper"
+                                    onclick="setClosetConfirmCropMode('upper')">上半身を切抜き</button>
+                                <button type="button" class="crop-mode-btn" data-crop-mode="lower"
+                                    onclick="setClosetConfirmCropMode('lower')">下半身を切抜き</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="closet-confirm-form-col">
+                        <label class="closet-confirm-label">ジャンル（1タップで修正可能）</label>
+                        <div class="closet-confirm-cat-grid" id="closet-confirm-cat-grid">
+                            <button type="button" class="closet-cat-btn" data-confirm-cat="OUTER"
+                                onclick="selectClosetConfirmCategory('OUTER')">アウター</button>
+                            <button type="button" class="closet-cat-btn active" data-confirm-cat="TOPS"
+                                onclick="selectClosetConfirmCategory('TOPS')">トップス</button>
+                            <button type="button" class="closet-cat-btn" data-confirm-cat="BOTTOMS"
+                                onclick="selectClosetConfirmCategory('BOTTOMS')">ボトムス</button>
+                        </div>
+                        <label class="closet-confirm-label" for="closet-confirm-name">アイテム名</label>
+                        <input type="text" id="closet-confirm-name" class="form-input closet-confirm-input"
+                            placeholder="例: ネイビー ジャケット">
+                        <label class="closet-confirm-label" for="closet-confirm-color">カラー</label>
+                        <select id="closet-confirm-color" class="form-input closet-confirm-input">
+                            <option value="BLACK">ブラック (BLACK)</option>
+                            <option value="WHITE">ホワイト (WHITE)</option>
+                            <option value="CHARCOAL">チャコール (CHARCOAL)</option>
+                            <option value="GREY">グレー (GREY)</option>
+                            <option value="NAVY">ネイビー (NAVY)</option>
+                            <option value="BLUE">ブルー・水色 (BLUE)</option>
+                            <option value="BEIGE">ベージュ (BEIGE)</option>
+                            <option value="BROWN">ブラウン (BROWN)</option>
+                            <option value="GREEN">グリーン・カーキ (GREEN)</option>
+                            <option value="RED">レッド・ワイン (RED)</option>
+                            <option value="PINK">ピンク (PINK)</option>
+                            <option value="PURPLE">パープル (PURPLE)</option>
+                            <option value="YELLOW">イエロー (YELLOW)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-actions closet-confirm-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeClosetConfirmModal()">キャンセル</button>
+                    <button type="button" class="btn btn-primary" id="btn-closet-confirm-save"
+                        onclick="confirmSaveClosetDraft()">この内容でクローゼットに登録</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- マイモデル（顔写真＆肌の色）設定モーダル -->
+    <div class="modal-backdrop" id="avatar-profile-modal" role="dialog" aria-modal="true"
+        aria-labelledby="avatar-profile-modal-title">
+        <div class="modal-dialog avatar-modal-dialog">
+            <div class="modal-header">
+                <span class="modal-badge">MY AVATAR MODEL</span>
+                <button type="button" class="modal-close-btn" onclick="closeAvatarProfileModal()"
+                    aria-label="閉じる">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h2 class="modal-title" id="avatar-profile-modal-title">顔写真・肌の色をマネキンに再現</h2>
+                <p class="modal-subtext">自分の顔写真と肌トーンを設定すると、試着室のマネキンに直接服を着せたイメージを確認できます。</p>
+                <input type="file" id="avatar-face-upload-input" accept="image/*" style="display: none;"
+                    onchange="handleAvatarFacePhotoUpload(event)">
+                <div class="avatar-modal-layout">
+                    <div class="avatar-preview-col">
+                        <div class="avatar-preview-stage" id="avatar-modal-preview"></div>
+                        <label class="avatar-enable-row">
+                            <input type="checkbox" id="avatar-enabled-toggle" onchange="updateAvatarModalPreview()">
+                            <span>試着室にマイモデル（顔・肌）を表示する</span>
+                        </label>
+                    </div>
+                    <div class="avatar-controls-col">
+                        <div class="avatar-control-block">
+                            <span class="closet-confirm-label">1. 顔写真を設定（自動切り抜き＆肌色抽出）</span>
+                            <div class="avatar-photo-btn-row">
+                                <button type="button" class="btn btn-primary btn-sm"
+                                    onclick="triggerAvatarFaceUpload()">📷 顔写真を選択・撮影</button>
+                                <button type="button" class="btn btn-secondary btn-sm"
+                                    onclick="reExtractAvatarSkinTone()">🎨 肌色を顔から再抽出</button>
+                                <button type="button" class="btn btn-secondary btn-sm"
+                                    onclick="clearAvatarFacePhoto()">外す</button>
+                            </div>
+                        </div>
+
+                        <div class="avatar-control-block">
+                            <span class="closet-confirm-label">2. 肌の色を選択</span>
+                            <div class="avatar-skin-swatches">
+                                <button type="button" class="skin-swatch-btn" data-skin="#FADFD0"
+                                    style="background:#FADFD0;" title="明るめピンク" onclick="setAvatarSkinColor('#FADFD0')"></button>
+                                <button type="button" class="skin-swatch-btn" data-skin="#F4CFB8"
+                                    style="background:#F4CFB8;" title="明るめ標準" onclick="setAvatarSkinColor('#F4CFB8')"></button>
+                                <button type="button" class="skin-swatch-btn" data-skin="#E8BC9E"
+                                    style="background:#E8BC9E;" title="標準オークル" onclick="setAvatarSkinColor('#E8BC9E')"></button>
+                                <button type="button" class="skin-swatch-btn" data-skin="#D9A482"
+                                    style="background:#D9A482;" title="健康的な小麦" onclick="setAvatarSkinColor('#D9A482')"></button>
+                                <button type="button" class="skin-swatch-btn" data-skin="#BE8560"
+                                    style="background:#BE8560;" title="ヘルシーブラウン" onclick="setAvatarSkinColor('#BE8560')"></button>
+                                <button type="button" class="skin-swatch-btn" data-skin="#8E5B3E"
+                                    style="background:#8E5B3E;" title="ディープブラウン" onclick="setAvatarSkinColor('#8E5B3E')"></button>
+                                <input type="color" id="avatar-skin-color-picker" class="avatar-skin-picker"
+                                    value="#E8BC9E" title="自由な肌色を選択" oninput="setAvatarSkinColor(this.value)">
+                            </div>
+                        </div>
+
+                        <div class="avatar-control-block">
+                            <span class="closet-confirm-label">3. 体型シルエット</span>
+                            <div class="avatar-body-pills">
+                                <button type="button" class="avatar-body-btn active" data-body-type="standard"
+                                    onclick="setAvatarBodyType('standard')">標準</button>
+                                <button type="button" class="avatar-body-btn" data-body-type="men"
+                                    onclick="setAvatarBodyType('men')">メンズ</button>
+                                <button type="button" class="avatar-body-btn" data-body-type="women"
+                                    onclick="setAvatarBodyType('women')">ウィメンズ</button>
+                            </div>
+                        </div>
+
+                        <div class="avatar-control-block">
+                            <span class="closet-confirm-label">4. 顔のなじませ微調整</span>
+                            <div class="avatar-slider-row">
+                                <span>サイズ</span>
+                                <input type="range" id="avatar-face-scale" min="75" max="130" value="100"
+                                    oninput="updateAvatarModalPreview()">
+                                <span id="avatar-face-scale-val">100%</span>
+                            </div>
+                            <div class="avatar-slider-row">
+                                <span>上下位置</span>
+                                <input type="range" id="avatar-face-offset-y" min="-16" max="16" value="0"
+                                    oninput="updateAvatarModalPreview()">
+                                <span id="avatar-face-offset-y-val">0px</span>
+                            </div>
+                            <div class="avatar-slider-row">
+                                <span>明るさ</span>
+                                <input type="range" id="avatar-face-brightness" min="80" max="120" value="100"
+                                    oninput="updateAvatarModalPreview()">
+                                <span id="avatar-face-brightness-val">100%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-actions closet-confirm-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeAvatarProfileModal()">閉じる</button>
+                    <button type="button" class="btn btn-primary"
+                        onclick="saveAndCloseAvatarProfileModal()">保存して試着室に反映</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
 
     <!-- ================================================================== -->
     <!--  5. 右下トースト通知コンテナ & サイト共通フッター -->
@@ -1991,9 +2199,9 @@ index.html
     <!-- 2番目にEC機能・会員認証・MySQL同期ロジック（shop.js）を読み込みます -->
     <script src="js/shop.js?v=20261207_fav_fix_v1"></script>
     <!-- 3番目にAI試着マネキンスタジオ機能（studio.js）を読み込みます -->
-    <script src="js/studio.js?v=20261207_fav_fix_v1"></script>
+    <script src="js/studio.js?v=20261207_v2"></script>
     <!-- 最後にアプリ起動初期化と画面ルーター（app.js）を読み込みます -->
-    <script src="js/app.js?v=20261207_fav_fix_v1"></script>
+    <script src="js/app.js?v=20261207_v2"></script>
     <!-- ここまで画面表示本体 </body> の終了です -->
 </body>
 
