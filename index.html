@@ -248,7 +248,7 @@ index.html
                 <!-- 【hero-content】ヒーロー写真の中央に載せるキャッチコピーと「商品一覧を見る」ボタンのブロック（<div class="hero-content">）を開始します -->
                 <div class="hero-content">
                     <!-- 段落テキスト（.hero-subheading: 2026 SPRING / SUMMER COLLECTION）を表示します -->
-                    <p class="hero-subheading">2026 SPRING / SUMMER COLLECTION</p>
+                    <p class="hero-subheading">2026 AUTUMN / WINTER COLLECTION</p>
                     <!-- セクションの見出し（<h1>: 研ぎ澄まされたシンプルを <span）を表示します -->
                     <h1 class="hero-heading"><span class="keep-phrase">研ぎ澄まされたシンプルを</span><span
                             class="keep-phrase">日常に。</span></h1>
@@ -1462,7 +1462,8 @@ index.html
                     <!-- 【pane-closet-filter-bar】画面のレイアウトや配置を整えるブロック要素（<div id="pane-closet-filter-bar" class="closet-filter-bar">）を開始します -->
                     <div class="closet-filter-bar" id="pane-closet-filter-bar">
                         <!-- 押すと関数 handlePaneClosetFilter('ALL') を実行する操作ボタン「ALL」です -->
-                        <button class="filter-pill active" data-cat="ALL" onclick="handlePaneClosetFilter('ALL')">ALL</button>
+                        <button class="filter-pill active" data-cat="ALL"
+                            onclick="handlePaneClosetFilter('ALL')">ALL</button>
                         <!-- 押すと関数 handlePaneClosetFilter('OUTER') を実行する操作ボタン「<button class="filter-pill" data…」です -->
                         <button class="filter-pill" data-cat="OUTER"
                             onclick="handlePaneClosetFilter('OUTER')">OUTER</button>
@@ -1489,7 +1490,8 @@ index.html
                                 <div class="banner-badge" id="today-styling-badge">WEEKLY AI STYLING</div>
                                 <span class="weekly-avg-summary-pill" id="weekly-avg-summary-pill">週間平均気温を取得中...</span>
                             </div>
-                            <div class="weekly-gender-toggle" id="weekly-gender-toggle" role="group" aria-label="提案コーデ性別切替">
+                            <div class="weekly-gender-toggle" id="weekly-gender-toggle" role="group"
+                                aria-label="提案コーデ性別切替">
                                 <button type="button" class="weekly-gender-btn active" data-weekly-gender="MEN"
                                     onclick="setWeeklyStylingGender('MEN')">MEN</button>
                                 <button type="button" class="weekly-gender-btn" data-weekly-gender="WOMEN"
@@ -1501,7 +1503,8 @@ index.html
                         <div class="weekly-selected-detail">
                             <div class="banner-info">
                                 <h3 class="banner-title" id="today-styling-title">1週間の平均気温に最適なベストコーデ</h3>
-                                <p class="weekly-styling-reason" id="weekly-styling-reason">向こう7日間の平均気温・天気をもとに最適な1コーデを算出します。</p>
+                                <p class="weekly-styling-reason" id="weekly-styling-reason">
+                                    向こう7日間の平均気温・天気をもとに最適な1コーデを算出します。</p>
                                 <div class="weekly-recommend-items" id="weekly-recommend-items"></div>
                             </div>
                             <div class="banner-actions weekly-cta-group">
@@ -1606,9 +1609,8 @@ index.html
                                 <button type="button" id="btn-stage-reset-size" class="btn-stage-reset-size"
                                     onclick="resetAllStageSizes()" title="すべての服の位置とサイズをデフォルトに戻す"
                                     aria-label="位置とサイズをデフォルトに戻す">
-                                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none"
-                                        stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                        stroke-linejoin="round">
+                                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
                                         <path d="M3 3v5h5"></path>
                                     </svg>
@@ -1619,9 +1621,8 @@ index.html
                                 <button type="button" id="btn-stage-save-outfit" class="btn-stage-save-outfit"
                                     onclick="toggleStageSavePopover()" title="現在のコーデを保存" aria-label="このコーデを保存"
                                     aria-expanded="false">
-                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none"
-                                        stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                        stroke-linejoin="round">
+                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
                                     </svg>
                                 </button>
@@ -1642,16 +1643,19 @@ index.html
                                     </div>
                                     <div class="preset-name-chips">
                                         <span class="preset-chip" onclick="applyPresetName('通学・デイリーコーデ')">通学・デイリー</span>
-                                        <span class="preset-chip" onclick="applyPresetName('デート・きれいめコーデ')">デート・きれいめ</span>
+                                        <span class="preset-chip"
+                                            onclick="applyPresetName('デート・きれいめコーデ')">デート・きれいめ</span>
                                         <span class="preset-chip" onclick="applyPresetName('休日カフェコーデ')">休日カフェ</span>
                                         <span class="preset-chip" onclick="applyPresetName('冬の防寒モードコーデ')">冬コーデ</span>
                                         <span class="preset-chip" onclick="applyPresetName('オフィスカジュアル')">オフィス</span>
                                     </div>
-                                    <form class="save-outfit-form" id="save-outfit-form" onsubmit="handleSaveOutfit(event)">
+                                    <form class="save-outfit-form" id="save-outfit-form"
+                                        onsubmit="handleSaveOutfit(event)">
                                         <div class="stage-save-input-row">
-                                            <input type="text" id="outfit-name-input" class="form-input outfit-name-input"
-                                                placeholder="コーデ名を入力..." required>
-                                            <button type="submit" class="btn btn-primary btn-stage-save-submit">保存</button>
+                                            <input type="text" id="outfit-name-input"
+                                                class="form-input outfit-name-input" placeholder="コーデ名を入力..." required>
+                                            <button type="submit"
+                                                class="btn btn-primary btn-stage-save-submit">保存</button>
                                         </div>
                                     </form>
                                 </div>
@@ -1672,13 +1676,16 @@ index.html
                                 <!-- スマホ時は左側にスワイプ式「手持ち服 / ブランド商品」ドック、右側に試着エリアを並べるラッパー（PC時は display: contents で従来通り） -->
                                 <div class="stage-canvas-row" id="stage-canvas-row">
                                     <!-- スマホ専用：試着室左側に常時表示・横スワイプ切替式「手持ち服 / ブランド商品」カード -->
-                                    <aside class="mobile-stage-dock" id="mobile-stage-dock" aria-label="手持ち服・ブランド商品スワイプ切替">
-                                        <div class="mobile-dock-track" id="mobile-dock-track" onscroll="handleMobileDockScroll()">
+                                    <aside class="mobile-stage-dock" id="mobile-stage-dock"
+                                        aria-label="手持ち服・ブランド商品スワイプ切替">
+                                        <div class="mobile-dock-track" id="mobile-dock-track"
+                                            onscroll="handleMobileDockScroll()">
                                             <div class="mobile-dock-page" data-dock-page="0">
                                                 <div class="mobile-dock-header">
                                                     <span class="mobile-dock-title">手持ち服</span>
-                                                    <button type="button" class="mobile-dock-add-btn" onclick="openAddClosetModal()"
-                                                        title="手持ち服を登録" aria-label="手持ち服を登録">＋</button>
+                                                    <button type="button" class="mobile-dock-add-btn"
+                                                        onclick="openAddClosetModal()" title="手持ち服を登録"
+                                                        aria-label="手持ち服を登録">＋</button>
                                                 </div>
                                                 <div class="mobile-dock-list" id="mobile-dock-closet-list"></div>
                                             </div>
@@ -1691,11 +1698,14 @@ index.html
                                                 <div class="mobile-dock-list" id="mobile-dock-brand-list"></div>
                                             </div>
                                         </div>
-                                        <div class="mobile-dock-dots" id="mobile-dock-dots" role="tablist" aria-label="手持ち服・ブランド商品切替">
+                                        <div class="mobile-dock-dots" id="mobile-dock-dots" role="tablist"
+                                            aria-label="手持ち服・ブランド商品切替">
                                             <button type="button" class="mobile-dock-dot active" data-dock-dot="0"
-                                                onclick="switchMobileDockPage(0)" aria-label="手持ち服を表示" aria-selected="true"></button>
+                                                onclick="switchMobileDockPage(0)" aria-label="手持ち服を表示"
+                                                aria-selected="true"></button>
                                             <button type="button" class="mobile-dock-dot" data-dock-dot="1"
-                                                onclick="switchMobileDockPage(1)" aria-label="ブランド商品を表示" aria-selected="false"></button>
+                                                onclick="switchMobileDockPage(1)" aria-label="ブランド商品を表示"
+                                                aria-selected="false"></button>
                                         </div>
                                     </aside>
 
@@ -1716,10 +1726,12 @@ index.html
                                             <button type="button" class="layer-resize-handle" data-resize-slot="outer"
                                                 aria-label="ドラッグでOUTERのサイズを変更" title="ドラッグでサイズ変更">⤢</button>
                                         </div>
-                                        <div class="layer-slot layer-layered-upper" id="layer-layered-upper" style="display: none;">
+                                        <div class="layer-slot layer-layered-upper" id="layer-layered-upper"
+                                            style="display: none;">
                                             <div class="layer-content" id="layer-content-layered-upper"></div>
-                                            <button type="button" class="layer-resize-handle" data-resize-slot="layered-upper"
-                                                aria-label="ドラッグで重ね着のサイズを変更" title="ドラッグでサイズ変更">⤢</button>
+                                            <button type="button" class="layer-resize-handle"
+                                                data-resize-slot="layered-upper" aria-label="ドラッグで重ね着のサイズを変更"
+                                                title="ドラッグでサイズ変更">⤢</button>
                                         </div>
                                     </div>
                                 </div>
@@ -1959,52 +1971,71 @@ index.html
                         <label class="closet-confirm-label" for="closet-color-trigger">カラー</label>
                         <input type="hidden" id="closet-confirm-color" value="BLACK">
                         <div class="closet-color-dropdown" id="closet-color-dropdown">
-                            <button type="button" id="closet-color-trigger" class="form-input closet-confirm-input closet-color-trigger"
-                                aria-haspopup="listbox" aria-expanded="false" onclick="toggleClosetConfirmColorDropdown(event)">
+                            <button type="button" id="closet-color-trigger"
+                                class="form-input closet-confirm-input closet-color-trigger" aria-haspopup="listbox"
+                                aria-expanded="false" onclick="toggleClosetConfirmColorDropdown(event)">
                                 <span class="closet-color-option-content">
                                     <span id="closet-color-trigger-label">ブラック</span>
-                                    <span class="closet-color-dot" id="closet-color-trigger-dot" style="background:#111111;"></span>
+                                    <span class="closet-color-dot" id="closet-color-trigger-dot"
+                                        style="background:#111111;"></span>
                                 </span>
                                 <span class="closet-color-chevron" aria-hidden="true">▾</span>
                             </button>
-                            <div class="closet-color-menu" id="closet-confirm-color-menu" role="listbox" aria-label="カラーを選択">
-                                <button type="button" class="closet-color-option active" role="option" data-confirm-color="BLACK" onclick="selectClosetConfirmColor('BLACK')">
+                            <div class="closet-color-menu" id="closet-confirm-color-menu" role="listbox"
+                                aria-label="カラーを選択">
+                                <button type="button" class="closet-color-option active" role="option"
+                                    data-confirm-color="BLACK" onclick="selectClosetConfirmColor('BLACK')">
                                     <span>ブラック</span><span class="closet-color-dot" style="background:#111111;"></span>
                                 </button>
-                                <button type="button" class="closet-color-option" role="option" data-confirm-color="WHITE" onclick="selectClosetConfirmColor('WHITE')">
+                                <button type="button" class="closet-color-option" role="option"
+                                    data-confirm-color="WHITE" onclick="selectClosetConfirmColor('WHITE')">
                                     <span>ホワイト</span><span class="closet-color-dot" style="background:#ffffff;"></span>
                                 </button>
-                                <button type="button" class="closet-color-option" role="option" data-confirm-color="CHARCOAL" onclick="selectClosetConfirmColor('CHARCOAL')">
+                                <button type="button" class="closet-color-option" role="option"
+                                    data-confirm-color="CHARCOAL" onclick="selectClosetConfirmColor('CHARCOAL')">
                                     <span>チャコール</span><span class="closet-color-dot" style="background:#333333;"></span>
                                 </button>
-                                <button type="button" class="closet-color-option" role="option" data-confirm-color="GREY" onclick="selectClosetConfirmColor('GREY')">
+                                <button type="button" class="closet-color-option" role="option"
+                                    data-confirm-color="GREY" onclick="selectClosetConfirmColor('GREY')">
                                     <span>グレー</span><span class="closet-color-dot" style="background:#888888;"></span>
                                 </button>
-                                <button type="button" class="closet-color-option" role="option" data-confirm-color="NAVY" onclick="selectClosetConfirmColor('NAVY')">
+                                <button type="button" class="closet-color-option" role="option"
+                                    data-confirm-color="NAVY" onclick="selectClosetConfirmColor('NAVY')">
                                     <span>ネイビー</span><span class="closet-color-dot" style="background:#1a2a44;"></span>
                                 </button>
-                                <button type="button" class="closet-color-option" role="option" data-confirm-color="BLUE" onclick="selectClosetConfirmColor('BLUE')">
-                                    <span>ブルー・水色</span><span class="closet-color-dot" style="background:#3b82f6;"></span>
+                                <button type="button" class="closet-color-option" role="option"
+                                    data-confirm-color="BLUE" onclick="selectClosetConfirmColor('BLUE')">
+                                    <span>ブルー・水色</span><span class="closet-color-dot"
+                                        style="background:#3b82f6;"></span>
                                 </button>
-                                <button type="button" class="closet-color-option" role="option" data-confirm-color="BEIGE" onclick="selectClosetConfirmColor('BEIGE')">
+                                <button type="button" class="closet-color-option" role="option"
+                                    data-confirm-color="BEIGE" onclick="selectClosetConfirmColor('BEIGE')">
                                     <span>ベージュ</span><span class="closet-color-dot" style="background:#e8ddcb;"></span>
                                 </button>
-                                <button type="button" class="closet-color-option" role="option" data-confirm-color="BROWN" onclick="selectClosetConfirmColor('BROWN')">
+                                <button type="button" class="closet-color-option" role="option"
+                                    data-confirm-color="BROWN" onclick="selectClosetConfirmColor('BROWN')">
                                     <span>ブラウン</span><span class="closet-color-dot" style="background:#593822;"></span>
                                 </button>
-                                <button type="button" class="closet-color-option" role="option" data-confirm-color="GREEN" onclick="selectClosetConfirmColor('GREEN')">
-                                    <span>グリーン・カーキ</span><span class="closet-color-dot" style="background:#4b6043;"></span>
+                                <button type="button" class="closet-color-option" role="option"
+                                    data-confirm-color="GREEN" onclick="selectClosetConfirmColor('GREEN')">
+                                    <span>グリーン・カーキ</span><span class="closet-color-dot"
+                                        style="background:#4b6043;"></span>
                                 </button>
-                                <button type="button" class="closet-color-option" role="option" data-confirm-color="RED" onclick="selectClosetConfirmColor('RED')">
-                                    <span>レッド・ワイン</span><span class="closet-color-dot" style="background:#b91c1c;"></span>
+                                <button type="button" class="closet-color-option" role="option" data-confirm-color="RED"
+                                    onclick="selectClosetConfirmColor('RED')">
+                                    <span>レッド・ワイン</span><span class="closet-color-dot"
+                                        style="background:#b91c1c;"></span>
                                 </button>
-                                <button type="button" class="closet-color-option" role="option" data-confirm-color="PINK" onclick="selectClosetConfirmColor('PINK')">
+                                <button type="button" class="closet-color-option" role="option"
+                                    data-confirm-color="PINK" onclick="selectClosetConfirmColor('PINK')">
                                     <span>ピンク</span><span class="closet-color-dot" style="background:#ec7aa0;"></span>
                                 </button>
-                                <button type="button" class="closet-color-option" role="option" data-confirm-color="PURPLE" onclick="selectClosetConfirmColor('PURPLE')">
+                                <button type="button" class="closet-color-option" role="option"
+                                    data-confirm-color="PURPLE" onclick="selectClosetConfirmColor('PURPLE')">
                                     <span>パープル</span><span class="closet-color-dot" style="background:#7c5cbf;"></span>
                                 </button>
-                                <button type="button" class="closet-color-option" role="option" data-confirm-color="YELLOW" onclick="selectClosetConfirmColor('YELLOW')">
+                                <button type="button" class="closet-color-option" role="option"
+                                    data-confirm-color="YELLOW" onclick="selectClosetConfirmColor('YELLOW')">
                                     <span>イエロー</span><span class="closet-color-dot" style="background:#eab308;"></span>
                                 </button>
                             </div>
