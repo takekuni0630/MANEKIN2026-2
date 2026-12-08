@@ -459,6 +459,10 @@ function toggleWearItem(itemId, isOwned) {
             price: targetItem.price || 0,
             // 画像ファイルパスまたは DataURL
             image: targetItem.image,
+            // 性別区分（重ね着の同性別判定に使用）
+            gender: targetItem.gender || null,
+            // ブランド商品ID（手持ち購入品からも重ね着ペアを照合できるように保持）
+            productId: targetItem.productId || (!isOwned ? targetItem.id : null),
             // ユーザーの手持ち私物であるかどうかのフラグ
             isOwned: !!isOwned
         };
@@ -565,6 +569,10 @@ function unwearSlot(slotKey) {
 
 // マネキンの全3部位を一度に空に戻します（UI更新あり）
 function resetMannequinOutfit(silent = false) {
+    // マネキンの全3部位を一度に空に戻すときは重ね着モードも解除します
+    _isOuterTopsLayeringOn = false;
+    _lastRenderedLayeredPairKey = '';
+    hideLayeringStatusBanner();
     // アプリ全体状態 AppState.currentOutfit を最新値（{）に更新します
     AppState.currentOutfit = {
         // オブジェクトの 'outer' プロパティ値を設定します
@@ -1105,13 +1113,8 @@ function renderMannequinStage() {
     // 選択中の服に対する試着室内ダイレクトサイズバー・選択枠を同期します
     syncStageSelectionUI();
 
-    // AI STYLIST CHAT 上部の「試着中のコーデ」ライブバーもリアルタイム同期します
-    if (typeof renderAiChatLiveOutfit === 'function') {
-        renderAiChatLiveOutfit();
-    }
-    if (typeof initAiStylistChatIfNeeded === 'function') {
-        initAiStylistChatIfNeeded();
-    }
+    // アウター×トップスの重ね着ON/OFFボタン状態＆重ね着表示を同期します
+    syncOuterTopsLayeringStage(outfit);
 }
 
 
@@ -5142,1351 +5145,380 @@ function showToastNotification(message) {
 }
 
 // ==========================================================================
-//  9. AI STYLIST CHAT（自然言語コーデ自動更新＆フォルダ画像添付・任意組み合わせ）
+//  9. 試着室「重ね着 ON/OFF」（事前準備した重ね着写真を瞬時生成風に表示）
 // ==========================================================================
-let _centerPanelMode = 'chat'; // 'chat' | 'stage'
-let _aiChatInitialized = false;
-let _aiChatPendingAttachments = []; // [{ id, dataUrl, fileName, category, color, analyzing }]
-let _aiChatAttachedHistory = new Map(); // id -> item snapshot (for 1-tap closet save)
-let _aiChatComboMode = 'full'; // 'full' | 'with_closet' | 'with_brand' | 'keep_others' | 'only_attached'
-let _aiChatLastPrompt = '';
-let _aiChatLastAttachments = [];
-let _aiChatVariationSeq = 0;
+let _isOuterTopsLayeringOn = false;
+let _layeredRenderRequestSeq = 0;
+let _lastRenderedLayeredPairKey = '';
+let _lastEvaluatedPairSignature = '';
+const _layeredResolvedUrlCache = new Map();
 
-const _AI_COLOR_HARMONY = {
-    BLACK: ['WHITE', 'GREY', 'CHARCOAL', 'BLUE', 'BEIGE', 'RED', 'BLACK', 'GREEN'],
-    WHITE: ['BLACK', 'NAVY', 'BLUE', 'CHARCOAL', 'BEIGE', 'GREY', 'GREEN', 'BROWN'],
-    CHARCOAL: ['WHITE', 'BLACK', 'BLUE', 'GREY', 'RED', 'BEIGE'],
-    GREY: ['BLACK', 'WHITE', 'NAVY', 'BLUE', 'CHARCOAL', 'RED'],
-    NAVY: ['WHITE', 'BEIGE', 'GREY', 'BLUE', 'BLACK', 'CHARCOAL'],
-    BLUE: ['WHITE', 'BLACK', 'CHARCOAL', 'NAVY', 'BEIGE', 'GREY', 'RED'],
-    BEIGE: ['BLACK', 'WHITE', 'BROWN', 'NAVY', 'GREEN', 'BLUE', 'CHARCOAL'],
-    BROWN: ['BEIGE', 'WHITE', 'BLACK', 'BLUE', 'NAVY', 'GREY'],
-    GREEN: ['BLACK', 'WHITE', 'BEIGE', 'CHARCOAL', 'GREY', 'NAVY'],
-    RED: ['BLACK', 'CHARCOAL', 'BLUE', 'NAVY', 'WHITE', 'GREY'],
-    PINK: ['WHITE', 'GREY', 'BLACK', 'NAVY', 'BLUE'],
-    PURPLE: ['BLACK', 'WHITE', 'GREY', 'CHARCOAL'],
-    YELLOW: ['BLACK', 'NAVY', 'WHITE', 'BLUE', 'CHARCOAL']
-};
+// 着用アイテムからブランド商品ID・性別・元画像ファイル名を解決します
+// （ブランド商品だけでなく、購入済みでマイ・クローゼットに入った同商品にも対応）
+function resolveStudioItemProductMeta(item) {
+    if (!item) return { productId: null, gender: null, imageBaseName: '' };
+    const products = (typeof window !== 'undefined' && Array.isArray(window.SAMPLE_PRODUCTS))
+        ? window.SAMPLE_PRODUCTS
+        : ((typeof SAMPLE_PRODUCTS !== 'undefined' && Array.isArray(SAMPLE_PRODUCTS)) ? SAMPLE_PRODUCTS : []);
 
-function _escapeChatHtml(str) {
-    return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-}
-
-function switchCenterPanelMode(mode) {
-    _centerPanelMode = (mode === 'stage') ? 'stage' : 'chat';
-    const chatPanel = document.getElementById('ai-stylist-chat-panel');
-    const stageBox = document.getElementById('mannequin-stage-box');
-    if (chatPanel) chatPanel.style.display = (_centerPanelMode === 'chat') ? 'flex' : 'none';
-    if (stageBox) stageBox.style.display = (_centerPanelMode === 'stage') ? 'flex' : 'none';
-
-    document.querySelectorAll('#center-mode-toggle .center-mode-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-center-mode') === _centerPanelMode);
-    });
-
-    if (_centerPanelMode === 'stage') {
-        applyFittingOffsets();
-        syncStageSelectionUI();
-    } else {
-        initAiStylistChatIfNeeded();
-        renderAiChatLiveOutfit();
+    let matched = null;
+    const directId = item.productId || (!item.isOwned ? item.id : null);
+    if (directId !== null && directId !== undefined && directId !== '') {
+        matched = products.find(p => String(p.id) === String(directId)) || null;
     }
-}
 
-function renderAiChatLiveOutfit() {
-    const slotsEl = document.getElementById('ai-chat-live-slots');
-    if (!slotsEl) return;
-    const outfit = (typeof AppState !== 'undefined' && AppState.currentOutfit) ? AppState.currentOutfit : {};
-    const defs = [
-        { key: 'outer', label: 'アウター' },
-        { key: 'tops', label: 'トップス' },
-        { key: 'bottoms', label: 'ボトムス' }
-    ];
-    slotsEl.innerHTML = defs.map(({ key, label }) => {
-        const it = outfit[key];
-        if (it && it.image) {
-            const tag = it.isAttached ? '添付' : (it.isOwned ? '手持ち' : 'ブランド');
-            return `
-                <div class="ai-live-slot-card is-worn" title="${_escapeChatHtml(it.name)}">
-                    <button type="button" class="ai-live-slot-remove" onclick="unwearSlot('${key}')" title="${label}を外す" aria-label="${label}を外す">×</button>
-                    <div class="ai-live-slot-thumb-wrap" onclick="switchCenterPanelMode('stage')">
-                        <img src="${it.image}" alt="${_escapeChatHtml(it.name)}" class="ai-live-slot-thumb">
-                    </div>
-                    <div class="ai-live-slot-meta">
-                        <span class="ai-live-slot-cat">${label}・${tag}</span>
-                        <span class="ai-live-slot-name">${_escapeChatHtml(it.name)}</span>
-                    </div>
-                </div>
-            `;
+    const extractBaseName = (src) => {
+        if (!src || typeof src !== 'string' || src.startsWith('data:')) return '';
+        const clean = src.split('?')[0].split('#')[0];
+        const file = clean.split('/').pop() || '';
+        return file.replace(/\.[^/.]+$/, '');
+    };
+
+    if (!matched && item.image) {
+        const itemBase = extractBaseName(item.image);
+        if (itemBase) {
+            matched = products.find(p => extractBaseName(p.image) === itemBase) || null;
         }
-        return `
-            <div class="ai-live-slot-card is-empty" onclick="switchCenterPanelMode('stage')">
-                <div class="ai-live-slot-empty-box">${label}</div>
-                <span class="ai-live-slot-empty-sub">未着用</span>
-            </div>
-        `;
-    }).join('');
-}
-
-function initAiStylistChatIfNeeded() {
-    updateGeminiBadgeUI();
-    const messagesEl = document.getElementById('ai-chat-messages');
-    if (!messagesEl) return;
-    if (_aiChatInitialized && messagesEl.children.length > 0) return;
-    _aiChatInitialized = true;
-    const hasGemini = !!getBrowserGeminiApiKey();
-    messagesEl.innerHTML = `
-        <div class="ai-chat-msg is-ai">
-            <div class="ai-chat-avatar" aria-hidden="true">AI</div>
-            <div class="ai-chat-bubble">
-                <p class="ai-chat-text">
-                    こんにちは！<strong>AI STYLIST（Gemini連携）</strong>です。<br>
-                    「デート用に大人っぽく」「黒系モードに」「このコーデの着画を生成して」など自然に入力すると、試着室のコーデ更新や画像生成ができます。<br>
-                    左下の <strong>＋</strong> からPC・スマホ内の服画像を選んで組み合わせを指定することもできます！
-                </p>
-                <div class="ai-chat-quick-prompts">
-                    <button type="button" class="ai-quick-prompt-btn" onclick="sendAiStylistQuickPrompt('デート用に大人っぽくきれいめに')">デート用に大人っぽく</button>
-                    <button type="button" class="ai-quick-prompt-btn" onclick="sendAiStylistQuickPrompt('黒系でかっこいいモードコーデにして')">黒系モードコーデ</button>
-                    <button type="button" class="ai-quick-prompt-btn" onclick="sendAiStylistQuickPrompt('雨の日に合う撥水コーデ')">雨の日・撥水コーデ</button>
-                    <button type="button" class="ai-quick-prompt-btn" onclick="sendAiStylistQuickPrompt('手持ちの服をメインに組んで')">手持ち服メインで組んで</button>
-                    <button type="button" class="ai-quick-prompt-btn is-gemini-chip" onclick="${hasGemini ? "generateCurrentOutfitImageInChat()" : "openGeminiKeyModal()"}">${hasGemini ? '🎨 今のコーデを画像生成' : '🔑 Geminiを有効化'}</button>
-                </div>
-            </div>
-        </div>
-    `;
-}
-
-function triggerAiChatFilePicker() {
-    const input = document.getElementById('ai-chat-file-input');
-    if (input) {
-        input.value = '';
-        input.click();
-    }
-}
-
-function autoResizeAiChatInput(el) {
-    if (!el) return;
-    el.style.height = 'auto';
-    el.style.height = `${Math.min(96, Math.max(24, el.scrollHeight))}px`;
-}
-
-function handleAiChatInputKeydown(e) {
-    if (!e) return;
-    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
-        e.preventDefault();
-        sendAiStylistChatMessage();
-    }
-}
-
-function selectAiChatComboMode(mode) {
-    const valid = ['full', 'with_closet', 'with_brand', 'keep_others', 'only_attached'];
-    if (!valid.includes(mode)) return;
-    _aiChatComboMode = mode;
-    document.querySelectorAll('#ai-chat-combo-chips .ai-chat-combo-chip').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-combo-mode') === mode);
-    });
-}
-
-function renderAiChatAttachments() {
-    const wrap = document.getElementById('ai-chat-attachments-wrap');
-    const list = document.getElementById('ai-chat-attach-list');
-    if (!wrap || !list) return;
-
-    if (_aiChatPendingAttachments.length === 0) {
-        wrap.style.display = 'none';
-        list.innerHTML = '';
-        return;
     }
 
-    wrap.style.display = 'flex';
-    list.innerHTML = _aiChatPendingAttachments.map(att => {
-        const catJp = getCategoryNameJP(att.category || 'TOPS');
-        const colJp = getColorNameJP(att.color || 'BLACK');
-        const statusText = att.analyzing ? '解析中...' : `${catJp}・${colJp}`;
-        return `
-            <div class="ai-chat-attach-item">
-                <div class="ai-chat-attach-thumb-box">
-                    <img src="${att.dataUrl}" alt="${_escapeChatHtml(att.fileName || catJp)}" class="ai-chat-attach-thumb">
-                    <button type="button" class="ai-chat-attach-remove" onclick="removeAiChatAttachment('${att.id}')" title="削除" aria-label="添付画像を削除">×</button>
-                </div>
-                <button type="button" class="ai-chat-attach-cat-pill" onclick="cycleAiChatAttachmentCategory('${att.id}')" title="タップで部位を切替（アウター/トップス/ボトムス）">
-                    ${_escapeChatHtml(statusText)} ↻
-                </button>
-            </div>
-        `;
-    }).join('');
-}
-
-function removeAiChatAttachment(attId) {
-    _aiChatPendingAttachments = _aiChatPendingAttachments.filter(a => a.id !== attId);
-    renderAiChatAttachments();
-}
-
-function cycleAiChatAttachmentCategory(attId) {
-    const target = _aiChatPendingAttachments.find(a => a.id === attId);
-    if (!target) return;
-    const order = ['OUTER', 'TOPS', 'BOTTOMS'];
-    const idx = order.indexOf(target.category);
-    target.category = order[(idx + 1) % order.length];
-    renderAiChatAttachments();
-}
-
-async function handleAiChatFileSelect(e) {
-    const files = e && e.target && e.target.files ? Array.from(e.target.files) : [];
-    if (e && e.target) e.target.value = '';
-    if (files.length === 0) return;
-
-    const maxAdd = Math.max(0, 3 - _aiChatPendingAttachments.length);
-    const chosen = files.slice(0, maxAdd);
-    if (chosen.length === 0) {
-        showToastNotification('画像は最大3枚（アウター・トップス・ボトムス）まで同時に添付できます');
-        return;
+    if (!matched && item.name) {
+        const norm = (s) => String(s || '').replace(/\s+/g, '');
+        const itemNorm = norm(item.name);
+        matched = products.find(p => norm(p.name) === itemNorm && (!item.category || p.category === item.category)) || null;
     }
 
-    for (const file of chosen) {
-        const attId = `att-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-        let dataUrl = '';
-        try {
-            dataUrl = await new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = (ev) => resolve(ev.target.result);
-                reader.onerror = () => reject(new Error('read failed'));
-                reader.readAsDataURL(file);
-            });
-        } catch (err) {
-            continue;
-        }
-
-        // 軽量リサイズしつつ即座にChatGPT風の丸角サムネイルを表示します
-        const att = {
-            id: attId,
-            dataUrl,
-            fileName: file.name || '選択した服',
-            category: 'TOPS',
-            color: 'BLACK',
-            analyzing: true
-        };
-        _aiChatPendingAttachments.push(att);
-        renderAiChatAttachments();
-
-        // バックグラウンドで背景切り抜き（利用可能時）＆カテゴリ・カラー自動判定を実行
-        (async () => {
-            try {
-                let processedUrl = dataUrl;
-                if (typeof runAiBackgroundRemoval === 'function' && window.imglyRemoveBackground) {
-                    try {
-                        const bgBlob = await runAiBackgroundRemoval(file);
-                        processedUrl = await new Promise((resolve, reject) => {
-                            const r = new FileReader();
-                            r.onload = (ev) => resolve(ev.target.result);
-                            r.onerror = () => reject(new Error('blob read failed'));
-                            r.readAsDataURL(bgBlob);
-                        });
-                    } catch (bgErr) {
-                        processedUrl = dataUrl;
-                    }
-                }
-                if (typeof normalizeGarmentImageDataUrl === 'function') {
-                    processedUrl = await normalizeGarmentImageDataUrl(processedUrl, 680);
-                }
-                let detectedCat = 'TOPS';
-                let detectedColor = 'BLACK';
-                if (typeof analyzeClothingItemShape === 'function') {
-                    const analysis = await analyzeClothingItemShape(processedUrl, file.name || '');
-                    if (analysis) {
-                        if (analysis.category) detectedCat = analysis.category;
-                        if (analysis.color) detectedColor = analysis.color;
-                    }
-                }
-                const live = _aiChatPendingAttachments.find(a => a.id === attId);
-                if (live) {
-                    live.dataUrl = processedUrl;
-                    live.category = detectedCat;
-                    live.color = detectedColor;
-                    live.analyzing = false;
-                    renderAiChatAttachments();
-                }
-            } catch (err) {
-                const live = _aiChatPendingAttachments.find(a => a.id === attId);
-                if (live) {
-                    live.analyzing = false;
-                    renderAiChatAttachments();
-                }
-            }
-        })();
-    }
-
-    const inputEl = document.getElementById('ai-chat-input');
-    if (inputEl && !inputEl.value.trim()) {
-        inputEl.placeholder = 'この画像の組み合わせ方を入力（そのまま送信でもOK）';
-    }
-}
-
-function parseAiStylistIntent(text, currentOutfit, comboMode) {
-    const raw = String(text || '').trim();
-    const t = raw.toLowerCase();
-
-    // 1. 性別ライン判定
-    let gender = null;
-    if (/ウィメンズ|レディース|女性|女子|彼女|ガーリー|フェミニン|women/.test(t)) {
-        gender = 'WOMEN';
-    } else if (/メンズ|男性|男子|彼氏|men/.test(t)) {
-        gender = 'MEN';
-    } else if (typeof _weeklyStylingGender === 'string') {
-        gender = _weeklyStylingGender;
-    } else {
-        gender = 'MEN';
-    }
-
-    // 2. カラー要望
-    const colors = [];
-    if (/黒|ブラック|モノトーン|オールブラック|ダーク|black/.test(t)) colors.push('BLACK', 'CHARCOAL');
-    if (/白|ホワイト|エクリュ|アイボリー|明るめ|white/.test(t)) colors.push('WHITE', 'BEIGE');
-    if (/グレー|チャコール|灰|grey|gray/.test(t)) colors.push('GREY', 'CHARCOAL');
-    if (/ネイビー|紺|navy/.test(t)) colors.push('NAVY');
-    if (/青|ブルー|水色|デニム|インディゴ|爽やか|blue/.test(t)) colors.push('BLUE', 'NAVY');
-    if (/ベージュ|ブラウン|茶|アース|淡色|ナチュラル|beige|brown/.test(t)) colors.push('BEIGE', 'BROWN');
-    if (/緑|グリーン|カーキ|オリーブ|ミリタリー|green/.test(t)) colors.push('GREEN');
-    if (/赤|レッド|ワイン|バーガンディ|チェック|red/.test(t)) colors.push('RED');
-    if (/ピンク|pink/.test(t)) colors.push('PINK');
-
-    // 3. テイスト・シーン
-    const moods = [];
-    if (/きれいめ|綺麗め|キレイめ|デート|大人|上品|オフィス|仕事|スマート|フォーマル|清楚/.test(t)) moods.push('clean');
-    if (/モード|クール|かっこいい|カッコいい|スタイリッシュ|シック|ロック|モノトーン/.test(t)) moods.push('mode');
-    if (/カジュアル|ラフ|通学|休日|カフェ|ストリート|リラックス|ゆったり|ゆる/.test(t)) moods.push('casual');
-    if (/防寒|寒い|冬|暖か|あったか|もこもこ|ボア|厚手/.test(t)) moods.push('warm');
-    if (/雨|撥水|梅雨|濡れ/.test(t)) moods.push('rain');
-    if (/春|夏|軽め|涼し|暑/.test(t)) moods.push('light');
-
-    // 4. 具体的な服キーワード
-    const itemKeywords = [];
-    const kwList = [
-        ['トレンチ', 'トレンチ'], ['コート', 'コート'], ['テーラード', 'テーラード'], ['ジャケット', 'ジャケット'],
-        ['レザー', 'レザー'], ['ボア', 'ボア'], ['チェック', 'チェック'], ['フリース', 'フリース'],
-        ['パフ', 'パフ'], ['ダウン', 'パフ'], ['シャツ', 'シャツ'], ['ニット', 'ニット'], ['セーター', 'セーター'],
-        ['パーカー', 'パーカー'], ['フーディ', 'フーディ'], ['スウェット', 'スウェット'], ['tシャツ', 'Tシャツ'],
-        ['スラックス', 'スラックス'], ['カーゴ', 'カーゴ'], ['デニム', 'デニム'], ['ジーンズ', 'デニム'],
-        ['バギー', 'バギー'], ['ワイド', 'ワイド'], ['テーパード', 'テーパード'], ['トラウザー', 'トラウザー']
-    ];
-    kwList.forEach(([pat, kw]) => {
-        if (t.includes(pat)) itemKeywords.push(kw);
-    });
-
-    // 5. 部位限定・アウター有無の判定
-    const noOuter = /アウターなし|アウター脱|上着なし|上着外|羽織りなし|ジャケットなし|トップスだけ/.test(t);
-    const needOuter = /アウター|羽織|コート|ジャケット|防寒|寒|冬|雨/.test(t);
-    let targetSlots = null; // null = 全身提案
-    if (/パンツだけ|ボトムスだけ|ズボンだけ|下だけ|ボトムスを|パンツを|ズボンを/.test(t) && !/アウター|トップス|上/.test(t)) {
-        targetSlots = ['bottoms'];
-    } else if (/トップスだけ|インナーだけ|シャツだけ|中だけ|トップスを|インナーを/.test(t) && !/アウター|パンツ|ボトムス/.test(t)) {
-        targetSlots = ['tops'];
-    } else if (/アウターだけ|上着だけ|羽織りだけ|アウターを|上着を|コートを|ジャケットを/.test(t) && !/トップス|パンツ|ボトムス/.test(t)) {
-        targetSlots = ['outer'];
-    } else if (comboMode === 'keep_others') {
-        targetSlots = []; // 添付スロットだけ差し替えて他は維持
-    }
-
-    // 6. ソース優先度（手持ち / ブランド / お気に入り）
-    let sourcePref = 'mix';
-    if (comboMode === 'with_closet' || /手持ち|クローゼット|自分の服/.test(t)) {
-        sourcePref = 'closet';
-    } else if (comboMode === 'with_brand' || /ブランド|ショップ|買う|購入|新作/.test(t)) {
-        sourcePref = 'brand';
-    } else if (/お気に入り|お気に/.test(t)) {
-        sourcePref = 'favorites';
-    }
-
-    // 7. 予算（例: 1万円以内、15000円以下）
-    let maxBudget = null;
-    const manMatch = raw.match(/(\d+(?:\.\d+)?)\s*万(?:円)?/);
-    const yenMatch = raw.match(/(\d{4,6})\s*円/);
-    if (manMatch) {
-        maxBudget = Math.round(parseFloat(manMatch[1]) * 10000);
-    } else if (yenMatch) {
-        maxBudget = parseInt(yenMatch[1], 10);
-    } else if (/安く|プチプラ|お手頃|コスパ/.test(t)) {
-        maxBudget = 12000;
-    }
-
-    const wantAlternative = /別パターン|別の|他の|ちがう|違う|変えて|変更/.test(t);
+    const gender = (matched && matched.gender)
+        ? matched.gender
+        : (item.gender || (typeof item.image === 'string' && item.image.includes('/women/') ? 'WOMEN'
+            : (typeof item.image === 'string' && item.image.includes('/men/') ? 'MEN' : null)));
 
     return {
-        raw,
+        productId: matched ? matched.id : null,
         gender,
-        colors: [...new Set(colors)],
-        moods,
-        itemKeywords,
-        noOuter,
-        needOuter,
-        targetSlots,
-        sourcePref,
-        maxBudget,
-        wantAlternative,
-        comboMode
+        imageBaseName: extractBaseName(matched ? matched.image : item.image)
     };
 }
 
-function buildAiStylistOutfit(text, attachedList = [], comboMode = 'full', { forceVariation = false } = {}) {
-    const currentOutfit = (typeof AppState !== 'undefined' && AppState.currentOutfit) ? AppState.currentOutfit : {};
-    const intent = parseAiStylistIntent(text, currentOutfit, comboMode);
-    if (forceVariation || intent.wantAlternative) {
-        _aiChatVariationSeq++;
-    }
+// 現在のアウター×トップスの組み合わせが重ね着可能か（性別一致・対象商品）を判定します
+function evaluateOuterTopsLayering(outfitInput) {
+    const outfit = outfitInput || (typeof AppState !== 'undefined' && AppState.currentOutfit ? AppState.currentOutfit : {});
+    const outer = outfit.outer;
+    const tops = outfit.tops;
 
-    const allProducts = (typeof window !== 'undefined' && Array.isArray(window.SAMPLE_PRODUCTS))
-        ? window.SAMPLE_PRODUCTS
-        : ((typeof SAMPLE_PRODUCTS !== 'undefined' && Array.isArray(SAMPLE_PRODUCTS)) ? SAMPLE_PRODUCTS : []);
-    const myCloset = (typeof AppState !== 'undefined' && Array.isArray(AppState.myCloset)) ? AppState.myCloset : [];
-    const favIds = new Set(((typeof AppState !== 'undefined' && Array.isArray(AppState.favorites)) ? AppState.favorites : []).map(id => Number(id)));
-
-    // 1. 添付されたPC/スマホの服画像を各スロットへ優先ロックします
-    const lockedSlots = { outer: null, tops: null, bottoms: null };
-    const anchorColors = [];
-    (attachedList || []).forEach(att => {
-        const cat = ['OUTER', 'TOPS', 'BOTTOMS'].includes(att.category) ? att.category : 'TOPS';
-        const slotKey = cat.toLowerCase();
-        const col = att.color || 'BLACK';
-        const cleanName = att.fileName
-            ? att.fileName.replace(/\.[^/.]+$/, '').slice(0, 24)
-            : `${getColorNameJP(col)} ${getCategoryNameJP(cat)}`;
-        const wornObj = {
-            id: att.id,
-            name: cleanName || `${getColorNameJP(col)} ${getCategoryNameJP(cat)}`,
-            category: cat,
-            color: col,
-            season: cat === 'OUTER' ? '秋冬' : '通年',
-            price: 0,
-            image: att.dataUrl,
-            isOwned: true,
-            isAttached: true
-        };
-        lockedSlots[slotKey] = wornObj;
-        _aiChatAttachedHistory.set(att.id, wornObj);
-        anchorColors.push(col);
-    });
-
-    // 添付服だけ試着モード
-    if (comboMode === 'only_attached' && (lockedSlots.outer || lockedSlots.tops || lockedSlots.bottoms)) {
-        const nextOutfit = {
-            outer: lockedSlots.outer,
-            tops: lockedSlots.tops,
-            bottoms: lockedSlots.bottoms
-        };
+    if (!outer || !outer.image || !tops || !tops.image) {
         return {
-            outfit: nextOutfit,
-            intent,
-            replyText: '選択された画像をそのまま試着室にセットしました！この服に他のアイテムを合わせたいときは「これに合うパンツを選んで」などと送ってください。'
+            hasBoth: false,
+            supported: false,
+            reasonCode: 'MISSING_ITEMS',
+            message: ''
         };
     }
 
-    // 既存着用服を維持すべきスロットをロック（部位指定や「今の着用服に追加」時）
-    const slots = ['outer', 'tops', 'bottoms'];
-    if (Array.isArray(intent.targetSlots)) {
-        slots.forEach(s => {
-            if (!lockedSlots[s] && !intent.targetSlots.includes(s) && currentOutfit[s]) {
-                lockedSlots[s] = currentOutfit[s];
-                if (currentOutfit[s].color) anchorColors.push(String(currentOutfit[s].color).toUpperCase());
-            }
-        });
-    }
+    const outerMeta = resolveStudioItemProductMeta(outer);
+    const topsMeta = resolveStudioItemProductMeta(tops);
 
-    // 候補プール作成（ブランド商品 + マイクローゼット）
-    const makeBrandWorn = (prod) => {
-        const favSize = (typeof getFavoriteProductSize === 'function') ? getFavoriteProductSize(prod.id) : null;
+    // 性別が異なる場合（例：メンズのアウター × ウィメンズのトップス）は非対応
+    if (outerMeta.gender && topsMeta.gender && outerMeta.gender !== topsMeta.gender) {
+        const oJp = outerMeta.gender === 'MEN' ? 'メンズ' : 'ウィメンズ';
+        const tJp = topsMeta.gender === 'MEN' ? 'メンズ' : 'ウィメンズ';
         return {
-            id: prod.id,
-            name: prod.name,
-            category: prod.category,
-            color: prod.color || 'STANDARD',
-            size: favSize || 'M',
-            price: prod.price,
-            image: prod.image,
-            gender: prod.gender,
-            isOwned: false
+            hasBoth: true,
+            supported: false,
+            reasonCode: 'GENDER_MISMATCH',
+            outerGender: outerMeta.gender,
+            topsGender: topsMeta.gender,
+            message: `性別が異なる組み合わせ（アウター:${oJp} × トップス:${tJp}）の重ね着には対応していません`
         };
-    };
-
-    const scoreCandidate = (cand, slotKey, alreadyChosenColors) => {
-        let score = 10;
-        const name = String(cand.name || '');
-        const col = String(cand.color || '').toUpperCase();
-        const price = Number(cand.price || 0);
-
-        // 性別一致
-        if (!cand.isOwned) {
-            if (cand.gender === intent.gender) score += 26;
-            else score -= 18;
-        }
-
-        // ソース優先（手持ち / お気に入り / ブランド）
-        if (intent.sourcePref === 'closet') {
-            score += cand.isOwned ? 48 : 0;
-        } else if (intent.sourcePref === 'brand') {
-            score += cand.isOwned ? -12 : 24;
-            if (!cand.isOwned && favIds.has(Number(cand.id))) score += 10;
-        } else if (intent.sourcePref === 'favorites') {
-            if (!cand.isOwned && favIds.has(Number(cand.id))) score += 45;
-            else if (cand.isOwned) score += 6;
-        } else {
-            // ミックス時：手持ち服とお気に入りを程よく優遇
-            if (cand.isOwned) score += 14;
-            if (!cand.isOwned && favIds.has(Number(cand.id))) score += 12;
-        }
-
-        // キーワード一致
-        intent.itemKeywords.forEach(kw => {
-            if (name.includes(kw)) score += 42;
-        });
-
-        // カラー要望一致
-        if (intent.colors.length > 0) {
-            if (intent.colors.some(c => col.includes(c))) score += 30;
-        }
-
-        // 添付服や既選択服とのカラー相性
-        const refColors = [...anchorColors, ...alreadyChosenColors];
-        refColors.forEach(rc => {
-            const harmony = _AI_COLOR_HARMONY[rc] || _AI_COLOR_HARMONY.BLACK;
-            if (harmony.some(h => col.includes(h))) score += 12;
-        });
-
-        // テイスト・シーン一致
-        if (intent.moods.includes('clean')) {
-            if (/トレンチ|テーラード|オックスフォード|スラックス|トラウザー|ニット|セーター/.test(name)) score += 24;
-            if (/カモフラ|スウェットパンツ|バギー/.test(name)) score -= 10;
-        }
-        if (intent.moods.includes('mode')) {
-            if (/レザー|ブラック|チャコール|ワイド|セミフレア|トレンチ|ダブル/.test(name) || col === 'BLACK' || col === 'CHARCOAL') score += 24;
-        }
-        if (intent.moods.includes('casual')) {
-            if (/パーカー|フーディ|スウェット|フリース|デニム|カーゴ|バギー|チェック|ボア/.test(name)) score += 24;
-        }
-        if (intent.moods.includes('warm')) {
-            if (/パフ|ボア|フリース|ニット|セーター|トレンチ|レザー/.test(name)) score += 24;
-        }
-        if (intent.moods.includes('rain')) {
-            if (/トレンチ|ナイロン|カーゴ|レザー/.test(name)) score += 26;
-        }
-        if (intent.moods.includes('light')) {
-            if (/シャツ|Tシャツ|カットソー|アンクル|ライト/.test(name)) score += 20;
-        }
-
-        // 予算意識
-        if (intent.maxBudget && !cand.isOwned) {
-            const slotCap = Math.round(intent.maxBudget * (slotKey === 'outer' ? 0.55 : 0.40));
-            if (price <= slotCap) score += 14;
-            else score -= 18;
-        }
-
-        // 別パターン要求時は現在着用中のアイテムを下げて必ず新しい組み合わせを出す
-        const curSlotItem = currentOutfit[slotKey];
-        if ((forceVariation || intent.wantAlternative) && curSlotItem && String(curSlotItem.id) === String(cand.id)) {
-            score -= 35;
-        }
-
-        // バリエーション用の決定的ゆらぎ
-        const idHash = String(cand.id || name).split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-        score += ((idHash + _aiChatVariationSeq * 7) % 9);
-
-        return score;
-    };
-
-    const pickForSlot = (slotKey, chosenColors) => {
-        if (lockedSlots[slotKey]) return lockedSlots[slotKey];
-        const catUpper = slotKey.toUpperCase();
-        const pool = [];
-        myCloset.forEach(c => {
-            if (String(c.category || '').toUpperCase() === catUpper && c.image) {
-                pool.push({ ...c, isOwned: true });
-            }
-        });
-        allProducts.forEach(p => {
-            if (String(p.category || '').toUpperCase() === catUpper && p.image) {
-                pool.push(makeBrandWorn(p));
-            }
-        });
-        if (pool.length === 0) return null;
-        pool.sort((a, b) => scoreCandidate(b, slotKey, chosenColors) - scoreCandidate(a, slotKey, chosenColors));
-        return pool[0];
-    };
-
-    const chosenColors = [];
-    const nextOutfit = { outer: null, tops: null, bottoms: null };
-
-    // 1. ボトムス → 2. トップス → 3. アウター の順で相性よく決定
-    nextOutfit.bottoms = pickForSlot('bottoms', chosenColors);
-    if (nextOutfit.bottoms && nextOutfit.bottoms.color) chosenColors.push(String(nextOutfit.bottoms.color).toUpperCase());
-
-    nextOutfit.tops = pickForSlot('tops', chosenColors);
-    if (nextOutfit.tops && nextOutfit.tops.color) chosenColors.push(String(nextOutfit.tops.color).toUpperCase());
-
-    const shouldSkipOuter = intent.noOuter && !lockedSlots.outer;
-    const isLightNoOuter = intent.moods.includes('light') && !intent.needOuter && !lockedSlots.outer;
-    if (shouldSkipOuter || isLightNoOuter) {
-        nextOutfit.outer = null;
-    } else {
-        nextOutfit.outer = pickForSlot('outer', chosenColors);
     }
 
-    // 自然なスタイリストコメントを生成
-    const reasonParts = [];
-    if (attachedList && attachedList.length > 0) {
-        const names = attachedList.map(a => `${getColorNameJP(a.color || 'BLACK')}の${getCategoryNameJP(a.category || 'TOPS')}`).join('・');
-        const comboLabelMap = {
-            full: '主役にして全身バランスを整えました',
-            with_closet: '手持ちのクローゼット服を中心に合わせました',
-            with_brand: '相性の良いブランド商品を厳選して合わせました',
-            keep_others: '現在の着用コーデに自然に組み込みました'
+    // ブランド商品ペアでない場合（オリジナル手持ち写真など）は非対応
+    if (!outerMeta.productId || !topsMeta.productId || !outerMeta.gender || !topsMeta.gender) {
+        return {
+            hasBoth: true,
+            supported: false,
+            reasonCode: 'CUSTOM_ITEM_UNSUPPORTED',
+            message: 'この組み合わせの重ね着には対応していません（同じ性別のブランド商品同士に対応しています）'
         };
-        reasonParts.push(`お選びいただいた「${names}」を${comboLabelMap[comboMode] || '主役にしてコーデを組みました'}。`);
-    } else if (Array.isArray(intent.targetSlots) && intent.targetSlots.length === 1) {
-        const changedJp = getCategoryNameJP(intent.targetSlots[0].toUpperCase());
-        reasonParts.push(`他のアイテムはキープしたまま、${changedJp}だけご要望に合わせてアップデートしました。`);
-    } else if (intent.noOuter) {
-        reasonParts.push('アウターを外して、すっきりと軽快なトップス×ボトムスの組み合わせに更新しました。');
-    } else {
-        const moodText = intent.moods.includes('clean') ? '大人っぽいきれいめシルエット'
-            : intent.moods.includes('mode') ? '都会的で洗練されたモードバランス'
-                : intent.moods.includes('rain') ? '雨の日でも扱いやすい撥水・機能性バランス'
-                    : intent.moods.includes('warm') ? '防寒性と立体感のあるレイヤード'
-                        : intent.moods.includes('casual') ? '抜け感のあるリラックスカジュアル'
-                            : 'カラー相性と着回しバランス';
-        reasonParts.push(`ご要望に合わせて、${moodText}を意識したコーデを試着室に反映しました。`);
     }
 
-    if (intent.maxBudget) {
-        const brandTotal = ['outer', 'tops', 'bottoms'].reduce((s, k) => s + ((nextOutfit[k] && !nextOutfit[k].isOwned) ? (Number(nextOutfit[k].price) || 0) : 0), 0);
-        reasonParts.push(`ブランド品合計は ¥${brandTotal.toLocaleString()} です。`);
+    const genderDir = outerMeta.gender === 'WOMEN' ? 'women' : 'men';
+    const oid = outerMeta.productId;
+    const tid = topsMeta.productId;
+    const pairKey = `${outerMeta.gender}:${oid}:${tid}`;
+
+    const candidates = [
+        `assets/images/layered/${genderDir}/outer${oid}_tops${tid}.png`,
+        `assets/images/layered/${genderDir}/outer${oid}_tops${tid}.webp`,
+        `assets/images/layered/${genderDir}/outer${oid}_tops${tid}.jpg`,
+        `assets/images/layered/${genderDir}/outer${oid}_tops${tid}.jpeg`,
+        `assets/images/layered/${genderDir}/${oid}_${tid}.png`
+    ];
+    if (outerMeta.imageBaseName && topsMeta.imageBaseName) {
+        candidates.push(`assets/images/layered/${genderDir}/${outerMeta.imageBaseName}_${topsMeta.imageBaseName}.png`);
     }
 
     return {
-        outfit: nextOutfit,
-        intent,
-        replyText: reasonParts.join(' ')
+        hasBoth: true,
+        supported: true,
+        reasonCode: 'OK',
+        pairKey,
+        gender: outerMeta.gender,
+        genderDir,
+        outerId: oid,
+        topsId: tid,
+        primaryPath: candidates[0],
+        candidates
     };
 }
 
-function appendAiChatMessageHtml(role, innerHtml) {
-    const messagesEl = document.getElementById('ai-chat-messages');
-    if (!messagesEl) return;
-    const div = document.createElement('div');
-    div.className = `ai-chat-msg ${role === 'user' ? 'is-user' : 'is-ai'}`;
-    if (role === 'user') {
-        div.innerHTML = `<div class="ai-chat-bubble is-user-bubble">${innerHtml}</div>`;
+function showLayeringStatusBanner(message, isError = true) {
+    const banner = document.getElementById('layering-status-banner');
+    if (!banner) return;
+    banner.textContent = message;
+    banner.classList.toggle('is-error', !!isError);
+    banner.style.display = 'flex';
+}
+
+function hideLayeringStatusBanner() {
+    const banner = document.getElementById('layering-status-banner');
+    if (!banner) return;
+    banner.style.display = 'none';
+    banner.textContent = '';
+}
+
+function setLayeringGenOverlayVisible(visible) {
+    const ov = document.getElementById('layering-gen-overlay');
+    if (!ov) return;
+    ov.style.display = visible ? 'flex' : 'none';
+}
+
+function updateLayeringToggleButtonUI(evalRes) {
+    const btn = document.getElementById('btn-stage-layering-toggle');
+    const stateEl = document.getElementById('layering-toggle-state');
+    if (!btn) return;
+
+    const hasBoth = !!(evalRes && evalRes.hasBoth);
+    const isOn = _isOuterTopsLayeringOn && hasBoth && !!(evalRes && evalRes.supported);
+
+    btn.disabled = !hasBoth;
+    btn.classList.toggle('is-active', isOn);
+    btn.classList.toggle('is-unsupported', hasBoth && !evalRes.supported);
+    btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+
+    if (stateEl) {
+        stateEl.textContent = isOn ? 'ON' : 'OFF';
+    }
+
+    if (!hasBoth) {
+        btn.title = 'アウターとトップスを両方試着すると重ね着ON/OFFが押せます';
+    } else if (!evalRes.supported) {
+        btn.title = evalRes.message || 'この組み合わせの重ね着には対応していません';
     } else {
-        div.innerHTML = `<div class="ai-chat-avatar" aria-hidden="true">AI</div><div class="ai-chat-bubble">${innerHtml}</div>`;
+        btn.title = isOn ? '重ね着表示をOFFにして並べて表示する' : 'アウターとトップスを重ね着表示にする';
     }
-    messagesEl.appendChild(div);
-    messagesEl.scrollTop = messagesEl.scrollHeight;
 }
 
-function applyStylistResultToFittingRoom(result, attachedUsed = []) {
-    const nextOutfit = result.outfit || { outer: null, tops: null, bottoms: null };
-    AppState.currentOutfit = {
-        outer: nextOutfit.outer || null,
-        tops: nextOutfit.tops || null,
-        bottoms: nextOutfit.bottoms || null
-    };
-    renderMannequinStage();
-    if (typeof renderStudioClosetList === 'function') renderStudioClosetList();
-    if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
-    syncStudioStateToBackend({ immediate: true });
-
-    // AI返信内のコーデカードHTMLを作成
-    const slotsOrder = [
-        { key: 'outer', label: 'アウター' },
-        { key: 'tops', label: 'トップス' },
-        { key: 'bottoms', label: 'ボトムス' }
-    ];
-    const itemsHtml = slotsOrder.map(({ key, label }) => {
-        const it = nextOutfit[key];
-        if (!it) return '';
-        const tag = it.isAttached ? '添付画像' : (it.isOwned ? '手持ち' : 'ブランド');
-        const priceHtml = (!it.isOwned && it.price) ? `<span class="ai-outfit-item-price">¥${Number(it.price).toLocaleString()}</span>` : `<span class="ai-outfit-item-tag">${tag}</span>`;
-        if (!it.isOwned && it.id) {
-            return `
-                <a href="#item-detail?id=${it.id}" class="ai-outfit-item-card" title="${_escapeChatHtml(it.name)}の詳細を見る">
-                    <img src="${it.image}" alt="${_escapeChatHtml(it.name)}" class="ai-outfit-item-thumb">
-                    <span class="ai-outfit-item-cat">${label}</span>
-                    <span class="ai-outfit-item-name">${_escapeChatHtml(it.name)}</span>
-                    ${priceHtml}
-                </a>
-            `;
+function probeLayeredImageCandidate(url) {
+    return new Promise((resolve) => {
+        if (typeof Image === 'undefined') {
+            resolve(null);
+            return;
         }
-        return `
-            <div class="ai-outfit-item-card">
-                <img src="${it.image}" alt="${_escapeChatHtml(it.name)}" class="ai-outfit-item-thumb">
-                <span class="ai-outfit-item-cat">${label}</span>
-                <span class="ai-outfit-item-name">${_escapeChatHtml(it.name)}</span>
-                ${priceHtml}
-            </div>
-        `;
-    }).join('');
-
-    const saveAttachedBtns = (attachedUsed || []).map(att => `
-        <button type="button" class="ai-reply-action-btn" onclick="saveAttachedChatItemToCloset('${att.id}')">📁 添付服をクローゼット保存</button>
-    `).join('');
-
-    appendAiChatMessageHtml('ai', `
-        <p class="ai-chat-text">${_escapeChatHtml(result.replyText).replace(/\n/g, '<br>')}</p>
-        ${itemsHtml ? `<div class="ai-outfit-result-grid">${itemsHtml}</div>` : ''}
-        <div class="ai-reply-actions">
-            <button type="button" class="ai-reply-action-btn is-primary" onclick="switchCenterPanelMode('stage')">👕 試着室で確認</button>
-            <button type="button" class="ai-reply-action-btn is-gemini" onclick="generateCurrentOutfitImageInChat()">🎨 このコーデを画像生成</button>
-            <button type="button" class="ai-reply-action-btn" onclick="requestAiStylistAlternative()">🔄 別パターン</button>
-            <button type="button" class="ai-reply-action-btn" onclick="toggleStageSavePopover()">🔖 保存</button>
-            ${saveAttachedBtns}
-        </div>
-    `);
+        const img = new Image();
+        img.onload = () => resolve(url);
+        img.onerror = () => resolve(null);
+        img.src = url;
+    });
 }
 
-// ==========================================================================
-//  9.5 ブラウザ直接連携 Gemini API（チャット会話・画像認識・画像生成）
-// ==========================================================================
-const _BROWSER_GEMINI_KEY_STORAGE = 'manekin_browser_gemini_api_key';
-const _GEMINI_TEXT_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
-const _GEMINI_IMAGE_MODELS = ['gemini-2.5-flash-image', 'gemini-3.1-flash-image-preview', 'gemini-2.0-flash-preview-image-generation'];
-let _aiChatImageGenMode = false;
-let _aiGeminiConversation = []; // 直近の会話履歴（テキスト要約）
-const _aiGeneratedImageStore = new Map(); // imgId -> dataUrl
-
-function getBrowserGeminiApiKey() {
-    try {
-        return String(localStorage.getItem(_BROWSER_GEMINI_KEY_STORAGE) || '').trim();
-    } catch (e) {
-        return '';
+async function resolveFirstAvailableLayeredImageUrl(pairKey, candidates) {
+    if (_layeredResolvedUrlCache.has(pairKey)) {
+        return _layeredResolvedUrlCache.get(pairKey);
     }
-}
-
-function updateGeminiBadgeUI() {
-    const btn = document.getElementById('btn-gemini-browser-key');
-    const label = document.getElementById('gemini-status-label');
-    const clearBtn = document.getElementById('btn-clear-gemini-key');
-    const hasKey = !!getBrowserGeminiApiKey();
-    if (btn) btn.classList.toggle('is-connected', hasKey);
-    if (label) label.textContent = hasKey ? 'Gemini ON' : 'Gemini設定';
-    if (clearBtn) clearBtn.style.display = hasKey ? 'inline-flex' : 'none';
-}
-
-function openGeminiKeyModal() {
-    const modal = document.getElementById('gemini-browser-key-modal');
-    const input = document.getElementById('gemini-browser-key-input');
-    const existing = getBrowserGeminiApiKey();
-    if (input) input.value = existing || '';
-    updateGeminiBadgeUI();
-    if (modal) {
-        modal.classList.add('active');
-        if (input) setTimeout(() => input.focus(), 60);
-    }
-}
-
-function closeGeminiKeyModal() {
-    const modal = document.getElementById('gemini-browser-key-modal');
-    if (modal) modal.classList.remove('active');
-}
-
-function saveBrowserGeminiApiKey(e) {
-    if (e && e.preventDefault) e.preventDefault();
-    const input = document.getElementById('gemini-browser-key-input');
-    const key = (input && input.value) ? input.value.trim() : '';
-    if (!key || key.length < 10) {
-        showToastNotification('⚠️ 有効な Gemini API キーを入力してください');
-        return;
-    }
-    try {
-        localStorage.setItem(_BROWSER_GEMINI_KEY_STORAGE, key);
-    } catch (err) {
-        showToastNotification('⚠️ ブラウザの保存領域に書き込めませんでした');
-        return;
-    }
-    updateGeminiBadgeUI();
-    closeGeminiKeyModal();
-    showToastNotification('✨ Gemini を有効化しました！会話・画像生成がそのまま使えます');
-}
-
-function clearBrowserGeminiApiKey() {
-    try {
-        localStorage.removeItem(_BROWSER_GEMINI_KEY_STORAGE);
-    } catch (err) { }
-    const input = document.getElementById('gemini-browser-key-input');
-    if (input) input.value = '';
-    updateGeminiBadgeUI();
-    closeGeminiKeyModal();
-    showToastNotification('ブラウザから Gemini API キーを削除しました');
-}
-
-function toggleAiChatImageGenMode() {
-    _aiChatImageGenMode = !_aiChatImageGenMode;
-    const btn = document.getElementById('btn-ai-chat-imggen');
-    const inputEl = document.getElementById('ai-chat-input');
-    if (btn) {
-        btn.classList.toggle('active', _aiChatImageGenMode);
-        btn.setAttribute('aria-pressed', _aiChatImageGenMode ? 'true' : 'false');
-    }
-    if (inputEl && !inputEl.value.trim()) {
-        inputEl.placeholder = _aiChatImageGenMode
-            ? '🎨 生成したい画像を入力（現在の試着コーデや添付服も反映されます）'
-            : 'Geminiに聞く（例: デート用に大人っぽく / 着画を生成して）';
-    }
-}
-
-function isAiChatImageGenIntent(text) {
-    if (_aiChatImageGenMode) return true;
-    const s = String(text || '');
-    return /画像(を)?生成|画像(を)?作|着画|着用画像|試着画像|着せた画像|着ている画像|モデル画像|イラスト(を)?作|描いて|写真(を)?作|イメージ(を)?生成|generate\s+.*image/i.test(s);
-}
-
-async function urlToGeminiInlinePart(srcUrl) {
-    if (!srcUrl || typeof srcUrl !== 'string') return null;
-    const trimmed = srcUrl.trim();
-    if (trimmed.startsWith('data:')) {
-        const idx = trimmed.indexOf(';base64,');
-        if (idx < 0) return null;
-        return {
-            mime_type: trimmed.slice(5, idx) || 'image/png',
-            data: trimmed.slice(idx + 8)
-        };
-    }
-    try {
-        const res = await fetch(trimmed);
-        if (!res.ok) return null;
-        const blob = await res.blob();
-        const dataUrl = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = (ev) => resolve(ev.target.result);
-            reader.onerror = () => reject(new Error('read error'));
-            reader.readAsDataURL(blob);
-        });
-        return urlToGeminiInlinePart(dataUrl);
-    } catch (err) {
-        return null;
-    }
-}
-
-function extractOutfitBlockFromGeminiText(rawText) {
-    const text = String(rawText || '');
-    const regex = /```(?:outfit|json)?\s*([\s\S]*?)\s*```/gi;
-    let parsedOutfit = null;
-    let cleaned = text;
-    let match;
-    while ((match = regex.exec(text)) !== null) {
-        const candidate = match[1].trim();
-        try {
-            const obj = JSON.parse(candidate);
-            if (obj && typeof obj === 'object' && ('outer' in obj || 'tops' in obj || 'bottoms' in obj)) {
-                parsedOutfit = obj;
-                cleaned = cleaned.replace(match[0], '').trim();
-                break;
-            }
-        } catch (e) { }
-    }
-    return { cleanText: cleaned.trim(), outfitSpec: parsedOutfit };
-}
-
-function resolveGeminiOutfitSpec(outfitSpec, attachedList = []) {
-    if (!outfitSpec || typeof outfitSpec !== 'object') return null;
-    const allProducts = (typeof window !== 'undefined' && Array.isArray(window.SAMPLE_PRODUCTS))
-        ? window.SAMPLE_PRODUCTS
-        : ((typeof SAMPLE_PRODUCTS !== 'undefined' && Array.isArray(SAMPLE_PRODUCTS)) ? SAMPLE_PRODUCTS : []);
-    const myCloset = (typeof AppState !== 'undefined' && Array.isArray(AppState.myCloset)) ? AppState.myCloset : [];
-
-    const resolveSlot = (val, slotKey) => {
-        if (val === null || val === undefined || val === '' || val === 'none' || val === 'null') return null;
-        const sVal = String(val).trim();
-        // 添付画像指定（"attached_0" 等、または添付ID）
-        const attMatch = /^attached_(\d+)$/i.exec(sVal);
-        if (attMatch) {
-            const att = attachedList[parseInt(attMatch[1], 10)];
-            if (att) {
-                const cat = slotKey.toUpperCase();
-                const obj = {
-                    id: att.id,
-                    name: att.fileName ? att.fileName.replace(/\.[^/.]+$/, '').slice(0, 24) : `${getColorNameJP(att.color || 'BLACK')} ${getCategoryNameJP(cat)}`,
-                    category: cat,
-                    color: att.color || 'BLACK',
-                    season: cat === 'OUTER' ? '秋冬' : '通年',
-                    price: 0,
-                    image: att.dataUrl,
-                    isOwned: true,
-                    isAttached: true
-                };
-                _aiChatAttachedHistory.set(att.id, obj);
-                return obj;
-            }
-        }
-        const byAttId = attachedList.find(a => String(a.id) === sVal);
-        if (byAttId) {
-            const cat = slotKey.toUpperCase();
-            const obj = {
-                id: byAttId.id,
-                name: byAttId.fileName ? byAttId.fileName.replace(/\.[^/.]+$/, '').slice(0, 24) : `${getColorNameJP(byAttId.color || 'BLACK')} ${getCategoryNameJP(cat)}`,
-                category: cat,
-                color: byAttId.color || 'BLACK',
-                season: cat === 'OUTER' ? '秋冬' : '通年',
-                price: 0,
-                image: byAttId.dataUrl,
-                isOwned: true,
-                isAttached: true
-            };
-            _aiChatAttachedHistory.set(byAttId.id, obj);
-            return obj;
-        }
-        const closetHit = myCloset.find(c => String(c.id) === sVal);
-        if (closetHit) return { ...closetHit, isOwned: true };
-        const prodHit = allProducts.find(p => String(p.id) === sVal);
-        if (prodHit) {
-            const favSize = (typeof getFavoriteProductSize === 'function') ? getFavoriteProductSize(prodHit.id) : null;
-            return {
-                id: prodHit.id,
-                name: prodHit.name,
-                category: prodHit.category,
-                color: prodHit.color || 'STANDARD',
-                size: favSize || 'M',
-                price: prodHit.price,
-                image: prodHit.image,
-                gender: prodHit.gender,
-                isOwned: false
-            };
-        }
-        return null;
-    };
-
-    const resolved = {
-        outer: resolveSlot(outfitSpec.outer, 'outer'),
-        tops: resolveSlot(outfitSpec.tops, 'tops'),
-        bottoms: resolveSlot(outfitSpec.bottoms, 'bottoms')
-    };
-    if (!resolved.outer && !resolved.tops && !resolved.bottoms) return null;
-    return resolved;
-}
-
-async function callBrowserGeminiStylistChat(userText, attachedList = [], comboMode = 'full') {
-    const apiKey = getBrowserGeminiApiKey();
-    if (!apiKey) return { ok: false, code: 'API_KEY_MISSING' };
-
-    const allProducts = (typeof window !== 'undefined' && Array.isArray(window.SAMPLE_PRODUCTS))
-        ? window.SAMPLE_PRODUCTS
-        : ((typeof SAMPLE_PRODUCTS !== 'undefined' && Array.isArray(SAMPLE_PRODUCTS)) ? SAMPLE_PRODUCTS : []);
-    const myCloset = (typeof AppState !== 'undefined' && Array.isArray(AppState.myCloset)) ? AppState.myCloset : [];
-    const currentOutfit = (typeof AppState !== 'undefined' && AppState.currentOutfit) ? AppState.currentOutfit : {};
-
-    const catalogLines = allProducts.map(p =>
-        `- id:${p.id} | ${p.gender} | ${p.category} | ${p.name} | color:${p.color} | ¥${p.price}`
-    ).join('\n');
-    const closetLines = myCloset.length > 0
-        ? myCloset.map(c => `- id:"${c.id}" | ${c.category} | ${c.name} | color:${c.color || 'UNKNOWN'}`).join('\n')
-        : '（未登録）';
-    const curLines = ['outer', 'tops', 'bottoms'].map(k => {
-        const it = currentOutfit[k];
-        return `${k}: ${it ? `${it.name} (id:${it.id})` : 'なし'}`;
-    }).join(', ');
-    const comboMap = {
-        full: '添付画像を主役に全身コーデを組む',
-        with_closet: '添付画像と手持ちの服を中心に合わせる',
-        with_brand: '添付画像とブランド商品を中心に合わせる',
-        keep_others: '現在の着用服の他スロットを保ったまま添付画像を組み込む',
-        only_attached: '添付画像だけを着用状態にする'
-    };
-    const attDesc = attachedList.length > 0
-        ? attachedList.map((a, i) => `attached_${i}: ${getCategoryNameJP(a.category)} / ${getColorNameJP(a.color)} (${a.fileName})`).join(', ')
-        : 'なし';
-
-    const systemPrompt = [
-        'あなたはファッションECサイト「MANEKIN AI STUDIO」専属のGeminiスタイリストです。',
-        'ユーザーの自然言語の相談・雑談・コーデ要望に、丁寧で分かりやすい日本語で回答してください。',
-        'コーデを提案・更新する場合は、必ず回答の最後に以下の形式のJSONブロックを1つだけ含めてください（試着室に自動反映されます）：',
-        '```outfit',
-        '{"outer": <商品id または 手持ちid または "attached_0" または null>, "tops": <同左>, "bottoms": <同左>}',
-        '```',
-        '※単なる質問や雑談で試着室の服を変える必要がない場合は、outfitブロックを省略して構いません。',
-        `【現在の試着室】${curLines}`,
-        `【今回の添付服】${attDesc}（組み合わせ指定: ${comboMap[comboMode] || comboMap.full}）`,
-        `【ユーザーの手持ち服（MY CLOSET）】\n${closetLines}`,
-        `【ブランド商品カタログ】\n${catalogLines}`
-    ].join('\n');
-
-    const userParts = [];
-    for (let i = 0; i < attachedList.length; i++) {
-        const inlinePart = await urlToGeminiInlinePart(attachedList[i].dataUrl);
-        if (inlinePart) {
-            userParts.push({ inline_data: inlinePart });
+    for (const url of (candidates || [])) {
+        const okUrl = await probeLayeredImageCandidate(url);
+        if (okUrl) {
+            _layeredResolvedUrlCache.set(pairKey, okUrl);
+            return okUrl;
         }
     }
-    const recentHist = _aiGeminiConversation.slice(-6).map(m => `${m.role === 'user' ? 'ユーザー' : 'スタイリスト'}: ${m.text}`).join('\n');
-    const promptBody = (recentHist ? `【直前の会話】\n${recentHist}\n\n` : '')
-        + `【今回のユーザーメッセージ】\n${userText || `添付画像（${attDesc}）を「${comboMap[comboMode] || '全身コーデ'}」で組み合わせて提案して。`}`;
-    userParts.push({ text: promptBody });
-
-    const payload = {
-        system_instruction: { parts: [{ text: systemPrompt }] },
-        contents: [{ role: 'user', parts: userParts }]
-    };
-
-    let lastError = 'Gemini API との通信に失敗しました。';
-    for (const modelId of _GEMINI_TEXT_MODELS) {
-        try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-            const res = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                const msg = (data && data.error && data.error.message) ? data.error.message : `HTTP ${res.status}`;
-                const lower = msg.toLowerCase();
-                if (res.status === 429 || lower.includes('quota') || lower.includes('resource_exhausted')) {
-                    return { ok: false, code: 'QUOTA_EXCEEDED', message: 'Gemini API の利用上限に達しました（しばらくしてからお試しください）。' };
-                }
-                if (res.status === 400 || res.status === 401 || res.status === 403) {
-                    if (lower.includes('api key') || lower.includes('permission') || res.status === 401 || res.status === 403) {
-                        return { ok: false, code: 'API_KEY_INVALID', message: 'Gemini API キーが無効です。右上の「Gemini設定」から正しいキーを設定してください。' };
-                    }
-                }
-                lastError = msg;
-                continue;
-            }
-            const parts = (((data.candidates || [])[0] || {}).content || {}).parts || [];
-            const fullText = parts.map(p => p.text || '').join('\n').trim();
-            if (fullText) {
-                return { ok: true, text: fullText, model: modelId };
-            }
-        } catch (err) {
-            lastError = err.message || lastError;
-        }
-    }
-    return { ok: false, code: 'REQUEST_FAILED', message: lastError };
+    return null;
 }
 
-async function callBrowserGeminiImageGen(userText, attachedList = [], currentOutfit = {}) {
-    const apiKey = getBrowserGeminiApiKey();
-    if (!apiKey) return { ok: false, code: 'API_KEY_MISSING' };
-
-    const parts = [];
-    const refNotes = [];
-    let refIdx = 1;
-
-    for (const att of (attachedList || [])) {
-        const inline = await urlToGeminiInlinePart(att.dataUrl);
-        if (inline) {
-            parts.push({ inline_data: inline });
-            refNotes.push(`Image ${refIdx}: user-attached ${att.category || 'garment'} (${att.fileName || 'clothing'})`);
-            refIdx++;
-        }
-    }
-
-    // 添付画像が少ない場合は現在の試着室コーデ画像も参照として同梱
-    const usedSlots = new Set((attachedList || []).map(a => String(a.category || '').toLowerCase()));
-    for (const slotKey of ['outer', 'tops', 'bottoms']) {
-        const it = currentOutfit[slotKey];
-        if (it && it.image && !usedSlots.has(slotKey)) {
-            const inline = await urlToGeminiInlinePart(it.image);
-            if (inline) {
-                parts.push({ inline_data: inline });
-                refNotes.push(`Image ${refIdx}: ${slotKey.toUpperCase()} - ${it.name}`);
-                refIdx++;
-            }
-        }
-    }
-
-    const refBlock = refNotes.length > 0
-        ? `Reference garment images provided:\n${refNotes.join('\n')}\nPreserve the colors, fabrics, patterns, and design details of the reference garments naturally in a clean full-body studio fashion lookbook style unless the user specifies otherwise.\n`
-        : '';
-    const promptText = `${refBlock}User request: ${userText || 'Generate a clean full-body studio fashion lookbook image wearing these reference garments naturally with balanced proportions on a bright studio background.'}`;
-    parts.unshift({ text: promptText });
-
-    const payload = {
-        contents: [{ parts }],
-        generationConfig: {
-            responseModalities: ['TEXT', 'IMAGE']
-        }
-    };
-
-    let lastError = 'Gemini 画像生成に失敗しました。';
-    for (const modelId of _GEMINI_IMAGE_MODELS) {
-        try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-            const res = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                const msg = (data && data.error && data.error.message) ? data.error.message : `HTTP ${res.status}`;
-                const lower = msg.toLowerCase();
-                if (res.status === 429 || lower.includes('quota') || lower.includes('resource_exhausted')) {
-                    return { ok: false, code: 'QUOTA_EXCEEDED', message: 'Gemini 画像生成の利用上限に達しました（時間をおいてお試しください）。' };
-                }
-                if (res.status === 401 || res.status === 403 || lower.includes('api key')) {
-                    return { ok: false, code: 'API_KEY_INVALID', message: 'Gemini API キーが無効または画像生成権限がありません。設定をご確認ください。' };
-                }
-                lastError = msg;
-                continue;
-            }
-            const candParts = (((data.candidates || [])[0] || {}).content || {}).parts || [];
-            let genImgUrl = '';
-            const texts = [];
-            for (const p of candParts) {
-                if (p.text) texts.push(p.text);
-                const inl = p.inlineData || p.inline_data;
-                if (inl && inl.data) {
-                    const mime = inl.mimeType || inl.mime_type || 'image/png';
-                    genImgUrl = `data:${mime};base64,${inl.data}`;
-                }
-            }
-            if (genImgUrl) {
-                return { ok: true, imageDataUrl: genImgUrl, text: texts.join('\n').trim(), model: modelId };
-            }
-            lastError = texts.join('\n').trim() || '画像データが返されませんでした。';
-        } catch (err) {
-            lastError = err.message || lastError;
-        }
-    }
-    return { ok: false, code: 'GENERATION_FAILED', message: lastError };
-}
-
-function appendAiChatLoadingBubble(labelText) {
-    const messagesEl = document.getElementById('ai-chat-messages');
-    if (!messagesEl) return null;
-    const div = document.createElement('div');
-    div.className = 'ai-chat-msg is-ai is-loading-msg';
-    div.innerHTML = `
-        <div class="ai-chat-avatar" aria-hidden="true">AI</div>
-        <div class="ai-chat-bubble">
-            <div class="ai-chat-typing-row">
-                <span class="ai-typing-dots"><span></span><span></span><span></span></span>
-                <span class="ai-chat-text">${_escapeChatHtml(labelText || 'Gemini が考えています...')}</span>
-            </div>
-        </div>
-    `;
-    messagesEl.appendChild(div);
-    messagesEl.scrollTop = messagesEl.scrollHeight;
-    return div;
-}
-
-function downloadGeneratedChatImage(imgId) {
-    const dataUrl = _aiGeneratedImageStore.get(imgId);
-    if (!dataUrl) return;
-    const a = document.createElement('a');
-    a.href = dataUrl;
-    a.download = `manekin_gemini_${Date.now()}.png`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-}
-
-async function generateCurrentOutfitImageInChat() {
-    initAiStylistChatIfNeeded();
-    if (!getBrowserGeminiApiKey()) {
-        appendAiChatMessageHtml('ai', `
-            <p class="ai-chat-text">Gemini で着用イメージ画像を生成するには、ブラウザに <strong>Gemini API キー</strong> を設定してください（無料枠あり・ブラウザ内のみ保存）。</p>
-            <div class="ai-reply-actions">
-                <button type="button" class="ai-reply-action-btn is-primary" onclick="openGeminiKeyModal()">🔑 Gemini APIキーを設定</button>
-            </div>
-        `);
-        openGeminiKeyModal();
-        return;
-    }
+// 試着室の「重ね着 ON/OFF」ボタン押下ハンドラ
+function toggleOuterTopsLayering() {
     const outfit = (typeof AppState !== 'undefined' && AppState.currentOutfit) ? AppState.currentOutfit : {};
-    const hasAny = !!(outfit.outer || outfit.tops || outfit.bottoms);
-    if (!hasAny) {
-        showToastNotification('先に試着室に服をセットするか、チャットでコーデを提案してください');
+    const evalRes = evaluateOuterTopsLayering(outfit);
+
+    if (!evalRes.hasBoth) {
+        _isOuterTopsLayeringOn = false;
+        _lastRenderedLayeredPairKey = '';
+        updateLayeringToggleButtonUI(evalRes);
         return;
     }
-    appendAiChatMessageHtml('user', `<p class="ai-chat-text">🎨 現在の試着コーデの着用イメージ画像を生成して</p>`);
-    const loader = appendAiChatLoadingBubble('🎨 Gemini が着用イメージ画像を生成中...');
-    const res = await callBrowserGeminiImageGen(
-        '現在の試着コーデ（アウター・トップス・ボトムス）を自然に着こなした全身スタジオルックブック画像を生成してください。アウターとトップス両方ある場合は前を開けて中のトップスも綺麗に見せてください。',
-        [],
-        outfit
-    );
-    if (loader && loader.parentNode) loader.parentNode.removeChild(loader);
-    renderGeminiImageGenReply(res);
+
+    // すでにONならOFFに戻す
+    if (_isOuterTopsLayeringOn) {
+        _isOuterTopsLayeringOn = false;
+        _lastRenderedLayeredPairKey = '';
+        hideLayeringStatusBanner();
+        renderMannequinStage();
+        showToastNotification('重ね着表示をOFFにしました');
+        return;
+    }
+
+    // 性別違い・非対応組み合わせの場合
+    if (!evalRes.supported) {
+        _isOuterTopsLayeringOn = false;
+        _lastRenderedLayeredPairKey = '';
+        updateLayeringToggleButtonUI(evalRes);
+        showLayeringStatusBanner(`⚠️ ${evalRes.message}`, true);
+        showToastNotification(`⚠️ ${evalRes.message}`);
+        return;
+    }
+
+    // 同性別ペアで重ね着ONにする
+    _isOuterTopsLayeringOn = true;
+    hideLayeringStatusBanner();
+    if (typeof selectStageSlot === 'function') {
+        selectStageSlot(null);
+    }
+    renderMannequinStage();
 }
 
-function renderGeminiImageGenReply(res) {
-    if (res && res.ok && res.imageDataUrl) {
-        const imgId = `gimg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-        _aiGeneratedImageStore.set(imgId, res.imageDataUrl);
-        appendAiChatMessageHtml('ai', `
-            ${res.text ? `<p class="ai-chat-text">${_escapeChatHtml(res.text).replace(/\n/g, '<br>')}</p>` : '<p class="ai-chat-text">✨ Gemini で画像を生成しました！</p>'}
-            <div class="ai-chat-gen-img-wrap">
-                <img src="${res.imageDataUrl}" alt="Gemini生成画像" class="ai-chat-gen-img">
-            </div>
-            <div class="ai-reply-actions">
-                <button type="button" class="ai-reply-action-btn is-primary" onclick="downloadGeneratedChatImage('${imgId}')">💾 画像を保存</button>
-                <button type="button" class="ai-reply-action-btn" onclick="generateCurrentOutfitImageInChat()">🔄 もう一度生成</button>
-            </div>
-        `);
-    } else {
-        const msg = (res && res.message) ? res.message : '画像の生成に失敗しました。';
-        const showKeyBtn = res && (res.code === 'API_KEY_MISSING' || res.code === 'API_KEY_INVALID');
-        appendAiChatMessageHtml('ai', `
-            <p class="ai-chat-text">⚠️ ${_escapeChatHtml(msg)}</p>
-            ${showKeyBtn ? `<div class="ai-reply-actions"><button type="button" class="ai-reply-action-btn is-primary" onclick="openGeminiKeyModal()">🔑 Gemini APIキーを設定</button></div>` : ''}
-        `);
+// renderMannequinStage() から呼ばれ、重ね着ボタンと試着室ステージ表示を同期します
+function syncOuterTopsLayeringStage(outfitInput) {
+    const outfit = outfitInput || (typeof AppState !== 'undefined' && AppState.currentOutfit ? AppState.currentOutfit : {});
+    const evalRes = evaluateOuterTopsLayering(outfit);
+    const modelWrap = document.getElementById('mannequin-model-wrap');
+    const layeredSlot = document.getElementById('layer-layered-upper');
+    const layeredContent = document.getElementById('layer-content-layered-upper');
+
+    const pairSignature = `${outfit.outer ? outfit.outer.id : ''}|${outfit.tops ? outfit.tops.id : ''}`;
+    if (pairSignature !== _lastEvaluatedPairSignature) {
+        _lastEvaluatedPairSignature = pairSignature;
+        // 別の服に変更されたら古い非対応バナーを消去
+        hideLayeringStatusBanner();
     }
-}
 
-async function sendAiStylistChatMessage() {
-    initAiStylistChatIfNeeded();
-    updateGeminiBadgeUI();
-    const inputEl = document.getElementById('ai-chat-input');
-    const text = (inputEl && inputEl.value) ? inputEl.value.trim() : '';
-    const attached = _aiChatPendingAttachments.map(a => ({ ...a }));
-    const comboMode = _aiChatComboMode;
-
-    if (!text && attached.length === 0) return;
-
-    // 1. ユーザーメッセージバブルを表示
-    const comboNameMap = {
-        full: 'この服メインで全身コーデ',
-        with_closet: '手持ち服と合わせる',
-        with_brand: 'ブランド商品と合わせる',
-        keep_others: '今の着用服に追加',
-        only_attached: '添付服だけ試着'
-    };
-    const attachPreviewHtml = attached.length > 0
-        ? `<div class="ai-user-attach-row">${attached.map(a => `
-            <div class="ai-user-attach-thumb-wrap">
-                <img src="${a.dataUrl}" alt="${_escapeChatHtml(a.fileName)}" class="ai-user-attach-thumb">
-                <span class="ai-user-attach-badge">${getCategoryNameJP(a.category)}</span>
-            </div>
-        `).join('')}</div>`
-        : '';
-    const comboBadgeHtml = attached.length > 0
-        ? `<div class="ai-user-combo-tag">組み合わせ: ${comboNameMap[comboMode] || comboNameMap.full}</div>`
-        : '';
-    const userTextHtml = text
-        ? `<p class="ai-chat-text">${_escapeChatHtml(text).replace(/\n/g, '<br>')}</p>`
-        : `<p class="ai-chat-text">この画像を使って「${comboNameMap[comboMode] || '全身コーデ'}」を組んで！</p>`;
-
-    appendAiChatMessageHtml('user', `${attachPreviewHtml}${comboBadgeHtml}${userTextHtml}`);
-
-    // 2. 入力欄と添付プレビューをクリア
-    if (inputEl) {
-        inputEl.value = '';
-        inputEl.style.height = 'auto';
-        inputEl.placeholder = _aiChatImageGenMode
-            ? '🎨 生成したい画像を入力（現在の試着コーデや添付服も反映されます）'
-            : 'Geminiに聞く（例: デート用に大人っぽく / 着画を生成して）';
+    // アウター・トップスのどちらかが欠けたら自動で重ね着OFF＆ボタン無効化
+    if (!evalRes.hasBoth) {
+        _isOuterTopsLayeringOn = false;
+        _lastRenderedLayeredPairKey = '';
+        _layeredRenderRequestSeq++;
+        setLayeringGenOverlayVisible(false);
+        hideLayeringStatusBanner();
+        if (layeredSlot) layeredSlot.style.display = 'none';
+        if (layeredContent) layeredContent.innerHTML = '';
+        if (modelWrap) modelWrap.classList.remove('is-layered-mode');
+        updateLayeringToggleButtonUI(evalRes);
+        return;
     }
-    _aiChatPendingAttachments = [];
-    renderAiChatAttachments();
 
-    _aiChatLastPrompt = text;
-    _aiChatLastAttachments = attached;
-
-    const apiKey = getBrowserGeminiApiKey();
-    const wantImageGen = isAiChatImageGenIntent(text);
-
-    // 3A. 画像生成リクエスト時：ブラウザから直接 Gemini 画像生成 API を実行
-    if (wantImageGen) {
-        if (!apiKey) {
-            appendAiChatMessageHtml('ai', `
-                <p class="ai-chat-text">チャット内で <strong>Gemini 画像生成</strong> を使うには、Gemini API キーを設定してください（お使いのブラウザ内のみに保存され、PC・スマホ・GitHub Pages ですぐ使えます）。</p>
-                <div class="ai-reply-actions">
-                    <button type="button" class="ai-reply-action-btn is-primary" onclick="openGeminiKeyModal()">🔑 Gemini APIキーを設定</button>
-                </div>
-            `);
-            return;
+    // 重ね着ON中に性別違いなど非対応ペアへ変更された場合：非対応メッセージを出して通常表示へ戻す
+    if (_isOuterTopsLayeringOn && !evalRes.supported) {
+        _isOuterTopsLayeringOn = false;
+        _lastRenderedLayeredPairKey = '';
+        _layeredRenderRequestSeq++;
+        setLayeringGenOverlayVisible(false);
+        if (layeredSlot) layeredSlot.style.display = 'none';
+        if (layeredContent) layeredContent.innerHTML = '';
+        if (modelWrap) {
+            modelWrap.classList.remove('is-layered-mode');
+            modelWrap.classList.add('has-tops-and-outer');
         }
-        const loader = appendAiChatLoadingBubble('🎨 Gemini が画像を生成しています...');
-        const currentOutfit = (typeof AppState !== 'undefined' && AppState.currentOutfit) ? AppState.currentOutfit : {};
-        const imgRes = await callBrowserGeminiImageGen(text, attached, currentOutfit);
-        if (loader && loader.parentNode) loader.parentNode.removeChild(loader);
-        renderGeminiImageGenReply(imgRes);
+        updateLayeringToggleButtonUI(evalRes);
+        showLayeringStatusBanner(`⚠️ ${evalRes.message}`, true);
+        showToastNotification(`⚠️ ${evalRes.message}`);
         return;
     }
 
-    // 3B. Gemini API キー設定済み：ブラウザから直接 Gemini で会話＋試着室コーデ自動更新
-    if (apiKey) {
-        const loader = appendAiChatLoadingBubble('✨ Gemini がスタイリングを考えています...');
-        const gemRes = await callBrowserGeminiStylistChat(text, attached, comboMode);
-        if (loader && loader.parentNode) loader.parentNode.removeChild(loader);
+    // 重ね着OFFのとき：通常通りアウターとトップスを並べて表示
+    if (!_isOuterTopsLayeringOn) {
+        _layeredRenderRequestSeq++;
+        setLayeringGenOverlayVisible(false);
+        if (layeredSlot) layeredSlot.style.display = 'none';
+        if (layeredContent) layeredContent.innerHTML = '';
+        if (modelWrap) {
+            modelWrap.classList.remove('is-layered-mode');
+            modelWrap.classList.add('has-tops-and-outer');
+        }
+        updateLayeringToggleButtonUI(evalRes);
+        return;
+    }
 
-        if (gemRes.ok && gemRes.text) {
-            const { cleanText, outfitSpec } = extractOutfitBlockFromGeminiText(gemRes.text);
-            _aiGeminiConversation.push({ role: 'user', text: text || '添付服でコーデ提案' });
-            _aiGeminiConversation.push({ role: 'ai', text: cleanText });
+    // 重ね着ON（同性別の有効ペア）：専用フォルダの重ね着写真を瞬時生成風に表示
+    updateLayeringToggleButtonUI(evalRes);
+    const reqSeq = ++_layeredRenderRequestSeq;
+    const isNewPair = (_lastRenderedLayeredPairKey !== evalRes.pairKey);
 
-            const resolvedOutfit = resolveGeminiOutfitSpec(outfitSpec, attached);
-            if (resolvedOutfit) {
-                applyStylistResultToFittingRoom({ outfit: resolvedOutfit, replyText: cleanText || 'Gemini がおすすめコーデを試着室に反映しました！' }, attached);
-            } else if (attached.length > 0) {
-                // 添付画像があるのにGeminiがJSONを返さなかった場合はローカル補完で試着室にも反映
-                const fallbackRes = buildAiStylistOutfit(text, attached, comboMode, { forceVariation: false });
-                fallbackRes.replyText = cleanText || fallbackRes.replyText;
-                applyStylistResultToFittingRoom(fallbackRes, attached);
-            } else {
-                appendAiChatMessageHtml('ai', `
-                    <p class="ai-chat-text">${_escapeChatHtml(cleanText).replace(/\n/g, '<br>')}</p>
-                    <div class="ai-reply-actions">
-                        <button type="button" class="ai-reply-action-btn is-gemini" onclick="generateCurrentOutfitImageInChat()">🎨 着用画像を生成</button>
-                    </div>
-                `);
+    if (isNewPair) {
+        setLayeringGenOverlayVisible(true);
+    }
+
+    const minVisualDelay = isNewPair ? 280 : 0;
+    const delayPromise = minVisualDelay > 0
+        ? new Promise(r => setTimeout(r, minVisualDelay))
+        : Promise.resolve();
+
+    Promise.all([
+        resolveFirstAvailableLayeredImageUrl(evalRes.pairKey, evalRes.candidates),
+        delayPromise
+    ]).then(([resolvedUrl]) => {
+        if (reqSeq !== _layeredRenderRequestSeq || !_isOuterTopsLayeringOn) return;
+        setLayeringGenOverlayVisible(false);
+
+        if (!resolvedUrl) {
+            // まだ重ね着写真がフォルダに配置されていない場合
+            _isOuterTopsLayeringOn = false;
+            _lastRenderedLayeredPairKey = '';
+            if (layeredSlot) layeredSlot.style.display = 'none';
+            if (layeredContent) layeredContent.innerHTML = '';
+            if (modelWrap) {
+                modelWrap.classList.remove('is-layered-mode');
+                modelWrap.classList.add('has-tops-and-outer');
             }
+            updateLayeringToggleButtonUI(evalRes);
+            const missMsg = `重ね着画像が見つかりません（${evalRes.primaryPath} を配置してください）`;
+            showLayeringStatusBanner(`📁 ${missMsg}`, true);
+            showToastNotification(missMsg);
             return;
         }
 
-        // Gemini エラー時はローカルスタイリストで試着室更新を継続しつつエラー案内を表示
-        const fallback = buildAiStylistOutfit(text, attached, comboMode, { forceVariation: false });
-        fallback.replyText = `（Gemini接続エラー: ${gemRes.message || '通信失敗'} のためローカル提案で更新しました）\n${fallback.replyText}`;
-        applyStylistResultToFittingRoom(fallback, attached);
-        return;
-    }
+        _lastRenderedLayeredPairKey = evalRes.pairKey;
+        hideLayeringStatusBanner();
 
-    // 3C. APIキー未設定時：内蔵ローカルスタイリストで即座に試着室を更新（無料・即時）
-    const result = buildAiStylistOutfit(text, attached, comboMode, { forceVariation: false });
-    applyStylistResultToFittingRoom(result, attached);
-}
-
-function sendAiStylistQuickPrompt(promptText) {
-    const inputEl = document.getElementById('ai-chat-input');
-    if (inputEl) inputEl.value = promptText;
-    sendAiStylistChatMessage();
-}
-
-function requestAiStylistAlternative() {
-    const result = buildAiStylistOutfit(_aiChatLastPrompt || '別パターンで提案して', _aiChatLastAttachments, _aiChatComboMode, { forceVariation: true });
-    applyStylistResultToFittingRoom(result, _aiChatLastAttachments);
-}
-
-async function saveAttachedChatItemToCloset(attId) {
-    const item = _aiChatAttachedHistory.get(attId);
-    if (!item) return;
-    if (!AppState.currentUser || !AppState.currentUser.id || (typeof isServerUserId === 'function' && !isServerUserId(AppState.currentUser.id))) {
-        showToastNotification('⚠️ クローゼットに保存するにはログインが必要です');
-        return;
-    }
-    try {
-        const userId = AppState.currentUser.id;
-        const normalizedImg = (typeof normalizeGarmentImageDataUrl === 'function')
-            ? await normalizeGarmentImageDataUrl(item.image, 680)
-            : item.image;
-        const newItem = {
-            id: `c-${userId}-${Date.now()}`,
-            user_id: userId,
-            name: item.name,
-            category: item.category || 'TOPS',
-            color: item.color || 'BLACK',
-            season: item.category === 'OUTER' ? '秋冬' : '通年',
-            image: normalizedImg,
-            isOwned: true
-        };
-        await persistSingleClosetItem(newItem, userId);
-        if (typeof renderStudioClosetList === 'function') renderStudioClosetList();
-        if (typeof renderClosetGrid === 'function') renderClosetGrid();
-        showToastNotification(`📁 「${newItem.name}」をマイクローゼットに保存しました！`);
-    } catch (err) {
-        showToastNotification(`⚠️ 保存に失敗しました（${err.message || '通信エラー'}）`);
-    }
+        if (modelWrap) {
+            modelWrap.classList.remove('has-tops-and-outer');
+            modelWrap.classList.add('is-layered-mode');
+        }
+        if (layeredSlot) {
+            layeredSlot.style.display = 'flex';
+            layeredSlot.classList.add('has-item');
+        }
+        if (layeredContent) {
+            const trimmedCached = _trimmedStageGarmentCache.get(resolvedUrl);
+            const displaySrc = trimmedCached || resolvedUrl;
+            const altText = `${outfit.outer ? outfit.outer.name : ''} × ${outfit.tops ? outfit.tops.name : ''} 重ね着`;
+            layeredContent.innerHTML = `<img src="${displaySrc}" alt="${altText}" class="layer-img layered-reveal-in" draggable="false" data-orig-src="${resolvedUrl}" onload="applySmartSlotFit(this, 'layered-upper')">`;
+            const imgEl = layeredContent.querySelector('img.layer-img');
+            if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+                applySmartSlotFit(imgEl, 'layered-upper');
+            }
+            if (!trimmedCached && typeof getTrimmedStageImageAsync === 'function') {
+                getTrimmedStageImageAsync(resolvedUrl).then(trimmedSrc => {
+                    if (reqSeq !== _layeredRenderRequestSeq || !_isOuterTopsLayeringOn) return;
+                    const curImg = layeredContent.querySelector('img.layer-img');
+                    if (!curImg || curImg.getAttribute('data-orig-src') !== resolvedUrl) return;
+                    if (trimmedSrc && trimmedSrc !== curImg.src) {
+                        curImg.src = trimmedSrc;
+                    } else if (curImg.complete && curImg.naturalWidth > 0) {
+                        applySmartSlotFit(curImg, 'layered-upper');
+                    }
+                });
+            }
+        }
+    });
 }
 
 // 変数・配列項目 window.syncClosetFromBackend の値を更新・計算します
@@ -6524,28 +5556,7 @@ window.applyWeeklyForecastLook = applyWeeklyForecastLook;
 window.addWeeklyForecastItemsToCart = addWeeklyForecastItemsToCart;
 window.summarizeWeeklyWeather = summarizeWeeklyWeather;
 window.getWeeklyBestOutfitPlan = getWeeklyBestOutfitPlan;
-window.switchCenterPanelMode = switchCenterPanelMode;
-window.renderAiChatLiveOutfit = renderAiChatLiveOutfit;
-window.triggerAiChatFilePicker = triggerAiChatFilePicker;
-window.handleAiChatFileSelect = handleAiChatFileSelect;
-window.removeAiChatAttachment = removeAiChatAttachment;
-window.cycleAiChatAttachmentCategory = cycleAiChatAttachmentCategory;
-window.selectAiChatComboMode = selectAiChatComboMode;
-window.autoResizeAiChatInput = autoResizeAiChatInput;
-window.handleAiChatInputKeydown = handleAiChatInputKeydown;
-window.sendAiStylistChatMessage = sendAiStylistChatMessage;
-window.sendAiStylistQuickPrompt = sendAiStylistQuickPrompt;
-window.requestAiStylistAlternative = requestAiStylistAlternative;
-window.saveAttachedChatItemToCloset = saveAttachedChatItemToCloset;
-window.buildAiStylistOutfit = buildAiStylistOutfit;
-window.parseAiStylistIntent = parseAiStylistIntent;
-window.openGeminiKeyModal = openGeminiKeyModal;
-window.closeGeminiKeyModal = closeGeminiKeyModal;
-window.saveBrowserGeminiApiKey = saveBrowserGeminiApiKey;
-window.clearBrowserGeminiApiKey = clearBrowserGeminiApiKey;
-window.toggleAiChatImageGenMode = toggleAiChatImageGenMode;
-window.generateCurrentOutfitImageInChat = generateCurrentOutfitImageInChat;
-window.downloadGeneratedChatImage = downloadGeneratedChatImage;
-window.extractOutfitBlockFromGeminiText = extractOutfitBlockFromGeminiText;
-window.resolveGeminiOutfitSpec = resolveGeminiOutfitSpec;
-window.isAiChatImageGenIntent = isAiChatImageGenIntent;
+window.toggleOuterTopsLayering = toggleOuterTopsLayering;
+window.evaluateOuterTopsLayering = evaluateOuterTopsLayering;
+window.resolveStudioItemProductMeta = resolveStudioItemProductMeta;
+window.syncOuterTopsLayeringStage = syncOuterTopsLayeringStage;
