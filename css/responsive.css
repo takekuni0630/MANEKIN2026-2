@@ -1472,6 +1472,11 @@
         display: block !important;
     }
 
+    /* スマホ版では試着室の先頭番号「2. 」を非表示にして「試着室」のみ表示します */
+    .stage-tag-num {
+        display: none !important;
+    }
+
     /* セレクタ「.toolbar-right」に対するスタイル定義を開始します（対象: .toolbar-right） */
     .toolbar-right {
         display: flex !important;
