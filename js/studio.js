@@ -161,9 +161,9 @@ function renderPaneClosetGrid() {
                 <div class="closet-card-body">
                     <div class="closet-card-meta">
                         <select class="closet-cat-select" aria-label="カテゴリ変更" onchange="updateClosetItemCategory('${item.id}', this.value)">
-                            <option value="OUTER" ${item.category === 'OUTER' ? 'selected' : ''}>アウター</option>
-                            <option value="TOPS" ${item.category === 'TOPS' ? 'selected' : ''}>トップス</option>
-                            <option value="BOTTOMS" ${item.category === 'BOTTOMS' ? 'selected' : ''}>ボトムス</option>
+                            <option value="OUTER" ${item.category === 'OUTER' ? 'selected' : ''}>OUTER</option>
+                            <option value="TOPS" ${item.category === 'TOPS' ? 'selected' : ''}>TOPS</option>
+                            <option value="BOTTOMS" ${item.category === 'BOTTOMS' ? 'selected' : ''}>BOTTOMS</option>
                         </select>
                         <span class="closet-color-dot" style="background-color: ${colorHex};" title="${item.color}"></span>
                     </div>
@@ -340,9 +340,8 @@ function renderStudioBrandList() {
         // 定数 fallback を宣言し、値（getCategoryFallbackImage(product.categ…）をセットします
         // 【関数呼出】getCategoryFallbackImage()：画像読み込み失敗時にカテゴリ別の代用画像パスを返す
         const fallback = getCategoryFallbackImage(product.category);
-        // お気に入り登録時に決めた商品ごとのサイズと、基準M(100%)に対する倍率を取得します
+        // お気に入り登録時に決めた商品ごとのサイズを取得します
         const favSize = (typeof getFavoriteProductSize === 'function') ? getFavoriteProductSize(product.id) : 'M';
-        const scalePct = BRAND_SIZE_SCALES[favSize] || 100;
 
         // 変数値を埋め込んだテンプレートリテラル文字列（HTMLカードやテキスト）を生成して呼び出し元へ返します
         return `
@@ -351,7 +350,7 @@ function renderStudioBrandList() {
                 <div class="studio-item-card-info">
                     <div class="studio-card-cat-row">
                         <span class="studio-card-cat">${product.category}</span>
-                        <button type="button" class="studio-brand-size-pill" onclick="event.stopPropagation(); openFavoriteSizeModal(${product.id}, true)" title="お気に入り登録サイズを変更（試着室に即反映）">${favSize} (${scalePct}%)</button>
+                        <button type="button" class="studio-brand-size-pill" onclick="event.stopPropagation(); openFavoriteSizeModal(${product.id}, true)" title="お気に入り登録サイズを変更（試着室に即反映）">${favSize}</button>
                     </div>
                     <div class="studio-card-name" title="${product.name}">${product.name}</div>
                     <div class="studio-card-sub">¥${product.price.toLocaleString()}</div>
@@ -1121,12 +1120,22 @@ function renderMannequinStage() {
 // ==========================================================================
 //  4. フィット感・位置(X/Y)・XS〜XLサイズ・自由拡大率のリアルタイム微調整
 // ==========================================================================
+// 指定スロット（outer / tops / bottoms / layered-upper）が現在ステージ上で操作可能かを判定します
+function isStageSlotActive(slot) {
+    const outfit = AppState.currentOutfit || {};
+    if (slot === 'layered-upper') {
+        const layeredEl = document.getElementById('layer-layered-upper');
+        return !!(_isOuterTopsLayeringOn && outfit.outer && outfit.outer.image && outfit.tops && outfit.tops.image && layeredEl && layeredEl.style.display !== 'none' && layeredEl.classList.contains('has-item'));
+    }
+    return !!(outfit[slot] && outfit[slot].image);
+}
+
 // 部位別の X/Y オフセット・ブランドサイズ換算スケール・自由拡大率を CSS transform として各服画像に即時適用します
 function applyFittingOffsets() {
     // 定数 offsets を宣言し、値（AppState.fittingOffsets || {}）をセットします
     const offsets = AppState.fittingOffsets || {};
-    // 定数 slots を宣言し、値（['outer', 'tops', 'bottoms']）をセットします
-    const slots = ['outer', 'tops', 'bottoms'];
+    // 定数 slots を宣言し、値（['outer', 'tops', 'bottoms', 'layered-upper']）をセットします
+    const slots = ['outer', 'tops', 'bottoms', 'layered-upper'];
     // 定数 outfit を宣言し、値（AppState.currentOutfit || {}）をセットします
     const outfit = AppState.currentOutfit || {};
 
@@ -1137,14 +1146,14 @@ function applyFittingOffsets() {
         // 条件（!layerElem）が成り立つか判定し、該当する場合の処理を実行します
         if (!layerElem) return;
         // 定数 off を宣言し、値（offsets[slot] || { x: 0, y: 0, scale: …）をセットします
-        const off = offsets[slot] || { x: 0, y: 0, scale: 100, brandSize: 'M' };
+        const off = offsets[slot] || { x: 0, y: 0, scale: 100, brandSize: 'M', customScale: 100 };
         // 定数 item を宣言し、値（outfit[slot]）をセットします
         const item = outfit[slot];
 
         // 再代入可能な変数 effectiveScale を宣言し、値（100）をセットします
         let effectiveScale = 100;
-        // 条件（item && !item.isOwned）が成り立つか判定し、該当する場合の処理を実行します
-        if (item && !item.isOwned) {
+        // 条件（slot !== 'layered-upper' && item && !item.isOwned）が成り立つか判定し、該当する場合の処理を実行します
+        if (slot !== 'layered-upper' && item && !item.isOwned) {
             // お気に入り登録時の服ごとのサイズを最優先で反映します（未設定なら基準 M = 100%）
             const favSize = (typeof getFavoriteProductSize === 'function' && item.id)
                 ? getFavoriteProductSize(item.id)
@@ -1175,8 +1184,7 @@ let _selectedStageSlot = null;
 
 // 試着室内の服を選択（または解除）し、選択枠・リサイズハンドル・下部コンパクトサイズバーを同期します
 function selectStageSlot(slotKey) {
-    const outfit = AppState.currentOutfit || {};
-    if (slotKey && outfit[slotKey] && outfit[slotKey].image) {
+    if (slotKey && isStageSlotActive(slotKey)) {
         _selectedStageSlot = slotKey;
         AppState.activeAdjustSlot = slotKey;
     } else {
@@ -1189,9 +1197,9 @@ function selectStageSlot(slotKey) {
 // 選択中の服に合わせて試着室内の選択枠とコンパクトサイズバーを描画します
 function syncStageSelectionUI() {
     const outfit = AppState.currentOutfit || {};
-    const slots = ['outer', 'tops', 'bottoms'];
+    const slots = ['outer', 'tops', 'bottoms', 'layered-upper'];
 
-    if (_selectedStageSlot && (!outfit[_selectedStageSlot] || !outfit[_selectedStageSlot].image)) {
+    if (_selectedStageSlot && !isStageSlotActive(_selectedStageSlot)) {
         _selectedStageSlot = null;
     }
 
@@ -1215,9 +1223,9 @@ function syncStageSelectionUI() {
     const item = outfit[slot];
     const offsets = AppState.fittingOffsets || {};
     const off = offsets[slot] || { x: 0, y: 0, scale: 100, brandSize: 'M', customScale: 100 };
-    const slotLabel = getCategoryNameJP(slot.toUpperCase());
+    const slotLabel = (slot === 'layered-upper') ? '重ね着' : getCategoryNameJP(slot.toUpperCase());
 
-    if (!item.isOwned) {
+    if (slot !== 'layered-upper' && item && !item.isOwned) {
         const favSize = (typeof getFavoriteProductSize === 'function' && item.id)
             ? getFavoriteProductSize(item.id)
             : null;
@@ -1314,11 +1322,18 @@ function stepStageCustomScale(slotKey, delta) {
 }
 
 
-// ドラッグやピンチの倍率から、ブランド商品なら最寄りの XS〜XL へ、手持ち服なら自由%へ適用します
+// ドラッグやピンチの倍率から、ブランド商品なら最寄りの XS〜XL へ、手持ち服・重ね着なら自由%へ適用します
 function applyScaleByRatio(slot, startScale, ratio) {
+    if (!isStageSlotActive(slot)) return;
+    const rawScale = startScale * ratio;
+
+    if (slot === 'layered-upper') {
+        applyStageCustomScale('layered-upper', rawScale, { immediateSave: false });
+        return;
+    }
+
     const item = AppState.currentOutfit && AppState.currentOutfit[slot];
     if (!item) return;
-    const rawScale = startScale * ratio;
 
     if (!item.isOwned) {
         let bestSize = 'M';
@@ -1342,8 +1357,11 @@ function applyScaleByRatio(slot, startScale, ratio) {
 
 // 現在のスロットの基準拡大率(%)を返します
 function getCurrentSlotScalePct(slot) {
-    const item = AppState.currentOutfit && AppState.currentOutfit[slot];
     const off = (AppState.fittingOffsets && AppState.fittingOffsets[slot]) || {};
+    if (slot === 'layered-upper') {
+        return (off.customScale !== undefined) ? off.customScale : (off.scale || 100);
+    }
+    const item = AppState.currentOutfit && AppState.currentOutfit[slot];
     if (item && !item.isOwned) {
         const favSize = (typeof getFavoriteProductSize === 'function' && item.id) ? getFavoriteProductSize(item.id) : null;
         const bSize = favSize || item.size || off.brandSize || 'M';
@@ -1355,7 +1373,7 @@ function getCurrentSlotScalePct(slot) {
 
 // 試着室内の服レイヤーを「ドラッグで移動」「右下ハンドル／2本指ピンチでサイズ変更」できるように初期化します
 function initStageGarmentDrag() {
-    const slots = ['outer', 'tops', 'bottoms'];
+    const slots = ['outer', 'tops', 'bottoms', 'layered-upper'];
     const MIN_X = -120;
     const MAX_X = 120;
     const MIN_Y = -120;
@@ -1390,9 +1408,11 @@ function initStageGarmentDrag() {
             const t2 = e.touches[1];
             const hitSlotEl = (e.target && e.target.closest) ? e.target.closest('.layer-slot.has-item') : null;
             let targetSlot = hitSlotEl ? hitSlotEl.id.replace('layer-', '') : _selectedStageSlot;
-            const outfit = AppState.currentOutfit || {};
-            if (!targetSlot || !outfit[targetSlot] || !outfit[targetSlot].image) {
-                targetSlot = slots.find(k => outfit[k] && outfit[k].image) || null;
+            if (!targetSlot || !isStageSlotActive(targetSlot)) {
+                const candidateOrder = _isOuterTopsLayeringOn
+                    ? ['layered-upper', 'bottoms']
+                    : ['outer', 'tops', 'bottoms'];
+                targetSlot = candidateOrder.find(k => isStageSlotActive(k)) || null;
             }
             if (!targetSlot) return;
 
@@ -1446,8 +1466,7 @@ function initStageGarmentDrag() {
             let resized = false;
 
             const beginResize = (clientX, clientY) => {
-                const outfit = AppState.currentOutfit || {};
-                if (!outfit[slot] || !outfit[slot].image) return false;
+                if (!isStageSlotActive(slot)) return false;
                 const rect = slotElem.getBoundingClientRect();
                 centerX = rect.left + rect.width / 2;
                 centerY = rect.top + rect.height / 2;
@@ -1551,8 +1570,7 @@ function initStageGarmentDrag() {
         let moved = false;
 
         const beginDrag = (clientX, clientY) => {
-            const outfit = AppState.currentOutfit || {};
-            if (!outfit[slot] || !outfit[slot].image) return false;
+            if (!isStageSlotActive(slot)) return false;
 
             if (!AppState.fittingOffsets) {
                 AppState.fittingOffsets = (typeof getDefaultFittingOffsets === 'function')
@@ -1721,6 +1739,13 @@ function resetAllStageSizes() {
             }
         }
     });
+    AppState.fittingOffsets['layered-upper'] = {
+        x: 0,
+        y: 0,
+        scale: 100,
+        brandSize: 'M',
+        customScale: 100
+    };
     AppState.fittingOffsets._autoFitV2 = true;
 
     if (favSizeUpdated && typeof lsSetJson === 'function' && AppState.currentUser && AppState.currentUser.id && typeof isMobileLocalStorageMode === 'function' && isMobileLocalStorageMode()) {
@@ -3695,11 +3720,11 @@ async function analyzeClothingItemShape(source, fileNameHint = '') {
                 // 定数 catNames を宣言し、値（{）をセットします
                 const catNames = {
                     // オブジェクトの 'OUTER' プロパティ値を設定します
-                    OUTER: 'アウター (コート/ジャケット形状)',
+                    OUTER: 'OUTER (コート/ジャケット形状)',
                     // オブジェクトの 'BOTTOMS' プロパティ値を設定します
-                    BOTTOMS: 'ボトムス (パンツ/スラックス形状)',
+                    BOTTOMS: 'BOTTOMS (パンツ/スラックス形状)',
                     // オブジェクトの 'TOPS' プロパティ値を設定します
-                    TOPS: 'トップス (Tシャツ/シャツ/スウェット形状)'
+                    TOPS: 'TOPS (Tシャツ/シャツ/スウェット形状)'
                 };
 
                 // 定数 confidence を宣言し、値（Math.min(99, Math.max(82, Math.round(h…）をセットします
@@ -5088,17 +5113,12 @@ async function syncStudioStateFromBackend() {
 // ==========================================================================
 //  8. 日本語カテゴリ／カラーHEX変換・通知用補助ヘルパー関数
 // ==========================================================================
-// 英語カテゴリ('OUTER'/'TOPS'/'BOTTOMS')を見やすい日本語表示名へ変換する補助関数です
+// 英語カテゴリ('OUTER'/'TOPS'/'BOTTOMS')を英語表記に統一して返す補助関数です
 function getCategoryNameJP(cat) {
-    // 値（cat)）に応じて処理ケースを分岐する switch 文を開始します
     switch (cat) {
-        // 値が 'OUTER' 系だった場合、対応値 'アウター' を即返却します
-        case 'OUTER': return 'アウター';
-        // 値が 'TOPS' 系だった場合、対応値 'トップス' を即返却します
-        case 'TOPS': return 'トップス';
-        // 値が 'BOTTOMS' 系だった場合、対応値 'ボトムス' を即返却します
-        case 'BOTTOMS': return 'ボトムス';
-        // オブジェクトの 'default' プロパティ値を設定します
+        case 'OUTER': return 'OUTER';
+        case 'TOPS': return 'TOPS';
+        case 'BOTTOMS': return 'BOTTOMS';
         default: return cat;
     }
 }
@@ -5150,15 +5170,15 @@ function showToastNotification(message) {
 // 全32パターン（MEN 16枚・WOMEN 16枚）のアウターID × トップスID → 重ね着写真パス対応表
 const LAYERED_OUTFIT_IMAGE_MAP = {
     // --- MEN: ID 1 オーバードレープ ダブルトレンチコート ---
-    '1_5': 'assets/images/重ね着/men/コート×パーカー.jpg',
-    '1_6': 'assets/images/重ね着/men/コート×灰.jpg',
-    '1_7': 'assets/images/重ね着/men/コート×青.jpg',
-    '1_8': 'assets/images/重ね着/men/コート×赤.jpg',
+    '1_5': 'assets/images/重ね着/men/コート×パーカー.png',
+    '1_6': 'assets/images/重ね着/men/コート×灰.png',
+    '1_7': 'assets/images/重ね着/men/コート×青.png',
+    '1_8': 'assets/images/重ね着/men/コート×赤.png',
     // --- MEN: ID 2 リラックス ダブル ブレスト テーラードジャケット ---
-    '2_5': 'assets/images/重ね着/men/灰じゃけ×パーカー.jpg',
-    '2_6': 'assets/images/重ね着/men/灰じゃけ×灰.jpg',
-    '2_7': 'assets/images/重ね着/men/灰じゃけ×青.jpg',
-    '2_8': 'assets/images/重ね着/men/灰じゃけ×赤.jpg',
+    '2_5': 'assets/images/重ね着/men/灰じゃけ×パーカー.png',
+    '2_6': 'assets/images/重ね着/men/灰じゃけ×灰.png',
+    '2_7': 'assets/images/重ね着/men/灰じゃけ×青.png',
+    '2_8': 'assets/images/重ね着/men/灰じゃけ×赤.png',
     // --- MEN: ID 3 シングルブレストフェイクレザージャケット ---
     '3_5': 'assets/images/重ね着/men/黒ジャケ×グレーパーカー.png',
     '3_6': 'assets/images/重ね着/men/黒ジャケ×灰ニット.png',
@@ -5185,10 +5205,10 @@ const LAYERED_OUTFIT_IMAGE_MAP = {
     '15_19': 'assets/images/重ね着/women/黒ダウン×茶パーカー.png',
     '15_20': 'assets/images/重ね着/women/黒ダウン×ドットトップス.png',
     // --- WOMEN: ID 16 レザージャケット ---
-    '16_17': 'assets/images/重ね着/women/黒レザー×紺ニット.jpg',
-    '16_18': 'assets/images/重ね着/women/黒レザー×グレートップス.jpg',
-    '16_19': 'assets/images/重ね着/women/黒レザー×茶パーカー.jpg',
-    '16_20': 'assets/images/重ね着/women/黒レザー×ドットトップス.jpg'
+    '16_17': 'assets/images/重ね着/women/黒レザー×紺ニット.png',
+    '16_18': 'assets/images/重ね着/women/黒レザー×グレートップス.png',
+    '16_19': 'assets/images/重ね着/women/黒レザー×茶パーカー.png',
+    '16_20': 'assets/images/重ね着/women/黒レザー×ドットトップス.png'
 };
 
 let _isOuterTopsLayeringOn = false;
@@ -5244,6 +5264,8 @@ function resolveStudioItemProductMeta(item) {
     };
 }
 
+const LAYERING_UNSUPPORTED_MESSAGE = '⚠️ この組み合わせの重ね着には対応していません';
+
 // 現在のアウター×トップスの組み合わせが重ね着可能か（性別一致・対象商品）を判定します
 function evaluateOuterTopsLayering(outfitInput) {
     const outfit = outfitInput || (typeof AppState !== 'undefined' && AppState.currentOutfit ? AppState.currentOutfit : {});
@@ -5259,20 +5281,29 @@ function evaluateOuterTopsLayering(outfitInput) {
         };
     }
 
+    // 手持ち服（MY CLOSET のアイテム）が OUTER / TOPS のどちらか一方でも含まれる場合は必ず重ね着不可
+    const isClosetItem = (it) => !!(it && (it.isOwned || String(it.id || '').startsWith('c-')));
+    if (isClosetItem(outer) || isClosetItem(tops)) {
+        return {
+            hasBoth: true,
+            supported: false,
+            reasonCode: 'OWNED_ITEM_UNSUPPORTED',
+            message: LAYERING_UNSUPPORTED_MESSAGE
+        };
+    }
+
     const outerMeta = resolveStudioItemProductMeta(outer);
     const topsMeta = resolveStudioItemProductMeta(tops);
 
     // 性別が異なる場合（例：メンズのアウター × ウィメンズのトップス）は非対応
     if (outerMeta.gender && topsMeta.gender && outerMeta.gender !== topsMeta.gender) {
-        const oJp = outerMeta.gender === 'MEN' ? 'メンズ' : 'ウィメンズ';
-        const tJp = topsMeta.gender === 'MEN' ? 'メンズ' : 'ウィメンズ';
         return {
             hasBoth: true,
             supported: false,
             reasonCode: 'GENDER_MISMATCH',
             outerGender: outerMeta.gender,
             topsGender: topsMeta.gender,
-            message: `性別が異なる組み合わせ（アウター:${oJp} × トップス:${tJp}）の重ね着には対応していません`
+            message: LAYERING_UNSUPPORTED_MESSAGE
         };
     }
 
@@ -5282,7 +5313,7 @@ function evaluateOuterTopsLayering(outfitInput) {
             hasBoth: true,
             supported: false,
             reasonCode: 'CUSTOM_ITEM_UNSUPPORTED',
-            message: 'この組み合わせの重ね着には対応していません（同じ性別のブランド商品同士に対応しています）'
+            message: LAYERING_UNSUPPORTED_MESSAGE
         };
     }
 
@@ -5360,11 +5391,11 @@ function updateLayeringToggleButtonUI(evalRes) {
     }
 
     if (!hasBoth) {
-        btn.title = 'アウターとトップスを両方試着すると重ね着ON/OFFが押せます';
+        btn.title = 'OUTERとTOPSを両方試着すると重ね着ON/OFFが押せます';
     } else if (!evalRes.supported) {
-        btn.title = evalRes.message || 'この組み合わせの重ね着には対応していません';
+        btn.title = LAYERING_UNSUPPORTED_MESSAGE;
     } else {
-        btn.title = isOn ? '重ね着表示をOFFにして並べて表示する' : 'アウターとトップスを重ね着表示にする';
+        btn.title = isOn ? '重ね着表示をOFFにして並べて表示する' : 'OUTERとTOPSを重ね着表示にする';
     }
 }
 
@@ -5422,8 +5453,8 @@ function toggleOuterTopsLayering() {
         _isOuterTopsLayeringOn = false;
         _lastRenderedLayeredPairKey = '';
         updateLayeringToggleButtonUI(evalRes);
-        showLayeringStatusBanner(`⚠️ ${evalRes.message}`, true);
-        showToastNotification(`⚠️ ${evalRes.message}`);
+        showLayeringStatusBanner(LAYERING_UNSUPPORTED_MESSAGE, true);
+        showToastNotification(LAYERING_UNSUPPORTED_MESSAGE);
         return;
     }
 
@@ -5649,9 +5680,13 @@ function syncOuterTopsLayeringStage(outfitInput) {
         _layeredRenderRequestSeq++;
         setLayeringGenOverlayVisible(false);
         hideLayeringStatusBanner();
-        if (layeredSlot) layeredSlot.style.display = 'none';
+        if (layeredSlot) {
+            layeredSlot.style.display = 'none';
+            layeredSlot.classList.remove('has-item', 'is-selected');
+        }
         if (layeredContent) layeredContent.innerHTML = '';
         if (modelWrap) modelWrap.classList.remove('is-layered-mode');
+        if (_selectedStageSlot === 'layered-upper') selectStageSlot(null);
         updateLayeringToggleButtonUI(evalRes);
         return;
     }
@@ -5662,15 +5697,19 @@ function syncOuterTopsLayeringStage(outfitInput) {
         _lastRenderedLayeredPairKey = '';
         _layeredRenderRequestSeq++;
         setLayeringGenOverlayVisible(false);
-        if (layeredSlot) layeredSlot.style.display = 'none';
+        if (layeredSlot) {
+            layeredSlot.style.display = 'none';
+            layeredSlot.classList.remove('has-item', 'is-selected');
+        }
         if (layeredContent) layeredContent.innerHTML = '';
         if (modelWrap) {
             modelWrap.classList.remove('is-layered-mode');
             modelWrap.classList.add('has-tops-and-outer');
         }
+        if (_selectedStageSlot === 'layered-upper') selectStageSlot(null);
         updateLayeringToggleButtonUI(evalRes);
-        showLayeringStatusBanner(`⚠️ ${evalRes.message}`, true);
-        showToastNotification(`⚠️ ${evalRes.message}`);
+        showLayeringStatusBanner(LAYERING_UNSUPPORTED_MESSAGE, true);
+        showToastNotification(LAYERING_UNSUPPORTED_MESSAGE);
         return;
     }
 
@@ -5678,12 +5717,16 @@ function syncOuterTopsLayeringStage(outfitInput) {
     if (!_isOuterTopsLayeringOn) {
         _layeredRenderRequestSeq++;
         setLayeringGenOverlayVisible(false);
-        if (layeredSlot) layeredSlot.style.display = 'none';
+        if (layeredSlot) {
+            layeredSlot.style.display = 'none';
+            layeredSlot.classList.remove('has-item', 'is-selected');
+        }
         if (layeredContent) layeredContent.innerHTML = '';
         if (modelWrap) {
             modelWrap.classList.remove('is-layered-mode');
             modelWrap.classList.add('has-tops-and-outer');
         }
+        if (_selectedStageSlot === 'layered-upper') selectStageSlot(null);
         updateLayeringToggleButtonUI(evalRes);
         return;
     }
@@ -5730,9 +5773,8 @@ function syncOuterTopsLayeringStage(outfitInput) {
                 modelWrap.classList.add('has-tops-and-outer');
             }
             updateLayeringToggleButtonUI(evalRes);
-            const missMsg = `重ね着画像が見つかりません（${evalRes.primaryPath} を配置してください）`;
-            showLayeringStatusBanner(`📁 ${missMsg}`, true);
-            showToastNotification(missMsg);
+            showLayeringStatusBanner(LAYERING_UNSUPPORTED_MESSAGE, true);
+            showToastNotification(LAYERING_UNSUPPORTED_MESSAGE);
             return;
         }
 
@@ -5755,6 +5797,8 @@ function syncOuterTopsLayeringStage(outfitInput) {
                 applySmartSlotFit(imgEl, 'layered-upper');
             }
         }
+        applyFittingOffsets();
+        syncStageSelectionUI();
     });
 }
 

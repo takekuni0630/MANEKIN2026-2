@@ -3263,14 +3263,13 @@
     color: #ffffff;
 }
 
-/* 重ね着合成レイヤー（アウター＋トップスを統合した上半身3:4スロット） */
+/* 重ね着合成レイヤー（アウター＋トップスを統合した上半身3:4スロット・ドラッグ移動＆リサイズ対応） */
 .layer-layered-upper {
     top: 28px;
     width: 156px;
     height: 208px;
     transform-origin: center bottom;
     z-index: 7;
-    pointer-events: none;
 }
 
 .layer-layered-upper .layer-content {

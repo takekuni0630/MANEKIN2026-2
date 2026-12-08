@@ -32,8 +32,8 @@ index.html
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap"
         rel="stylesheet">
-    <!-- メインのスタイルシート「css/style.css?v=20261208_v4」を読み込み、全CSSをサイトへ適用します -->
-    <link rel="stylesheet" href="css/style.css?v=20261208_v4">
+    <!-- メインのスタイルシート「css/style.css?v=20261208_v5」を読み込み、全CSSをサイトへ適用します -->
+    <link rel="stylesheet" href="css/style.css?v=20261208_v5">
     <!-- ここまで <head>（裏方設定・CSS読込エリア）の終了です -->
 </head>
 
@@ -1462,17 +1462,16 @@ index.html
                     <!-- 【pane-closet-filter-bar】画面のレイアウトや配置を整えるブロック要素（<div id="pane-closet-filter-bar" class="closet-filter-bar">）を開始します -->
                     <div class="closet-filter-bar" id="pane-closet-filter-bar">
                         <!-- 押すと関数 handlePaneClosetFilter('ALL') を実行する操作ボタン「ALL」です -->
-                        <button class="filter-pill active" data-cat="ALL" onclick="handlePaneClosetFilter('ALL')">ALL
-                            (すべて)</button>
+                        <button class="filter-pill active" data-cat="ALL" onclick="handlePaneClosetFilter('ALL')">ALL</button>
                         <!-- 押すと関数 handlePaneClosetFilter('OUTER') を実行する操作ボタン「<button class="filter-pill" data…」です -->
                         <button class="filter-pill" data-cat="OUTER"
-                            onclick="handlePaneClosetFilter('OUTER')">アウター</button>
+                            onclick="handlePaneClosetFilter('OUTER')">OUTER</button>
                         <!-- 押すと関数 handlePaneClosetFilter('TOPS') を実行する操作ボタン「<button class="filter-pill" data…」です -->
                         <button class="filter-pill" data-cat="TOPS"
-                            onclick="handlePaneClosetFilter('TOPS')">トップス</button>
+                            onclick="handlePaneClosetFilter('TOPS')">TOPS</button>
                         <!-- 押すと関数 handlePaneClosetFilter('BOTTOMS') を実行する操作ボタン「<button class="filter-pill" data…」です -->
                         <button class="filter-pill" data-cat="BOTTOMS"
-                            onclick="handlePaneClosetFilter('BOTTOMS')">ボトムス</button>
+                            onclick="handlePaneClosetFilter('BOTTOMS')">BOTTOMS</button>
                     </div>
 
                     <!-- レイアウト容器または JS が HTML カードを動的挿入するコンテナ枠（#closet-items-grid）です -->
@@ -1553,13 +1552,13 @@ index.html
                                     onclick="handleStudioClosetFilter('ALL')">ALL</button>
                                 <!-- 押すと関数 handleStudioClosetFilter('OUTER') を実行する操作ボタン「<button class="mini-chip" data-c…」です -->
                                 <button class="mini-chip" data-cat="OUTER"
-                                    onclick="handleStudioClosetFilter('OUTER')">アウター</button>
+                                    onclick="handleStudioClosetFilter('OUTER')">OUTER</button>
                                 <!-- 押すと関数 handleStudioClosetFilter('TOPS') を実行する操作ボタン「<button class="mini-chip" data-c…」です -->
                                 <button class="mini-chip" data-cat="TOPS"
-                                    onclick="handleStudioClosetFilter('TOPS')">トップス</button>
+                                    onclick="handleStudioClosetFilter('TOPS')">TOPS</button>
                                 <!-- 押すと関数 handleStudioClosetFilter('BOTTOMS') を実行する操作ボタン「<button class="mini-chip" data-c…」です -->
                                 <button class="mini-chip" data-cat="BOTTOMS"
-                                    onclick="handleStudioClosetFilter('BOTTOMS')">ボトムス</button>
+                                    onclick="handleStudioClosetFilter('BOTTOMS')">BOTTOMS</button>
                             </div>
 
                             <!-- レイアウト容器または JS が HTML カードを動的挿入するコンテナ枠（#studio-closet-list）です -->
@@ -1577,7 +1576,7 @@ index.html
                                 <div class="toolbar-right">
                                     <button type="button" id="btn-stage-layering-toggle" class="btn-toolbar-layering"
                                         onclick="toggleOuterTopsLayering()" disabled aria-pressed="false"
-                                        title="アウターとトップスを両方試着すると重ね着ON/OFFが押せます">
+                                        title="OUTERとTOPSを両方試着すると重ね着ON/OFFが押せます">
                                         <svg viewBox="0 0 24 24" width="14" height="14" fill="none"
                                             stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                             stroke-linejoin="round">
@@ -1675,20 +1674,22 @@ index.html
                                     <div class="layer-slot layer-bottoms" id="layer-bottoms">
                                         <div class="layer-content" id="layer-content-bottoms"></div>
                                         <button type="button" class="layer-resize-handle" data-resize-slot="bottoms"
-                                            aria-label="ドラッグでボトムスのサイズを変更" title="ドラッグでサイズ変更">⤢</button>
+                                            aria-label="ドラッグでBOTTOMSのサイズを変更" title="ドラッグでサイズ変更">⤢</button>
                                     </div>
                                     <div class="layer-slot layer-tops" id="layer-tops">
                                         <div class="layer-content" id="layer-content-tops"></div>
                                         <button type="button" class="layer-resize-handle" data-resize-slot="tops"
-                                            aria-label="ドラッグでトップスのサイズを変更" title="ドラッグでサイズ変更">⤢</button>
+                                            aria-label="ドラッグでTOPSのサイズを変更" title="ドラッグでサイズ変更">⤢</button>
                                     </div>
                                     <div class="layer-slot layer-outer" id="layer-outer">
                                         <div class="layer-content" id="layer-content-outer"></div>
                                         <button type="button" class="layer-resize-handle" data-resize-slot="outer"
-                                            aria-label="ドラッグでアウターのサイズを変更" title="ドラッグでサイズ変更">⤢</button>
+                                            aria-label="ドラッグでOUTERのサイズを変更" title="ドラッグでサイズ変更">⤢</button>
                                     </div>
                                     <div class="layer-slot layer-layered-upper" id="layer-layered-upper" style="display: none;">
                                         <div class="layer-content" id="layer-content-layered-upper"></div>
+                                        <button type="button" class="layer-resize-handle" data-resize-slot="layered-upper"
+                                            aria-label="ドラッグで重ね着のサイズを変更" title="ドラッグでサイズ変更">⤢</button>
                                     </div>
                                 </div>
 
@@ -1743,13 +1744,13 @@ index.html
                                     onclick="handleStudioBrandFilter('ALL')">ALL</button>
                                 <!-- 押すと関数 handleStudioBrandFilter('OUTER') を実行する操作ボタン「<button class="mini-chip" data-b…」です -->
                                 <button class="mini-chip" data-brand-cat="OUTER"
-                                    onclick="handleStudioBrandFilter('OUTER')">アウター</button>
+                                    onclick="handleStudioBrandFilter('OUTER')">OUTER</button>
                                 <!-- 押すと関数 handleStudioBrandFilter('TOPS') を実行する操作ボタン「<button class="mini-chip" data-b…」です -->
                                 <button class="mini-chip" data-brand-cat="TOPS"
-                                    onclick="handleStudioBrandFilter('TOPS')">トップス</button>
+                                    onclick="handleStudioBrandFilter('TOPS')">TOPS</button>
                                 <!-- 押すと関数 handleStudioBrandFilter('BOTTOMS') を実行する操作ボタン「<button class="mini-chip" data-b…」です -->
                                 <button class="mini-chip" data-brand-cat="BOTTOMS"
-                                    onclick="handleStudioBrandFilter('BOTTOMS')">ボトムス</button>
+                                    onclick="handleStudioBrandFilter('BOTTOMS')">BOTTOMS</button>
                             </div>
 
                             <!-- レイアウト容器または JS が HTML カードを動的挿入するコンテナ枠（#studio-brand-list）です -->
@@ -1860,33 +1861,28 @@ index.html
             </div>
             <div class="modal-body">
                 <h2 class="modal-title" id="fav-size-modal-title">お気に入り登録のサイズを選択</h2>
-                <p class="modal-subtext">選んだサイズが、そのままマネキン試着（コーデ作成）の服サイズとして反映されます（基準サイズ: <strong>M = 100%</strong>）。</p>
+                <p class="modal-subtext">選んだサイズが、そのままマネキン試着（コーデ作成）の服サイズとして反映されます。</p>
                 <div class="fav-size-product-preview" id="fav-size-product-preview"></div>
                 <div class="fav-size-grid" id="fav-size-grid">
                     <button type="button" class="fav-size-choice-btn" data-fav-size="XS"
                         onclick="confirmFavoriteWithSize('XS')">
                         <span class="fav-size-label">XS</span>
-                        <span class="fav-size-scale">88%</span>
                     </button>
                     <button type="button" class="fav-size-choice-btn" data-fav-size="S"
                         onclick="confirmFavoriteWithSize('S')">
                         <span class="fav-size-label">S</span>
-                        <span class="fav-size-scale">94%</span>
                     </button>
                     <button type="button" class="fav-size-choice-btn is-recommended" data-fav-size="M"
                         onclick="confirmFavoriteWithSize('M')">
                         <span class="fav-size-label">M</span>
-                        <span class="fav-size-scale">基準 100%</span>
                     </button>
                     <button type="button" class="fav-size-choice-btn" data-fav-size="L"
                         onclick="confirmFavoriteWithSize('L')">
                         <span class="fav-size-label">L</span>
-                        <span class="fav-size-scale">106%</span>
                     </button>
                     <button type="button" class="fav-size-choice-btn" data-fav-size="XL"
                         onclick="confirmFavoriteWithSize('XL')">
                         <span class="fav-size-label">XL</span>
-                        <span class="fav-size-scale">112%</span>
                     </button>
                 </div>
                 <!-- 各サイズの詳細実寸目安（身幅・肩幅・総丈・そで丈 / ボトムスはウエスト等） -->
@@ -1920,11 +1916,11 @@ index.html
                         <label class="closet-confirm-label">ジャンル（1タップで修正可能）</label>
                         <div class="closet-confirm-cat-grid" id="closet-confirm-cat-grid">
                             <button type="button" class="closet-cat-btn" data-confirm-cat="OUTER"
-                                onclick="selectClosetConfirmCategory('OUTER')">アウター</button>
+                                onclick="selectClosetConfirmCategory('OUTER')">OUTER</button>
                             <button type="button" class="closet-cat-btn active" data-confirm-cat="TOPS"
-                                onclick="selectClosetConfirmCategory('TOPS')">トップス</button>
+                                onclick="selectClosetConfirmCategory('TOPS')">TOPS</button>
                             <button type="button" class="closet-cat-btn" data-confirm-cat="BOTTOMS"
-                                onclick="selectClosetConfirmCategory('BOTTOMS')">ボトムス</button>
+                                onclick="selectClosetConfirmCategory('BOTTOMS')">BOTTOMS</button>
                         </div>
                         <label class="closet-confirm-label" for="closet-confirm-name">アイテム名</label>
                         <input type="text" id="closet-confirm-name" class="form-input closet-confirm-input"
@@ -2120,7 +2116,7 @@ index.html
     <!-- 2番目にEC機能・会員認証・MySQL同期ロジック（shop.js）を読み込みます -->
     <script src="js/shop.js?v=20261207_fav_fix_v1"></script>
     <!-- 3番目にAI試着マネキンスタジオ機能（studio.js）を読み込みます -->
-    <script src="js/studio.js?v=20261208_v5"></script>
+    <script src="js/studio.js?v=20261208_v11"></script>
     <!-- 最後にアプリ起動初期化と画面ルーター（app.js）を読み込みます -->
     <script src="js/app.js?v=20261207_v3"></script>
     <!-- ここまで画面表示本体 </body> の終了です -->
