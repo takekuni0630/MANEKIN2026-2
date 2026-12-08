@@ -5147,11 +5147,56 @@ function showToastNotification(message) {
 // ==========================================================================
 //  9. 試着室「重ね着 ON/OFF」（事前準備した重ね着写真を瞬時生成風に表示）
 // ==========================================================================
+// 全32パターン（MEN 16枚・WOMEN 16枚）のアウターID × トップスID → 重ね着写真パス対応表
+const LAYERED_OUTFIT_IMAGE_MAP = {
+    // --- MEN: ID 1 オーバードレープ ダブルトレンチコート ---
+    '1_5': 'assets/images/重ね着/men/コート×パーカー.jpg',
+    '1_6': 'assets/images/重ね着/men/コート×灰.jpg',
+    '1_7': 'assets/images/重ね着/men/コート×青.jpg',
+    '1_8': 'assets/images/重ね着/men/コート×赤.jpg',
+    // --- MEN: ID 2 リラックス ダブル ブレスト テーラードジャケット ---
+    '2_5': 'assets/images/重ね着/men/灰じゃけ×パーカー.jpg',
+    '2_6': 'assets/images/重ね着/men/灰じゃけ×灰.jpg',
+    '2_7': 'assets/images/重ね着/men/灰じゃけ×青.jpg',
+    '2_8': 'assets/images/重ね着/men/灰じゃけ×赤.jpg',
+    // --- MEN: ID 3 シングルブレストフェイクレザージャケット ---
+    '3_5': 'assets/images/重ね着/men/黒ジャケ×グレーパーカー.png',
+    '3_6': 'assets/images/重ね着/men/黒ジャケ×灰ニット.png',
+    '3_7': 'assets/images/重ね着/men/黒ジャケ×青シャツ.png',
+    '3_8': 'assets/images/重ね着/men/黒ジャケ×ワインシャツ.png',
+    // --- MEN: ID 4 バッファローチェックボアジップジャケット ---
+    '4_5': 'assets/images/重ね着/men/赤アウ×グレーパーカー.png',
+    '4_6': 'assets/images/重ね着/men/赤アウ×灰ニット.png',
+    '4_7': 'assets/images/重ね着/men/赤アウ×青シャツ.png',
+    '4_8': 'assets/images/重ね着/men/赤アウ×ワインシャツ.png',
+    // --- WOMEN: ID 13 フリースジャケット ---
+    '13_17': 'assets/images/重ね着/women/白アウター×紺ニット.png',
+    '13_18': 'assets/images/重ね着/women/白アウター×グレートップス.png',
+    '13_19': 'assets/images/重ね着/women/白アウター×茶パーカー.png',
+    '13_20': 'assets/images/重ね着/women/白アウター×ドットトップス.png',
+    // --- WOMEN: ID 14 グリッドパフジャケット ---
+    '14_17': 'assets/images/重ね着/women/茶ダウン×紺ニット.png',
+    '14_18': 'assets/images/重ね着/women/茶ダウン×グレートップス.png',
+    '14_19': 'assets/images/重ね着/women/茶ダウン×茶パーカー.png',
+    '14_20': 'assets/images/重ね着/women/茶パーカー×ドットトップス.png',
+    // --- WOMEN: ID 15 スタンドカラーパテッドパフジャケット ---
+    '15_17': 'assets/images/重ね着/women/黒ダウン×紺ニット.png',
+    '15_18': 'assets/images/重ね着/women/黒ダウン×グレートップス.png',
+    '15_19': 'assets/images/重ね着/women/黒ダウン×茶パーカー.png',
+    '15_20': 'assets/images/重ね着/women/黒ダウン×ドットトップス.png',
+    // --- WOMEN: ID 16 レザージャケット ---
+    '16_17': 'assets/images/重ね着/women/黒レザー×紺ニット.jpg',
+    '16_18': 'assets/images/重ね着/women/黒レザー×グレートップス.jpg',
+    '16_19': 'assets/images/重ね着/women/黒レザー×茶パーカー.jpg',
+    '16_20': 'assets/images/重ね着/women/黒レザー×ドットトップス.jpg'
+};
+
 let _isOuterTopsLayeringOn = false;
 let _layeredRenderRequestSeq = 0;
 let _lastRenderedLayeredPairKey = '';
 let _lastEvaluatedPairSignature = '';
 const _layeredResolvedUrlCache = new Map();
+const _layeredProcessedStageCache = new Map();
 
 // 着用アイテムからブランド商品ID・性別・元画像ファイル名を解決します
 // （ブランド商品だけでなく、購入済みでマイ・クローゼットに入った同商品にも対応）
@@ -5245,16 +5290,21 @@ function evaluateOuterTopsLayering(outfitInput) {
     const oid = outerMeta.productId;
     const tid = topsMeta.productId;
     const pairKey = `${outerMeta.gender}:${oid}:${tid}`;
+    const mapKey = `${oid}_${tid}`;
+    const mappedPath = LAYERED_OUTFIT_IMAGE_MAP[mapKey] || '';
 
-    const candidates = [
+    const candidates = [];
+    if (mappedPath) {
+        candidates.push(mappedPath);
+    }
+    candidates.push(
+        `assets/images/重ね着/${genderDir}/outer${oid}_tops${tid}.png`,
+        `assets/images/重ね着/${genderDir}/outer${oid}_tops${tid}.jpg`,
         `assets/images/layered/${genderDir}/outer${oid}_tops${tid}.png`,
-        `assets/images/layered/${genderDir}/outer${oid}_tops${tid}.webp`,
-        `assets/images/layered/${genderDir}/outer${oid}_tops${tid}.jpg`,
-        `assets/images/layered/${genderDir}/outer${oid}_tops${tid}.jpeg`,
-        `assets/images/layered/${genderDir}/${oid}_${tid}.png`
-    ];
+        `assets/images/layered/${genderDir}/outer${oid}_tops${tid}.jpg`
+    );
     if (outerMeta.imageBaseName && topsMeta.imageBaseName) {
-        candidates.push(`assets/images/layered/${genderDir}/${outerMeta.imageBaseName}_${topsMeta.imageBaseName}.png`);
+        candidates.push(`assets/images/重ね着/${genderDir}/${outerMeta.imageBaseName}_${topsMeta.imageBaseName}.png`);
     }
 
     return {
@@ -5386,6 +5436,197 @@ function toggleOuterTopsLayering() {
     renderMannequinStage();
 }
 
+// 重ね着写真（透過PNG・単色黒背景JPG・単色白背景PNG）をすべて試着室向けに背景透過＆余白トリミングします
+function prepareLayeredStageImageAsync(srcUrl) {
+    if (!srcUrl) return Promise.resolve(srcUrl);
+    if (_layeredProcessedStageCache.has(srcUrl)) {
+        return Promise.resolve(_layeredProcessedStageCache.get(srcUrl));
+    }
+    if (typeof Image === 'undefined' || typeof document === 'undefined') {
+        return Promise.resolve(srcUrl);
+    }
+
+    return new Promise((resolve) => {
+        const img = new Image();
+        if (!srcUrl.startsWith('data:')) {
+            img.crossOrigin = 'anonymous';
+        }
+        img.onload = () => {
+            try {
+                const nw = img.naturalWidth || img.width;
+                const nh = img.naturalHeight || img.height;
+                if (!nw || !nh) return resolve(srcUrl);
+
+                const maxSide = 620;
+                const scale = Math.min(1, maxSide / Math.max(nw, nh));
+                const w = Math.max(1, Math.round(nw * scale));
+                const h = Math.max(1, Math.round(nh * scale));
+
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                ctx.drawImage(img, 0, 0, w, h);
+
+                const imgData = ctx.getImageData(0, 0, w, h);
+                const px = imgData.data;
+
+                // 四隅のピクセルを確認し、単色背景（黒JPG・白PNGなど）なら外縁からフラッドフィルで綺麗に透過します
+                const corners = [
+                    0,
+                    (w - 1) * 4,
+                    ((h - 1) * w) * 4,
+                    ((h - 1) * w + (w - 1)) * 4
+                ];
+                let opaqueCornerCount = 0;
+                let bgR = 0, bgG = 0, bgB = 0;
+                corners.forEach(idx => {
+                    if (px[idx + 3] >= 235) {
+                        opaqueCornerCount++;
+                        bgR += px[idx];
+                        bgG += px[idx + 1];
+                        bgB += px[idx + 2];
+                    }
+                });
+
+                if (opaqueCornerCount >= 3) {
+                    bgR /= opaqueCornerCount;
+                    bgG /= opaqueCornerCount;
+                    bgB /= opaqueCornerCount;
+
+                    let cornersUniform = true;
+                    for (const idx of corners) {
+                        if (px[idx + 3] < 235) continue;
+                        const d = Math.hypot(px[idx] - bgR, px[idx + 1] - bgG, px[idx + 2] - bgB);
+                        if (d > 26) {
+                            cornersUniform = false;
+                            break;
+                        }
+                    }
+
+                    const bgLuma = 0.299 * bgR + 0.587 * bgG + 0.114 * bgB;
+                    const isSolidBackdrop = cornersUniform && (bgLuma <= 24 || bgLuma >= 232);
+
+                    if (isSolidBackdrop) {
+                        const hardThresh = bgLuma <= 24 ? 17 : 22;
+                        const softThresh = bgLuma <= 24 ? 32 : 40;
+                        const visited = new Uint8Array(w * h);
+                        const bgMask = new Uint8Array(w * h);
+                        const queue = new Int32Array(w * h);
+                        let qHead = 0;
+                        let qTail = 0;
+
+                        const trySeed = (x, y) => {
+                            const pos = y * w + x;
+                            if (visited[pos]) return;
+                            const p4 = pos * 4;
+                            const dist = Math.hypot(px[p4] - bgR, px[p4 + 1] - bgG, px[p4 + 2] - bgB);
+                            if (dist <= hardThresh) {
+                                visited[pos] = 1;
+                                bgMask[pos] = 1;
+                                queue[qTail++] = pos;
+                            }
+                        };
+
+                        for (let x = 0; x < w; x++) {
+                            trySeed(x, 0);
+                            trySeed(x, h - 1);
+                        }
+                        for (let y = 1; y < h - 1; y++) {
+                            trySeed(0, y);
+                            trySeed(w - 1, y);
+                        }
+
+                        while (qHead < qTail) {
+                            const cur = queue[qHead++];
+                            const cx = cur % w;
+                            const cy = (cur - cx) / w;
+                            const neighbors = [];
+                            if (cx > 0) neighbors.push(cur - 1);
+                            if (cx + 1 < w) neighbors.push(cur + 1);
+                            if (cy > 0) neighbors.push(cur - w);
+                            if (cy + 1 < h) neighbors.push(cur + w);
+
+                            for (let i = 0; i < neighbors.length; i++) {
+                                const nPos = neighbors[i];
+                                if (visited[nPos]) continue;
+                                const p4 = nPos * 4;
+                                const dist = Math.hypot(px[p4] - bgR, px[p4 + 1] - bgG, px[p4 + 2] - bgB);
+                                if (dist <= hardThresh) {
+                                    visited[nPos] = 1;
+                                    bgMask[nPos] = 1;
+                                    queue[qTail++] = nPos;
+                                }
+                            }
+                        }
+
+                        // 背景を完全透過し、境界1pxのみ滑らかにフェザー処理します
+                        for (let pos = 0; pos < w * h; pos++) {
+                            const p4 = pos * 4;
+                            if (bgMask[pos]) {
+                                px[p4 + 3] = 0;
+                            } else {
+                                const x = pos % w;
+                                const y = (pos - x) / w;
+                                const touchesBg =
+                                    (x > 0 && bgMask[pos - 1]) ||
+                                    (x + 1 < w && bgMask[pos + 1]) ||
+                                    (y > 0 && bgMask[pos - w]) ||
+                                    (y + 1 < h && bgMask[pos + w]);
+                                if (touchesBg) {
+                                    const dist = Math.hypot(px[p4] - bgR, px[p4 + 1] - bgG, px[p4 + 2] - bgB);
+                                    if (dist < softThresh) {
+                                        const ratio = Math.max(0, Math.min(1, (dist - hardThresh) / Math.max(1, softThresh - hardThresh)));
+                                        px[p4 + 3] = Math.round(px[p4 + 3] * ratio);
+                                    }
+                                }
+                            }
+                        }
+                        ctx.putImageData(imgData, 0, 0);
+                    }
+                }
+
+                // 透明余白をタイトにトリミングして服本体のサイズ感を揃えます
+                let minX = w, minY = h, maxX = -1, maxY = -1;
+                for (let y = 0; y < h; y++) {
+                    for (let x = 0; x < w; x++) {
+                        if (px[(y * w + x) * 4 + 3] > 24) {
+                            if (x < minX) minX = x;
+                            if (x > maxX) maxX = x;
+                            if (y < minY) minY = y;
+                            if (y > maxY) maxY = y;
+                        }
+                    }
+                }
+
+                let finalCanvas = canvas;
+                if (maxX > minX && maxY > minY) {
+                    const padX = Math.max(2, Math.round((maxX - minX) * 0.015));
+                    const padY = Math.max(2, Math.round((maxY - minY) * 0.015));
+                    const cx = Math.max(0, minX - padX);
+                    const cy = Math.max(0, minY - padY);
+                    const cw = Math.min(w - cx, (maxX - minX + 1) + padX * 2);
+                    const ch = Math.min(h - cy, (maxY - minY + 1) + padY * 2);
+                    finalCanvas = document.createElement('canvas');
+                    finalCanvas.width = cw;
+                    finalCanvas.height = ch;
+                    const fCtx = finalCanvas.getContext('2d');
+                    fCtx.clearRect(0, 0, cw, ch);
+                    fCtx.drawImage(canvas, cx, cy, cw, ch, 0, 0, cw, ch);
+                }
+
+                const outUrl = finalCanvas.toDataURL('image/png');
+                _layeredProcessedStageCache.set(srcUrl, outUrl);
+                resolve(outUrl);
+            } catch (err) {
+                resolve(srcUrl);
+            }
+        };
+        img.onerror = () => resolve(srcUrl);
+        img.src = srcUrl;
+    });
+}
+
 // renderMannequinStage() から呼ばれ、重ね着ボタンと試着室ステージ表示を同期します
 function syncOuterTopsLayeringStage(outfitInput) {
     const outfit = outfitInput || (typeof AppState !== 'undefined' && AppState.currentOutfit ? AppState.currentOutfit : {});
@@ -5461,12 +5702,22 @@ function syncOuterTopsLayeringStage(outfitInput) {
         ? new Promise(r => setTimeout(r, minVisualDelay))
         : Promise.resolve();
 
+    const resolveAndPrepare = resolveFirstAvailableLayeredImageUrl(evalRes.pairKey, evalRes.candidates)
+        .then(async (resolvedUrl) => {
+            if (!resolvedUrl) return { resolvedUrl: null, displaySrc: null };
+            const processed = await prepareLayeredStageImageAsync(resolvedUrl);
+            return { resolvedUrl, displaySrc: processed || resolvedUrl };
+        });
+
     Promise.all([
-        resolveFirstAvailableLayeredImageUrl(evalRes.pairKey, evalRes.candidates),
+        resolveAndPrepare,
         delayPromise
-    ]).then(([resolvedUrl]) => {
+    ]).then(([imgResult]) => {
         if (reqSeq !== _layeredRenderRequestSeq || !_isOuterTopsLayeringOn) return;
         setLayeringGenOverlayVisible(false);
+
+        const resolvedUrl = imgResult && imgResult.resolvedUrl;
+        const displaySrc = (imgResult && imgResult.displaySrc) || resolvedUrl;
 
         if (!resolvedUrl) {
             // まだ重ね着写真がフォルダに配置されていない場合
@@ -5497,25 +5748,11 @@ function syncOuterTopsLayeringStage(outfitInput) {
             layeredSlot.classList.add('has-item');
         }
         if (layeredContent) {
-            const trimmedCached = _trimmedStageGarmentCache.get(resolvedUrl);
-            const displaySrc = trimmedCached || resolvedUrl;
             const altText = `${outfit.outer ? outfit.outer.name : ''} × ${outfit.tops ? outfit.tops.name : ''} 重ね着`;
             layeredContent.innerHTML = `<img src="${displaySrc}" alt="${altText}" class="layer-img layered-reveal-in" draggable="false" data-orig-src="${resolvedUrl}" onload="applySmartSlotFit(this, 'layered-upper')">`;
             const imgEl = layeredContent.querySelector('img.layer-img');
             if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
                 applySmartSlotFit(imgEl, 'layered-upper');
-            }
-            if (!trimmedCached && typeof getTrimmedStageImageAsync === 'function') {
-                getTrimmedStageImageAsync(resolvedUrl).then(trimmedSrc => {
-                    if (reqSeq !== _layeredRenderRequestSeq || !_isOuterTopsLayeringOn) return;
-                    const curImg = layeredContent.querySelector('img.layer-img');
-                    if (!curImg || curImg.getAttribute('data-orig-src') !== resolvedUrl) return;
-                    if (trimmedSrc && trimmedSrc !== curImg.src) {
-                        curImg.src = trimmedSrc;
-                    } else if (curImg.complete && curImg.naturalWidth > 0) {
-                        applySmartSlotFit(curImg, 'layered-upper');
-                    }
-                });
             }
         }
     });
@@ -5560,3 +5797,4 @@ window.toggleOuterTopsLayering = toggleOuterTopsLayering;
 window.evaluateOuterTopsLayering = evaluateOuterTopsLayering;
 window.resolveStudioItemProductMeta = resolveStudioItemProductMeta;
 window.syncOuterTopsLayeringStage = syncOuterTopsLayeringStage;
+window.LAYERED_OUTFIT_IMAGE_MAP = LAYERED_OUTFIT_IMAGE_MAP;
