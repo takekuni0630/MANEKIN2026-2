@@ -209,6 +209,7 @@ function renderStudioClosetList() {
                 <p style="font-size: 0.85rem; margin-bottom: 0;">該当する手持ち服がありません</p>
             </div>
         `;
+        if (typeof renderMobileStageDockCloset === 'function') renderMobileStageDockCloset();
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
         return;
     }
@@ -242,6 +243,7 @@ function renderStudioClosetList() {
             `;
         // 上で配列ごとに生成した HTML 文字列を 1 つの連続した HTML テキストに連結します
     }).join('');
+    if (typeof renderMobileStageDockCloset === 'function') renderMobileStageDockCloset();
 }
 
 
@@ -315,6 +317,7 @@ function renderStudioBrandList() {
                 <p style="font-size: 0.78rem; line-height: 1.5; margin-bottom: 0;">商品一覧でハート（♥）を押してお気に入り登録すると、ここに表示されてマネキンに試着できます。</p>
             </div>
         `;
+        if (typeof renderMobileStageDockBrand === 'function') renderMobileStageDockBrand();
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
         return;
     }
@@ -328,6 +331,7 @@ function renderStudioBrandList() {
                 <p style="font-size: 0.75rem; color: var(--color-gray-medium); line-height: 1.4;">上のカテゴリ切り替えで「ALL」を選択するか、商品一覧でお気に入り（♥）を追加してください。</p>
             </div>
         `;
+        if (typeof renderMobileStageDockBrand === 'function') renderMobileStageDockBrand();
         // 条件を満たさないため、以降の処理を行わずここで関数を早期終了します
         return;
     }
@@ -360,6 +364,7 @@ function renderStudioBrandList() {
         `;
         // 上で配列ごとに生成した HTML 文字列を 1 つの連続した HTML テキストに連結します
     }).join('');
+    if (typeof renderMobileStageDockBrand === 'function') renderMobileStageDockBrand();
 }
 
 
@@ -1114,6 +1119,11 @@ function renderMannequinStage() {
 
     // アウター×トップスの重ね着ON/OFFボタン状態＆重ね着表示を同期します
     syncOuterTopsLayeringStage(outfit);
+
+    // スマホ版の常時表示スワイプドックの着用状態も同期します
+    if (typeof renderMobileStageDock === 'function') {
+        renderMobileStageDock();
+    }
 }
 
 
@@ -1386,6 +1396,7 @@ function initStageGarmentDrag() {
 
         stageBox.addEventListener('pointerdown', (e) => {
             if (e.target.closest('.layer-slot.has-item') ||
+                e.target.closest('#mobile-stage-dock') ||
                 e.target.closest('#stage-size-bar') ||
                 e.target.closest('#stage-save-popover') ||
                 e.target.closest('#btn-stage-save-outfit') ||
@@ -1403,6 +1414,7 @@ function initStageGarmentDrag() {
         let pinchChanged = false;
 
         stageBox.addEventListener('touchstart', (e) => {
+            if (e.target && e.target.closest && e.target.closest('#mobile-stage-dock')) return;
             if (!e.touches || e.touches.length !== 2) return;
             const t1 = e.touches[0];
             const t2 = e.touches[1];
@@ -5802,6 +5814,166 @@ function syncOuterTopsLayeringStage(outfitInput) {
     });
 }
 
+// ==========================================================================
+//  10. スマホ版試着室 左固定スワイプドック（手持ち服 ⇔ ブランド商品）
+// ==========================================================================
+let _mobileDockActivePage = 0;
+
+function renderMobileStageDockCloset() {
+    const listEl = document.getElementById('mobile-dock-closet-list');
+    if (!listEl) return;
+
+    const validCloset = (AppState.myCloset || []).filter(item => item && ['OUTER', 'TOPS', 'BOTTOMS'].includes(item.category));
+    if (validCloset.length === 0) {
+        listEl.innerHTML = `
+            <div class="mobile-dock-empty">
+                <p>手持ち服がありません</p>
+                <button type="button" class="mobile-dock-empty-btn" onclick="openAddClosetModal()">＋ 登録</button>
+            </div>
+        `;
+        return;
+    }
+
+    listEl.innerHTML = validCloset.map(item => {
+        const isWearing = isItemWearing(item);
+        const fallback = getCategoryFallbackImage(item.category);
+        return `
+            <button type="button" class="mobile-dock-item ${isWearing ? 'is-active' : ''}" onclick="toggleWearItem('${item.id}', true)" title="${item.name}">
+                <div class="mobile-dock-thumb-wrap">
+                    <img src="${item.image}" alt="${item.name}" class="mobile-dock-thumb" onerror="this.onerror=null;this.src='${fallback}';">
+                    ${isWearing ? '<span class="mobile-dock-wearing-badge">着用</span>' : ''}
+                </div>
+                <span class="mobile-dock-name">${item.name}</span>
+            </button>
+        `;
+    }).join('');
+}
+
+function renderMobileStageDockBrand() {
+    const listEl = document.getElementById('mobile-dock-brand-list');
+    if (!listEl) return;
+
+    const favIds = Array.isArray(AppState.favorites) ? AppState.favorites : [];
+    const favIdSet = new Set(favIds.map(id => Number(id)).filter(id => !isNaN(id) && id > 0));
+    const allFavProducts = (typeof SAMPLE_PRODUCTS !== 'undefined' && Array.isArray(SAMPLE_PRODUCTS))
+        ? SAMPLE_PRODUCTS.filter(p => favIdSet.has(Number(p.id)))
+        : [];
+
+    if (allFavProducts.length === 0) {
+        listEl.innerHTML = `
+            <div class="mobile-dock-empty">
+                <p>お気に入りがありません</p>
+                <a href="#items" class="mobile-dock-empty-btn">探す</a>
+            </div>
+        `;
+        return;
+    }
+
+    listEl.innerHTML = allFavProducts.map(product => {
+        const isWearing = isItemWearing(product);
+        const fallback = getCategoryFallbackImage(product.category);
+        return `
+            <button type="button" class="mobile-dock-item ${isWearing ? 'is-active' : ''}" onclick="toggleWearItem(${product.id}, false)" title="${product.name}">
+                <div class="mobile-dock-thumb-wrap">
+                    <img src="${product.image}" alt="${product.name}" class="mobile-dock-thumb" onerror="this.onerror=null;this.src='${fallback}';">
+                    ${isWearing ? '<span class="mobile-dock-wearing-badge">着用</span>' : ''}
+                </div>
+                <span class="mobile-dock-name">${product.name}</span>
+                <span class="mobile-dock-price">¥${product.price.toLocaleString()}</span>
+            </button>
+        `;
+    }).join('');
+}
+
+function renderMobileStageDock() {
+    renderMobileStageDockCloset();
+    renderMobileStageDockBrand();
+}
+
+function updateMobileDockDots(pageIdx) {
+    _mobileDockActivePage = pageIdx === 1 ? 1 : 0;
+    document.querySelectorAll('#mobile-dock-dots .mobile-dock-dot').forEach(dot => {
+        const idx = Number(dot.getAttribute('data-dock-dot'));
+        const active = idx === _mobileDockActivePage;
+        dot.classList.toggle('active', active);
+        dot.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+}
+
+function switchMobileDockPage(pageIdx) {
+    const target = pageIdx === 1 ? 1 : 0;
+    const track = document.getElementById('mobile-dock-track');
+    if (track) {
+        const left = target === 1 ? track.clientWidth : 0;
+        if (typeof track.scrollTo === 'function') {
+            track.scrollTo({ left, behavior: 'smooth' });
+        } else {
+            track.scrollLeft = left;
+        }
+    }
+    updateMobileDockDots(target);
+}
+
+function handleMobileDockScroll() {
+    const track = document.getElementById('mobile-dock-track');
+    if (!track || !track.clientWidth) return;
+    const nextIdx = track.scrollLeft >= track.clientWidth * 0.45 ? 1 : 0;
+    if (nextIdx !== _mobileDockActivePage) {
+        updateMobileDockDots(nextIdx);
+    }
+}
+
+// マウスドラッグでも横スワイプ切替できるように補助します（スマホ実機はネイティブ scroll-snap で滑らかに動作）
+function initMobileStageDockSwipe() {
+    const track = document.getElementById('mobile-dock-track');
+    if (!track || track.dataset.swipeBound === '1') return;
+    track.dataset.swipeBound = '1';
+
+    let mouseDown = false;
+    let startX = 0;
+    let startY = 0;
+    let startScrollLeft = 0;
+    let draggedHoriz = false;
+
+    track.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        mouseDown = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        startScrollLeft = track.scrollLeft;
+        draggedHoriz = false;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+        if (!mouseDown) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (!draggedHoriz && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+            draggedHoriz = true;
+        }
+        if (draggedHoriz) {
+            track.scrollLeft = startScrollLeft - dx;
+        }
+    });
+
+    window.addEventListener('pointerup', (e) => {
+        if (!mouseDown) return;
+        mouseDown = false;
+        if (draggedHoriz) {
+            const dx = e.clientX - startX;
+            if (dx < -24) switchMobileDockPage(1);
+            else if (dx > 24) switchMobileDockPage(0);
+            else switchMobileDockPage(_mobileDockActivePage);
+        }
+    });
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMobileStageDockSwipe);
+} else {
+    initMobileStageDockSwipe();
+}
+
 // 変数・配列項目 window.syncClosetFromBackend の値を更新・計算します
 window.syncClosetFromBackend = syncClosetFromBackend;
 // 変数・配列項目 window.syncOutfitsFromBackend の値を更新・計算します
@@ -5842,3 +6014,8 @@ window.evaluateOuterTopsLayering = evaluateOuterTopsLayering;
 window.resolveStudioItemProductMeta = resolveStudioItemProductMeta;
 window.syncOuterTopsLayeringStage = syncOuterTopsLayeringStage;
 window.LAYERED_OUTFIT_IMAGE_MAP = LAYERED_OUTFIT_IMAGE_MAP;
+window.renderMobileStageDock = renderMobileStageDock;
+window.renderMobileStageDockCloset = renderMobileStageDockCloset;
+window.renderMobileStageDockBrand = renderMobileStageDockBrand;
+window.switchMobileDockPage = switchMobileDockPage;
+window.handleMobileDockScroll = handleMobileDockScroll;

@@ -1413,54 +1413,30 @@
         gap: 0 !important;
     }
 
-    /* モバイル切替タブ：アプリ風セグメントバーにしてタップしやすくスッキリ整えます */
+    /* モバイル切替タブは廃止し、試着室＋左固定スワイプドックを常時表示します */
     .studio-mobile-tabs {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 4px;
-        padding: 4px;
-        background: #f1f5f9;
-        border-radius: 10px;
-        margin-bottom: 12px;
-    }
-
-    .mobile-tab-btn {
-        white-space: nowrap !important;
-        font-size: 0.72rem;
-        font-weight: 600;
-        padding: 9px 4px;
-        min-height: 36px;
-        text-align: center;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        letter-spacing: -0.02em;
-        border: none;
-        border-radius: 7px;
-        background: transparent;
-        color: #475569;
-    }
-
-    .mobile-tab-btn.active {
-        background: #111111;
-        color: #ffffff;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+        display: none !important;
     }
 
     /* MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-col） */
     .studio-col {
         display: none !important;
         width: 100% !important;
-        padding: 14px;
-        border-radius: 12px;
+        padding: 12px;
+        border-radius: 14px;
         box-sizing: border-box;
     }
 
-    /* MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-col.mobile-active） */
-    .studio-col.mobile-active {
-        /* 横いっぱいに広がるブロック要素として表示します（非表示からの表示復帰にも使用）（!important で優先上書き） */
+    /* スマホ版は中央の試着室カラムを常時表示します（手持ち服・ブランド商品は試着室左ドックで横スワイプ切替） */
+    #col-studio-mannequin {
         display: block !important;
-        /* 横幅を 100%（親要素いっぱい） に設定します（!important で優先上書き） */
         width: 100% !important;
+        padding: 12px 10px 14px !important;
+    }
+
+    #col-studio-closet,
+    #col-studio-brand {
+        display: none !important;
     }
 
     /* マネキン試着ステージに対するスタイル定義を開始します（対象: .mannequin-toolbar） */
@@ -1553,40 +1529,294 @@
 
     /* マネキン試着ステージ・マネキン着用ステージに対するスタイル定義を開始します（対象: .mannequin-stage-box） */
     .mannequin-stage-box {
-        /* 最低限確保する高さを 540px に設定します（!important で優先上書き） */
-        min-height: 540px !important;
-        /* 横幅を 100%（親要素いっぱい） に設定します */
+        min-height: 556px !important;
         width: 100%;
-        /* 枠の内側余白（padding）を「上 14px・左右 10px・下 12px」に設定します（!important で優先上書き）（!important で優先上書き） */
-        padding: 14px 10px 12px !important;
-        /* width / height の計算に枠線(border)と内側余白(padding)を含め、サイズ崩れを防ぎます */
+        padding: 12px 10px 14px !important;
+        border-radius: 16px;
+        background: #f8f9fb;
+        border: 1.5px solid #e5e7eb;
         box-sizing: border-box;
     }
 
-    /* マネキン試着ステージに対するスタイル定義を開始します（対象: .mannequin-model-wrap） */
+    /* 左：常時表示スワイプドック / 右：試着プレビューの横並びステージ行 */
+    .stage-canvas-row {
+        display: flex !important;
+        align-items: flex-start;
+        width: 100%;
+        gap: 8px;
+        padding-top: 46px;
+        box-sizing: border-box;
+    }
+
+    /* スマホ専用：試着室左側に常時浮かぶ「手持ち服 ⇔ ブランド商品」スワイプカード */
+    .mobile-stage-dock {
+        display: flex !important;
+        flex-direction: column;
+        flex: 0 0 110px;
+        width: 110px;
+        height: 432px;
+        background: #ffffff;
+        border: 1px solid #eaedf2;
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+        overflow: hidden;
+        position: relative;
+        z-index: 12;
+        flex-shrink: 0;
+    }
+
+    .mobile-dock-track {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: row;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        touch-action: pan-x pan-y;
+    }
+
+    .mobile-dock-track::-webkit-scrollbar {
+        display: none;
+    }
+
+    .mobile-dock-page {
+        flex: 0 0 100%;
+        width: 100%;
+        height: 100%;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+        display: flex;
+        flex-direction: column;
+        padding: 10px 8px 4px;
+        box-sizing: border-box;
+    }
+
+    .mobile-dock-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+        margin-bottom: 8px;
+        flex-shrink: 0;
+    }
+
+    .mobile-dock-title {
+        font-size: 0.72rem;
+        font-weight: 800;
+        color: #111111;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+    }
+
+    .mobile-dock-add-btn {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: none;
+        background: #f1f5f9;
+        color: #111111;
+        font-size: 0.78rem;
+        font-weight: 700;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        text-decoration: none;
+        flex-shrink: 0;
+    }
+
+    .mobile-dock-list {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        -webkit-overflow-scrolling: touch;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding-bottom: 6px;
+        scrollbar-width: none;
+    }
+
+    .mobile-dock-list::-webkit-scrollbar {
+        display: none;
+    }
+
+    .mobile-dock-item {
+        width: 100%;
+        border: none;
+        background: transparent;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: pointer;
+        text-align: center;
+        flex-shrink: 0;
+    }
+
+    .mobile-dock-thumb-wrap {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        background: #f4f5f7;
+        border-radius: 10px;
+        padding: 6px;
+        border: 1.5px solid transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        box-sizing: border-box;
+        transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .mobile-dock-item.is-active .mobile-dock-thumb-wrap {
+        border-color: #111111;
+        background: #eef1f5;
+        box-shadow: 0 2px 8px rgba(17, 17, 17, 0.1);
+    }
+
+    .mobile-dock-thumb {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        pointer-events: none;
+    }
+
+    .mobile-dock-wearing-badge {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        background: #111111;
+        color: #ffffff;
+        font-size: 0.5rem;
+        font-weight: 800;
+        padding: 1px 4px;
+        border-radius: 4px;
+        line-height: 1.3;
+    }
+
+    .mobile-dock-name {
+        width: 100%;
+        margin-top: 4px;
+        font-size: 0.6rem;
+        font-weight: 700;
+        color: #18181b;
+        line-height: 1.25;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        word-break: break-word;
+    }
+
+    .mobile-dock-price {
+        font-size: 0.58rem;
+        font-weight: 600;
+        color: #52525b;
+        margin-top: 1px;
+    }
+
+    .mobile-dock-dots {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 8px 0 10px;
+        flex-shrink: 0;
+        background: #ffffff;
+        border-top: 1px solid #f4f4f5;
+    }
+
+    .mobile-dock-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        border: none;
+        padding: 0;
+        background: #d4d4d8;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .mobile-dock-dot.active {
+        background: #111111;
+        transform: scale(1.22);
+    }
+
+    .mobile-dock-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 28px 4px;
+        color: #71717a;
+        font-size: 0.62rem;
+        line-height: 1.4;
+        text-align: center;
+    }
+
+    .mobile-dock-empty-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid #111111;
+        background: #111111;
+        color: #ffffff;
+        font-size: 0.62rem;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    /* マネキン試着ステージ：左スワイプドックの右側に大きく見やすく配置します */
     .mannequin-model-wrap {
-        /* 横幅を親幅いっぱい（上限 340px）に設定します */
-        width: 100% !important;
-        max-width: 340px;
-        /* 高さを 480px に設定します（!important で優先上書き） */
-        height: 480px !important;
-        /* 要素の外側余白（margin）を「上下 0（余白なし）・左右 auto（ブラウザが自動で均等計算）」に設定します */
-        margin: 0 auto;
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        width: auto !important;
+        max-width: none !important;
+        height: 454px !important;
+        margin: 0 !important;
     }
 
     .mannequin-model-wrap.has-tops-and-outer .layer-tops {
-        left: 25%;
-        --pair-scale: 0.76;
+        left: 27%;
+        --pair-scale: 0.64;
     }
 
     .mannequin-model-wrap.has-tops-and-outer .layer-outer {
-        left: 75%;
-        --pair-scale: 0.76;
+        left: 73%;
+        --pair-scale: 0.64;
     }
 
     .mannequin-model-wrap.has-tops-and-outer .layer-bottoms {
-        --layout-y: 4px;
-        --pair-scale: 0.76;
+        --layout-y: -8px;
+        --pair-scale: 0.72;
+    }
+
+    /* 下部の着用中チップ：写真と同じく白背景＋黒縁の丸ピル型に整えます */
+    .wearing-slots-bar {
+        width: 100%;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 8px;
+    }
+
+    .wearing-chip {
+        background: #ffffff;
+        border: 1.5px solid #18181b;
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        max-width: 100%;
     }
 
     /* マネキン着用ステージに対するスタイル定義を開始します（対象: .stage-brand-summary） */
@@ -1985,40 +2215,39 @@
 
     /* マネキン試着ステージ・マネキン着用ステージに対するスタイル定義を開始します（対象: .mannequin-stage-box） */
     .mannequin-stage-box {
-        /* 最低限確保する高さを 480px に設定します（!important で優先上書き） */
-        min-height: 480px !important;
-        /* 枠の内側余白（padding）を「上下 10px・左右 6px」に設定します（!important で優先上書き）（!important で優先上書き） */
-        padding: 10px 6px !important;
+        min-height: 520px !important;
+        padding: 10px 6px 12px !important;
+    }
+
+    .mobile-stage-dock {
+        flex: 0 0 98px;
+        width: 98px;
+        height: 400px;
     }
 
     /* マネキン試着ステージに対するスタイル定義を開始します（対象: .mannequin-model-wrap） */
     .mannequin-model-wrap {
-        /* 横幅を親幅いっぱい（上限 320px）に設定します */
-        width: 100% !important;
-        max-width: 320px;
-        /* 高さを 480px に設定します（!important で優先上書き） */
-        height: 480px !important;
-        /* 要素の位置移動・拡大縮小・回転などの変形演出を行います（scale(0.88)） */
-        transform: scale(0.88);
-        /* 拡大縮小・回転の基準となる中心座標（center top）を指定します */
-        transform-origin: center top;
-        /* 要素の下側の外側余白を -55px に設定します */
-        margin-bottom: -55px;
+        flex: 1 1 auto !important;
+        width: auto !important;
+        max-width: none !important;
+        height: 430px !important;
+        transform: none;
+        margin-bottom: 0;
     }
 
     .mannequin-model-wrap.has-tops-and-outer .layer-tops {
-        left: 25%;
-        --pair-scale: 0.7;
+        left: 27%;
+        --pair-scale: 0.58;
     }
 
     .mannequin-model-wrap.has-tops-and-outer .layer-outer {
-        left: 75%;
-        --pair-scale: 0.7;
+        left: 73%;
+        --pair-scale: 0.58;
     }
 
     .mannequin-model-wrap.has-tops-and-outer .layer-bottoms {
-        --layout-y: 0px;
-        --pair-scale: 0.7;
+        --layout-y: -12px;
+        --pair-scale: 0.66;
     }
 
     .studio-tab-btn {
