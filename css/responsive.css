@@ -162,6 +162,17 @@
         --pair-scale: 0.78;
     }
 
+    .mannequin-model-wrap.is-layered-mode .layer-layered-upper {
+        left: 50%;
+        --pair-scale: 0.78;
+    }
+
+    .mannequin-model-wrap.is-layered-mode .layer-bottoms {
+        left: 50%;
+        --layout-y: 6px;
+        --pair-scale: 0.78;
+    }
+
     /* サイト下部フッターに対するスタイル定義を開始します（対象: .footer-top） */
     .footer-top {
         /* CSS Grid を有効にし、格子状（行と列のグリッド）に子要素を並べます */
@@ -1770,6 +1781,17 @@
         --pair-scale: 0.72;
     }
 
+    .mannequin-model-wrap.is-layered-mode .layer-layered-upper {
+        left: 50%;
+        --pair-scale: 0.64;
+    }
+
+    .mannequin-model-wrap.is-layered-mode .layer-bottoms {
+        left: 50%;
+        --layout-y: -8px;
+        --pair-scale: 0.72;
+    }
+
     /* 下部の着用中チップ：写真と同じく白背景＋黒縁の丸ピル型に整えます */
     .wearing-slots-bar {
         width: 100%;
@@ -2151,6 +2173,17 @@
     }
 
     .mannequin-model-wrap.has-tops-and-outer .layer-bottoms {
+        --layout-y: -12px;
+        --pair-scale: 0.66;
+    }
+
+    .mannequin-model-wrap.is-layered-mode .layer-layered-upper {
+        left: 50%;
+        --pair-scale: 0.58;
+    }
+
+    .mannequin-model-wrap.is-layered-mode .layer-bottoms {
+        left: 50%;
         --layout-y: -12px;
         --pair-scale: 0.66;
     }

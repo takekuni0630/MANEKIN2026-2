@@ -1192,7 +1192,7 @@
     /* 基準位置の左端からの横位置を 50% に指定します */
     left: 50%;
     /* 要素の位置移動・拡大縮小・回転などの変形演出を行います */
-    transform: translate(calc(-50% + var(--offset-x, 0px)), calc(var(--layout-y, 0px) + var(--offset-y, 0px))) scale(calc(var(--scale, 1) * var(--pair-scale, 1)));
+    transform: translate(calc(-50% + var(--offset-x, 0px)), calc(var(--layout-y, 0px) + (var(--layered-fit-y, 0px) * var(--pair-scale, 1)) + var(--offset-y, 0px))) scale(calc(var(--scale, 1) * var(--pair-scale, 1) * var(--layered-fit-scale, 1)));
     /* 拡大縮小・回転の基準となる中心座標（center center）を指定します */
     transform-origin: center center;
     /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします */
@@ -2711,7 +2711,7 @@
     align-items: flex-start;
 }
 
-/* 重ね着ON中：個別のトップス・アウターを隠して合成レイヤーとボトムスを中央揃えで表示 */
+/* 重ね着ON中：個別のトップス・アウターを隠して重ね着OFF時と全く同じ大きさ(--pair-scale: 0.9)で中央揃え表示 */
 .mannequin-model-wrap.is-layered-mode .layer-tops,
 .mannequin-model-wrap.is-layered-mode .layer-outer {
     opacity: 0;
@@ -2719,10 +2719,15 @@
     pointer-events: none;
 }
 
+.mannequin-model-wrap.is-layered-mode .layer-layered-upper {
+    left: 50%;
+    --pair-scale: 0.9;
+}
+
 .mannequin-model-wrap.is-layered-mode .layer-bottoms {
     left: 50%;
     --layout-y: 0px;
-    --pair-scale: 1;
+    --pair-scale: 0.9;
 }
 
 .layered-reveal-in {

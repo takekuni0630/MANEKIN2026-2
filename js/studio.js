@@ -714,7 +714,8 @@ function analyzeAndNormalizeGarment(srcUrl, maxSide = 680) {
     return new Promise((resolve) => {
         if (!srcUrl) return resolve({ dataUrl: srcUrl, metrics: null });
         const img = new Image();
-        if (!srcUrl.startsWith('data:')) {
+        const isHttpProto = (typeof window !== 'undefined' && window.location && /^https?:$/i.test(window.location.protocol));
+        if (isHttpProto && !srcUrl.startsWith('data:')) {
             img.crossOrigin = 'anonymous';
         }
         img.onload = () => {
@@ -1143,8 +1144,9 @@ function applyFittingOffsets() {
 
         // 再代入可能な変数 effectiveScale を宣言し、値（100）をセットします
         let effectiveScale = 100;
-        // 条件（slot !== 'layered-upper' && item && !item.isOwned）が成り立つか判定し、該当する場合の処理を実行します
-        if (slot !== 'layered-upper' && item && !item.isOwned) {
+        if (slot === 'layered-upper') {
+            effectiveScale = getCurrentSlotScalePct('layered-upper');
+        } else if (item && !item.isOwned) {
             // お気に入り登録時の服ごとのサイズを最優先で反映します（未設定なら基準 M = 100%）
             const favSize = (typeof getFavoriteProductSize === 'function' && item.id)
                 ? getFavoriteProductSize(item.id)
@@ -1229,7 +1231,7 @@ function syncStageSelectionUI() {
             <div class="stage-size-pills">${pillsHtml}</div>
         `;
     } else {
-        const currentScale = Math.round((off.customScale !== undefined) ? off.customScale : (off.scale || 100));
+        const currentScale = Math.round(getCurrentSlotScalePct(slot));
         bar.innerHTML = `
             <span class="stage-size-slot-label">${slotLabel}</span>
             <button type="button" class="stage-scale-btn" onclick="stepStageCustomScale('${slot}', -5)" aria-label="小さくする">－</button>
@@ -1296,6 +1298,9 @@ function applyStageCustomScale(slotKey, nextPct, options = {}) {
 
     AppState.fittingOffsets[slot].scale = clamped;
     AppState.fittingOffsets[slot].customScale = clamped;
+    if (slot === 'layered-upper') {
+        AppState.fittingOffsets[slot]._userCustomizedScale = true;
+    }
     AppState.fittingOffsets._autoFitV2 = true;
 
     applyFittingOffsets();
@@ -1307,8 +1312,7 @@ function applyStageCustomScale(slotKey, nextPct, options = {}) {
 // コンパクトバーの「－」「＋」ボタンで手持ち服サイズをステップ変更します
 function stepStageCustomScale(slotKey, delta) {
     const slot = slotKey || _selectedStageSlot || AppState.activeAdjustSlot || 'outer';
-    const off = (AppState.fittingOffsets && AppState.fittingOffsets[slot]) || {};
-    const current = (off.customScale !== undefined) ? off.customScale : (off.scale || 100);
+    const current = getCurrentSlotScalePct(slot);
     applyStageCustomScale(slot, current + delta, { immediateSave: true });
 }
 
@@ -1350,7 +1354,16 @@ function applyScaleByRatio(slot, startScale, ratio) {
 function getCurrentSlotScalePct(slot) {
     const off = (AppState.fittingOffsets && AppState.fittingOffsets[slot]) || {};
     if (slot === 'layered-upper') {
-        return (off.customScale !== undefined) ? off.customScale : (off.scale || 100);
+        // ユーザーが重ね着レイヤー自体を直接リサイズした場合はその値を優先し、
+        // 未調整なら元のアウター（またはトップス）のサイズ比率をそのまま引き継ぎます
+        if (off._userCustomizedScale && off.customScale !== undefined) {
+            return off.customScale;
+        }
+        const outerScale = getCurrentSlotScalePct('outer');
+        const topsScale = getCurrentSlotScalePct('tops');
+        if (outerScale !== 100) return outerScale;
+        if (topsScale !== 100) return topsScale;
+        return 100;
     }
     const item = AppState.currentOutfit && AppState.currentOutfit[slot];
     if (item && !item.isOwned) {
@@ -1737,7 +1750,8 @@ function resetAllStageSizes() {
         y: 0,
         scale: 100,
         brandSize: 'M',
-        customScale: 100
+        customScale: 100,
+        _userCustomizedScale: false
     };
     AppState.fittingOffsets._autoFitV2 = true;
 
@@ -4340,7 +4354,7 @@ function getWeeklyOutfitPlanForDay(dayObj, dayIdx = 0, genderKey = _weeklyStylin
             { outerId: 3, topsId: 8, bottomsId: 9, tag: '防風レザー', reason: `最高${tMax}℃の寒い日に、風を通さないレザージャケットと上品ワインニットが好相性。` }
         ],
         rain: [
-            { outerId: 1, topsId: 7, bottomsId: 10, tag: '撥水・雨対策', reason: `降水確率${d.pop}%の雨予報。撥水性のあるトレンチ×軽快ナイロンカーゴが快適です。` },
+            { outerId: 1, topsId: 7, bottomsId: 10, tag: '撥水・雨対策', reason: `降水確率${d.pop}%の雨予報。撥水性のあるトレンチ×スーパーワイドジーンズの抜け感スタイルが快適です。` },
             { outerId: 3, topsId: 5, bottomsId: 11, tag: '雨の日クリーン', reason: `雨や肌寒さに対応できるレザー羽織りとアンクル丈スラックスで裾濡れを軽減。` }
         ],
         chilly: [
@@ -4353,7 +4367,7 @@ function getWeeklyOutfitPlanForDay(dayObj, dayIdx = 0, genderKey = _weeklyStylin
         ],
         warm: [
             { outerId: null, topsId: 7, bottomsId: 11, tag: '快適クール', reason: `最高${tMax}℃の暖かさには、通気性の良いシャツ×アンクルスラックスで涼しげに。` },
-            { outerId: null, topsId: 5, bottomsId: 10, tag: 'アクティブ軽快', reason: `日中の気温高めな日に合わせやすい軽量トップス×2WAYパンツの組み合わせ。` }
+            { outerId: null, topsId: 5, bottomsId: 10, tag: 'アクティブ軽快', reason: `日中の気温高めな日に合わせやすい軽量トップス×スーパーワイドジーンズの組み合わせ。` }
         ]
     };
 
@@ -4490,7 +4504,7 @@ function getWeeklyBestOutfitPlan(summary, genderKey = _weeklyStylingGender) {
     } else if (s.dominantIsRain) {
         override = gender === 'WOMEN'
             ? { outerId: 16, topsId: 19, bottomsId: 21, tag: '週間ベスト・雨対策', reason: `今週は雨予報が多め（平均${avgT}℃）。風雨に強いレザージャケット×ジップパーカーが安心です。` }
-            : { outerId: 1, topsId: 7, bottomsId: 10, tag: '週間ベスト・撥水', reason: `今週は雨の日が多め（平均${avgT}℃）。撥水ギャバジン素材のトレンチコート×ナイロンカーゴが活躍します。` };
+            : { outerId: 1, topsId: 7, bottomsId: 10, tag: '週間ベスト・撥水', reason: `今週は雨の日が多め（平均${avgT}℃）。撥水ギャバジン素材のトレンチコート×スーパーワイドジーンズが活躍します。` };
     } else if (avgT <= 17) {
         override = gender === 'WOMEN'
             ? { outerId: 13, topsId: 17, bottomsId: 22, tag: '週間ベスト・羽織り', reason: `1週間平均 ${avgT}℃（寒暖差${swing}℃）には、軽くて暖かいフリースジャケット×シャギーニットの重ね着が最適です。` }
@@ -5100,6 +5114,43 @@ let _lastRenderedLayeredPairKey = '';
 let _lastEvaluatedPairSignature = '';
 const _layeredResolvedUrlCache = new Map();
 const _layeredProcessedStageCache = new Map();
+const _layeredProcessedMetaCache = new Map();
+
+// ローカルfile://表示等でCanvas余白トリミングが使えない場合でも、元のアウター＆トップスと同じ見た目比率・裾位置へ揃える実測補正表
+const LAYERED_UNTRIMMED_PROPORTION_FALLBACK = {
+    '1_5': { scale: 1.322, offsetY: 34 },
+    '1_6': { scale: 1.329, offsetY: 34 },
+    '1_7': { scale: 1.325, offsetY: 33 },
+    '1_8': { scale: 1.327, offsetY: 33 },
+    '2_5': { scale: 1.330, offsetY: 34 },
+    '2_6': { scale: 1.323, offsetY: 33 },
+    '2_7': { scale: 1.327, offsetY: 34 },
+    '2_8': { scale: 1.324, offsetY: 33 },
+    '3_5': { scale: 0.801, offsetY: -31 },
+    '3_6': { scale: 0.822, offsetY: -19 },
+    '3_7': { scale: 0.983, offsetY: -4 },
+    '3_8': { scale: 0.982, offsetY: -2 },
+    '4_5': { scale: 0.759, offsetY: -37 },
+    '4_6': { scale: 0.956, offsetY: -7 },
+    '4_7': { scale: 0.972, offsetY: -6 },
+    '4_8': { scale: 0.878, offsetY: -15 },
+    '13_17': { scale: 0.829, offsetY: -17 },
+    '13_18': { scale: 0.838, offsetY: -14 },
+    '13_19': { scale: 0.897, offsetY: -9 },
+    '13_20': { scale: 0.855, offsetY: -14 },
+    '14_17': { scale: 0.951, offsetY: -7 },
+    '14_18': { scale: 0.969, offsetY: -6 },
+    '14_19': { scale: 0.932, offsetY: -7 },
+    '14_20': { scale: 0.899, offsetY: -12 },
+    '15_17': { scale: 0.964, offsetY: -6 },
+    '15_18': { scale: 0.986, offsetY: -2 },
+    '15_19': { scale: 0.942, offsetY: -10 },
+    '15_20': { scale: 0.949, offsetY: -7 },
+    '16_17': { scale: 1.326, offsetY: 35 },
+    '16_18': { scale: 1.330, offsetY: 35 },
+    '16_19': { scale: 1.346, offsetY: 33 },
+    '16_20': { scale: 1.327, offsetY: 35 }
+};
 
 // 着用アイテムからブランド商品ID・性別・元画像ファイル名を解決します
 // （ブランド商品だけでなく、購入済みでマイ・クローゼットに入った同商品にも対応）
@@ -5261,6 +5312,7 @@ function evaluateOuterTopsLayering(outfitInput) {
         supported: true,
         reasonCode: 'OK',
         pairKey,
+        mapKey,
         gender: outerMeta.gender,
         genderDir,
         outerId: oid,
@@ -5397,7 +5449,8 @@ function prepareLayeredStageImageAsync(srcUrl) {
 
     return new Promise((resolve) => {
         const img = new Image();
-        if (!srcUrl.startsWith('data:')) {
+        const isHttpProto = (typeof window !== 'undefined' && window.location && /^https?:$/i.test(window.location.protocol));
+        if (isHttpProto && !srcUrl.startsWith('data:')) {
             img.crossOrigin = 'anonymous';
         }
         img.onload = () => {
@@ -5535,7 +5588,7 @@ function prepareLayeredStageImageAsync(srcUrl) {
                     }
                 }
 
-                // 透明余白をタイトにトリミングして服本体のサイズ感を揃えます
+                // 透明余白をタイトにトリミングして服本体のサイズ感を揃え、元のアウターと同じ基準で肩ライン・本体寸法を計測します
                 let minX = w, minY = h, maxX = -1, maxY = -1;
                 for (let y = 0; y < h; y++) {
                     for (let x = 0; x < w; x++) {
@@ -5544,6 +5597,25 @@ function prepareLayeredStageImageAsync(srcUrl) {
                             if (x > maxX) maxX = x;
                             if (y < minY) minY = y;
                             if (y > maxY) maxY = y;
+                        }
+                    }
+                }
+
+                let shoulderFrac = 0.16;
+                if (maxX > minX && maxY > minY) {
+                    const bW = maxX - minX + 1;
+                    const bH = maxY - minY + 1;
+                    for (let y = minY; y <= maxY; y++) {
+                        let rMin = maxX + 1, rMax = -1;
+                        for (let x = minX; x <= maxX; x++) {
+                            if (px[(y * w + x) * 4 + 3] > 24) {
+                                if (x < rMin) rMin = x;
+                                if (x > rMax) rMax = x;
+                            }
+                        }
+                        if (rMax >= rMin && (rMax - rMin + 1) >= bW * 0.68) {
+                            shoulderFrac = Math.max(0.06, Math.min(0.45, (y - minY) / bH));
+                            break;
                         }
                     }
                 }
@@ -5565,15 +5637,89 @@ function prepareLayeredStageImageAsync(srcUrl) {
                 }
 
                 const outUrl = finalCanvas.toDataURL('image/png');
+                const layeredMetrics = {
+                    w: finalCanvas.width,
+                    h: finalCanvas.height,
+                    ratioWH: finalCanvas.width / Math.max(1, finalCanvas.height),
+                    shoulderFrac
+                };
                 _layeredProcessedStageCache.set(srcUrl, outUrl);
+                _layeredProcessedMetaCache.set(srcUrl, { dataUrl: outUrl, trimmed: true, metrics: layeredMetrics });
                 resolve(outUrl);
             } catch (err) {
+                _layeredProcessedMetaCache.set(srcUrl, { dataUrl: srcUrl, trimmed: false, metrics: null });
                 resolve(srcUrl);
             }
         };
-        img.onerror = () => resolve(srcUrl);
+        img.onerror = () => {
+            _layeredProcessedMetaCache.set(srcUrl, { dataUrl: srcUrl, trimmed: false, metrics: null });
+            resolve(srcUrl);
+        };
         img.src = srcUrl;
     });
+}
+
+// 重ね着画像を元のアウター＆トップスと同じ見た目比率（身幅・丈感・裾位置）へ自動合わせ込みます
+function computeLayeredUpperProportionFit(pairKeyOrMapKey, outerMetrics, layeredMeta) {
+    let mapKey = String(pairKeyOrMapKey || '');
+    if (mapKey.includes(':')) {
+        const parts = mapKey.split(':');
+        if (parts.length >= 3) {
+            mapKey = `${parts[1]}_${parts[2]}`;
+        }
+    }
+
+    const isTrimmed = !!(layeredMeta && layeredMeta.trimmed && layeredMeta.metrics);
+    if (!isTrimmed) {
+        const fb = LAYERED_UNTRIMMED_PROPORTION_FALLBACK[mapKey];
+        if (fb) {
+            return { scale: fb.scale, offsetY: fb.offsetY };
+        }
+        return { scale: 1, offsetY: 0 };
+    }
+
+    if (!outerMetrics || !outerMetrics.w || !outerMetrics.h) {
+        return { scale: 1, offsetY: 0 };
+    }
+
+    const boxW = STAGE_UNIFORM_BOX.WIDTH;
+    const boxH = STAGE_UNIFORM_BOX.HEIGHT;
+    const oScale = Math.min(boxW / outerMetrics.w, boxH / outerMetrics.h);
+    const oRenW = outerMetrics.w * oScale;
+    const oRenH = outerMetrics.h * oScale;
+    const oBodyH = oRenH * (1 - (outerMetrics.shoulderFrac || 0.16));
+
+    const lMeta = layeredMeta.metrics;
+    const lScale = Math.min(boxW / lMeta.w, boxH / lMeta.h);
+    const lRenW = lMeta.w * lScale;
+    const lRenH = lMeta.h * lScale;
+    const lBodyH = lRenH * (1 - (lMeta.shoulderFrac || 0.16));
+
+    if (!lRenW || !lBodyH) {
+        return { scale: 1, offsetY: 0 };
+    }
+
+    // 元のアウターの肩〜裾高（フード分の飛び出しを除いた胴体丈）と横幅比率を重ね着画像へ厳密に一致させます
+    const bodyRatio = oBodyH / lBodyH;
+    const widthRatio = oRenW / lRenW;
+    const blended = (bodyRatio * 0.65) + (widthRatio * 0.35);
+    const clampedScale = Math.max(0.92, Math.min(1.10, Number(blended.toFixed(3))));
+    return { scale: clampedScale, offsetY: 0 };
+}
+
+function applyLayeredUpperProportionFit(layeredSlot, fit) {
+    if (!layeredSlot) return;
+    const scale = (fit && typeof fit.scale === 'number' && !isNaN(fit.scale)) ? fit.scale : 1;
+    const offsetY = (fit && typeof fit.offsetY === 'number' && !isNaN(fit.offsetY)) ? fit.offsetY : 0;
+    layeredSlot.style.setProperty('--layered-fit-scale', String(scale));
+    layeredSlot.style.setProperty('--layered-fit-y', `${offsetY}px`);
+}
+
+function syncLayeredBottomsProportion() {
+    const bottomsEl = document.getElementById('layer-bottoms');
+    if (!bottomsEl) return;
+    // 重ね着ON時も重ね着OFF時と同じボトムスの大きさを維持するため縮小クラスを外します
+    bottomsEl.classList.remove('is-layered-widejeans-coat-fit', 'is-layered-widejeans-fit');
 }
 
 // renderMannequinStage() から呼ばれ、重ね着ボタンと試着室ステージ表示を同期します
@@ -5587,8 +5733,15 @@ function syncOuterTopsLayeringStage(outfitInput) {
     const pairSignature = `${outfit.outer ? outfit.outer.id : ''}|${outfit.tops ? outfit.tops.id : ''}`;
     if (pairSignature !== _lastEvaluatedPairSignature) {
         _lastEvaluatedPairSignature = pairSignature;
-        // 別の服に変更されたら古い非対応バナーを消去
+        // 別の服に変更されたら古い非対応バナーを消し、新しいアウター×トップスの比率をそのまま引き継げる状態に戻します
         hideLayeringStatusBanner();
+        if (AppState && AppState.fittingOffsets && AppState.fittingOffsets['layered-upper']) {
+            AppState.fittingOffsets['layered-upper'].x = 0;
+            AppState.fittingOffsets['layered-upper'].y = 0;
+            AppState.fittingOffsets['layered-upper'].scale = 100;
+            AppState.fittingOffsets['layered-upper'].customScale = 100;
+            AppState.fittingOffsets['layered-upper']._userCustomizedScale = false;
+        }
     }
 
     // アウター・トップスのどちらかが欠けたら自動で重ね着OFF＆ボタン無効化
@@ -5601,9 +5754,11 @@ function syncOuterTopsLayeringStage(outfitInput) {
         if (layeredSlot) {
             layeredSlot.style.display = 'none';
             layeredSlot.classList.remove('has-item', 'is-selected');
+            applyLayeredUpperProportionFit(layeredSlot, { scale: 1, offsetY: 0 });
         }
         if (layeredContent) layeredContent.innerHTML = '';
         if (modelWrap) modelWrap.classList.remove('is-layered-mode');
+        syncLayeredBottomsProportion(outfit, evalRes, false);
         if (_selectedStageSlot === 'layered-upper') selectStageSlot(null);
         updateLayeringToggleButtonUI(evalRes);
         return;
@@ -5618,12 +5773,14 @@ function syncOuterTopsLayeringStage(outfitInput) {
         if (layeredSlot) {
             layeredSlot.style.display = 'none';
             layeredSlot.classList.remove('has-item', 'is-selected');
+            applyLayeredUpperProportionFit(layeredSlot, { scale: 1, offsetY: 0 });
         }
         if (layeredContent) layeredContent.innerHTML = '';
         if (modelWrap) {
             modelWrap.classList.remove('is-layered-mode');
             modelWrap.classList.add('has-tops-and-outer');
         }
+        syncLayeredBottomsProportion(outfit, evalRes, false);
         if (_selectedStageSlot === 'layered-upper') selectStageSlot(null);
         updateLayeringToggleButtonUI(evalRes);
         showLayeringStatusBanner(LAYERING_UNSUPPORTED_MESSAGE, true);
@@ -5638,12 +5795,14 @@ function syncOuterTopsLayeringStage(outfitInput) {
         if (layeredSlot) {
             layeredSlot.style.display = 'none';
             layeredSlot.classList.remove('has-item', 'is-selected');
+            applyLayeredUpperProportionFit(layeredSlot, { scale: 1, offsetY: 0 });
         }
         if (layeredContent) layeredContent.innerHTML = '';
         if (modelWrap) {
             modelWrap.classList.remove('is-layered-mode');
             modelWrap.classList.add('has-tops-and-outer');
         }
+        syncLayeredBottomsProportion(outfit, evalRes, false);
         if (_selectedStageSlot === 'layered-upper') selectStageSlot(null);
         updateLayeringToggleButtonUI(evalRes);
         return;
@@ -5663,15 +5822,22 @@ function syncOuterTopsLayeringStage(outfitInput) {
         ? new Promise(r => setTimeout(r, minVisualDelay))
         : Promise.resolve();
 
+    const outerImageSrc = outfit.outer && outfit.outer.image ? outfit.outer.image : '';
+    const ensureOuterMetricsPromise = outerImageSrc
+        ? getTrimmedStageImageAsync(outerImageSrc).catch(() => outerImageSrc)
+        : Promise.resolve();
+
     const resolveAndPrepare = resolveFirstAvailableLayeredImageUrl(evalRes.pairKey, evalRes.candidates)
         .then(async (resolvedUrl) => {
-            if (!resolvedUrl) return { resolvedUrl: null, displaySrc: null };
+            if (!resolvedUrl) return { resolvedUrl: null, displaySrc: null, layeredMeta: null };
             const processed = await prepareLayeredStageImageAsync(resolvedUrl);
-            return { resolvedUrl, displaySrc: processed || resolvedUrl };
+            const layeredMeta = _layeredProcessedMetaCache.get(resolvedUrl) || null;
+            return { resolvedUrl, displaySrc: processed || resolvedUrl, layeredMeta };
         });
 
     Promise.all([
         resolveAndPrepare,
+        ensureOuterMetricsPromise,
         delayPromise
     ]).then(([imgResult]) => {
         if (reqSeq !== _layeredRenderRequestSeq || !_isOuterTopsLayeringOn) return;
@@ -5679,17 +5845,22 @@ function syncOuterTopsLayeringStage(outfitInput) {
 
         const resolvedUrl = imgResult && imgResult.resolvedUrl;
         const displaySrc = (imgResult && imgResult.displaySrc) || resolvedUrl;
+        const layeredMeta = (imgResult && imgResult.layeredMeta) || null;
 
         if (!resolvedUrl) {
             // まだ重ね着写真がフォルダに配置されていない場合
             _isOuterTopsLayeringOn = false;
             _lastRenderedLayeredPairKey = '';
-            if (layeredSlot) layeredSlot.style.display = 'none';
+            if (layeredSlot) {
+                layeredSlot.style.display = 'none';
+                applyLayeredUpperProportionFit(layeredSlot, { scale: 1, offsetY: 0 });
+            }
             if (layeredContent) layeredContent.innerHTML = '';
             if (modelWrap) {
                 modelWrap.classList.remove('is-layered-mode');
                 modelWrap.classList.add('has-tops-and-outer');
             }
+            syncLayeredBottomsProportion(outfit, evalRes, false);
             updateLayeringToggleButtonUI(evalRes);
             showLayeringStatusBanner(LAYERING_UNSUPPORTED_MESSAGE, true);
             showToastNotification(LAYERING_UNSUPPORTED_MESSAGE);
@@ -5703,6 +5874,12 @@ function syncOuterTopsLayeringStage(outfitInput) {
             modelWrap.classList.remove('has-tops-and-outer');
             modelWrap.classList.add('is-layered-mode');
         }
+        syncLayeredBottomsProportion(outfit, evalRes, true);
+
+        const outerMetrics = outerImageSrc ? (_garmentMetricsCache.get(outerImageSrc) || null) : null;
+        const proportionFit = computeLayeredUpperProportionFit(evalRes.mapKey || evalRes.pairKey, outerMetrics, layeredMeta);
+        applyLayeredUpperProportionFit(layeredSlot, proportionFit);
+
         if (layeredSlot) {
             layeredSlot.style.display = 'flex';
             layeredSlot.classList.add('has-item');

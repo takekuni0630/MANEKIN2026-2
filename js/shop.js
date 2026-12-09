@@ -937,9 +937,11 @@ function renderItemDetail(productId) {
                 <h3 class="detail-desc-heading">素材・仕様</h3>
                 <ul class="detail-spec-list">
                     <li>・素材：${product.material}</li>
-                    <li>・洗濯機洗い可（ネット使用推奨）</li>
+                    ${Array.isArray(product.specs) && product.specs.length > 0
+                        ? product.specs.map(s => `<li>・${s}</li>`).join('')
+                        : `<li>・洗濯機洗い可（ネット使用推奨）</li>
                     <li>・透け感：なし</li>
-                    <li>・伸縮性：適度にあり</li>
+                    <li>・伸縮性：適度にあり</li>`}
                 </ul>
             </div>
         </div>
