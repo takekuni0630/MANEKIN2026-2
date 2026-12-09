@@ -344,8 +344,6 @@ function renderStudioBrandList() {
         // 定数 fallback を宣言し、値（getCategoryFallbackImage(product.categ…）をセットします
         // 【関数呼出】getCategoryFallbackImage()：画像読み込み失敗時にカテゴリ別の代用画像パスを返す
         const fallback = getCategoryFallbackImage(product.category);
-        // お気に入り登録時に決めた商品ごとのサイズを取得します
-        const favSize = (typeof getFavoriteProductSize === 'function') ? getFavoriteProductSize(product.id) : 'M';
 
         // 変数値を埋め込んだテンプレートリテラル文字列（HTMLカードやテキスト）を生成して呼び出し元へ返します
         return `
@@ -354,7 +352,6 @@ function renderStudioBrandList() {
                 <div class="studio-item-card-info">
                     <div class="studio-card-cat-row">
                         <span class="studio-card-cat">${product.category}</span>
-                        <button type="button" class="studio-brand-size-pill" onclick="event.stopPropagation(); openFavoriteSizeModal(${product.id}, true)" title="お気に入り登録サイズを変更（試着室に即反映）">${favSize}</button>
                     </div>
                     <div class="studio-card-name" title="${product.name}">${product.name}</div>
                     <div class="studio-card-sub">¥${product.price.toLocaleString()}</div>
