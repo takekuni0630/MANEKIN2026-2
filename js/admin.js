@@ -37,10 +37,10 @@ const DEFAULT_FEATURED_IDS = BASE_MASTER_PRODUCTS
 
 // バックエンドAPIのベースURLを解決します（shop.js の getApiBaseUrl と完全一致）
 function getAdminApiBaseUrl() {
-    if (window.location.protocol !== 'file:' && window.location.port === '8080') {
+    if (window.location.protocol !== 'file:' && (window.location.port === '8080' || window.location.protocol === 'https:' || window.__MANEKIN_API_ORIGIN__ === 'self')) {
         return '';
     }
-    const host = (window.location.hostname === 'localhost') ? 'localhost' : '127.0.0.1';
+    const host = (window.location.protocol !== 'file:' && window.location.hostname) ? window.location.hostname : '127.0.0.1';
     return `http://${host}:8080`;
 }
 

@@ -17,6 +17,8 @@ import random
 import string
 # クーポンコードの英数字サニタイズ用に re を読み込みます
 import re
+# 管理者サイトからアップロードされた商品画像DataURLを実ファイル保存するため base64 を読み込みます
+import base64
 # 現在日時の取得・書式整形（YYYYMMDD 等）のために datetime クラスを読み込みます
 from datetime import datetime
 # ログインセッション用に暗号学的に安全な推測困難トークンを作る secrets を読み込みます
@@ -32,8 +34,10 @@ import pymysql
 # SQL 検索結果を番号ではなく列名（辞書形式）で受け取る DictCursor 設定を読み込みます
 from pymysql.cursors import DictCursor
 
-# 現在のディレクトリ('.')を静的配信先に含めた Flask アプリケーション本体を作成します
-app = Flask(__name__, static_folder='.', static_url_path='')
+# プロジェクトのルートディレクトリ（python/ の1つ上）を取得します
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# 静的配信は PROJECT_ROOT を参照する独自ルート（serve_index / serve_static）で行うため static_folder=None とします
+app = Flask(__name__, static_folder=None)
 # 静的ファイル（HTML/JS/CSS）のブラウザキャッシュ有効期限を 0 秒に設定し、常に最新ファイルを配信します
 app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
 # フロント側 fetch(..., credentials: 'include') での Cookie 送受信を許可する CORS 設定を有効化します
@@ -1172,6 +1176,8 @@ def get_user_coupons():
 
     # データベース操作の例外エラーを監視する try ブロックです
     try:
+        # 管理者サイトで「全会員配布」された未受取クーポンがあれば、このユーザーへ自動付与します（新規登録会員にも自動配布）
+        sync_global_admin_coupons_for_user(conn, user_id)
         # SQL操作用カーソルを開きます
         with conn.cursor() as cursor:
             # ユーザーの所持クーポン一覧を取得します（未使用を優先表示）
@@ -2277,6 +2283,66 @@ def ensure_admin_tables(conn=None):
             conn.close()
 
 
+def save_admin_product_image_to_disk(image_url):
+    """管理者サイトでアップロードされた data:image/... Base64 を assets/images/custom/ へ実ファイル保存し短い相対パスを返します"""
+    if not image_url or not isinstance(image_url, str):
+        return image_url
+    m = re.match(r'^data:image/([a-zA-Z0-9.+-]+);base64,(.+)$', image_url, re.DOTALL)
+    if not m:
+        return image_url
+    try:
+        subtype = m.group(1).lower()
+        ext = 'png' if 'png' in subtype else ('webp' if 'webp' in subtype else 'jpg')
+        raw_bytes = base64.b64decode(m.group(2))
+        project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        custom_dir = os.path.join(project_root, 'assets', 'images', 'custom')
+        os.makedirs(custom_dir, exist_ok=True)
+        fname = f"prod_{datetime.now().strftime('%Y%m%d%H%M%S')}_{secrets.token_hex(4)}.{ext}"
+        fpath = os.path.join(custom_dir, fname)
+        with open(fpath, 'wb') as f:
+            f.write(raw_bytes)
+        return f"assets/images/custom/{fname}"
+    except Exception as e:
+        print(f"[!] 管理者商品画像のファイル保存フォールバック: {e}")
+        return image_url
+
+
+def sync_global_admin_coupons_for_user(conn, user_id):
+    """管理者が全会員配布したクーポンを、まだ受け取っていない会員（後から登録した新規会員含む）へ自動付与します"""
+    if not conn or not user_id:
+        return
+    try:
+        ensure_admin_tables(conn)
+        with conn.cursor() as cursor:
+            cursor.execute(
+                "SELECT `code`, `name`, `discount_rate`, `discount_label` FROM `admin_coupon_campaigns` WHERE `target_type` = 'all' ORDER BY `id` ASC;"
+            )
+            campaigns = cursor.fetchall() or []
+            added = 0
+            for cp in campaigns:
+                code = cp.get('code') or ''
+                if not code:
+                    continue
+                cursor.execute(
+                    "SELECT `id` FROM `user_coupons` WHERE `user_id` = %s AND `code` = %s LIMIT 1;",
+                    (user_id, code)
+                )
+                if cursor.fetchone():
+                    continue
+                cursor.execute(
+                    """
+                    INSERT INTO `user_coupons` (`user_id`, `code`, `name`, `discount_rate`, `discount_label`, `is_used`, `created_at`)
+                    VALUES (%s, %s, %s, %s, %s, 0, NOW());
+                    """,
+                    (user_id, code, cp.get('name') or '特別クーポン', cp.get('discount_rate') or 0.10, cp.get('discount_label') or '10% OFF')
+                )
+                added += 1
+            if added > 0:
+                conn.commit()
+    except Exception as e:
+        print(f"[!] 全会員クーポン自動同期エラー: {e}")
+
+
 @app.route('/api/admin/store-config', methods=['GET'])
 def api_admin_get_store_config():
     conn = get_db_connection()
@@ -2364,6 +2430,9 @@ def api_admin_add_product():
     if not image_url:
         return jsonify({"status": "error", "message": "商品画像を選択してください。"}), 400
 
+    # DataURL画像は assets/images/custom/ へ実ファイル保存して全端末・カート・注文履歴で確実に扱える短いパスにします
+    image_url = save_admin_product_image_to_disk(image_url)
+
     conn = get_db_connection()
     if not conn:
         return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
@@ -2429,10 +2498,24 @@ def api_admin_delete_product(product_id):
         return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
     ensure_admin_tables(conn)
     try:
+        img_to_remove = None
         with conn.cursor() as cursor:
+            cursor.execute("SELECT `image_url` FROM `admin_custom_products` WHERE `id` = %s;", (product_id,))
+            row = cursor.fetchone()
+            if row and isinstance(row.get('image_url'), str) and row['image_url'].startswith('assets/images/custom/'):
+                img_to_remove = row['image_url']
             cursor.execute("DELETE FROM `admin_custom_products` WHERE `id` = %s;", (product_id,))
             cursor.execute("DELETE FROM `admin_featured_products` WHERE `product_id` = %s;", (product_id,))
         conn.commit()
+        if img_to_remove:
+            try:
+                project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+                abs_path = os.path.normpath(os.path.join(project_root, img_to_remove))
+                custom_root = os.path.normpath(os.path.join(project_root, 'assets', 'images', 'custom'))
+                if abs_path.startswith(custom_root) and os.path.isfile(abs_path):
+                    os.remove(abs_path)
+            except Exception:
+                pass
         return jsonify({"status": "success", "deleted_id": product_id}), 200
     except Exception as e:
         conn.rollback()
@@ -2667,8 +2750,7 @@ def api_admin_delete_coupon_campaign(campaign_id):
 
 @app.route('/admin')
 def serve_admin():
-    project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    return send_from_directory(project_root, 'admin.html')
+    return send_from_directory(PROJECT_ROOT, 'admin.html')
 
 
 # ==============================================================================
@@ -2678,15 +2760,15 @@ def serve_admin():
 @app.route('/')
 # トップアクセス('/')に対して SPA の本体 index.html ファイルを配信します
 def serve_index():
-    # 現在のフォルダから静的ファイル（send_from_directory('.', 'index.html')）を読み取ってブラウザへ配信します
-    return send_from_directory('.', 'index.html')
+    # プロジェクトルートから index.html を読み取ってブラウザへ配信します
+    return send_from_directory(PROJECT_ROOT, 'index.html')
 
 # URL パス「/<path:path>」（HTTP メソッド: GET）へのリクエストを下の関数へ割り当てます
 @app.route('/<path:path>')
-# CSS / JS / 商品画像などの静的ファイルリクエストに対して実ファイルを配信します
+# CSS / JS / 商品画像（管理者追加の assets/images/custom/ を含む）などの静的ファイルを配信します
 def serve_static(path):
-    # 現在のフォルダから静的ファイル（send_from_directory('.', path)）を読み取ってブラウザへ配信します
-    resp = make_response(send_from_directory('.', path))
+    # プロジェクトルートから静的ファイルを読み取ってブラウザへ配信します
+    resp = make_response(send_from_directory(PROJECT_ROOT, path))
     # クロスオリジン（CORS）からの画像読み込みやCanvas利用を許可するヘッダーを付与します
     resp.headers['Access-Control-Allow-Origin'] = '*'
     resp.headers['Access-Control-Allow-Methods'] = 'GET, OPTIONS'
@@ -2726,9 +2808,9 @@ def main():
     # サーバーを起動しているコンソール（黒い画面）へ実行ログや案内メッセージを出力します
     print("=" * 70)
     # 指定したホスト・ポートで開発用 Flask HTTP Web サーバーの待ち受けを開始します
+    # 同一ネットワーク内のPC・スマホ全ユーザーからMySQL連携APIへ接続できるよう 0.0.0.0 で待ち受けます
     app.run(
-        # Flask WebサーバーをローカルPC内限定（127.0.0.1）で待ち受けます
-        host='127.0.0.1',
+        host='0.0.0.0',
         # 待ち受けHTTPポート番号（既定 8080 番）を指定します
         port=port,
         # 開発中にエラー詳細やログを出力するデバッグモードを有効にします

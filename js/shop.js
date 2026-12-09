@@ -282,15 +282,10 @@ window.addEventListener('resize', () => {
 //   ・現在開いているURLから、APIサーバー（http://127.0.0.1:8080 など）のアドレスを判定して返します
 // ==========================================================================
 function getApiBaseUrl() {
-    // 条件（window.location.protocol !== 'file:' && (window.loca…）が成り立つか判定し、該当する場合の処理を実行します
-    if (window.location.protocol !== 'file:' && (window.location.port === '8080' || window.__MANEKIN_API_ORIGIN__ === 'self')) {
-        // 結果（''）を呼び出し元へ返却します
+    if (window.location.protocol !== 'file:' && (window.location.port === '8080' || window.location.protocol === 'https:' || window.__MANEKIN_API_ORIGIN__ === 'self')) {
         return '';
     }
-    // 定数 host を宣言し、値（(window.location.hostname === 'localho…）をセットします
-    // MySQLの場合(localhostと127.0.0.1はどちらもMySQL)
-    const host = (window.location.hostname === 'localhost') ? 'localhost' : '127.0.0.1';
-    // 変数値を埋め込んだテンプレートリテラル文字列（HTMLカードやテキスト）を生成して呼び出し元へ返します
+    const host = (window.location.protocol !== 'file:' && window.location.hostname) ? window.location.hostname : '127.0.0.1';
     return `http://${host}:8080`;
 }
 
@@ -502,6 +497,7 @@ async function applyAccountSession(user, options = {}) {
     AppState.userCoupons = [];
     // 現在適用中のクーポンを初期化します
     currentAppliedCoupon = null;
+    _knownActiveCouponCodeSet = null;
 
     // 条件（!user）が成り立つか判定し、該当する場合の処理を実行します
     if (!user) {
@@ -672,10 +668,21 @@ const _baseSampleProductsSnapshot = (typeof SAMPLE_PRODUCTS !== 'undefined' && A
     ? SAMPLE_PRODUCTS.map(p => ({ ...p }))
     : [];
 let _adminFeaturedOrderIds = null;
+let _lastAdminStoreConfigSig = null;
+let _adminLiveSyncTimer = null;
+let _knownActiveCouponCodeSet = null;
 
 function applyAdminStoreConfigLocally(customProducts, featuredIds) {
     if (typeof SAMPLE_PRODUCTS === 'undefined' || !Array.isArray(SAMPLE_PRODUCTS)) return;
     const customs = Array.isArray(customProducts) ? customProducts : [];
+    const featList = (Array.isArray(featuredIds) && featuredIds.length > 0) ? featuredIds.map(Number) : [];
+    const nextSig = JSON.stringify({
+        c: customs.map(p => [Number(p.id), p.name, p.price, p.gender, p.category, p.image, !!p.isNew, !!p.isFeatured]),
+        f: featList
+    });
+    if (_lastAdminStoreConfigSig === nextSig) return;
+    _lastAdminStoreConfigSig = nextSig;
+
     const merged = [...customs.map(p => ({ ...p })), ..._baseSampleProductsSnapshot.map(p => ({ ...p }))];
     const seen = new Set();
     const deduped = merged.filter(p => {
@@ -685,9 +692,9 @@ function applyAdminStoreConfigLocally(customProducts, featuredIds) {
         return true;
     });
 
-    if (Array.isArray(featuredIds) && featuredIds.length > 0) {
-        const featSet = new Set(featuredIds.map(Number));
-        _adminFeaturedOrderIds = featuredIds.map(Number);
+    if (featList.length > 0) {
+        const featSet = new Set(featList);
+        _adminFeaturedOrderIds = featList;
         deduped.forEach(p => {
             p.isFeatured = featSet.has(Number(p.id));
         });
@@ -705,6 +712,27 @@ function applyAdminStoreConfigLocally(customProducts, featuredIds) {
     if (typeof renderNewItems === 'function') renderNewItems();
     if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
     if (typeof renderMobileStageDockBrand === 'function') renderMobileStageDockBrand();
+}
+
+// すべてのユーザーへ管理者の変更（新商品・おすすめ商品・配布クーポン）を自動で最新同期します
+function startAdminLiveSyncPolling() {
+    if (_adminLiveSyncTimer) return;
+    const tick = async () => {
+        if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+        await syncAdminStoreConfig();
+        if (AppState && AppState.currentUser && AppState.currentUser.id && typeof fetchUserCoupons === 'function') {
+            await fetchUserCoupons({ silentPoll: true });
+        }
+    };
+    _adminLiveSyncTimer = setInterval(tick, 5000);
+    if (typeof window !== 'undefined' && window.addEventListener) {
+        window.addEventListener('focus', tick);
+    }
+    if (typeof document !== 'undefined' && document.addEventListener) {
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') tick();
+        });
+    }
 }
 
 async function syncAdminStoreConfig() {
@@ -748,8 +776,8 @@ if (typeof window !== 'undefined' && window.addEventListener) {
         if (!ev || !ev.key) return;
         if (ev.key === 'manekin_admin_custom_products' || ev.key === 'manekin_admin_featured_ids') {
             syncAdminStoreConfig();
-        } else if (ev.key === 'manekin_admin_distributed_coupons' && typeof syncCouponsFromBackend === 'function') {
-            syncCouponsFromBackend();
+        } else if (ev.key === 'manekin_admin_distributed_coupons' && typeof fetchUserCoupons === 'function') {
+            fetchUserCoupons({ silentPoll: true });
         }
     });
 }
@@ -2032,7 +2060,20 @@ let currentAppliedCoupon = null;
 //   ・利用可能な割引クーポン（新規登録時の初回10%OFFなど）のデータをサーバーから読み込みます
 //   ※ クーポンは新規会員登録したユーザーにのみ付与され、未ログイン時には配布・表示されません
 // ==========================================================================
-async function fetchUserCoupons() {
+async function fetchUserCoupons(options = {}) {
+    const isSilentPoll = !!(options && options.silentPoll);
+    const notifyIfNewCoupons = (list) => {
+        const activeCodes = new Set((Array.isArray(list) ? list : []).filter(c => c && !c.is_used && c.code).map(c => c.code));
+        if (_knownActiveCouponCodeSet !== null && isSilentPoll) {
+            for (const code of activeCodes) {
+                if (!_knownActiveCouponCodeSet.has(code)) {
+                    showToast('🎁 新しいクーポンが届きました！マイページ・お会計画面からご利用いただけます');
+                    break;
+                }
+            }
+        }
+        _knownActiveCouponCodeSet = activeCodes;
+    };
     // ログイン中のユーザー(AppState.currentUser)が存在しない、または会員IDがサーバーの正規IDでない場合
     // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (!AppState.currentUser || !isServerUserId(AppState.currentUser.id)) {
@@ -2063,9 +2104,36 @@ async function fetchUserCoupons() {
         // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
         const savedCoupons = lsGetJson(`manekin_ls_coupons_${uid}`, []);
         const mergedCoupons = Array.isArray(savedCoupons) ? [...savedCoupons] : [];
+        let addedFromAdmin = false;
+
+        // MySQLサーバー側の全会員配布クーポンも自動取得して反映します（スマホ・デモアカウントにも確実に行き渡らせる）
+        try {
+            const apiBase = getApiBaseUrl();
+            const cResp = await fetch(`${apiBase}/api/admin/coupons`, { credentials: 'include', cache: 'no-store' });
+            if (cResp.ok) {
+                const cData = await cResp.json().catch(() => ({}));
+                if (cData && Array.isArray(cData.campaigns)) {
+                    cData.campaigns.forEach(ac => {
+                        if (!ac || !ac.code || ac.target_type !== 'all') return;
+                        if (!mergedCoupons.some(c => c && c.code === ac.code)) {
+                            mergedCoupons.unshift({
+                                id: ac.id || Date.now(),
+                                code: ac.code,
+                                name: ac.name,
+                                discount_rate: ac.discount_rate,
+                                discount_label: ac.discount_label,
+                                is_used: 0,
+                                created_at: ac.created_at || ''
+                            });
+                            addedFromAdmin = true;
+                        }
+                    });
+                }
+            }
+        } catch (_) { }
+
         // 管理者サイトから配布されたローカル共通クーポンも未取得分を自動反映します
         const adminPool = lsGetJsonDirect('manekin_admin_distributed_coupons', []);
-        let addedFromAdmin = false;
         if (Array.isArray(adminPool)) {
             adminPool.forEach(ac => {
                 if (!ac || !ac.code) return;
@@ -2085,11 +2153,12 @@ async function fetchUserCoupons() {
                     addedFromAdmin = true;
                 }
             });
-            if (addedFromAdmin) {
-                lsSetJson(`manekin_ls_coupons_${uid}`, mergedCoupons);
-            }
+        }
+        if (addedFromAdmin) {
+            lsSetJson(`manekin_ls_coupons_${uid}`, mergedCoupons);
         }
         AppState.userCoupons = mergedCoupons;
+        notifyIfNewCoupons(AppState.userCoupons);
         // 注文画面のクーポン一覧表示(renderCheckoutCoupons)を呼び出して、取り出したクーポンを画面に並べる
         // 【関数呼出】renderCheckoutCoupons()：お会計画面に今使えるクーポン一覧と適用ボタンを描き直す
         renderCheckoutCoupons();
@@ -2141,6 +2210,7 @@ async function fetchUserCoupons() {
     }
     // 注文手続き画面のクーポン表示関数(renderCheckoutCoupons)を呼んで、取得した最新のクーポンを画面に再描画する
     // 【関数呼出】renderCheckoutCoupons()：お会計画面に今使えるクーポン一覧と適用ボタンを描き直す
+    notifyIfNewCoupons(AppState.userCoupons);
     renderCheckoutCoupons();
     // マイページのクーポン枚数を表示するHTML要素（id="mypage-coupon-count"）を取得する
     const mypageCouponCount = document.getElementById('mypage-coupon-count');
@@ -5439,3 +5509,5 @@ function submitAdminGatePassword(e) {
 window.openAdminGateModal = openAdminGateModal;
 window.closeAdminGateModal = closeAdminGateModal;
 window.submitAdminGatePassword = submitAdminGatePassword;
+window.syncAdminStoreConfig = syncAdminStoreConfig;
+window.startAdminLiveSyncPolling = startAdminLiveSyncPolling;

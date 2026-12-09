@@ -102,6 +102,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (typeof syncAdminStoreConfig === 'function') {
         await syncAdminStoreConfig();
     }
+    // 誰かが管理者サイトで変更を加えた際に、すべてのユーザーへ数秒以内に自動反映します
+    if (typeof startAdminLiveSyncPolling === 'function') {
+        startAdminLiveSyncPolling();
+    }
     // トップページのおすすめ・PICK UP商品カードを描画します
     // 【関数呼出】renderHomeProducts()：トップ画面（HOME）のおすすめ商品・新着商品一覧を描き直す
     renderHomeProducts();
