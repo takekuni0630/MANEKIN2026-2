@@ -36,14 +36,6 @@
         gap: 12px;
     }
 
-    /* 体型・スタイル設定UIに対するスタイル定義を開始します（対象: .profile-settings-layout） */
-    .profile-settings-layout {
-        /* 横幅の最大上限を 760px に制限し、はみ出しを防ぎます */
-        max-width: 760px;
-        /* 要素の外側余白（margin）を「上下 0（余白なし）・左右 auto（ブラウザが自動で均等計算）」に設定します */
-        margin: 0 auto;
-    }
-
     /* サイト下部フッターに対するスタイル定義を開始します（対象: .footer-top） */
     .footer-top {
         /* Grid の横方向の列数と幅の割り振り（2fr 1fr 1fr 1fr）を定義します */
@@ -128,12 +120,6 @@
         grid-template-columns: 240px 1fr 250px;
         /* Flexbox や Grid で並べた要素どうしの間隔を 12px に設定します */
         gap: 12px;
-    }
-
-    /* MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-mobile-tabs） */
-    .studio-mobile-tabs {
-        /* この要素を画面に表示せずレイアウト領域ごと隠します */
-        display: none;
     }
 
     /* MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-col） */
@@ -1299,10 +1285,6 @@
         letter-spacing: 0.01em;
     }
 
-    .banner-title-sp-br {
-        display: inline;
-    }
-
     .weekly-styling-reason {
         font-size: 0.74rem;
         line-height: 1.5;
@@ -1385,19 +1367,6 @@
         letter-spacing: -0.01em;
     }
 
-    .weekly-forecast-strip {
-        display: flex;
-        overflow-x: auto;
-        gap: 6px;
-        padding-bottom: 4px;
-        -webkit-overflow-scrolling: touch;
-    }
-
-    .weekly-day-card {
-        min-width: 72px;
-        flex-shrink: 0;
-    }
-
     .closet-confirm-layout {
         grid-template-columns: 1fr;
     }
@@ -1411,11 +1380,6 @@
     .studio-workspace-grid {
         grid-template-columns: 1fr !important;
         gap: 0 !important;
-    }
-
-    /* モバイル切替タブは廃止し、試着室＋左固定スワイプドックを常時表示します */
-    .studio-mobile-tabs {
-        display: none !important;
     }
 
     /* MANEKIN AI試着スタジオに対するスタイル定義を開始します（対象: .studio-col） */
@@ -1893,70 +1857,6 @@
         font-size: 0.76rem;
     }
 
-    /* 体型・スタイル設定UIに対するスタイル定義を開始します（対象: .profile-settings-layout） */
-    .profile-settings-layout {
-        /* Grid の横方向の列数と幅の割り振り（1fr）を定義します（!important で優先上書き） */
-        grid-template-columns: 1fr !important;
-        /* Flexbox や Grid で並べた要素どうしの間隔を 14px に設定します（!important で優先上書き） */
-        gap: 14px !important;
-        /* 横幅の最大上限を 100%（親要素いっぱい） に制限し、はみ出しを防ぎます（!important で優先上書き） */
-        max-width: 100% !important;
-        /* 要素の外側余白（margin）を「上下 0（余白なし）・左右 auto（ブラウザが自動で均等計算）」に設定します（!important で優先上書き）（!important で優先上書き） */
-        margin: 0 auto !important;
-    }
-
-    /* 体型・スタイル設定UIに対するスタイル定義を開始します（対象: .profile-card） */
-    .profile-card {
-        /* 枠の内側余白（padding）を「上下 16px・左右 14px」に設定します（!important で優先上書き）（!important で優先上書き） */
-        padding: 16px 14px !important;
-        /* width / height の計算に枠線(border)と内側余白(padding)を含め、サイズ崩れを防ぎます（!important で優先上書き） */
-        box-sizing: border-box !important;
-    }
-
-    /* 体型・スタイル設定UIに対するスタイル定義を開始します（対象: .profile-section-title） */
-    .profile-section-title {
-        /* 文字の大きさ（フォントサイズ）を 0.98rem に設定します（!important で優先上書き） */
-        font-size: 0.98rem !important;
-        /* 要素の下側の外側余白を 12px に設定します（!important で優先上書き） */
-        margin-bottom: 12px !important;
-        /* 下側の内側余白を 6px に設定します（!important で優先上書き） */
-        padding-bottom: 6px !important;
-    }
-
-    /* 体型・スタイル設定UIに対するスタイル定義を開始します（対象: .profile-field-row） */
-    .profile-field-row {
-        /* Flexbox を有効にし、子要素を横並び・縦並びや中央揃えで配置しやすくします（!important で優先上書き） */
-        display: flex !important;
-        /* 主軸（通常は横方向）の配置・間隔揃えを space-between に設定します（!important で優先上書き） */
-        justify-content: space-between !important;
-        /* 交差軸（通常は上下方向）の揃え位置を center に設定します（!important で優先上書き） */
-        align-items: center !important;
-        /* 枠の内側余白（padding）を「上下 7px・左右 0（余白なし）」に設定します（!important で優先上書き）（!important で優先上書き） */
-        padding: 7px 0 !important;
-        /* 文字の大きさ（フォントサイズ）を 0.82rem に設定します（!important で優先上書き） */
-        font-size: 0.82rem !important;
-        /* Flexbox や Grid で並べた要素どうしの間隔を 8px に設定します（!important で優先上書き） */
-        gap: 8px !important;
-    }
-
-    /* 体型・スタイル設定UIに対するスタイル定義を開始します（対象: .profile-label） */
-    .profile-label {
-        /* 文字の大きさ（フォントサイズ）を 0.8rem に設定します（!important で優先上書き） */
-        font-size: 0.8rem !important;
-        /* スペースが足りないときに縮める倍率（0 なら縮小禁止・現在 0）を指定します（!important で優先上書き） */
-        flex-shrink: 0 !important;
-    }
-
-    /* 体型・スタイル設定UIに対するスタイル定義を開始します（対象: .profile-val） */
-    .profile-val {
-        /* 文字の大きさ（フォントサイズ）を 0.82rem に設定します（!important で優先上書き） */
-        font-size: 0.82rem !important;
-        /* 長い英単語や日本語の行末折り返しルール（break-all）を指定します（!important で優先上書き） */
-        word-break: break-all !important;
-        /* 文字やインライン要素の水平揃え（left / center / right）を right に設定します（!important で優先上書き） */
-        text-align: right !important;
-    }
-
     /* セレクタ「.pane-title」に対するスタイル定義を開始します（対象: .pane-title） */
     .pane-title {
         /* 文字の大きさ（フォントサイズ）を 1.2rem に設定します（!important で優先上書き） */
@@ -2258,11 +2158,6 @@
     .studio-tab-btn {
         font-size: 0.66rem;
         padding: 9px 2px;
-    }
-
-    .mobile-tab-btn {
-        font-size: 0.66rem;
-        padding: 8px 2px;
     }
 
     .weekly-cta-group .btn-primary,

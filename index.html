@@ -32,8 +32,8 @@ index.html
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap"
         rel="stylesheet">
-    <!-- メインのスタイルシート「css/style.css?v=20261208_v7」を読み込み、全CSSをサイトへ適用します -->
-    <link rel="stylesheet" href="css/style.css?v=20261208_v7">
+    <!-- メインのスタイルシート「css/style.css?v=20261209_v2」を読み込み、全CSSをサイトへ適用します -->
+    <link rel="stylesheet" href="css/style.css?v=20261209_v2">
     <!-- ここまで <head>（裏方設定・CSS読込エリア）の終了です -->
 </head>
 
@@ -1516,21 +1516,6 @@ index.html
                         </div>
                     </div>
 
-                    <!-- 【studio-mobile-tabs】画面のレイアウトや配置を整えるブロック要素（<div id="studio-mobile-tabs" class="studio-mobile-tabs">）を開始します -->
-                    <div class="studio-mobile-tabs" id="studio-mobile-tabs">
-                        <!-- 押すと関数 switchMobileStudioView('mannequin') を実行する操作ボタンです -->
-                        <button class="mobile-tab-btn active" data-mobile-view="mannequin"
-                            onclick="switchMobileStudioView('mannequin')">マネキン試着室</button>
-                        <!-- 押すと関数 switchMobileStudioView('closet') を実行する操作ボタンです -->
-                        <button class="mobile-tab-btn" data-mobile-view="closet"
-                            onclick="switchMobileStudioView('closet')">手持ちの服 (<span
-                                id="mob-closet-cnt">0</span>)</button>
-                        <!-- 押すと関数 switchMobileStudioView('brand') を実行する操作ボタンです -->
-                        <button class="mobile-tab-btn" data-mobile-view="brand"
-                            onclick="switchMobileStudioView('brand')">お気に入り商品 (<span
-                                id="mob-brand-fav-cnt">0</span>)</button>
-                    </div>
-
                     <!-- レイアウト容器または JS が HTML カードを動的挿入するコンテナ枠（#studio-workspace-grid）です -->
                     <div class="studio-workspace-grid" id="studio-workspace-grid">
                         <!-- 【col-studio-closet】画面のレイアウトや配置を整えるブロック要素（<div id="col-studio-closet" class="studio-col studio-col-left">）を開始します -->
@@ -1893,50 +1878,6 @@ index.html
         </div>
     </div>
 
-    <!-- お気に入り登録時の1タップサイズ選択モーダル（選択したサイズがそのままコーデ作成時のサイズになります） -->
-    <div class="modal-backdrop" id="fav-size-modal" role="dialog" aria-modal="true"
-        aria-labelledby="fav-size-modal-title">
-        <div class="modal-dialog fav-size-dialog">
-            <div class="modal-header">
-                <span class="modal-badge">FAVORITE SIZE</span>
-                <button type="button" class="modal-close-btn" onclick="closeFavoriteSizeModal()"
-                    aria-label="閉じる">&times;</button>
-            </div>
-            <div class="modal-body">
-                <h2 class="modal-title" id="fav-size-modal-title">お気に入り登録のサイズを選択</h2>
-                <p class="modal-subtext">選んだサイズが、そのままマネキン試着（コーデ作成）の服サイズとして反映されます。</p>
-                <div class="fav-size-product-preview" id="fav-size-product-preview"></div>
-                <div class="fav-size-grid" id="fav-size-grid">
-                    <button type="button" class="fav-size-choice-btn" data-fav-size="XS"
-                        onclick="confirmFavoriteWithSize('XS')">
-                        <span class="fav-size-label">XS</span>
-                    </button>
-                    <button type="button" class="fav-size-choice-btn" data-fav-size="S"
-                        onclick="confirmFavoriteWithSize('S')">
-                        <span class="fav-size-label">S</span>
-                    </button>
-                    <button type="button" class="fav-size-choice-btn is-recommended" data-fav-size="M"
-                        onclick="confirmFavoriteWithSize('M')">
-                        <span class="fav-size-label">M</span>
-                    </button>
-                    <button type="button" class="fav-size-choice-btn" data-fav-size="L"
-                        onclick="confirmFavoriteWithSize('L')">
-                        <span class="fav-size-label">L</span>
-                    </button>
-                    <button type="button" class="fav-size-choice-btn" data-fav-size="XL"
-                        onclick="confirmFavoriteWithSize('XL')">
-                        <span class="fav-size-label">XL</span>
-                    </button>
-                </div>
-                <!-- 各サイズの詳細実寸目安（身幅・肩幅・総丈・そで丈 / ボトムスはウエスト等） -->
-                <div class="fav-size-guide-wrap" id="fav-size-guide-wrap"></div>
-                <div class="modal-actions" style="margin-top: 16px;">
-                    <button type="button" class="btn btn-secondary" onclick="closeFavoriteSizeModal()">キャンセル</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- 手持ち服登録時のジャンル確認＆着用写真クイック切抜きモーダル -->
     <div class="modal-backdrop" id="closet-confirm-modal" role="dialog" aria-modal="true"
         aria-labelledby="closet-confirm-modal-title">
@@ -2176,11 +2117,11 @@ index.html
     <!-- 最初に全24着の商品マスター配列（SAMPLE_PRODUCTS）を読み込みます -->
     <script src="js/products-data.js?v=20261204_v2"></script>
     <!-- 2番目にEC機能・会員認証・MySQL同期ロジック（shop.js）を読み込みます -->
-    <script src="js/shop.js?v=20261207_fav_fix_v1"></script>
+    <script src="js/shop.js?v=20261209_v2"></script>
     <!-- 3番目にAI試着マネキンスタジオ機能（studio.js）を読み込みます -->
-    <script src="js/studio.js?v=20261209_v2"></script>
+    <script src="js/studio.js?v=20261209_v3"></script>
     <!-- 最後にアプリ起動初期化と画面ルーター（app.js）を読み込みます -->
-    <script src="js/app.js?v=20261207_v3"></script>
+    <script src="js/app.js?v=20261209_v2"></script>
     <!-- ここまで画面表示本体 </body> の終了です -->
 </body>
 

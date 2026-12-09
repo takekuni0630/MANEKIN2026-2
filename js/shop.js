@@ -659,8 +659,6 @@ async function applyAccountSession(user, options = {}) {
 function createProductCardHTML(product) {
     // 定数 isFav を宣言し、値（AppState.favorites.includes(product.id…）をセットします
     const isFav = Array.isArray(AppState.favorites) && AppState.favorites.some(f => Number(f) === Number(product.id));
-    // お気に入り登録済みの場合は登録サイズ（未設定なら 'M'）を取得します
-    const favSize = (typeof getFavoriteProductSize === 'function') ? getFavoriteProductSize(product.id) : 'M';
     // 定数 formattedPrice を宣言し、値（"¥" + product.price.toLocaleString()）をセットします
     const formattedPrice = "¥" + product.price.toLocaleString();
 
@@ -673,7 +671,6 @@ function createProductCardHTML(product) {
         <article class="product-card" data-id="${product.id}">
             <div class="product-img-wrapper" onclick="navigateToDetail(${product.id})">
                 ${product.isNew ? '<span class="badge-new">NEW</span>' : ''}
-                ${isFav ? `<button type="button" class="card-fav-size-badge" onclick="event.stopPropagation(); openFavoriteSizeModal(${product.id}, true)" title="お気に入り登録サイズを変更（コーデ作成に反映）">♥ ${favSize}サイズ</button>` : ''}
                 <img src="${product.image}" alt="${product.name}" class="product-img" loading="lazy" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%22600%22%20height%3D%22800%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%20800%22%3E%3Crect%20fill%3D%22%23f3f4f6%22%20width%3D%22600%22%20height%3D%22800%22%2F%3E%3Cpath%20d%3D%22M250%20320%20L350%20320%20L370%20420%20L230%20420%20Z%22%20fill%3D%22none%22%20stroke%3D%22%239ca3af%22%20stroke-width%3D%223%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%22480%22%20text-anchor%3D%22middle%22%20fill%3D%22%236b7280%22%20font-family%3D%22sans-serif%22%20font-size%3D%2220%22%20letter-spacing%3D%222%22%3EMANEKIN%20COLLECTION%3C%2Ftext%3E%3C%2Fsvg%3E'">
                 <button class="fav-btn ${isFav ? 'is-favorite' : ''}" 
                         onclick="event.stopPropagation(); handleToggleFavorite(${product.id})" 
@@ -1027,9 +1024,7 @@ function buildProductSizeGuideHTML(product, activeSize = 'M', mode = 'detail') {
 
     return specs.map(row => {
         const isCurrent = row.size === activeSize;
-        const clickHandler = mode === 'modal'
-            ? `confirmFavoriteWithSize('${row.size}')`
-            : `selectDetailSize(${product.id}, '${row.size}')`;
+        const clickHandler = `selectDetailSize(${product.id}, '${row.size}')`;
         const metricsHtml = row.metrics
             .map(([k, v]) => `<span class="size-guide-metric">${k}：${v}</span>`)
             .join('<span class="size-guide-sep">/</span>');
@@ -4055,10 +4050,6 @@ async function syncFavoritesFromBackend(options = {}) {
     }
 }
 
-// お気に入り登録時のサイズ選択モーダルで現在対象にしている商品IDとモード
-let _pendingFavSizeProductId = null;
-let _pendingFavSizeEditMode = false;
-
 // 商品IDに対してお気に入り登録されているサイズ（未登録・未設定時は基準 'M'）を返します
 function getFavoriteProductSize(productId) {
     if (!AppState || !AppState.favoriteSizes) return 'M';
@@ -4067,82 +4058,9 @@ function getFavoriteProductSize(productId) {
     return ['XS', 'S', 'M', 'L', 'XL'].includes(sz) ? sz : 'M';
 }
 
-// お気に入り登録（または登録済みサイズ変更）用の1タップサイズ選択モーダルを開きます
-function openFavoriteSizeModal(productId, isEditMode = false) {
-    const numId = Number(productId);
-    const product = SAMPLE_PRODUCTS.find(p => Number(p.id) === numId);
-    if (!product) return;
-
-    _pendingFavSizeProductId = numId;
-    _pendingFavSizeEditMode = !!isEditMode;
-
-    const modal = document.getElementById('fav-size-modal');
-    const title = document.getElementById('fav-size-modal-title');
-    const preview = document.getElementById('fav-size-product-preview');
-    if (title) {
-        title.textContent = isEditMode ? '登録サイズを変更' : 'お気に入り登録のサイズを選択';
-    }
-    if (preview) {
-        preview.innerHTML = `
-            <img src="${product.image}" alt="${product.name}" class="fav-size-preview-img">
-            <div class="fav-size-preview-info">
-                <div class="fav-size-preview-cat">${product.category}</div>
-                <div class="fav-size-preview-name">${product.name}</div>
-                <div class="fav-size-preview-price">¥${product.price.toLocaleString()}</div>
-            </div>
-        `;
-    }
-
-    const activeSize = getFavoriteProductSize(numId);
-    document.querySelectorAll('#fav-size-grid .fav-size-choice-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-fav-size') === activeSize);
-    });
-
-    // モーダル内にも該当商品のサイズ目安（身幅・肩幅・総丈・そで丈 等）を表示します
-    const guideWrap = document.getElementById('fav-size-guide-wrap');
-    if (guideWrap) {
-        guideWrap.innerHTML = `
-            <div class="fav-size-guide-title">サイズ目安 (cm) — 行をタップしても選べます</div>
-            <div class="size-guide-list is-compact">
-                ${buildProductSizeGuideHTML(product, activeSize, 'modal')}
-            </div>
-        `;
-    }
-
-    if (modal) {
-        modal.classList.add('open', 'active');
-        modal.onclick = function (e) {
-            if (e.target === modal) closeFavoriteSizeModal();
-        };
-    }
-}
-
-// お気に入りサイズ選択モーダルを閉じます
-function closeFavoriteSizeModal() {
-    const modal = document.getElementById('fav-size-modal');
-    if (modal) {
-        modal.classList.remove('open', 'active');
-    }
-    _pendingFavSizeProductId = null;
-    _pendingFavSizeEditMode = false;
-}
-
-// モーダルでサイズボタンが押されたとき、そのサイズでお気に入り登録（またはサイズ更新）を実行します
-async function confirmFavoriteWithSize(size) {
-    const productId = _pendingFavSizeProductId;
-    const isEditMode = _pendingFavSizeEditMode;
-    closeFavoriteSizeModal();
-    if (!productId) return;
-    await handleToggleFavorite(productId, size, { forceUpdateSize: isEditMode });
-}
-
 // ==========================================================================
 // 【関数】handleToggleFavorite(productId, selectedSize, options)
-// 【役割】服のカードの「ハート」ボタンが押されたときに、サイズを選んでお気に入り追加・解除を切り替えるハート係
-// 【具体的な処理内容】
-//   ・未登録かつサイズ未指定ならサイズ選択ポップアップを表示してサイズを決めてから登録します
-//   ・登録済みなら解除（または forceUpdateSize 指定時はサイズ変更）してサーバーへ保存し、
-//     コーデ作成（マネキン試着）のサイズにも即座に連動させます
+// 【役割】服のカードの「ハート」ボタンが押されたときに、ワンタップでお気に入り追加・解除を切り替えるハート係
 // ==========================================================================
 async function handleToggleFavorite(productId, selectedSize = null, options = {}) {
     // 引数の商品IDを数値型に変換します
@@ -4161,12 +4079,6 @@ async function handleToggleFavorite(productId, selectedSize = null, options = {}
     // すでにお気に入り配列に含まれているかを検索します
     const existingIndex = AppState.favorites.findIndex(f => Number(f) === numId);
     const forceUpdateSize = !!(options && options.forceUpdateSize);
-
-    // 未登録のカードハートを押したときは、まずサイズ選択モーダルを開いてサイズを決めます
-    if (existingIndex === -1 && !selectedSize) {
-        openFavoriteSizeModal(numId, false);
-        return;
-    }
 
     const normalizedSize = selectedSize && ['XS', 'S', 'M', 'L', 'XL'].includes(String(selectedSize).toUpperCase())
         ? String(selectedSize).toUpperCase()
@@ -4222,8 +4134,8 @@ async function handleToggleFavorite(productId, selectedSize = null, options = {}
     if (typeof renderMyPage === 'function') renderMyPage();
 
     const successToastMsg = apiAction === 'update_size'
-        ? `お気に入りサイズを「${normalizedSize}」に変更しました（試着室にも反映）`
-        : (isAdded ? `${normalizedSize}サイズでお気に入りに追加しました（試着室の服サイズに反映されます）` : 'お気に入りから解除しました');
+        ? `サイズを「${normalizedSize}」に変更しました`
+        : (isAdded ? 'お気に入りに追加しました' : 'お気に入りから解除しました');
 
     // 2. ログイン状態に応じた永続化処理
     // 未ログインの場合の処理
@@ -4396,14 +4308,7 @@ function updateFavoriteBadges() {
     // HTML 要素 #icon-fav-badge を取得して変数 iconBadge に格納します
     // お気に入り件数をカウントしている赤い丸です
     const iconBadge = document.getElementById('icon-fav-badge');
-    // HTML 要素 #mob-brand-fav-cnt を取得して変数 mobBrandFavCnt に格納します
-    // スマホ版のコーデ作成のブランド商品一覧の数
-    const mobBrandFavCnt = document.getElementById('mob-brand-fav-cnt');
-
-    // 条件（iconBadge）が成り立つか判定し、該当する場合の処理を実行します
     if (iconBadge) iconBadge.textContent = count;
-    // 条件（mobBrandFavCnt）が成り立つか判定し、該当する場合の処理を実行します
-    if (mobBrandFavCnt) mobBrandFavCnt.textContent = count;
 }
 
 // ==========================================================================

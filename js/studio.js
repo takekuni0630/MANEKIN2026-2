@@ -48,16 +48,6 @@ function renderManekinStudio(activeTab = 'create') {
     // 条件（savedBadge）が成り立つか判定し、該当する場合の処理を実行します
     if (savedBadge) savedBadge.textContent = AppState.savedOutfits.length;
 
-    // HTML 要素 #mob-closet-cnt を取得して変数 mobClosetCnt に格納します
-    const mobClosetCnt = document.getElementById('mob-closet-cnt');
-    // 条件（mobClosetCnt）が成り立つか判定し、該当する場合の処理を実行します
-    if (mobClosetCnt) mobClosetCnt.textContent = AppState.myCloset.length;
-
-    // HTML 要素 #mob-brand-fav-cnt を取得して変数 mobBrandFavCnt に格納します
-    const mobBrandFavCnt = document.getElementById('mob-brand-fav-cnt');
-    // 条件（mobBrandFavCnt）が成り立つか判定し、該当する場合の処理を実行します
-    if (mobBrandFavCnt) mobBrandFavCnt.textContent = AppState.favorites.length;
-
     // 値（activeTab)）に応じて処理ケースを分岐する switch 文を開始します
     switch (activeTab) {
         // 値が 'closet' だった場合の専用処理ルートです
@@ -290,14 +280,6 @@ function renderStudioBrandList() {
     const favIdSet = new Set(favIds.map(id => Number(id)).filter(id => !isNaN(id) && id > 0));
     // 全商品マスター SAMPLE_PRODUCTS から条件に合う商品を検索・抽出して allFavProducts に入れます
     const allFavProducts = SAMPLE_PRODUCTS.filter(p => favIdSet.has(Number(p.id)));
-
-    // HTML 要素 #mob-brand-fav-cnt を取得して変数 mobBrandFavCnt に格納します
-    const mobBrandFavCnt = document.getElementById('mob-brand-fav-cnt');
-    // 条件（mobBrandFavCnt）が成り立つか判定し、該当する場合の処理を実行します
-    if (mobBrandFavCnt) {
-        // 文字要素 mobBrandFavCnt の表示テキストを新しい値へ書き換えます（HTML解釈なし・XSS安全）
-        mobBrandFavCnt.textContent = allFavProducts.length;
-    }
 
     // お気に入りに設定された商品を性別問わずすべて全件表示します
     let products = [...allFavProducts];
@@ -1771,33 +1753,6 @@ function resetAllStageSizes() {
 }
 
 
-// スマホ表示幅のとき「マネキン試着室／手持ちの服／ブランド商品」の3列切り替えタブを制御します
-function switchMobileStudioView(viewKey) {
-    // アプリ全体状態 AppState.studioMobileView を最新値（viewKey）に更新します
-    AppState.studioMobileView = viewKey;
-
-    // 配列の中の要素を 1 件ずつ取り出して順番にコールバック処理を実行します
-    document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
-        // 条件に応じて要素の CSS クラスを ON / OFF 切り替えします（btn.classList.toggle('active', btn.getAttr…）
-        btn.classList.toggle('active', btn.getAttribute('data-mobile-view') === viewKey);
-    });
-
-    // HTML 要素 #col-studio-closet を取得して変数 colCloset に格納します
-    const colCloset = document.getElementById('col-studio-closet');
-    // HTML 要素 #col-studio-mannequin を取得して変数 colMannequin に格納します
-    const colMannequin = document.getElementById('col-studio-mannequin');
-    // HTML 要素 #col-studio-brand を取得して変数 colBrand に格納します
-    const colBrand = document.getElementById('col-studio-brand');
-
-    // 条件（colCloset）が成り立つか判定し、該当する場合の処理を実行します
-    if (colCloset) colCloset.classList.toggle('mobile-active', viewKey === 'closet');
-    // 条件（colMannequin）が成り立つか判定し、該当する場合の処理を実行します
-    if (colMannequin) colMannequin.classList.toggle('mobile-active', viewKey === 'mannequin');
-    // 条件（colBrand）が成り立つか判定し、該当する場合の処理を実行します
-    if (colBrand) colBrand.classList.toggle('mobile-active', viewKey === 'brand');
-}
-
-
 // ==========================================================================
 //  5. 保存済みコーデ（Lookbook）＆一括カート追加
 // ==========================================================================
@@ -2086,10 +2041,6 @@ function restoreOutfit(outfitId) {
     showToastNotification(`「${target.title}」をマネキンに復元しました`);
     // 【関数呼出】switchStudioTab()：MANEKIN AIスタジオ上部のタブを切り替える
     switchStudioTab('create');
-    // スマホ画面で「手持ちの服」や「お気に入り商品」サブタブを開いていた場合も、試着室へ即切り替えて結果を視認できるようにします
-    if (typeof switchMobileStudioView === 'function') {
-        switchMobileStudioView('mannequin');
-    }
 }
 
 
@@ -4094,8 +4045,6 @@ async function syncClosetFromBackend() {
         AppState.myCloset = (Array.isArray(saved) ? saved : []).filter(it => it && ['OUTER', 'TOPS', 'BOTTOMS'].includes(it.category));
         const closetBadge = document.getElementById('studio-closet-badge');
         if (closetBadge) closetBadge.textContent = AppState.myCloset.length;
-        const mobClosetCnt = document.getElementById('mob-closet-cnt');
-        if (mobClosetCnt) mobClosetCnt.textContent = AppState.myCloset.length;
         // 【関数呼出】renderStudioClosetList()：3列試着画面の左カラム「手持ちの服」一覧カードを描き直す
         if (typeof renderStudioClosetList === 'function') renderStudioClosetList();
         if (AppState.studioActiveTab === 'closet' && typeof renderPaneClosetGrid === 'function') {
@@ -4168,10 +4117,6 @@ async function syncClosetFromBackend() {
                 const closetBadge = document.getElementById('studio-closet-badge');
                 // 条件（closetBadge）が成り立つか判定し、該当する場合の処理を実行します
                 if (closetBadge) closetBadge.textContent = AppState.myCloset.length;
-                // HTML 要素 #mob-closet-cnt を取得して変数 mobClosetCnt に格納します
-                const mobClosetCnt = document.getElementById('mob-closet-cnt');
-                // 条件（mobClosetCnt）が成り立つか判定し、該当する場合の処理を実行します
-                if (mobClosetCnt) mobClosetCnt.textContent = AppState.myCloset.length;
 
                 // 条件（typeof renderStudioClosetList === 'function'）が成り立つか判定し、該当する場合の処理を実行します
                 // 【関数呼出】renderStudioClosetList()：3列試着画面の左カラム「手持ちの服」一覧カードを描き直す
@@ -4203,7 +4148,6 @@ let _weeklyStylingWeatherCache = {
     provider: 'Open-Meteo / JMA',
     fetchedAt: 0
 };
-let _selectedWeeklyDayIndex = 0;
 let _weeklyStylingGender = 'MEN';
 
 // WMO 天気コードをアイコン・日本語天候・雨雪晴フラグへデコードします
@@ -4228,30 +4172,6 @@ function decodeWmoWeather(code) {
         return { icon: '⛈️', text: '雷雨', isRain: true, isSnow: false, isSunny: false };
     }
     return { icon: '🌤️', text: '穏やかな天気', isRain: false, isSnow: false, isSunny: true };
-}
-
-// 現在日時（月・時間帯）から愛知（名古屋）の推定気温を算出するフォールバック関数
-function calculateEstimatedTemperature(date = new Date()) {
-    const month = date.getMonth() + 1;
-    const hour = date.getHours();
-    const monthBaseTemps = {
-        1: { day: 9, night: 2 },
-        2: { day: 10, night: 2 },
-        3: { day: 14, night: 5 },
-        4: { day: 20, night: 10 },
-        5: { day: 24, night: 15 },
-        6: { day: 27, night: 20 },
-        7: { day: 32, night: 24 },
-        8: { day: 34, night: 25 },
-        9: { day: 28, night: 20 },
-        10: { day: 23, night: 14 },
-        11: { day: 16, night: 9 },
-        12: { day: 12, night: 4 }
-    };
-    const base = monthBaseTemps[month] || { day: 18, night: 12 };
-    if (hour >= 10 && hour <= 16) return base.day;
-    if ((hour >= 7 && hour < 10) || (hour > 16 && hour <= 20)) return Math.round((base.day + base.night) / 2);
-    return base.night;
 }
 
 // オフライン・APIタイムアウト時用の7日間推定予報データを生成します
@@ -4392,40 +4312,6 @@ async function fetchWeeklyWeatherForecast() {
         fetchedAt: now
     };
     return _weeklyStylingWeatherCache;
-}
-
-// 気温・天候からその日の天気に応じた先取りアラート文言を生成します
-function buildWeeklyWeatherHighlight(days) {
-    if (!Array.isArray(days) || days.length < 2) return null;
-    const today = days[0];
-    const upcoming = days.slice(1);
-
-    const coldest = upcoming.reduce((best, d) => (d.tempMin < best.tempMin ? d : best), upcoming[0]);
-    if (coldest && (coldest.tempMin <= 7 || (today.tempMin - coldest.tempMin) >= 4)) {
-        return {
-            dayIndex: coldest.index,
-            text: `🥶 ${coldest.dateLabel}は最低${coldest.tempMin}℃の冷え込み予報：早めの防寒アウター準備がおすすめ`
-        };
-    }
-    const rainDay = upcoming.find(d => d.isRain || d.pop >= 50);
-    if (rainDay) {
-        return {
-            dayIndex: rainDay.index,
-            text: `☔ ${rainDay.dateLabel}は雨予報（降水確率${rainDay.pop}%）：撥水・防風アウターやイージーパンツが活躍`
-        };
-    }
-    const swingDay = upcoming.find(d => (d.tempMax - d.tempMin) >= 10);
-    if (swingDay) {
-        return {
-            dayIndex: swingDay.index,
-            text: `🧥 ${swingDay.dateLabel}は寒暖差${swingDay.tempMax - swingDay.tempMin}℃：脱ぎ着しやすい羽織りが便利`
-        };
-    }
-    const warmest = upcoming.reduce((best, d) => (d.tempMax > best.tempMax ? d : best), upcoming[0]);
-    return {
-        dayIndex: warmest.index,
-        text: `✨ ${warmest.dateLabel}は最高${warmest.tempMax}℃の過ごしやすい陽気：軽めシャツ＆スラックス日和`
-    };
 }
 
 // 指定日・性別に応じたブランド商品の実データおすすめコーデを算出します
@@ -4699,12 +4585,6 @@ function renderWeeklyStylingBanner() {
     }
 }
 
-function selectWeeklyForecastDay(dayIdx) {
-    const idx = Math.max(0, Math.min(6, parseInt(dayIdx, 10) || 0));
-    _selectedWeeklyDayIndex = idx;
-    renderWeeklyStylingBanner();
-}
-
 function setWeeklyStylingGender(genderKey) {
     _weeklyStylingGender = (genderKey === 'WOMEN') ? 'WOMEN' : 'MEN';
     renderWeeklyStylingBanner();
@@ -4763,9 +4643,6 @@ function applyWeeklyForecastLook() {
     syncStudioStateToBackend({ immediate: true });
     showToastNotification(`【1週間平均 ${summary.avgTemp}℃】${plan.badgeTag}コーデを試着室にセットしました`);
     switchStudioTab('create');
-    if (typeof switchMobileStudioView === 'function') {
-        switchMobileStudioView('mannequin');
-    }
 }
 
 // 1週間おすすめコーデのブランド服をまとめてカートに追加し、そのまま購入へ導きます
@@ -4814,11 +4691,6 @@ async function addWeeklyForecastItemsToCart() {
         }
     }
     showToastNotification(`🛒 週間おすすめコーデ（${plan.brandItems.length}点）をカートに追加しました！`);
-}
-
-// 既存コード互換ラッパー
-function applyTodaySeasonalPresetLook() {
-    applyWeeklyForecastLook();
 }
 
 // 再代入可能な変数 _studioStateSyncTimer を宣言し、値（null）をセットします
@@ -6021,7 +5893,6 @@ window.flushPendingStudioStateSync = flushPendingStudioStateSync;
 // 変数・配列項目 window.bumpClosetMutationSeq の値を更新・計算します
 window.bumpClosetMutationSeq = bumpClosetMutationSeq;
 window.updateTodaySeasonalStyling = updateTodaySeasonalStyling;
-window.applyTodaySeasonalPresetLook = applyTodaySeasonalPresetLook;
 window.syncWornBrandSizesFromFavorites = syncWornBrandSizesFromFavorites;
 window.handleDirectClosetFileUpload = handleDirectClosetFileUpload;
 window.normalizeGarmentImageDataUrl = normalizeGarmentImageDataUrl;
@@ -6037,7 +5908,6 @@ window.decodeWmoWeather = decodeWmoWeather;
 window.fetchWeeklyWeatherForecast = fetchWeeklyWeatherForecast;
 window.getWeeklyOutfitPlanForDay = getWeeklyOutfitPlanForDay;
 window.renderWeeklyStylingBanner = renderWeeklyStylingBanner;
-window.selectWeeklyForecastDay = selectWeeklyForecastDay;
 window.setWeeklyStylingGender = setWeeklyStylingGender;
 window.applyWeeklyForecastLook = applyWeeklyForecastLook;
 window.addWeeklyForecastItemsToCart = addWeeklyForecastItemsToCart;

@@ -57,8 +57,6 @@ const AppState = {
     studioClosetFilter: 'ALL',
     // 試着室のショップ商品リストで絞り込んでいるカテゴリ（'ALL' は全表示）
     studioBrandFilter: 'ALL',
-    // スマホ画面幅でスタジオを表示するときのアクティブ表示切り替え（'mannequin' 優先）
-    studioMobileView: 'mannequin',
     // 服の位置・サイズ微調整パネルで、いま動かしている服の部位（初期値 'outer'）
     activeAdjustSlot: 'outer',
     // 各部位の服の位置ズレ（上下・左右）や拡大率の微調整データ
@@ -434,11 +432,6 @@ async function handleRouting(forcedRoute) {
                 // 【関数呼出】renderManekinStudio()：試着スタジオ全体の会員表示・件数バッジ・各タブの描画を最新化する
                 renderManekinStudio('create');
             }
-            // スマホ表示時も確実に試着室（マネキンステージ）を表示させます
-            if (typeof switchMobileStudioView === 'function') {
-                // 【関数呼出】switchMobileStudioView()：スマホ表示時の「試着室／手持ち服／ブランド服」3タブを切り替える
-                switchMobileStudioView('mannequin');
-            }
             // 本日の気温・季節に応じた AIコーデ提案（TODAY'S AI STYLING）を更新します
             if (typeof updateTodaySeasonalStyling === 'function') {
                 // 【関数呼出】updateTodaySeasonalStyling()：気象庁の気温を取得して本日のAIスタイリング提案バナーを最新化する
@@ -747,10 +740,6 @@ function setupEventListeners() {
 window.openAddClosetModal = openAddClosetModal;
 // モーダル無しのダイレクト手持ち服AI自動登録ハンドラを公開します
 window.handleDirectClosetFileUpload = handleDirectClosetFileUpload;
-// お気に入り登録時のサイズ選択モーダル制御関数を公開します
-window.openFavoriteSizeModal = openFavoriteSizeModal;
-window.closeFavoriteSizeModal = closeFavoriteSizeModal;
-window.confirmFavoriteWithSize = confirmFavoriteWithSize;
 window.selectDetailSize = selectDetailSize;
 window.getFavoriteProductSize = getFavoriteProductSize;
 // クローゼットアイテム削除関数を公開します
@@ -763,8 +752,6 @@ window.toggleWearItem = toggleWearItem;
 window.unwearSlot = unwearSlot;
 // マネキンの全着用服をまとめてリセットする関数を公開します
 window.clearMannequin = clearMannequin;
-// スマホ表示時のマネキン画面／操作パネル切り替え関数を公開します
-window.switchMobileStudioView = switchMobileStudioView;
 // 現在のコーディネートを MySQL saved_outfits へ保存する関数を公開します
 window.handleSaveOutfit = handleSaveOutfit;
 // 試着室内のコーデ保存ポップオーバー開閉関数を公開します
@@ -772,7 +759,6 @@ window.toggleStageSavePopover = toggleStageSavePopover;
 window.closeStageSavePopover = closeStageSavePopover;
 // コーデ名の入力プリセット反映関数を公開します
 window.applyPresetName = applyPresetName;
-window.applyTodaySeasonalPresetLook = applyTodaySeasonalPresetLook;
 window.updateTodaySeasonalStyling = updateTodaySeasonalStyling;
 // 保存済みコーデをマネキンへワンクリック復元する関数を公開します
 window.restoreOutfit = restoreOutfit;
