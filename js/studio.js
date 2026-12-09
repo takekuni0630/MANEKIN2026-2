@@ -465,8 +465,10 @@ function toggleWearItem(itemId, isOwned) {
             image: targetItem.image,
             // 性別区分（重ね着の同性別判定に使用）
             gender: targetItem.gender || null,
-            // ブランド商品ID（手持ち購入品からも重ね着ペアを照合できるように保持）
+            // ブランド商品ID（購入済み手持ち服からも重ね着ペアを照合できるように保持）
             productId: targetItem.productId || (!isOwned ? targetItem.id : null),
+            // このサイトで購入して手持ち服に入った商品かどうかのフラグ
+            isPurchased: Boolean(targetItem.isPurchased),
             // ユーザーの手持ち私物であるかどうかのフラグ
             isOwned: !!isOwned
         };
@@ -5239,7 +5241,9 @@ function resolveStudioItemProductMeta(item) {
         : ((typeof SAMPLE_PRODUCTS !== 'undefined' && Array.isArray(SAMPLE_PRODUCTS)) ? SAMPLE_PRODUCTS : []);
 
     let matched = null;
-    const directId = item.productId || (!item.isOwned ? item.id : null);
+    const closetList = (typeof AppState !== 'undefined' && Array.isArray(AppState.myCloset)) ? AppState.myCloset : [];
+    const closetRec = closetList.find(c => c && String(c.id) === String(item.id));
+    const directId = item.productId || (closetRec && closetRec.productId) || (!item.isOwned ? item.id : null);
     if (directId !== null && directId !== undefined && directId !== '') {
         matched = products.find(p => String(p.id) === String(directId)) || null;
     }
@@ -5278,6 +5282,40 @@ function resolveStudioItemProductMeta(item) {
 
 const LAYERING_UNSUPPORTED_MESSAGE = '⚠️ この組み合わせの重ね着には対応していません';
 
+// ブランド商品、または「このサイトで購入して手持ち服へ移動した服」のみ重ね着対象として許可します
+// （ユーザーが自分で登録した手持ち服・未購入のサンプル手持ち服は false を返して重ね着不可にします）
+function isSitePurchasedOrBrandItem(item) {
+    if (!item) return false;
+    const idStr = String(item.id || '');
+    const isOwnedFlag = Boolean(item.isOwned) || idStr.startsWith('c-') || idStr.startsWith('purchased-');
+    if (!isOwnedFlag) return true;
+
+    if (item.isPurchased || idStr.startsWith('purchased-')) {
+        return true;
+    }
+    const products = (typeof window !== 'undefined' && Array.isArray(window.SAMPLE_PRODUCTS))
+        ? window.SAMPLE_PRODUCTS
+        : ((typeof SAMPLE_PRODUCTS !== 'undefined' && Array.isArray(SAMPLE_PRODUCTS)) ? SAMPLE_PRODUCTS : []);
+    if (item.productId !== null && item.productId !== undefined && item.productId !== '') {
+        if (products.some(p => String(p.id) === String(item.productId))) {
+            return true;
+        }
+    }
+    const closetList = (typeof AppState !== 'undefined' && Array.isArray(AppState.myCloset)) ? AppState.myCloset : [];
+    const closetRec = closetList.find(c => c && String(c.id) === idStr);
+    if (closetRec) {
+        if (closetRec.isPurchased || String(closetRec.id || '').startsWith('purchased-')) {
+            return true;
+        }
+        if (closetRec.productId !== null && closetRec.productId !== undefined && closetRec.productId !== '') {
+            if (products.some(p => String(p.id) === String(closetRec.productId))) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 // 現在のアウター×トップスの組み合わせが重ね着可能か（性別一致・対象商品）を判定します
 function evaluateOuterTopsLayering(outfitInput) {
     const outfit = outfitInput || (typeof AppState !== 'undefined' && AppState.currentOutfit ? AppState.currentOutfit : {});
@@ -5293,9 +5331,8 @@ function evaluateOuterTopsLayering(outfitInput) {
         };
     }
 
-    // 手持ち服（MY CLOSET のアイテム）が OUTER / TOPS のどちらか一方でも含まれる場合は必ず重ね着不可
-    const isClosetItem = (it) => !!(it && (it.isOwned || String(it.id || '').startsWith('c-')));
-    if (isClosetItem(outer) || isClosetItem(tops)) {
+    // 自分が登録した手持ち服（サイト購入品以外の手持ち服）が含まれる場合は重ね着不可
+    if (!isSitePurchasedOrBrandItem(outer) || !isSitePurchasedOrBrandItem(tops)) {
         return {
             hasBoth: true,
             supported: false,
