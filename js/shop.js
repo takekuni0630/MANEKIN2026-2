@@ -5390,3 +5390,52 @@ window.updateCheckoutStepper = updateCheckoutStepper;
 window.openMyPageCouponsModal = openMyPageCouponsModal;
 window.closeMyPageCouponsModal = closeMyPageCouponsModal;
 window.escapeHtml = escapeHtml;
+
+// ==========================================================================
+// 管理者サイト移動時のパスワード認証モーダル
+// ==========================================================================
+function openAdminGateModal() {
+    const modal = document.getElementById('admin-gate-modal');
+    const input = document.getElementById('admin-gate-password');
+    const errEl = document.getElementById('admin-gate-error');
+    if (errEl) errEl.textContent = '';
+    if (input) input.value = '';
+    if (modal) modal.classList.add('active');
+    if (input) {
+        setTimeout(() => input.focus(), 50);
+    }
+}
+
+function closeAdminGateModal() {
+    const modal = document.getElementById('admin-gate-modal');
+    const input = document.getElementById('admin-gate-password');
+    const errEl = document.getElementById('admin-gate-error');
+    if (modal) modal.classList.remove('active');
+    if (input) input.value = '';
+    if (errEl) errEl.textContent = '';
+}
+
+function submitAdminGatePassword(e) {
+    if (e) e.preventDefault();
+    const input = document.getElementById('admin-gate-password');
+    const errEl = document.getElementById('admin-gate-error');
+    const val = input ? input.value : '';
+
+    if (val === 'China3') {
+        closeAdminGateModal();
+        window.location.href = 'admin.html';
+        return;
+    }
+
+    if (errEl) {
+        errEl.textContent = 'パスワードが正しくありません';
+    }
+    if (input) {
+        input.focus();
+        input.select();
+    }
+}
+
+window.openAdminGateModal = openAdminGateModal;
+window.closeAdminGateModal = closeAdminGateModal;
+window.submitAdminGatePassword = submitAdminGatePassword;
