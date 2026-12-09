@@ -136,9 +136,6 @@ function renderPaneClosetGrid() {
         // 定数 isWearing を宣言し、値（isItemWearing(item)）をセットします
         // 【関数呼出】isItemWearing()：指定した服が現在マネキンに着用されているかどうかを判定する
         const isWearing = isItemWearing(item);
-        // 定数 colorHex を宣言し、値（getColorHex(item.color)）をセットします
-        // 【関数呼出】getColorHex()：色名（BLACK/NAVY等）を画面表示用の16進カラーコード（#111等）に変換する
-        const colorHex = getColorHex(item.color);
 
         // 変数値を埋め込んだテンプレートリテラル文字列（HTMLカードやテキスト）を生成して呼び出し元へ返します
         return `
@@ -155,7 +152,6 @@ function renderPaneClosetGrid() {
                             <option value="TOPS" ${item.category === 'TOPS' ? 'selected' : ''}>TOPS</option>
                             <option value="BOTTOMS" ${item.category === 'BOTTOMS' ? 'selected' : ''}>BOTTOMS</option>
                         </select>
-                        <span class="closet-color-dot" style="background-color: ${colorHex};" title="${item.color}"></span>
                     </div>
                     <h4 class="closet-card-name">${item.name}</h4>
                     <p class="closet-card-season">季節: ${item.season || '通年'}</p>
@@ -209,9 +205,6 @@ function renderStudioClosetList() {
         // 定数 isWearing を宣言し、値（isItemWearing(item)）をセットします
         // 【関数呼出】isItemWearing()：指定した服が現在マネキンに着用されているかどうかを判定する
         const isWearing = isItemWearing(item);
-        // 定数 colorHex を宣言し、値（getColorHex(item.color)）をセットします
-        // 【関数呼出】getColorHex()：色名（BLACK/NAVY等）を画面表示用の16進カラーコード（#111等）に変換する
-        const colorHex = getColorHex(item.color);
         // 定数 fallback を宣言し、値（getCategoryFallbackImage(item.category…）をセットします
         // 【関数呼出】getCategoryFallbackImage()：画像読み込み失敗時にカテゴリ別の代用画像パスを返す
         const fallback = getCategoryFallbackImage(item.category);
@@ -223,7 +216,6 @@ function renderStudioClosetList() {
                 <div class="studio-item-card-info">
                     <div class="studio-card-cat-row">
                         <span class="studio-card-cat">${getCategoryNameJP(item.category)}</span>
-                        <span class="closet-color-dot" style="background-color: ${colorHex}; width: 9px; height: 9px;" title="${item.color}"></span>
                     </div>
                     <div class="studio-card-name" title="${item.name}">${item.name}</div>
                     <div class="studio-card-sub">${item.season || '通年'}</div>
@@ -2317,27 +2309,13 @@ async function addCurrentBrandItemsToCart() {
 
 
 // ==========================================================================
-//  6. モーダル無しのダイレクトAI手持ち服登録（背景透過・形状/色判定・即時表示）
+//  6. モーダル無しのダイレクトAI手持ち服登録（背景透過・形状判定・即時表示）
 // ==========================================================================
-// 色コード（BLACK / NAVY / BLUE / GREEN / RED 等）を自動命名用の日本語名へ変換します
-function getColorNameJP(colorCode) {
-    const map = {
-        BLACK: 'ブラック',
-        WHITE: 'ホワイト',
-        CHARCOAL: 'チャコール',
-        GREY: 'グレー',
-        NAVY: 'ネイビー',
-        BLUE: 'ブルー',
-        BEIGE: 'ベージュ',
-        BROWN: 'ブラウン',
-        GREEN: 'グリーン',
-        RED: 'レッド',
-        PINK: 'ピンク',
-        PURPLE: 'パープル',
-        YELLOW: 'イエロー',
-        OTHER: 'カラー'
-    };
-    return map[String(colorCode || 'BLACK').toUpperCase()] || 'カラー';
+// 画像ファイル名から拡張子（.png / .jpg 等）を除いたベース名を抽出します
+function extractImageFileBaseName(fileName) {
+    if (!fileName || typeof fileName !== 'string') return '';
+    const onlyName = fileName.split(/[\\/]/).pop() || '';
+    return onlyName.replace(/\.[^/.]+$/, '').trim();
 }
 
 // ダイレクト登録中のフローティング進捗バナーを表示・更新します
@@ -2476,21 +2454,20 @@ async function updateClosetItemCategory(itemId, newCategory) {
 // アップロード確認モーダルで編集中の手持ち服ドラフト
 let _closetUploadDraft = null;
 
-// 手持ち服登録確認モーダルを開き、全体そのままの画像・AI判定結果・ジャンル＆カラー修正UIを表示します
+// 手持ち服登録確認モーダルを開き、全体そのままの画像・AI判定結果・ジャンル確認UIを表示します
 async function openClosetConfirmModal({ userId, bgRemovedDataUrl, analysis, fileName }) {
     const detectedCategory = (analysis && analysis.category) ? analysis.category : 'TOPS';
-    const detectedColor = (analysis && analysis.color) ? analysis.color : 'BLACK';
     const isWorn = !!(analysis && analysis.isWornPhoto);
+    const fileBaseName = extractImageFileBaseName(fileName) || getCategoryNameJP(detectedCategory);
 
     _closetUploadDraft = {
         userId,
         fileName,
+        fileBaseName,
         bgRemovedDataUrl,
         previewUrl: bgRemovedDataUrl,
         category: detectedCategory,
-        color: detectedColor,
-        isWornPhoto: isWorn,
-        customNameEdited: false
+        isWornPhoto: isWorn
     };
 
     const modal = document.getElementById('closet-confirm-modal');
@@ -2501,51 +2478,20 @@ async function openClosetConfirmModal({ userId, bgRemovedDataUrl, analysis, file
     if (aiBadge) {
         aiBadge.textContent = isWorn
             ? `📸 着用写真を検出しました：AI推定「${getCategoryNameJP(detectedCategory)}」（必要なら下でジャンル変更可）`
-            : `✨ AI推定：${getCategoryNameJP(detectedCategory)} / ${getColorNameJP(detectedColor)}（ワンタップで変更可能）`;
+            : `✨ AI推定：${getCategoryNameJP(detectedCategory)}（ワンタップで変更可能）`;
     }
     if (nameInput) {
-        nameInput.value = `${getColorNameJP(detectedColor)} ${getCategoryNameJP(detectedCategory)}`;
-        nameInput.oninput = () => {
-            if (_closetUploadDraft) _closetUploadDraft.customNameEdited = true;
-        };
+        nameInput.value = fileBaseName;
     }
 
     selectClosetConfirmCategory(detectedCategory);
-    selectClosetConfirmColor(detectedColor);
     if (previewImg && _closetUploadDraft.previewUrl) {
         previewImg.src = _closetUploadDraft.previewUrl;
     }
     if (modal) modal.classList.add('active');
 }
 
-function closeClosetConfirmColorDropdown() {
-    const dd = document.getElementById('closet-color-dropdown');
-    const trigger = document.getElementById('closet-color-trigger');
-    if (dd) dd.classList.remove('is-open');
-    if (trigger) trigger.setAttribute('aria-expanded', 'false');
-}
-
-function toggleClosetConfirmColorDropdown(e) {
-    if (e && e.stopPropagation) e.stopPropagation();
-    const dd = document.getElementById('closet-color-dropdown');
-    const trigger = document.getElementById('closet-color-trigger');
-    if (!dd) return;
-    const willOpen = !dd.classList.contains('is-open');
-    dd.classList.toggle('is-open', willOpen);
-    if (trigger) trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-}
-
-if (typeof document !== 'undefined' && document.addEventListener) {
-    document.addEventListener('click', (e) => {
-        const dd = document.getElementById('closet-color-dropdown');
-        if (dd && dd.classList.contains('is-open') && e && e.target && (!dd.contains || !dd.contains(e.target))) {
-            closeClosetConfirmColorDropdown();
-        }
-    });
-}
-
 function closeClosetConfirmModal() {
-    closeClosetConfirmColorDropdown();
     const modal = document.getElementById('closet-confirm-modal');
     if (modal) modal.classList.remove('active');
     _closetUploadDraft = null;
@@ -2555,67 +2501,21 @@ function selectClosetConfirmCategory(cat) {
     if (!['OUTER', 'TOPS', 'BOTTOMS'].includes(cat)) return;
     if (_closetUploadDraft) {
         _closetUploadDraft.category = cat;
-        const nameInput = document.getElementById('closet-confirm-name');
-        if (nameInput && !_closetUploadDraft.customNameEdited) {
-            nameInput.value = `${getColorNameJP(_closetUploadDraft.color)} ${getCategoryNameJP(cat)}`;
-        }
     }
     document.querySelectorAll('#closet-confirm-cat-grid .closet-cat-btn').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-confirm-cat') === cat);
     });
 }
 
-function selectClosetConfirmColor(colorKey) {
-    const safeColor = String(colorKey || 'BLACK').toUpperCase();
-    const colorInput = document.getElementById('closet-confirm-color');
-    if (colorInput) colorInput.value = safeColor;
-
-    const triggerLabel = document.getElementById('closet-color-trigger-label');
-    const triggerDot = document.getElementById('closet-color-trigger-dot');
-    const labelMap = {
-        BLACK: 'ブラック',
-        WHITE: 'ホワイト',
-        CHARCOAL: 'チャコール',
-        GREY: 'グレー',
-        NAVY: 'ネイビー',
-        BLUE: 'ブルー・水色',
-        BEIGE: 'ベージュ',
-        BROWN: 'ブラウン',
-        GREEN: 'グリーン・カーキ',
-        RED: 'レッド・ワイン',
-        PINK: 'ピンク',
-        PURPLE: 'パープル',
-        YELLOW: 'イエロー'
-    };
-    if (triggerLabel) triggerLabel.textContent = labelMap[safeColor] || getColorNameJP(safeColor);
-    if (triggerDot) triggerDot.style.background = getColorHex(safeColor);
-
-    if (_closetUploadDraft) {
-        _closetUploadDraft.color = safeColor;
-        const nameInput = document.getElementById('closet-confirm-name');
-        if (nameInput && !_closetUploadDraft.customNameEdited) {
-            nameInput.value = `${getColorNameJP(safeColor)} ${getCategoryNameJP(_closetUploadDraft.category)}`;
-        }
-    }
-    document.querySelectorAll('#closet-confirm-color-menu .closet-color-option').forEach(btn => {
-        const isActive = btn.getAttribute('data-confirm-color') === safeColor;
-        btn.classList.toggle('active', isActive);
-        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
-    });
-    closeClosetConfirmColorDropdown();
-}
-
 async function confirmSaveClosetDraft() {
     if (!_closetUploadDraft) return;
     const draft = _closetUploadDraft;
     const nameInput = document.getElementById('closet-confirm-name');
-    const colorSelect = document.getElementById('closet-confirm-color');
     const saveBtn = document.getElementById('btn-closet-confirm-save');
 
     const finalCategory = draft.category || 'TOPS';
-    const finalColor = (colorSelect && colorSelect.value) || draft.color || 'BLACK';
     const rawName = (nameInput && nameInput.value) ? nameInput.value.trim() : '';
-    const baseName = rawName || `${getColorNameJP(finalColor)} ${getCategoryNameJP(finalCategory)}`;
+    const baseName = rawName || draft.fileBaseName || getCategoryNameJP(finalCategory);
     const autoSeason = finalCategory === 'OUTER' ? '秋冬' : '通年';
 
     if (saveBtn) {
@@ -2634,7 +2534,7 @@ async function confirmSaveClosetDraft() {
             user_id: draft.userId,
             name: baseName,
             category: finalCategory,
-            color: finalColor,
+            color: '',
             season: autoSeason,
             image: normalizedDataUrl,
             isOwned: true
@@ -2642,10 +2542,6 @@ async function confirmSaveClosetDraft() {
 
         updateDirectClosetProgress('💾 マイクローゼットに登録中...', `「${baseName}」を保存しています`, 92);
         await persistSingleClosetItem(newItem, draft.userId);
-        // 発表用：ログイン後に最初に登録した1着目の手持ち服のみ重ね着対象として記録します
-        if (typeof registerPresentationDemoClosetItem === 'function') {
-            registerPresentationDemoClosetItem(newItem, draft.userId);
-        }
         updateDirectClosetProgress('✅ 登録完了！', `「${baseName}」をマイクローゼットに表示しました`, 100);
         closeClosetConfirmModal();
         renderManekinStudio(AppState.studioActiveTab);
@@ -2717,8 +2613,8 @@ async function handleDirectClosetFileUpload(e) {
             bgRemovedDataUrl = originalDataUrl;
         }
 
-        // 2. 形状（カテゴリ）＆代表カラーを AI 自動判定（着用写真・平置き両対応、ファイル名ヒント併用）
-        updateDirectClosetProgress('🔍 服の種類・カラーをAI判定中...', '着用写真・平置きを判別してジャンルを識別しています', 68);
+        // 2. 形状（カテゴリ）を AI 自動判定（着用写真・平置き両対応、ファイル名ヒント併用）
+        updateDirectClosetProgress('🔍 服の種類をAI判定中...', '着用写真・平置きを判別してジャンルを識別しています', 68);
         const analysis = await analyzeClothingItemShape(bgRemovedDataUrl, file.name || '');
         if (analysis && !analysis.isValid) {
             hideDirectClosetProgress();
@@ -4028,6 +3924,28 @@ async function deleteClosetItem(itemId) {
 }
 
 
+// 旧仕様で最初から入っていたサンプル手持ち服2着（c1 / c2）かどうかを判定します
+function isLegacyDefaultClosetItem(item) {
+    if (!item || item.isPurchased) return false;
+    const idStr = String(item.id || '');
+    return idStr === 'c1' || idStr === 'c2';
+}
+
+// 試着中のスロットに旧初期サンプル服が残っていれば外します
+function clearLegacyDefaultItemsFromStage() {
+    if (!AppState || !AppState.currentOutfit) return;
+    let changed = false;
+    ['outer', 'tops', 'bottoms'].forEach(slot => {
+        if (isLegacyDefaultClosetItem(AppState.currentOutfit[slot])) {
+            AppState.currentOutfit[slot] = null;
+            changed = true;
+        }
+    });
+    if (changed && typeof renderMannequinStage === 'function') {
+        renderMannequinStage();
+    }
+}
+
 // ログイン会員の登録服＆購入済み服を MySQL（GET /api/closet/...）から取得してスタジオへ反映します
 async function syncClosetFromBackend() {
     // まだログインしていない（またはサーバー発行会員IDでない）状態かを安全チェックします
@@ -4053,14 +3971,18 @@ async function syncClosetFromBackend() {
         // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
         let saved = (typeof lsGetJson === 'function') ? lsGetJson('manekin_ls_closet_' + targetUserId, null) : null;
         if (!Array.isArray(saved)) {
-            // 【関数呼出】getDefaultMobileClosetItems()：スマホ版の初回起動時に入れるサンプル手持ち服3点セットを返す
-            saved = (typeof getDefaultMobileClosetItems === 'function') ? getDefaultMobileClosetItems() : [];
+            saved = [];
             if (typeof lsSetJson === 'function') {
                 // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
                 lsSetJson('manekin_ls_closet_' + targetUserId, saved);
             }
         }
-        AppState.myCloset = (Array.isArray(saved) ? saved : []).filter(it => it && ['OUTER', 'TOPS', 'BOTTOMS'].includes(it.category));
+        const cleanedSaved = saved.filter(it => it && !isLegacyDefaultClosetItem(it));
+        if (cleanedSaved.length !== saved.length && typeof lsSetJson === 'function') {
+            lsSetJson('manekin_ls_closet_' + targetUserId, cleanedSaved);
+        }
+        AppState.myCloset = cleanedSaved.filter(it => it && ['OUTER', 'TOPS', 'BOTTOMS'].includes(it.category));
+        clearLegacyDefaultItemsFromStage();
         const closetBadge = document.getElementById('studio-closet-badge');
         if (closetBadge) closetBadge.textContent = AppState.myCloset.length;
         // 【関数呼出】renderStudioClosetList()：3列試着画面の左カラム「手持ちの服」一覧カードを描き直す
@@ -4126,8 +4048,18 @@ async function syncClosetFromBackend() {
                     purchaseDate: it.purchase_date
                 }));
 
+                // 旧仕様の初期サンプル服（c1 / c2）がDBに残っていた場合は除外＆バックグラウンド削除します
+                const legacyInDb = mysqlItems.filter(it => isLegacyDefaultClosetItem(it));
+                legacyInDb.forEach(leg => {
+                    fetch(`${apiBase}/api/closet/delete/${encodeURIComponent(leg.id)}?user_id=${encodeURIComponent(targetUserId)}`, {
+                        method: 'DELETE',
+                        credentials: 'include'
+                    }).catch(() => { });
+                });
+
                 // アプリ全体状態 AppState.myCloset を最新値（対象カテゴリのみ）に更新します
-                AppState.myCloset = mysqlItems.filter(it => it && ['OUTER', 'TOPS', 'BOTTOMS'].includes(it.category));
+                AppState.myCloset = mysqlItems.filter(it => it && !isLegacyDefaultClosetItem(it) && ['OUTER', 'TOPS', 'BOTTOMS'].includes(it.category));
+                clearLegacyDefaultItemsFromStage();
                 // 開発者ツール(F12)のコンソールへデバッグ／エラーログを記録します
                 console.log(`✨ [MySQL] マイクローゼット同期完了 (user_id=${targetUserId}): ${AppState.myCloset.length} 点`);
 
@@ -5025,37 +4957,6 @@ function getCategoryNameJP(cat) {
 }
 
 
-// カラー名('BLACK'/'WHITE'/'NAVY'等)からAIカラーパレットドット用の16進カラーコードを返します
-function getColorHex(colorName) {
-    // 値（colorName)）に応じて処理ケースを分岐する switch 文を開始します
-    switch (colorName) {
-        // 値が 'BLACK' 系だった場合、対応値 '#111111' を即返却します
-        case 'BLACK': return '#111111';
-        // 値が 'WHITE' 系だった場合、対応値 '#ffffff' を即返却します
-        case 'WHITE': return '#ffffff';
-        // 値が 'CHARCOAL' 系だった場合、対応値 '#333333' を即返却します
-        case 'CHARCOAL': return '#333333';
-        // 値が 'GREY' 系だった場合、対応値 '#888888' を即返却します
-        case 'GREY': case 'ASH GREY': case 'HEATHER GREY': return '#888888';
-        // 値が 'NAVY' 系だった場合、対応値 '#1a2a44' を即返却します
-        case 'NAVY': return '#1a2a44';
-        // 値が 'BEIGE' 系だった場合、対応値 '#e8ddcb' を即返却します
-        case 'BEIGE': case 'ECRU': return '#e8ddcb';
-        // 値が 'BROWN' 系だった場合、対応値 '#593822' を即返却します
-        case 'BROWN': case 'DARK BROWN': return '#593822';
-        // 値が 'BLUE' 系だった場合、対応値 '#2b5876' を即返却します
-        case 'BLUE': case 'VINTAGE BLUE': return '#3b82f6';
-        case 'GREEN': case 'KHAKI': case 'OLIVE': return '#4b6043';
-        case 'RED': case 'WINE': case 'BURGUNDY': return '#b91c1c';
-        case 'PINK': return '#ec7aa0';
-        case 'PURPLE': return '#7c5cbf';
-        case 'YELLOW': return '#eab308';
-        // オブジェクトの 'default' プロパティ値を設定します
-        default: return '#666666';
-    }
-}
-
-
 // toast.js の showToast があればそちらを使い、無ければコンソール代替する通知ラッパーです
 function showToastNotification(message) {
     // 条件（typeof showToast === 'function'）が成り立つか判定し、該当する場合の処理を実行します
@@ -5112,7 +5013,7 @@ const LAYERED_OUTFIT_IMAGE_MAP = {
     '16_20': 'assets/images/重ね着/women/黒レザー×ドットトップス.png'
 };
 
-// 発表用デモ：ログイン後に最初に登録した手持ちアウター × MENブランドトップス4種 の重ね着写真対応表
+// 発表用デモ：手持ち登録アウター × MENブランドトップス4種 の重ね着写真対応表
 const PRESENTATION_DEMO_LAYERED_MAP = {
     '5': 'assets/images/トラ重ね着（発表用）/トラ×グレーパーカー.png',
     '6': 'assets/images/トラ重ね着（発表用）/トラ×灰ニット.png',
@@ -5120,94 +5021,10 @@ const PRESENTATION_DEMO_LAYERED_MAP = {
     '8': 'assets/images/トラ重ね着（発表用）/トラ×ワインシャツ.png'
 };
 
-const PRESENTATION_DEMO_STORAGE_KEY = 'manekin_presentation_demo_outer_state';
-let _presentationDemoSessionCache = null;
-
-function _readPresentationDemoSessionRaw() {
-    try {
-        if (typeof sessionStorage !== 'undefined') {
-            const raw = sessionStorage.getItem(PRESENTATION_DEMO_STORAGE_KEY);
-            if (raw) {
-                const parsed = JSON.parse(raw);
-                if (parsed && typeof parsed === 'object') {
-                    _presentationDemoSessionCache = parsed;
-                    return parsed;
-                }
-            }
-        }
-    } catch (_) { }
-    return _presentationDemoSessionCache;
-}
-
-function _writePresentationDemoSessionRaw(state) {
-    _presentationDemoSessionCache = state;
-    try {
-        if (typeof sessionStorage !== 'undefined') {
-            if (!state) {
-                sessionStorage.removeItem(PRESENTATION_DEMO_STORAGE_KEY);
-            } else {
-                sessionStorage.setItem(PRESENTATION_DEMO_STORAGE_KEY, JSON.stringify(state));
-            }
-        }
-    } catch (_) { }
-}
-
-// ログイン・ログアウト時に発表用「1番目に登録した手持ち服」トラッカーを初期化します
-function resetPresentationDemoLayeredOuterSession(userId, options = {}) {
-    if (userId === null || userId === undefined || userId === '') {
-        _writePresentationDemoSessionRaw(null);
-        return null;
-    }
-    const uidStr = String(userId);
-    if (options && options.preserveIfSameUser) {
-        const existing = _readPresentationDemoSessionRaw();
-        if (existing && String(existing.userId) === uidStr) {
-            return existing;
-        }
-    }
-    const fresh = {
-        userId: uidStr,
-        registeredCount: 0,
-        firstClosetId: null
-    };
-    _writePresentationDemoSessionRaw(fresh);
-    return fresh;
-}
-
-// 手持ち服が新規登録されたときに呼び出し、ログイン後1着目のIDだけを唯一の対象として記憶します
-function registerPresentationDemoClosetItem(newItem, userId) {
-    if (!newItem || !newItem.id) return;
-    const uid = (userId !== undefined && userId !== null && userId !== '')
-        ? String(userId)
-        : ((typeof AppState !== 'undefined' && AppState.currentUser && AppState.currentUser.id) ? String(AppState.currentUser.id) : '');
-    if (!uid) return;
-
-    let state = _readPresentationDemoSessionRaw();
-    if (!state || String(state.userId) !== uid) {
-        state = { userId: uid, registeredCount: 0, firstClosetId: null };
-    }
-    if (state.registeredCount === 0) {
-        state.firstClosetId = String(newItem.id);
-    }
-    state.registeredCount += 1;
-    _writePresentationDemoSessionRaw(state);
-}
-
-// 対象アイテムが「今回のログイン後に1番目に登録された発表用重ね着対象の手持ち服」かを判定します
+// 対象アイテムが「手持ち服として登録されたアウター（サイト購入品・ブランド品以外）」かを判定します
 function isPresentationDemoLayeredOuter(item) {
-    if (!item || !item.id) return false;
-    if (isSitePurchasedOrBrandItem(item)) return false;
-    const uid = (typeof AppState !== 'undefined' && AppState.currentUser && AppState.currentUser.id)
-        ? String(AppState.currentUser.id)
-        : '';
-    if (!uid) return false;
-    const state = _readPresentationDemoSessionRaw();
-    if (!state || String(state.userId) !== uid || !state.firstClosetId) return false;
-    return String(item.id) === String(state.firstClosetId);
-}
-
-if (typeof window !== 'undefined') {
-    window.resetPresentationDemoLayeredOuterSession = resetPresentationDemoLayeredOuterSession;
+    if (!item || !item.image) return false;
+    return !isSitePurchasedOrBrandItem(item);
 }
 
 let _isOuterTopsLayeringOn = false;
@@ -5358,7 +5175,7 @@ function evaluateOuterTopsLayering(outfitInput) {
         };
     }
 
-    // 発表用特例：今回のログイン後に最初に登録した1着目の手持ちアウター × MENブランドトップス4種のみ重ね着対応
+    // 発表用特例：手持ち登録アウター × MENブランドトップス4種 の重ね着対応（登録回数・ログイン回数制限なし）
     if (isPresentationDemoLayeredOuter(outer)) {
         if (!isSitePurchasedOrBrandItem(tops)) {
             return {
@@ -6222,8 +6039,6 @@ window.updateClosetItemCategory = updateClosetItemCategory;
 window.openClosetConfirmModal = openClosetConfirmModal;
 window.closeClosetConfirmModal = closeClosetConfirmModal;
 window.selectClosetConfirmCategory = selectClosetConfirmCategory;
-window.selectClosetConfirmColor = selectClosetConfirmColor;
-window.toggleClosetConfirmColorDropdown = toggleClosetConfirmColorDropdown;
 window.confirmSaveClosetDraft = confirmSaveClosetDraft;
 window.decodeWmoWeather = decodeWmoWeather;
 window.fetchWeeklyWeatherForecast = fetchWeeklyWeatherForecast;

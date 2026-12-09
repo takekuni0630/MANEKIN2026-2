@@ -157,41 +157,17 @@ function lsSetJson(key, val) {
 
 // ==========================================================================
 // 【関数】getDefaultMobileClosetItems()
-// 【役割】スマホ版を初めて開いた人に「最初のサンプル服3点セット」をプレゼントする初期服配り係
-// 【具体的な処理内容】
-//   ・クローゼットが空っぽだと試着が楽しめないため、最初から使える
-//     トップス・ボトムスの初期サンプル服データを返します
+// 【役割】初回起動時の手持ち服初期配列を返します（初期サンプル服は入れず空配列）
 // ==========================================================================
 function getDefaultMobileClosetItems() {
-    return [
-        {
-            id: 'c1',
-            name: '黒ワイドスラックス',
-            category: 'BOTTOMS',
-            color: 'BLACK',
-            season: 'オールシーズン',
-            image: 'assets/images/men/ストレートレープセミフレアスラックス.png',
-            isOwned: true,
-            isPurchased: false
-        },
-        {
-            id: 'c2',
-            name: 'スカイオックスフォードシャツ',
-            category: 'TOPS',
-            color: 'BLUE',
-            season: '春・秋',
-            image: 'assets/images/men/スカイオックスフォードシャツ.png',
-            isOwned: true,
-            isPurchased: false
-        }
-    ];
+    return [];
 }
 
 // ==========================================================================
 // 【関数】ensureMobileUserInitialized(user)
 // 【役割】スマホ版で新しく使い始めた人へ、初期データを準備してあげるセットアップ係
 // 【具体的な処理内容】
-//   ・「サンプルの手持ち服」やカート・注文履歴をスマホの保存領域に自動セットします
+//   ・クローゼットやカート・注文履歴をスマホの保存領域に自動セットします
 //   ※ クーポンは新規会員登録したユーザーにのみ付与されます
 // ==========================================================================
 function ensureMobileUserInitialized(user) {
@@ -202,20 +178,19 @@ function ensureMobileUserInitialized(user) {
     const existingCloset = lsGetJson(`manekin_ls_closet_${uid}`, null);
     if (existingCloset === null) {
         // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
-        // 【関数呼出】getDefaultMobileClosetItems()：スマホ版の初回起動時に入れるサンプル手持ち服セットを返す
-        lsSetJson(`manekin_ls_closet_${uid}`, getDefaultMobileClosetItems());
+        lsSetJson(`manekin_ls_closet_${uid}`, []);
     } else if (Array.isArray(existingCloset)) {
-        // 既存のテストログイン初期データで青いスカイオックスフォードシャツが誤って WHITE になっていた場合は自動補正します
-        let fixedColor = false;
-        existingCloset.forEach(item => {
-            if (item && item.image && item.image.includes('スカイオックスフォードシャツ') && (item.color === 'WHITE' || item.name === '白オックスフォードシャツ')) {
-                item.color = 'BLUE';
-                if (item.name === '白オックスフォードシャツ') item.name = 'スカイオックスフォードシャツ';
-                fixedColor = true;
+        // 旧仕様で最初から入っていた初期サンプル2着（c1/c2）が残っていれば自動削除します
+        const cleaned = existingCloset.filter(item => {
+            if (!item) return false;
+            const idStr = String(item.id || '');
+            if (!item.isPurchased && (idStr === 'c1' || idStr === 'c2')) {
+                return false;
             }
+            return true;
         });
-        if (fixedColor) {
-            lsSetJson(`manekin_ls_closet_${uid}`, existingCloset);
+        if (cleaned.length !== existingCloset.length) {
+            lsSetJson(`manekin_ls_closet_${uid}`, cleaned);
         }
     }
     // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
@@ -526,17 +501,6 @@ async function applyAccountSession(user, options = {}) {
     AppState.userCoupons = [];
     // 現在適用中のクーポンを初期化します
     currentAppliedCoupon = null;
-
-    // 発表用重ね着デモ：ログインするたびに「1番目に登録した手持ち服」カウントをリセットし、ページ再読込時は同一ログイン内を維持します
-    if (typeof resetPresentationDemoLayeredOuterSession === 'function') {
-        if (!user) {
-            resetPresentationDemoLayeredOuterSession(null);
-        } else {
-            resetPresentationDemoLayeredOuterSession(user.id, {
-                preserveIfSameUser: !!(options && options.fromSessionRestore)
-            });
-        }
-    }
 
     // 条件（!user）が成り立つか判定し、該当する場合の処理を実行します
     if (!user) {
