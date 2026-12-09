@@ -98,6 +98,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     // URL変更・クリック・フォーム送信などの各種イベントリスナーをまとめて登録します
     // 【関数呼出】setupEventListeners()：ボタン押下や画面遷移などのイベント（操作の受付）を一括登録する
     setupEventListeners();
+    // 管理者サイトから追加された新商品・おすすめ商品設定を反映してから商品一覧を描画します
+    if (typeof syncAdminStoreConfig === 'function') {
+        await syncAdminStoreConfig();
+    }
     // トップページのおすすめ・PICK UP商品カードを描画します
     // 【関数呼出】renderHomeProducts()：トップ画面（HOME）のおすすめ商品・新着商品一覧を描き直す
     renderHomeProducts();

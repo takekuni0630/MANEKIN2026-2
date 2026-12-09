@@ -1,0 +1,1186 @@
+@charset "UTF-8";
+/* ========================================================================== */
+/*  MANEKIN FASHION - 管理者サイト専用スタイル (css/admin.css) */
+/*  顧客サイト（base.css / shop.css）のミニマル＆モノトーン高級感を踏襲します。 */
+/* ========================================================================== */
+
+.admin-body {
+    background-color: var(--color-gray-bg);
+    color: var(--color-black);
+}
+
+.admin-logo-pill {
+    display: inline-block;
+    background: var(--color-black);
+    color: var(--color-white);
+    font-size: 0.56rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    padding: 2px 6px;
+    border-radius: 3px;
+    margin-left: 4px;
+    vertical-align: middle;
+}
+
+.admin-header-tools {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.admin-sync-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--color-gray-dark);
+    background: var(--color-gray-bg);
+    border: 1px solid var(--color-gray-light);
+    padding: 5px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.admin-sync-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #9ca3af;
+}
+
+.admin-sync-badge.is-online .admin-sync-dot {
+    background: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+}
+
+.admin-sync-badge.is-local .admin-sync-dot {
+    background: #d97706;
+    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.16);
+}
+
+.admin-store-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    padding: 7px 14px;
+    white-space: nowrap;
+}
+
+.admin-mobile-tabs {
+    display: none;
+    position: sticky;
+    top: var(--header-height);
+    z-index: 90;
+    background: var(--color-white);
+    border-bottom: 1px solid var(--color-gray-light);
+    padding: 8px 14px;
+    gap: 6px;
+}
+
+.admin-mobile-tab {
+    flex: 1;
+    border: 1px solid var(--color-gray-light);
+    background: var(--color-white);
+    color: var(--color-gray-dark);
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 8px 6px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.admin-mobile-tab.active {
+    background: var(--color-black);
+    border-color: var(--color-black);
+    color: var(--color-white);
+}
+
+.admin-main {
+    flex: 1;
+    padding-top: calc(var(--header-height) + 28px);
+    padding-bottom: 64px;
+}
+
+.admin-container {
+    max-width: var(--container-max-width);
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.admin-hero-bar {
+    margin-bottom: 24px;
+}
+
+.admin-page-title {
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    margin-top: 4px;
+    margin-bottom: 6px;
+}
+
+.admin-page-desc {
+    font-size: 0.85rem;
+    color: var(--color-gray-medium);
+}
+
+/* KPIカード（マイページ統計カードと同系統のシャープなモノトーンデザイン） */
+.admin-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.admin-kpi-card {
+    background: var(--color-white);
+    border: 1px solid var(--color-gray-light);
+    border-radius: 8px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.admin-kpi-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--color-gray-medium);
+}
+
+.admin-kpi-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--color-black);
+    line-height: 1.2;
+}
+
+.admin-kpi-unit {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--color-gray-medium);
+}
+
+.admin-kpi-sub {
+    font-size: 0.72rem;
+    color: var(--color-gray-medium);
+}
+
+/* パネル切替 */
+.admin-panel {
+    display: none;
+    animation: adminFadeIn 0.22s ease;
+}
+
+.admin-panel.active {
+    display: block;
+}
+
+@keyframes adminFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.admin-section-head {
+    margin-bottom: 18px;
+}
+
+.admin-section-head-flex {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.admin-section-note {
+    font-size: 0.82rem;
+    color: var(--color-gray-medium);
+    margin-top: 4px;
+}
+
+.admin-head-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.admin-sub-section {
+    margin-top: 36px;
+}
+
+.admin-sub-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-top: 2px;
+}
+
+/* カードボックス共通 */
+.admin-card-box {
+    background: var(--color-white);
+    border: 1px solid var(--color-gray-light);
+    border-radius: 10px;
+    padding: 24px;
+    box-shadow: var(--shadow-subtle);
+}
+
+.admin-box-label {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--color-gray-medium);
+    margin-bottom: 14px;
+    display: block;
+}
+
+.admin-box-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.admin-box-label-row .admin-box-label {
+    margin-bottom: 0;
+}
+
+.admin-box-hint {
+    font-size: 0.76rem;
+    color: var(--color-gray-medium);
+    margin-top: -8px;
+    margin-bottom: 16px;
+}
+
+/* ========================================================================== */
+/*  TAB 1: 新商品追加ワークベンチ */
+/* ========================================================================== */
+.admin-product-workbench {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.admin-preview-card-box {
+    position: sticky;
+    top: calc(var(--header-height) + 20px);
+}
+
+.admin-preview-replica {
+    pointer-events: none;
+    margin: 0;
+}
+
+.admin-preview-replica .product-img-wrap {
+    aspect-ratio: 3 / 4;
+    background: var(--color-gray-bg);
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.admin-preview-replica .product-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 12px;
+}
+
+.badge-featured {
+    background: #111111;
+    color: #fde68a;
+}
+
+.admin-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.admin-form .admin-box-label {
+    margin-bottom: 2px;
+}
+
+.admin-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 0;
+    min-width: 0;
+    width: 100%;
+}
+
+.admin-form .form-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--color-dark);
+    line-height: 1.35;
+    min-height: 22px;
+    margin: 0;
+}
+
+.admin-form .form-input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    padding: 9px 12px;
+    font-size: 0.88rem;
+    line-height: 1.4;
+    color: var(--color-black);
+    background: var(--color-white);
+    border: 1px solid #d4d4d8;
+    border-radius: 6px;
+    box-sizing: border-box;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.admin-form .form-input:focus {
+    border-color: var(--color-black);
+    box-shadow: 0 0 0 2px rgba(17, 17, 17, 0.08);
+}
+
+.admin-form textarea.form-input {
+    height: auto;
+    min-height: 84px;
+    padding: 10px 12px;
+    line-height: 1.6;
+}
+
+.admin-form-row-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: start;
+}
+
+.admin-form-row-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    align-items: start;
+}
+
+.admin-req {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-black);
+    color: var(--color-white);
+    font-size: 0.58rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 3px;
+    line-height: 1.1;
+    flex-shrink: 0;
+}
+
+.admin-textarea {
+    resize: vertical;
+    min-height: 84px;
+    line-height: 1.6;
+}
+
+.admin-upload-dropzone {
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 8px;
+    background: var(--color-gray-bg);
+    padding: 20px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.admin-upload-dropzone:hover,
+.admin-upload-dropzone.is-dragover {
+    border-color: var(--color-black);
+    background: #f1f5f9;
+}
+
+.admin-upload-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-dark);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.admin-upload-inner small {
+    font-size: 0.72rem;
+    font-weight: 400;
+    color: var(--color-gray-medium);
+}
+
+.admin-checkbox-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 0;
+}
+
+.admin-check-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border: 1px solid var(--color-gray-light);
+    border-radius: 999px;
+    background: var(--color-gray-bg);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.admin-check-pill:has(input:checked) {
+    background: var(--color-black);
+    border-color: var(--color-black);
+    color: var(--color-white);
+}
+
+.admin-check-pill input {
+    accent-color: var(--color-black);
+}
+
+.admin-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--color-gray-light);
+}
+
+/* 追加済み新商品グリッド */
+.admin-custom-products-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.admin-custom-card {
+    background: var(--color-white);
+    border: 1px solid var(--color-gray-light);
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-subtle);
+}
+
+.admin-custom-card-img-wrap {
+    aspect-ratio: 3 / 4;
+    background: var(--color-gray-bg);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+}
+
+.admin-custom-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.admin-custom-card-body {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+}
+
+.admin-custom-card-meta {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--color-gray-medium);
+    letter-spacing: 0.04em;
+}
+
+.admin-custom-card-name {
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.admin-custom-card-price {
+    font-size: 0.92rem;
+    font-weight: 700;
+    margin-top: 2px;
+}
+
+.admin-custom-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 12px;
+}
+
+.admin-btn-danger-xs {
+    border: 1px solid #fecaca;
+    background: #fff5f5;
+    color: #dc2626;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.admin-btn-danger-xs:hover {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+}
+
+.admin-empty-box {
+    grid-column: 1 / -1;
+    background: var(--color-white);
+    border: 1px dashed var(--color-gray-light);
+    border-radius: 10px;
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--color-gray-medium);
+    font-size: 0.86rem;
+}
+
+/* ========================================================================== */
+/*  TAB 2: おすすめ商品の変更 */
+/* ========================================================================== */
+.admin-featured-stage-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.admin-featured-stage-head .admin-box-label {
+    margin-bottom: 0;
+}
+
+.admin-featured-counter {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--color-black);
+    color: var(--color-white);
+}
+
+.admin-featured-slots-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.admin-featured-slot-card {
+    border: 1.5px solid var(--color-black);
+    border-radius: 8px;
+    background: var(--color-white);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-featured-slot-card.is-empty {
+    border: 1.5px dashed #cbd5e1;
+    background: var(--color-gray-bg);
+    min-height: 240px;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-gray-medium);
+    font-size: 0.8rem;
+    text-align: center;
+    padding: 16px;
+}
+
+.admin-slot-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 10px;
+    background: var(--color-black);
+    color: var(--color-white);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+}
+
+.admin-slot-remove-btn {
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.95rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0 2px;
+}
+
+.admin-slot-remove-btn:hover {
+    color: #ffffff;
+}
+
+.admin-slot-img-wrap {
+    aspect-ratio: 3 / 4;
+    background: var(--color-gray-bg);
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.admin-slot-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.admin-slot-body {
+    padding: 10px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+}
+
+.admin-slot-name {
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.admin-slot-price {
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.admin-slot-order-btns {
+    display: flex;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 8px;
+}
+
+.admin-slot-order-btn {
+    flex: 1;
+    border: 1px solid var(--color-gray-light);
+    background: var(--color-gray-bg);
+    color: var(--color-black);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 4px 0;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.admin-slot-order-btn:hover:not(:disabled) {
+    background: var(--color-black);
+    color: var(--color-white);
+    border-color: var(--color-black);
+}
+
+.admin-slot-order-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.admin-filter-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.admin-filter-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.admin-search-input {
+    width: 240px;
+    max-width: 100%;
+    padding: 8px 12px;
+}
+
+.admin-select-catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.admin-pick-card {
+    background: var(--color-white);
+    border: 1.5px solid var(--color-gray-light);
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    padding: 0;
+    font-family: inherit;
+    color: inherit;
+}
+
+.admin-pick-card:hover {
+    border-color: #999999;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card);
+}
+
+.admin-pick-card.is-picked {
+    border-color: var(--color-black);
+    box-shadow: 0 0 0 1px var(--color-black);
+}
+
+.admin-pick-img-wrap {
+    aspect-ratio: 3 / 4;
+    background: var(--color-gray-bg);
+    position: relative;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.admin-pick-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.admin-pick-rank-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: var(--color-black);
+    color: #fde68a;
+    font-size: 0.66rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    letter-spacing: 0.04em;
+}
+
+.admin-pick-custom-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    font-size: 0.6rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+}
+
+.admin-pick-body {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.admin-pick-cat {
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: var(--color-gray-medium);
+}
+
+.admin-pick-name {
+    font-size: 0.84rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.admin-pick-price {
+    font-size: 0.86rem;
+    font-weight: 700;
+    margin-top: 2px;
+}
+
+/* ========================================================================== */
+/*  TAB 3: クーポン新規作成・配布 */
+/* ========================================================================== */
+.admin-coupon-layout {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.admin-coupon-ticket-preview {
+    display: flex;
+    align-items: stretch;
+    background: linear-gradient(135deg, #111111 0%, #262626 100%);
+    color: #ffffff;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+
+.ticket-left {
+    flex: 1;
+    padding: 18px 20px;
+}
+
+.ticket-brand {
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: #fde68a;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.ticket-rate {
+    font-size: 1.7rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    line-height: 1.15;
+}
+
+.ticket-name {
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.86);
+    margin-top: 6px;
+}
+
+.ticket-divider {
+    width: 1px;
+    border-left: 1.5px dashed rgba(255, 255, 255, 0.25);
+    margin: 12px 0;
+}
+
+.ticket-right {
+    width: 138px;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.05);
+    text-align: center;
+}
+
+.ticket-code-label {
+    font-size: 0.58rem;
+    letter-spacing: 0.14em;
+    color: rgba(255, 255, 255, 0.6);
+    margin-bottom: 4px;
+}
+
+.ticket-code {
+    font-size: 0.88rem;
+    letter-spacing: 0.06em;
+    color: #fde68a;
+    word-break: break-all;
+}
+
+.admin-code-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.admin-code-input-wrap .form-input {
+    flex: 1;
+}
+
+.admin-code-input-wrap .btn {
+    height: 42px;
+    padding: 0 12px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.admin-pct-quick-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 0;
+}
+
+.admin-pct-chip {
+    border: 1px solid var(--color-gray-light);
+    background: var(--color-white);
+    color: var(--color-dark);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.admin-pct-chip:hover {
+    border-color: var(--color-black);
+}
+
+.admin-pct-chip.active {
+    background: var(--color-black);
+    border-color: var(--color-black);
+    color: var(--color-white);
+}
+
+.admin-target-radios {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.admin-radio-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    border: 1.5px solid var(--color-gray-light);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    background: var(--color-white);
+}
+
+.admin-radio-card.active {
+    border-color: var(--color-black);
+    background: #fafafa;
+}
+
+.admin-radio-card strong {
+    display: block;
+    font-size: 0.82rem;
+    margin-bottom: 2px;
+}
+
+.admin-radio-card small {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--color-gray-medium);
+    line-height: 1.4;
+}
+
+.admin-user-picker {
+    border: 1px solid var(--color-gray-light);
+    border-radius: 8px;
+    background: var(--color-gray-bg);
+    padding: 12px;
+    margin-bottom: 16px;
+}
+
+.admin-user-picker-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.admin-text-btn {
+    border: none;
+    background: transparent;
+    color: var(--color-black);
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.admin-user-picker-list {
+    max-height: 200px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.admin-user-check-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--color-white);
+    border: 1px solid var(--color-gray-light);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 0.78rem;
+    cursor: pointer;
+}
+
+.admin-user-check-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.admin-user-check-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.admin-user-check-meta small {
+    color: var(--color-gray-medium);
+    font-size: 0.68rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.admin-user-coupon-mini {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--color-gray-medium);
+    white-space: nowrap;
+}
+
+.btn-full {
+    width: 100%;
+    justify-content: center;
+}
+
+/* 配布済みクーポン一覧 */
+.admin-coupon-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.admin-coupon-history-card {
+    border: 1px solid var(--color-gray-light);
+    border-left: 3.5px solid var(--color-black);
+    border-radius: 8px;
+    padding: 14px 16px;
+    background: var(--color-white);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.admin-coupon-history-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.admin-coupon-code-pill {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    background: var(--color-black);
+    color: #fde68a;
+    padding: 2px 9px;
+    border-radius: 4px;
+}
+
+.admin-coupon-rate-pill {
+    font-size: 0.72rem;
+    font-weight: 800;
+    background: #f3f4f6;
+    color: var(--color-black);
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+
+.admin-coupon-history-name {
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.admin-coupon-history-stats {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.74rem;
+    color: var(--color-gray-medium);
+    margin-top: 4px;
+    flex-wrap: wrap;
+}
+
+.admin-footer {
+    padding: 24px 0;
+    margin-top: auto;
+}
+
+/* レスポンシブ */
+@media screen and (max-width: 992px) {
+    .admin-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .admin-product-workbench,
+    .admin-coupon-layout {
+        grid-template-columns: 1fr;
+    }
+    .admin-preview-card-box {
+        position: static;
+    }
+    .admin-custom-products-grid,
+    .admin-featured-slots-grid,
+    .admin-select-catalog-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .admin-nav {
+        display: none;
+    }
+    .admin-mobile-tabs {
+        display: flex;
+    }
+    .admin-sync-badge {
+        display: none;
+    }
+    .admin-main {
+        padding-top: 20px;
+    }
+    .admin-container {
+        padding: 0 14px;
+    }
+    .admin-card-box {
+        padding: 16px;
+    }
+    .admin-form-row-2,
+    .admin-form-row-3,
+    .admin-target-radios {
+        grid-template-columns: 1fr;
+    }
+}

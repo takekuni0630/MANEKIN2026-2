@@ -414,9 +414,6 @@ function toggleWearItem(itemId, isOwned) {
         const chosenBrandSize = (!isOwned && typeof getFavoriteProductSize === 'function')
             ? getFavoriteProductSize(targetItem.id)
             : (targetItem.size || 'M');
-        const chosenScale = !isOwned
-            ? (BRAND_SIZE_SCALES[chosenBrandSize] || 100)
-            : 100;
 
         // 変数・配列項目 AppState.currentOutfit[slotKey] の値を更新・計算します
         AppState.currentOutfit[slotKey] = {
@@ -444,21 +441,20 @@ function toggleWearItem(itemId, isOwned) {
             isOwned: !!isOwned
         };
 
-        // 位置ズレを防いで常に揃った位置・登録サイズ感で表示されるよう、スロットの位置オフセットを自動整列にリセットします
+        // 位置ズレを防いで常に揃った位置・100%基準で表示されるよう、スロットの位置オフセットを自動整列にリセットします
         if (!AppState.fittingOffsets) {
             AppState.fittingOffsets = getDefaultFittingOffsets();
         }
         AppState.fittingOffsets[slotKey] = {
             x: 0,
             y: 0,
-            scale: chosenScale,
+            scale: 100,
             brandSize: chosenBrandSize,
             customScale: 100
         };
 
-        const sizeNote = !isOwned ? `（${chosenBrandSize}サイズ）` : '';
         // 【関数呼出】showToastNotification()：画面右下に通知メッセージ（トースト）を表示する
-        showToastNotification(`「${targetItem.name}」${sizeNote}をマネキンに試着しました`);
+        showToastNotification(`「${targetItem.name}」をマネキンに試着しました`);
         // アプリ全体状態 AppState.activeAdjustSlot を最新値（slotKey）に更新します
         AppState.activeAdjustSlot = slotKey;
     }
@@ -492,7 +488,6 @@ function syncWornBrandSizesFromFavorites() {
         if (AppState.fittingOffsets && AppState.fittingOffsets[slotKey]) {
             if (AppState.fittingOffsets[slotKey].brandSize !== favSize) {
                 AppState.fittingOffsets[slotKey].brandSize = favSize;
-                AppState.fittingOffsets[slotKey].scale = BRAND_SIZE_SCALES[favSize] || 100;
                 changed = true;
             }
         }
@@ -1134,23 +1129,8 @@ function applyFittingOffsets() {
         // 定数 item を宣言し、値（outfit[slot]）をセットします
         const item = outfit[slot];
 
-        // 再代入可能な変数 effectiveScale を宣言し、値（100）をセットします
-        let effectiveScale = 100;
-        if (slot === 'layered-upper') {
-            effectiveScale = getCurrentSlotScalePct('layered-upper');
-        } else if (item && !item.isOwned) {
-            // お気に入り登録時の服ごとのサイズを最優先で反映します（未設定なら基準 M = 100%）
-            const favSize = (typeof getFavoriteProductSize === 'function' && item.id)
-                ? getFavoriteProductSize(item.id)
-                : null;
-            const bSize = favSize || item.size || off.brandSize || 'M';
-            item.size = bSize;
-            // 変数・配列項目 effectiveScale の値を更新・計算します
-            effectiveScale = BRAND_SIZE_SCALES[bSize] || 100;
-        } else {
-            // 変数・配列項目 effectiveScale の値を更新・計算します
-            effectiveScale = (off.customScale !== undefined) ? off.customScale : (off.scale || 100);
-        }
+        // すべてのスロット（ブランド商品・手持ち服・重ね着）を共通の%倍率で反映します
+        const effectiveScale = getCurrentSlotScalePct(slot);
 
         // JavaScript から直接 CSS インラインスタイルを変更して見た目を更新します（layerElem.style.setProperty('--offset-x', …）
         layerElem.style.setProperty('--offset-x', `${off.x || 0}px`);
@@ -1205,32 +1185,14 @@ function syncStageSelectionUI() {
     }
 
     const slot = _selectedStageSlot;
-    const item = outfit[slot];
-    const offsets = AppState.fittingOffsets || {};
-    const off = offsets[slot] || { x: 0, y: 0, scale: 100, brandSize: 'M', customScale: 100 };
     const slotLabel = (slot === 'layered-upper') ? '重ね着' : getCategoryNameJP(slot.toUpperCase());
-
-    if (slot !== 'layered-upper' && item && !item.isOwned) {
-        const favSize = (typeof getFavoriteProductSize === 'function' && item.id)
-            ? getFavoriteProductSize(item.id)
-            : null;
-        const currentSize = favSize || item.size || off.brandSize || 'M';
-        const pillsHtml = BRAND_SIZE_LIST.map(sz => (
-            `<button type="button" class="stage-size-pill${sz === currentSize ? ' active' : ''}" onclick="setStageBrandSize('${slot}', '${sz}')">${sz}</button>`
-        )).join('');
-        bar.innerHTML = `
-            <span class="stage-size-slot-label">${slotLabel}</span>
-            <div class="stage-size-pills">${pillsHtml}</div>
-        `;
-    } else {
-        const currentScale = Math.round(getCurrentSlotScalePct(slot));
-        bar.innerHTML = `
-            <span class="stage-size-slot-label">${slotLabel}</span>
-            <button type="button" class="stage-scale-btn" onclick="stepStageCustomScale('${slot}', -5)" aria-label="小さくする">－</button>
-            <span class="stage-scale-val">${currentScale}%</span>
-            <button type="button" class="stage-scale-btn" onclick="stepStageCustomScale('${slot}', 5)" aria-label="大きくする">＋</button>
-        `;
-    }
+    const currentScale = Math.round(getCurrentSlotScalePct(slot));
+    bar.innerHTML = `
+        <span class="stage-size-slot-label">${slotLabel}</span>
+        <button type="button" class="stage-scale-btn" onclick="stepStageCustomScale('${slot}', -5)" aria-label="小さくする">－</button>
+        <span class="stage-scale-val">${currentScale}%</span>
+        <button type="button" class="stage-scale-btn" onclick="stepStageCustomScale('${slot}', 5)" aria-label="大きくする">＋</button>
+    `;
 
     bar.style.display = 'inline-flex';
 }
@@ -1309,36 +1271,11 @@ function stepStageCustomScale(slotKey, delta) {
 }
 
 
-// ドラッグやピンチの倍率から、ブランド商品なら最寄りの XS〜XL へ、手持ち服・重ね着なら自由%へ適用します
+// ドラッグやピンチの倍率から、ブランド商品・手持ち服・重ね着すべてを自由%（60%〜140%）で滑らかに調整します
 function applyScaleByRatio(slot, startScale, ratio) {
     if (!isStageSlotActive(slot)) return;
     const rawScale = startScale * ratio;
-
-    if (slot === 'layered-upper') {
-        applyStageCustomScale('layered-upper', rawScale, { immediateSave: false });
-        return;
-    }
-
-    const item = AppState.currentOutfit && AppState.currentOutfit[slot];
-    if (!item) return;
-
-    if (!item.isOwned) {
-        let bestSize = 'M';
-        let bestDiff = Infinity;
-        BRAND_SIZE_LIST.forEach(sz => {
-            const diff = Math.abs((BRAND_SIZE_SCALES[sz] || 100) - rawScale);
-            if (diff < bestDiff) {
-                bestDiff = diff;
-                bestSize = sz;
-            }
-        });
-        const curSize = item.size || (AppState.fittingOffsets[slot] && AppState.fittingOffsets[slot].brandSize) || 'M';
-        if (bestSize !== curSize) {
-            setStageBrandSize(slot, bestSize, { immediateSave: false });
-        }
-    } else {
-        applyStageCustomScale(slot, rawScale, { immediateSave: false });
-    }
+    applyStageCustomScale(slot, rawScale, { immediateSave: false });
 }
 
 
@@ -1347,7 +1284,7 @@ function getCurrentSlotScalePct(slot) {
     const off = (AppState.fittingOffsets && AppState.fittingOffsets[slot]) || {};
     if (slot === 'layered-upper') {
         // ユーザーが重ね着レイヤー自体を直接リサイズした場合はその値を優先し、
-        // 未調整なら元のアウター（またはトップス）のサイズ比率をそのまま引き継ぎます
+        // 未調整なら元のアウター（またはトップス）の拡大率(%)をそのまま引き継ぎます
         if (off._userCustomizedScale && off.customScale !== undefined) {
             return off.customScale;
         }
@@ -1356,12 +1293,6 @@ function getCurrentSlotScalePct(slot) {
         if (outerScale !== 100) return outerScale;
         if (topsScale !== 100) return topsScale;
         return 100;
-    }
-    const item = AppState.currentOutfit && AppState.currentOutfit[slot];
-    if (item && !item.isOwned) {
-        const favSize = (typeof getFavoriteProductSize === 'function' && item.id) ? getFavoriteProductSize(item.id) : null;
-        const bSize = favSize || item.size || off.brandSize || 'M';
-        return BRAND_SIZE_SCALES[bSize] || 100;
     }
     return (off.customScale !== undefined) ? off.customScale : (off.scale || 100);
 }

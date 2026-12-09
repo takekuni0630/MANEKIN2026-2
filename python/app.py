@@ -15,6 +15,8 @@ import json
 import random
 # ランダム文字列の候補となる英大文字(A-Z)・数字(0-9)定数を使うため string を読み込みます
 import string
+# クーポンコードの英数字サニタイズ用に re を読み込みます
+import re
 # 現在日時の取得・書式整形（YYYYMMDD 等）のために datetime クラスを読み込みます
 from datetime import datetime
 # ログインセッション用に暗号学的に安全な推測困難トークンを作る secrets を読み込みます
@@ -228,6 +230,50 @@ def ensure_account_tables():
                   KEY `idx_session_user_id` (`user_id`),
                   KEY `idx_session_expires` (`expires_at`),
                   CONSTRAINT `fk_session_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            """)
+            # 管理者サイト用：新規追加商品テーブル `admin_custom_products`
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS `admin_custom_products` (
+                  `id` int(11) NOT NULL AUTO_INCREMENT,
+                  `gender` varchar(16) NOT NULL DEFAULT 'MEN',
+                  `name` varchar(255) NOT NULL,
+                  `name_en` varchar(255) NOT NULL DEFAULT '',
+                  `category` varchar(32) NOT NULL DEFAULT 'TOPS',
+                  `price` int(11) NOT NULL DEFAULT 0,
+                  `image_url` longtext NOT NULL,
+                  `is_new` tinyint(1) NOT NULL DEFAULT 1,
+                  `is_featured` tinyint(1) NOT NULL DEFAULT 0,
+                  `description` text DEFAULT NULL,
+                  `material` varchar(255) NOT NULL DEFAULT '',
+                  `sku` varchar(64) NOT NULL DEFAULT '',
+                  `specs_json` text DEFAULT NULL,
+                  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+                  PRIMARY KEY (`id`)
+                ) ENGINE=InnoDB AUTO_INCREMENT=101 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            """)
+            # 管理者サイト用：おすすめ商品（PICK UP）設定テーブル `admin_featured_products`
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS `admin_featured_products` (
+                  `product_id` int(11) NOT NULL,
+                  `sort_order` int(11) NOT NULL DEFAULT 0,
+                  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+                  PRIMARY KEY (`product_id`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            """)
+            # 管理者サイト用：クーポン配布キャンペーン履歴テーブル `admin_coupon_campaigns`
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS `admin_coupon_campaigns` (
+                  `id` int(11) NOT NULL AUTO_INCREMENT,
+                  `code` varchar(50) NOT NULL,
+                  `name` varchar(255) NOT NULL,
+                  `discount_rate` decimal(4,2) NOT NULL DEFAULT 0.10,
+                  `discount_label` varchar(64) NOT NULL DEFAULT '10% OFF',
+                  `target_type` varchar(20) NOT NULL DEFAULT 'all',
+                  `distributed_count` int(11) NOT NULL DEFAULT 0,
+                  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+                  PRIMARY KEY (`id`),
+                  KEY `idx_campaign_code` (`code`)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
             """)
         # ここまでの INSERT / UPDATE / DELETE 変更を MySQL へ正式に確定保存（コミット）します
@@ -2167,6 +2213,396 @@ def save_user_studio_state():
 # ==============================================================================
 # URL パス「/」（HTTP メソッド: GET）へのリクエストを下の関数へ割り当てます
 @app.route('/')
+# ==============================================================================
+#  管理者サイト API（新商品追加・おすすめ商品変更・クーポン新規作成＆配布）
+# ==============================================================================
+
+@app.route('/api/admin/store-config', methods=['GET'])
+def api_admin_get_store_config():
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute("SELECT * FROM `admin_custom_products` ORDER BY `id` DESC;")
+            raw_products = cursor.fetchall() or []
+            custom_products = []
+            for p in raw_products:
+                specs = []
+                if p.get('specs_json'):
+                    try:
+                        parsed_specs = json.loads(p['specs_json'])
+                        if isinstance(parsed_specs, list):
+                            specs = [str(s) for s in parsed_specs if str(s).strip()]
+                    except Exception:
+                        specs = []
+                custom_products.append({
+                    "id": int(p['id']),
+                    "gender": p.get('gender') or 'MEN',
+                    "name": p.get('name') or '',
+                    "nameEn": p.get('name_en') or '',
+                    "category": p.get('category') or 'TOPS',
+                    "price": int(p.get('price') or 0),
+                    "image": p.get('image_url') or '',
+                    "isNew": bool(p.get('is_new')),
+                    "isFeatured": bool(p.get('is_featured')),
+                    "description": p.get('description') or '',
+                    "material": p.get('material') or '',
+                    "sku": p.get('sku') or f"MNK-CUSTOM-{p['id']}",
+                    "specs": specs,
+                    "isCustom": True,
+                    "createdAt": p['created_at'].strftime('%Y/%m/%d %H:%M') if isinstance(p.get('created_at'), datetime) else ''
+                })
+
+            cursor.execute("SELECT `product_id` FROM `admin_featured_products` ORDER BY `sort_order` ASC, `product_id` ASC;")
+            feat_rows = cursor.fetchall() or []
+            featured_ids = [int(r['product_id']) for r in feat_rows]
+
+        return jsonify({
+            "status": "success",
+            "custom_products": custom_products,
+            "featured_ids": featured_ids,
+            "has_featured_override": len(featured_ids) > 0
+        }), 200
+    except Exception as e:
+        print(f"[!] 管理者ストア設定取得エラー: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+    finally:
+        conn.close()
+
+
+@app.route('/api/admin/products', methods=['POST'])
+def api_admin_add_product():
+    req = request.get_json(silent=True) or {}
+    name = str(req.get('name') or '').strip()
+    name_en = str(req.get('nameEn') or req.get('name_en') or '').strip()
+    gender = str(req.get('gender') or 'MEN').upper()
+    if gender not in ('MEN', 'WOMEN'):
+        gender = 'MEN'
+    category = str(req.get('category') or 'TOPS').upper()
+    if category not in ('OUTER', 'TOPS', 'BOTTOMS'):
+        category = 'TOPS'
+    try:
+        price = max(0, int(req.get('price') or 0))
+    except Exception:
+        price = 0
+    image_url = str(req.get('image') or '').strip()
+    is_new = 1 if req.get('isNew', True) else 0
+    is_featured = 1 if req.get('isFeatured', False) else 0
+    description = str(req.get('description') or '').strip()
+    material = str(req.get('material') or '').strip()
+    sku = str(req.get('sku') or '').strip()
+    specs = req.get('specs')
+    if isinstance(specs, list):
+        specs_list = [str(s).strip() for s in specs if str(s).strip()]
+    else:
+        specs_list = []
+
+    if not name:
+        return jsonify({"status": "error", "message": "商品名を入力してください。"}), 400
+    if not image_url:
+        return jsonify({"status": "error", "message": "商品画像を選択してください。"}), 400
+
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO `admin_custom_products`
+                (`gender`, `name`, `name_en`, `category`, `price`, `image_url`, `is_new`, `is_featured`, `description`, `material`, `sku`, `specs_json`, `created_at`)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW());
+                """,
+                (gender, name, name_en, category, price, image_url, is_new, is_featured, description, material, sku, json.dumps(specs_list, ensure_ascii=False))
+            )
+            new_id = int(cursor.lastrowid)
+            if not sku:
+                sku = f"MNK-2026-C{new_id}"
+                cursor.execute("UPDATE `admin_custom_products` SET `sku` = %s WHERE `id` = %s;", (sku, new_id))
+
+            # おすすめ指定ありの場合、既存のおすすめ設定テーブルがあれば先頭付近へ連動追加します
+            if is_featured:
+                cursor.execute("SELECT `product_id` FROM `admin_featured_products` ORDER BY `sort_order` ASC;")
+                existing_feat = [int(r['product_id']) for r in (cursor.fetchall() or [])]
+                if len(existing_feat) > 0:
+                    updated_feat = [new_id] + [pid for pid in existing_feat if pid != new_id]
+                    updated_feat = updated_feat[:4]
+                    cursor.execute("DELETE FROM `admin_featured_products`;")
+                    for idx, pid in enumerate(updated_feat):
+                        cursor.execute(
+                            "INSERT INTO `admin_featured_products` (`product_id`, `sort_order`) VALUES (%s, %s);",
+                            (pid, idx)
+                        )
+        conn.commit()
+        product_obj = {
+            "id": new_id,
+            "gender": gender,
+            "name": name,
+            "nameEn": name_en,
+            "category": category,
+            "price": price,
+            "image": image_url,
+            "isNew": bool(is_new),
+            "isFeatured": bool(is_featured),
+            "description": description,
+            "material": material,
+            "sku": sku,
+            "specs": specs_list,
+            "isCustom": True
+        }
+        return jsonify({"status": "success", "product": product_obj}), 201
+    except Exception as e:
+        conn.rollback()
+        print(f"[!] 管理者商品追加エラー: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+    finally:
+        conn.close()
+
+
+@app.route('/api/admin/products/<int:product_id>', methods=['DELETE'])
+def api_admin_delete_product(product_id):
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute("DELETE FROM `admin_custom_products` WHERE `id` = %s;", (product_id,))
+            cursor.execute("DELETE FROM `admin_featured_products` WHERE `product_id` = %s;", (product_id,))
+        conn.commit()
+        return jsonify({"status": "success", "deleted_id": product_id}), 200
+    except Exception as e:
+        conn.rollback()
+        print(f"[!] 管理者商品削除エラー: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+    finally:
+        conn.close()
+
+
+@app.route('/api/admin/featured', methods=['PUT', 'POST'])
+def api_admin_update_featured():
+    req = request.get_json(silent=True) or {}
+    raw_ids = req.get('featured_ids', [])
+    if not isinstance(raw_ids, list):
+        return jsonify({"status": "error", "message": "featured_ids は配列で指定してください。"}), 400
+
+    clean_ids = []
+    for x in raw_ids:
+        try:
+            pid = int(x)
+            if pid > 0 and pid not in clean_ids:
+                clean_ids.append(pid)
+        except Exception:
+            pass
+
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute("DELETE FROM `admin_featured_products`;")
+            for idx, pid in enumerate(clean_ids):
+                cursor.execute(
+                    "INSERT INTO `admin_featured_products` (`product_id`, `sort_order`) VALUES (%s, %s);",
+                    (pid, idx)
+                )
+            # カスタム商品の is_featured フラグも同期します
+            cursor.execute("UPDATE `admin_custom_products` SET `is_featured` = 0;")
+            if clean_ids:
+                placeholders = ','.join(['%s'] * len(clean_ids))
+                cursor.execute(
+                    f"UPDATE `admin_custom_products` SET `is_featured` = 1 WHERE `id` IN ({placeholders});",
+                    tuple(clean_ids)
+                )
+        conn.commit()
+        return jsonify({"status": "success", "featured_ids": clean_ids}), 200
+    except Exception as e:
+        conn.rollback()
+        print(f"[!] 管理者おすすめ更新エラー: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+    finally:
+        conn.close()
+
+
+@app.route('/api/admin/users', methods=['GET'])
+def api_admin_list_users():
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute("""
+                SELECT u.`id`, u.`name`, u.`email`, u.`points`, u.`created_at`,
+                       COALESCE(SUM(CASE WHEN c.`is_used` = 0 THEN 1 ELSE 0 END), 0) AS active_coupons
+                FROM `users` u
+                LEFT JOIN `user_coupons` c ON c.`user_id` = u.`id`
+                GROUP BY u.`id`, u.`name`, u.`email`, u.`points`, u.`created_at`
+                ORDER BY u.`id` DESC;
+            """)
+            rows = cursor.fetchall() or []
+            users_list = []
+            for r in rows:
+                users_list.append({
+                    "id": int(r['id']),
+                    "name": r.get('name') or '会員',
+                    "email": r.get('email') or '',
+                    "points": int(r.get('points') or 0),
+                    "activeCoupons": int(r.get('active_coupons') or 0),
+                    "createdAt": r['created_at'].strftime('%Y/%m/%d') if isinstance(r.get('created_at'), datetime) else ''
+                })
+        return jsonify({"status": "success", "users": users_list}), 200
+    except Exception as e:
+        print(f"[!] 管理者会員一覧取得エラー: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+    finally:
+        conn.close()
+
+
+@app.route('/api/admin/coupons', methods=['GET'])
+def api_admin_list_coupons():
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute("SELECT * FROM `admin_coupon_campaigns` ORDER BY `id` DESC;")
+            campaigns = cursor.fetchall() or []
+            out = []
+            for cp in campaigns:
+                code = cp.get('code') or ''
+                cursor.execute(
+                    "SELECT COUNT(*) AS total_cnt, COALESCE(SUM(CASE WHEN `is_used` = 1 THEN 1 ELSE 0 END), 0) AS used_cnt FROM `user_coupons` WHERE `code` = %s;",
+                    (code,)
+                )
+                stat = cursor.fetchone() or {}
+                out.append({
+                    "id": int(cp['id']),
+                    "code": code,
+                    "name": cp.get('name') or '',
+                    "discount_rate": float(cp.get('discount_rate') or 0.10),
+                    "discount_label": cp.get('discount_label') or '',
+                    "target_type": cp.get('target_type') or 'all',
+                    "distributed_count": int(stat.get('total_cnt') or cp.get('distributed_count') or 0),
+                    "used_count": int(stat.get('used_cnt') or 0),
+                    "created_at": cp['created_at'].strftime('%Y/%m/%d %H:%M') if isinstance(cp.get('created_at'), datetime) else ''
+                })
+        return jsonify({"status": "success", "campaigns": out}), 200
+    except Exception as e:
+        print(f"[!] 管理者クーポン一覧取得エラー: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+    finally:
+        conn.close()
+
+
+@app.route('/api/admin/coupons/distribute', methods=['POST'])
+def api_admin_distribute_coupon():
+    req = request.get_json(silent=True) or {}
+    code = re.sub(r'[^A-Za-z0-9_-]', '', str(req.get('code') or '').strip().upper())[:40]
+    name = str(req.get('name') or '').strip()
+    try:
+        discount_pct = int(req.get('discount_pct') or round(float(req.get('discount_rate') or 0.10) * 100))
+    except Exception:
+        discount_pct = 10
+    discount_pct = max(1, min(90, discount_pct))
+    discount_rate = round(discount_pct / 100.0, 2)
+    discount_label = str(req.get('discount_label') or f'{discount_pct}% OFF').strip()
+    target_type = 'selected' if str(req.get('target_type') or 'all') == 'selected' else 'all'
+    raw_user_ids = req.get('user_ids') or []
+
+    if not code:
+        return jsonify({"status": "error", "message": "クーポンコード（半角英数字）を入力してください。"}), 400
+    if not name:
+        return jsonify({"status": "error", "message": "クーポン名を入力してください。"}), 400
+
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
+    try:
+        with conn.cursor() as cursor:
+            if target_type == 'selected':
+                target_uids = []
+                for x in raw_user_ids:
+                    uid = parse_user_id(x)
+                    if uid and uid not in target_uids:
+                        target_uids.append(uid)
+            else:
+                cursor.execute("SELECT `id` FROM `users`;")
+                target_uids = [int(r['id']) for r in (cursor.fetchall() or [])]
+
+            inserted_cnt = 0
+            for uid in target_uids:
+                cursor.execute(
+                    "SELECT `id` FROM `user_coupons` WHERE `user_id` = %s AND `code` = %s AND `is_used` = 0;",
+                    (uid, code)
+                )
+                if cursor.fetchone():
+                    continue
+                cursor.execute(
+                    """
+                    INSERT INTO `user_coupons` (`user_id`, `code`, `name`, `discount_rate`, `discount_label`, `is_used`, `created_at`)
+                    VALUES (%s, %s, %s, %s, %s, 0, NOW());
+                    """,
+                    (uid, code, name, discount_rate, discount_label)
+                )
+                inserted_cnt += 1
+
+            cursor.execute(
+                """
+                INSERT INTO `admin_coupon_campaigns` (`code`, `name`, `discount_rate`, `discount_label`, `target_type`, `distributed_count`, `created_at`)
+                VALUES (%s, %s, %s, %s, %s, %s, NOW());
+                """,
+                (code, name, discount_rate, discount_label, target_type, inserted_cnt)
+            )
+            campaign_id = int(cursor.lastrowid)
+        conn.commit()
+        return jsonify({
+            "status": "success",
+            "campaign": {
+                "id": campaign_id,
+                "code": code,
+                "name": name,
+                "discount_rate": discount_rate,
+                "discount_label": discount_label,
+                "target_type": target_type,
+                "distributed_count": inserted_cnt,
+                "used_count": 0
+            }
+        }), 201
+    except Exception as e:
+        conn.rollback()
+        print(f"[!] 管理者クーポン配布エラー: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+    finally:
+        conn.close()
+
+
+@app.route('/api/admin/coupons/<int:campaign_id>', methods=['DELETE'])
+def api_admin_delete_coupon_campaign(campaign_id):
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute("SELECT `code` FROM `admin_coupon_campaigns` WHERE `id` = %s;", (campaign_id,))
+            row = cursor.fetchone()
+            if row and row.get('code'):
+                cursor.execute("DELETE FROM `user_coupons` WHERE `code` = %s AND `is_used` = 0;", (row['code'],))
+            cursor.execute("DELETE FROM `admin_coupon_campaigns` WHERE `id` = %s;", (campaign_id,))
+        conn.commit()
+        return jsonify({"status": "success", "deleted_id": campaign_id}), 200
+    except Exception as e:
+        conn.rollback()
+        print(f"[!] 管理者クーポン削除エラー: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+    finally:
+        conn.close()
+
+
+@app.route('/admin')
+def serve_admin():
+    return send_from_directory('.', 'admin.html')
+
+
 # トップアクセス('/')に対して SPA の本体 index.html ファイルを配信します
 def serve_index():
     # 現在のフォルダから静的ファイル（send_from_directory('.', 'index.html')）を読み取ってブラウザへ配信します

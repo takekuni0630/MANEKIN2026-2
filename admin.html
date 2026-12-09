@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONLINE SHOP ADMIN | ストア管理コンソール</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/base.css?v=20261209_admin_v2">
+    <link rel="stylesheet" href="css/shop.css?v=20261209_admin_v2">
+    <link rel="stylesheet" href="css/admin.css?v=20261209_admin_v2">
+</head>
+
+<body class="admin-body">
+    <!-- ================================================================== -->
+    <!--  1. ストア共通テイストの管理者ヘッダー -->
+    <!-- ================================================================== -->
+    <header class="site-header admin-header" id="site-header">
+        <div class="header-container">
+            <a href="admin.html" class="brand-logo" aria-label="ONLINE SHOP ADMIN トップへ">
+                <span class="logo-text">ONLINE</span>
+                <span class="logo-subtext">SHOP <span class="admin-logo-pill">ADMIN</span></span>
+            </a>
+
+            <nav class="desktop-nav admin-nav" aria-label="管理者メニュー">
+                <ul class="nav-list">
+                    <li>
+                        <a href="#products" class="nav-link admin-tab-link active" data-admin-tab="products"
+                            onclick="switchAdminTab('products'); return false;">新商品追加</a>
+                    </li>
+                    <li>
+                        <a href="#featured" class="nav-link admin-tab-link" data-admin-tab="featured"
+                            onclick="switchAdminTab('featured'); return false;">おすすめ商品</a>
+                    </li>
+                    <li>
+                        <a href="#coupons" class="nav-link admin-tab-link" data-admin-tab="coupons"
+                            onclick="switchAdminTab('coupons'); return false;">クーポン作成・配布</a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="header-tools admin-header-tools">
+                <span class="admin-sync-badge" id="admin-sync-badge" title="データ保存先の接続状態">
+                    <span class="admin-sync-dot"></span>
+                    <span id="admin-sync-label">接続確認中...</span>
+                </span>
+                <a href="index.html#home" class="btn btn-secondary btn-sm admin-store-link" target="_blank"
+                    rel="noopener">
+                    <span>ショップを見る</span>
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+                        aria-hidden="true">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- モバイル用タブバー -->
+    <div class="admin-mobile-tabs" role="tablist" aria-label="管理機能切り替え">
+        <button type="button" class="admin-mobile-tab active" data-admin-tab="products"
+            onclick="switchAdminTab('products')">新商品追加</button>
+        <button type="button" class="admin-mobile-tab" data-admin-tab="featured"
+            onclick="switchAdminTab('featured')">おすすめ商品</button>
+        <button type="button" class="admin-mobile-tab" data-admin-tab="coupons"
+            onclick="switchAdminTab('coupons')">クーポン配布</button>
+    </div>
+
+    <!-- ================================================================== -->
+    <!--  2. メインコンテンツ -->
+    <!-- ================================================================== -->
+    <main class="main-content admin-main">
+        <div class="container admin-container">
+            <!-- タイトル＆KPIサマリー -->
+            <div class="admin-hero-bar">
+                <div>
+                    <span class="section-en-title">STORE MANAGEMENT CONSOLE</span>
+                    <h1 class="admin-page-title">オンラインストア管理画面</h1>
+                    <p class="admin-page-desc">新商品の登録・HOMEおすすめ商品の変更・会員向けクーポンの新規作成と配布を行えます。変更はそのまま顧客サイトへ反映されます。</p>
+                </div>
+            </div>
+
+            <div class="admin-kpi-grid">
+                <div class="admin-kpi-card">
+                    <span class="admin-kpi-label">公開中の商品</span>
+                    <div class="admin-kpi-value" id="kpi-total-products">24 <span class="admin-kpi-unit">点</span></div>
+                    <span class="admin-kpi-sub" id="kpi-custom-products">追加商品: 0点</span>
+                </div>
+                <div class="admin-kpi-card">
+                    <span class="admin-kpi-label">おすすめ商品 (HOME)</span>
+                    <div class="admin-kpi-value" id="kpi-featured-count">4 <span class="admin-kpi-unit">/ 4枠</span></div>
+                    <span class="admin-kpi-sub">トップページ PICK UP 表示中</span>
+                </div>
+                <div class="admin-kpi-card">
+                    <span class="admin-kpi-label">配布済みクーポン</span>
+                    <div class="admin-kpi-value" id="kpi-coupon-campaigns">0 <span class="admin-kpi-unit">件</span></div>
+                    <span class="admin-kpi-sub" id="kpi-coupon-distributed">累計配布: 0枚</span>
+                </div>
+                <div class="admin-kpi-card">
+                    <span class="admin-kpi-label">登録会員数</span>
+                    <div class="admin-kpi-value" id="kpi-users-count">0 <span class="admin-kpi-unit">名</span></div>
+                    <span class="admin-kpi-sub">クーポン配布対象アカウント</span>
+                </div>
+            </div>
+
+            <!-- ============================================================== -->
+            <!--  TAB 1: 新商品の追加 -->
+            <!-- ============================================================== -->
+            <section class="admin-panel active" id="admin-panel-products">
+                <div class="admin-section-head">
+                    <div>
+                        <span class="section-en-title">ADD NEW ITEM</span>
+                        <h2 class="section-jp-title">新商品の追加</h2>
+                    </div>
+                </div>
+
+                <div class="admin-product-workbench">
+                    <!-- 左：顧客サイトと同じリアルタイムプレビュー -->
+                    <div class="admin-preview-col">
+                        <div class="admin-card-box admin-preview-card-box">
+                            <div class="admin-box-label">LIVE STORE PREVIEW</div>
+                            <p class="admin-box-hint">顧客サイトの一覧画面に表示されるカードイメージ</p>
+                            <div class="admin-live-product-preview" id="admin-live-product-preview">
+                                <article class="product-card admin-preview-replica">
+                                    <div class="product-img-wrap">
+                                        <img id="preview-prod-img"
+                                            src="assets/images/men/オーバードレープダブルトレンチコート.png" alt="商品プレビュー"
+                                            class="product-img">
+                                        <span class="product-badge badge-new" id="preview-badge-new">NEW</span>
+                                        <span class="product-badge badge-featured" id="preview-badge-featured"
+                                            style="display:none; top:38px;">PICK UP</span>
+                                    </div>
+                                    <div class="product-info">
+                                        <div class="product-meta">
+                                            <span class="product-cat" id="preview-prod-cat">MEN / OUTER</span>
+                                        </div>
+                                        <h3 class="product-name" id="preview-prod-name">新商品名を入力してください</h3>
+                                        <p class="product-name-en" id="preview-prod-name-en">New Collection Item</p>
+                                        <p class="product-price" id="preview-prod-price">¥8,900 <span
+                                                class="price-tax">税込</span></p>
+                                    </div>
+                                </article>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 右：新商品登録フォーム -->
+                    <div class="admin-form-col">
+                        <form class="admin-card-box admin-form" id="admin-add-product-form"
+                            onsubmit="handleAdminAddProduct(event)">
+                            <div class="admin-box-label">PRODUCT INFORMATION</div>
+
+                            <!-- 画像アップロード -->
+                            <div class="admin-form-group">
+                                <label class="form-label">商品画像 <span class="admin-req">必須</span></label>
+                                <div class="admin-upload-dropzone" id="admin-upload-dropzone"
+                                    onclick="document.getElementById('admin-prod-file').click()">
+                                    <input type="file" id="admin-prod-file" accept="image/*" style="display:none;"
+                                        onchange="handleAdminProductImageSelect(event)">
+                                    <div class="admin-upload-inner">
+                                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none"
+                                            stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                            <polyline points="21 15 16 10 5 21"></polyline>
+                                        </svg>
+                                        <span id="admin-upload-filename">クリックまたはドラッグで商品画像を選択（PNG / JPG）</span>
+                                        <small>透過PNGや白背景の商品写真をおすすめします（自動リサイズ対応）</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="admin-form-row-2">
+                                <div class="admin-form-group">
+                                    <label class="form-label" for="admin-prod-name">商品名（日本語） <span
+                                            class="admin-req">必須</span></label>
+                                    <input type="text" id="admin-prod-name" class="form-input" required
+                                        placeholder="例: ヘビーウェイト オーバーサイズ パーカー" oninput="updateAdminProductPreview()">
+                                </div>
+                                <div class="admin-form-group">
+                                    <label class="form-label" for="admin-prod-name-en">英語サブタイトル</label>
+                                    <input type="text" id="admin-prod-name-en" class="form-input"
+                                        placeholder="例: Heavyweight Oversized Hoodie"
+                                        oninput="updateAdminProductPreview()">
+                                </div>
+                            </div>
+
+                            <div class="admin-form-row-3">
+                                <div class="admin-form-group">
+                                    <label class="form-label" for="admin-prod-gender">性別 <span
+                                            class="admin-req">必須</span></label>
+                                    <select id="admin-prod-gender" class="form-input"
+                                        onchange="updateAdminProductPreview()">
+                                        <option value="MEN">MEN</option>
+                                        <option value="WOMEN">WOMEN</option>
+                                    </select>
+                                </div>
+                                <div class="admin-form-group">
+                                    <label class="form-label" for="admin-prod-category">カテゴリ <span
+                                            class="admin-req">必須</span></label>
+                                    <select id="admin-prod-category" class="form-input"
+                                        onchange="updateAdminProductPreview()">
+                                        <option value="OUTER">OUTER</option>
+                                        <option value="TOPS" selected>TOPS</option>
+                                        <option value="BOTTOMS">BOTTOMS</option>
+                                    </select>
+                                </div>
+                                <div class="admin-form-group">
+                                    <label class="form-label" for="admin-prod-price">税込価格 (円) <span
+                                            class="admin-req">必須</span></label>
+                                    <input type="number" id="admin-prod-price" class="form-input" required min="100"
+                                        step="10" value="6900" oninput="updateAdminProductPreview()">
+                                </div>
+                            </div>
+
+                            <div class="admin-form-row-2">
+                                <div class="admin-form-group">
+                                    <label class="form-label" for="admin-prod-material">素材</label>
+                                    <input type="text" id="admin-prod-material" class="form-input"
+                                        placeholder="例: 綿 100%">
+                                </div>
+                                <div class="admin-form-group">
+                                    <label class="form-label" for="admin-prod-sku">商品コード / SKU（空欄で自動発行）</label>
+                                    <input type="text" id="admin-prod-sku" class="form-input"
+                                        placeholder="例: MNK-2026-NEW01">
+                                </div>
+                            </div>
+
+                            <div class="admin-form-group">
+                                <label class="form-label" for="admin-prod-desc">商品概要・説明</label>
+                                <textarea id="admin-prod-desc" class="form-input admin-textarea" rows="3"
+                                    placeholder="シルエットや素材感、着こなしのポイントなどを入力してください。"></textarea>
+                            </div>
+
+                            <div class="admin-form-group">
+                                <label class="form-label" for="admin-prod-specs">仕様（1行につき1項目・任意）</label>
+                                <textarea id="admin-prod-specs" class="form-input admin-textarea" rows="2"
+                                    placeholder="例:&#10;・リラックス感のあるオーバーサイズシルエット&#10;・ご自宅で洗濯可能"></textarea>
+                            </div>
+
+                            <div class="admin-checkbox-row">
+                                <label class="admin-check-pill">
+                                    <input type="checkbox" id="admin-prod-is-new" checked
+                                        onchange="updateAdminProductPreview()">
+                                    <span>NEW（新着商品に表示）</span>
+                                </label>
+                                <label class="admin-check-pill">
+                                    <input type="checkbox" id="admin-prod-is-featured"
+                                        onchange="updateAdminProductPreview()">
+                                    <span>おすすめ商品（HOMEに表示）</span>
+                                </label>
+                            </div>
+
+                            <div class="admin-form-actions">
+                                <button type="button" class="btn btn-secondary"
+                                    onclick="resetAdminProductForm()">入力をクリア</button>
+                                <button type="submit" class="btn btn-primary" id="btn-admin-submit-product">
+                                    新商品をストアに追加する
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- 追加済み新商品一覧 -->
+                <div class="admin-sub-section">
+                    <div class="admin-section-head">
+                        <div>
+                            <span class="section-en-title">ADDED ITEMS</span>
+                            <h3 class="admin-sub-title">管理画面から追加した商品一覧</h3>
+                        </div>
+                    </div>
+                    <div class="admin-custom-products-grid" id="admin-custom-products-grid">
+                        <!-- JSで動的描画 -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================== -->
+            <!--  TAB 2: おすすめ商品の変更 -->
+            <!-- ============================================================== -->
+            <section class="admin-panel" id="admin-panel-featured">
+                <div class="admin-section-head admin-section-head-flex">
+                    <div>
+                        <span class="section-en-title">FEATURED SELECTION</span>
+                        <h2 class="section-jp-title">おすすめ商品（HOME PICK UP）の変更</h2>
+                        <p class="admin-section-note">顧客サイトのトップページ「おすすめ商品」に表示される最大4着と表示順を自由に設定できます。</p>
+                    </div>
+                    <div class="admin-head-actions">
+                        <button type="button" class="btn btn-secondary btn-sm"
+                            onclick="resetFeaturedToDefault()">初期設定に戻す</button>
+                        <button type="button" class="btn btn-primary btn-sm" id="btn-save-featured"
+                            onclick="saveAdminFeaturedProducts()">変更をストアに保存</button>
+                    </div>
+                </div>
+
+                <!-- 現在のおすすめ4枠 -->
+                <div class="admin-card-box admin-featured-stage">
+                    <div class="admin-featured-stage-head">
+                        <span class="admin-box-label">CURRENT HOME PICK UP（左から順に1〜4番目で表示）</span>
+                        <span class="admin-featured-counter" id="admin-featured-counter">0 / 4 選択中</span>
+                    </div>
+                    <div class="admin-featured-slots-grid" id="admin-featured-slots-grid">
+                        <!-- JSで動的描画 -->
+                    </div>
+                </div>
+
+                <!-- 全商品カタログから選択 -->
+                <div class="admin-sub-section">
+                    <div class="admin-filter-toolbar">
+                        <div class="admin-filter-pills" id="admin-featured-filter-pills">
+                            <button type="button" class="filter-pill active" data-feat-filter="ALL"
+                                onclick="setFeaturedCatalogFilter('ALL')">ALL</button>
+                            <button type="button" class="filter-pill" data-feat-filter="MEN"
+                                onclick="setFeaturedCatalogFilter('MEN')">MEN</button>
+                            <button type="button" class="filter-pill" data-feat-filter="WOMEN"
+                                onclick="setFeaturedCatalogFilter('WOMEN')">WOMEN</button>
+                            <button type="button" class="filter-pill" data-feat-filter="OUTER"
+                                onclick="setFeaturedCatalogFilter('OUTER')">OUTER</button>
+                            <button type="button" class="filter-pill" data-feat-filter="TOPS"
+                                onclick="setFeaturedCatalogFilter('TOPS')">TOPS</button>
+                            <button type="button" class="filter-pill" data-feat-filter="BOTTOMS"
+                                onclick="setFeaturedCatalogFilter('BOTTOMS')">BOTTOMS</button>
+                        </div>
+                        <input type="search" id="admin-featured-search" class="form-input admin-search-input"
+                            placeholder="商品名で絞り込み..." oninput="renderAdminFeaturedCatalog()">
+                    </div>
+
+                    <div class="admin-select-catalog-grid" id="admin-featured-catalog-grid">
+                        <!-- JSで動的描画 -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================== -->
+            <!--  TAB 3: クーポン新規作成・配布 -->
+            <!-- ============================================================== -->
+            <section class="admin-panel" id="admin-panel-coupons">
+                <div class="admin-section-head">
+                    <div>
+                        <span class="section-en-title">COUPON STUDIO</span>
+                        <h2 class="section-jp-title">クーポン新規作成・会員配布</h2>
+                        <p class="admin-section-note">作成したクーポンは対象会員のマイページおよびお会計画面へ即座に配布され、そのまま割引適用できます。</p>
+                    </div>
+                </div>
+
+                <div class="admin-coupon-layout">
+                    <!-- 左：クーポン作成＆配布フォーム -->
+                    <div class="admin-coupon-form-col">
+                        <form class="admin-card-box admin-form" id="admin-coupon-form"
+                            onsubmit="handleAdminDistributeCoupon(event)">
+                            <div class="admin-box-label">NEW COUPON CAMPAIGN</div>
+
+                            <!-- リアルタイム クーポンチケットプレビュー -->
+                            <div class="admin-coupon-ticket-preview">
+                                <div class="ticket-left">
+                                    <span class="ticket-brand">ONLINE SHOP SPECIAL COUPON</span>
+                                    <div class="ticket-rate" id="preview-coupon-rate">15% OFF</div>
+                                    <div class="ticket-name" id="preview-coupon-name">【期間限定】スペシャル割引クーポン</div>
+                                </div>
+                                <div class="ticket-divider" aria-hidden="true"></div>
+                                <div class="ticket-right">
+                                    <span class="ticket-code-label">CODE</span>
+                                    <strong class="ticket-code" id="preview-coupon-code">SPECIAL15</strong>
+                                </div>
+                            </div>
+
+                            <div class="admin-form-group">
+                                <label class="form-label" for="admin-coupon-name">クーポン名 <span
+                                        class="admin-req">必須</span></label>
+                                <input type="text" id="admin-coupon-name" class="form-input" required
+                                    value="【期間限定】スペシャル割引クーポン" placeholder="例: 【ウィンターセール】15%OFFクーポン"
+                                    oninput="updateAdminCouponPreview()">
+                            </div>
+
+                            <div class="admin-form-row-2">
+                                <div class="admin-form-group">
+                                    <label class="form-label" for="admin-coupon-code">クーポンコード（半角英数字） <span
+                                            class="admin-req">必須</span></label>
+                                    <div class="admin-code-input-wrap">
+                                        <input type="text" id="admin-coupon-code" class="form-input" required
+                                            value="SPECIAL15" maxlength="32" placeholder="例: WINTER15"
+                                            oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9_-]/g,''); updateAdminCouponPreview();">
+                                        <button type="button" class="btn btn-secondary btn-sm"
+                                            onclick="generateRandomCouponCode()">自動生成</button>
+                                    </div>
+                                </div>
+                                <div class="admin-form-group">
+                                    <label class="form-label" for="admin-coupon-pct">割引率 (%) <span
+                                            class="admin-req">必須</span></label>
+                                    <input type="number" id="admin-coupon-pct" class="form-input" required min="1"
+                                        max="90" value="15" oninput="updateAdminCouponPreview()">
+                                </div>
+                            </div>
+
+                            <div class="admin-pct-quick-row">
+                                <button type="button" class="admin-pct-chip" onclick="setAdminCouponPct(5)">5% OFF</button>
+                                <button type="button" class="admin-pct-chip" onclick="setAdminCouponPct(10)">10% OFF</button>
+                                <button type="button" class="admin-pct-chip active" onclick="setAdminCouponPct(15)">15% OFF</button>
+                                <button type="button" class="admin-pct-chip" onclick="setAdminCouponPct(20)">20% OFF</button>
+                                <button type="button" class="admin-pct-chip" onclick="setAdminCouponPct(30)">30% OFF</button>
+                                <button type="button" class="admin-pct-chip" onclick="setAdminCouponPct(50)">50% OFF</button>
+                            </div>
+
+                            <!-- 配布対象選択 -->
+                            <div class="admin-form-group">
+                                <label class="form-label">配布対象</label>
+                                <div class="admin-target-radios">
+                                    <label class="admin-radio-card active" id="radio-card-target-all">
+                                        <input type="radio" name="coupon-target" value="all" checked
+                                            onchange="handleCouponTargetChange('all')">
+                                        <div>
+                                            <strong>全会員に一斉配布</strong>
+                                            <small>登録済みの全会員アカウントへ即時配布します</small>
+                                        </div>
+                                    </label>
+                                    <label class="admin-radio-card" id="radio-card-target-selected">
+                                        <input type="radio" name="coupon-target" value="selected"
+                                            onchange="handleCouponTargetChange('selected')">
+                                        <div>
+                                            <strong>会員を選んで配布</strong>
+                                            <small>チェックを入れた特定の会員のみへ配布します</small>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- 個別会員選択ボックス -->
+                            <div class="admin-user-picker" id="admin-user-picker" style="display:none;">
+                                <div class="admin-user-picker-head">
+                                    <span>配布する会員を選択</span>
+                                    <button type="button" class="admin-text-btn"
+                                        onclick="toggleSelectAllCouponUsers()">すべて選択 / 解除</button>
+                                </div>
+                                <div class="admin-user-picker-list" id="admin-user-picker-list">
+                                    <!-- JSで動的描画 -->
+                                </div>
+                            </div>
+
+                            <div class="admin-form-actions">
+                                <button type="submit" class="btn btn-primary btn-full" id="btn-distribute-coupon">
+                                    クーポンを作成して配布する
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- 右：配布済みクーポン一覧 -->
+                    <div class="admin-coupon-list-col">
+                        <div class="admin-card-box">
+                            <div class="admin-box-label-row">
+                                <span class="admin-box-label">DISTRIBUTED COUPONS</span>
+                                <button type="button" class="admin-text-btn"
+                                    onclick="refreshAdminCouponsAndUsers()">更新</button>
+                            </div>
+                            <div class="admin-coupon-history-list" id="admin-coupon-history-list">
+                                <!-- JSで動的描画 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- フッター（顧客サイトと統一デザイン） -->
+    <footer class="site-footer admin-footer">
+        <div class="footer-container">
+            <div class="footer-bottom" style="border-top:none; padding-top:0;">
+                <p class="copyright">&copy; 2026 ONLINE SHOP / MANEKIN FASHION ADMIN CONSOLE</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- トースト通知コンテナ -->
+    <div class="toast-container" id="admin-toast-container" aria-live="polite"></div>
+
+    <!-- 商品マスターデータ & 管理ロジック -->
+    <script src="js/products-data.js?v=20261209_v1"></script>
+    <script src="js/admin.js?v=20261209_admin_v2"></script>
+</body>
+
+</html>

@@ -237,12 +237,13 @@ function purgeAllManekinLocalStorage() {
             for (let i = 0; i < storage.length; i++) {
                 const k = storage.key(i);
                 if (!k || !k.startsWith('manekin')) continue;
-                // 未ログイン用お気に入り＆フォールバック保存は削除対象から保護します
+                // 未ログイン用お気に入り・フォールバック保存・管理者サイト設定は削除対象から保護します
                 if (storage === window.localStorage && (
                     k === 'manekin_guest_favorites' ||
                     k === 'manekin_guest_favorite_sizes' ||
                     k.startsWith('manekin_fallback_favorites_') ||
-                    k.startsWith('manekin_fallback_favorite_sizes_')
+                    k.startsWith('manekin_fallback_favorite_sizes_') ||
+                    k.startsWith('manekin_admin_')
                 )) {
                     continue;
                 }
@@ -665,6 +666,95 @@ function createProductCardHTML(product) {
 }
 
 // ==========================================================================
+// 【管理者サイト連動】新商品の取り込み＆おすすめ商品（PICK UP 4枠）の反映
+// ==========================================================================
+const _baseSampleProductsSnapshot = (typeof SAMPLE_PRODUCTS !== 'undefined' && Array.isArray(SAMPLE_PRODUCTS))
+    ? SAMPLE_PRODUCTS.map(p => ({ ...p }))
+    : [];
+let _adminFeaturedOrderIds = null;
+
+function applyAdminStoreConfigLocally(customProducts, featuredIds) {
+    if (typeof SAMPLE_PRODUCTS === 'undefined' || !Array.isArray(SAMPLE_PRODUCTS)) return;
+    const customs = Array.isArray(customProducts) ? customProducts : [];
+    const merged = [...customs.map(p => ({ ...p })), ..._baseSampleProductsSnapshot.map(p => ({ ...p }))];
+    const seen = new Set();
+    const deduped = merged.filter(p => {
+        const pid = Number(p && p.id);
+        if (!pid || seen.has(pid)) return false;
+        seen.add(pid);
+        return true;
+    });
+
+    if (Array.isArray(featuredIds) && featuredIds.length > 0) {
+        const featSet = new Set(featuredIds.map(Number));
+        _adminFeaturedOrderIds = featuredIds.map(Number);
+        deduped.forEach(p => {
+            p.isFeatured = featSet.has(Number(p.id));
+        });
+    } else {
+        _adminFeaturedOrderIds = null;
+    }
+
+    SAMPLE_PRODUCTS.splice(0, SAMPLE_PRODUCTS.length, ...deduped);
+    if (typeof window !== 'undefined') {
+        window.SAMPLE_PRODUCTS = SAMPLE_PRODUCTS;
+    }
+
+    if (typeof renderHomeProducts === 'function') renderHomeProducts();
+    if (typeof renderCatalogProducts === 'function') renderCatalogProducts();
+    if (typeof renderNewItems === 'function') renderNewItems();
+    if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
+    if (typeof renderMobileStageDockBrand === 'function') renderMobileStageDockBrand();
+}
+
+async function syncAdminStoreConfig() {
+    let customProducts = [];
+    let featuredIds = null;
+    let fetchedFromApi = false;
+
+    try {
+        const apiBase = getApiBaseUrl();
+        const res = await fetch(`${apiBase}/api/admin/store-config`, {
+            credentials: 'include',
+            cache: 'no-store'
+        });
+        if (res.ok) {
+            const data = await res.json().catch(() => ({}));
+            if (data && data.status === 'success') {
+                fetchedFromApi = true;
+                customProducts = Array.isArray(data.custom_products) ? data.custom_products : [];
+                featuredIds = (data.has_featured_override && Array.isArray(data.featured_ids) && data.featured_ids.length > 0)
+                    ? data.featured_ids.map(Number)
+                    : null;
+            }
+        }
+    } catch (_) {
+        fetchedFromApi = false;
+    }
+
+    if (!fetchedFromApi) {
+        const lsCustom = lsGetJsonDirect('manekin_admin_custom_products', []);
+        const lsFeatured = lsGetJsonDirect('manekin_admin_featured_ids', null);
+        customProducts = Array.isArray(lsCustom) ? lsCustom : [];
+        featuredIds = (Array.isArray(lsFeatured) && lsFeatured.length > 0) ? lsFeatured.map(Number) : null;
+    }
+
+    applyAdminStoreConfigLocally(customProducts, featuredIds);
+}
+
+// 別タブの管理者サイトで変更した際に、顧客サイト側へ即座に反映します
+if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('storage', (ev) => {
+        if (!ev || !ev.key) return;
+        if (ev.key === 'manekin_admin_custom_products' || ev.key === 'manekin_admin_featured_ids') {
+            syncAdminStoreConfig();
+        } else if (ev.key === 'manekin_admin_distributed_coupons' && typeof syncCouponsFromBackend === 'function') {
+            syncCouponsFromBackend();
+        }
+    });
+}
+
+// ==========================================================================
 // 【関数】renderHomeProducts()
 // 【役割】トップ画面（HOME）におすすめの服と新着の服を並べて華やかに飾るディスプレイ係
 // 【具体的な処理内容】
@@ -678,8 +768,14 @@ function renderHomeProducts() {
     const newContainer = document.getElementById('home-new-grid');
     // 条件（featuredContainer）が成り立つか判定し、該当する場合の処理を実行します
     if (featuredContainer) {
-        // 全商品マスター SAMPLE_PRODUCTS から条件に合う商品を検索・抽出して featuredItems に入れます
-        const featuredItems = SAMPLE_PRODUCTS.filter(p => p.isFeatured).slice(0, 4);
+        let featuredItems = [];
+        if (Array.isArray(_adminFeaturedOrderIds) && _adminFeaturedOrderIds.length > 0) {
+            const prodMap = new Map(SAMPLE_PRODUCTS.map(p => [Number(p.id), p]));
+            featuredItems = _adminFeaturedOrderIds.map(id => prodMap.get(Number(id))).filter(Boolean).slice(0, 4);
+        }
+        if (featuredItems.length === 0) {
+            featuredItems = SAMPLE_PRODUCTS.filter(p => p.isFeatured).slice(0, 4);
+        }
         // 生成・変換した HTML 文字列を要素 featuredContainer の中身として描画します
         // 【関数呼出】createProductCardHTML()：写真・商品名・価格・ハートボタン付きの商品カードHTMLを1枚作成する
         featuredContainer.innerHTML = featuredItems.map(p => createProductCardHTML(p)).join('');
@@ -714,6 +810,10 @@ function renderCatalogProducts() {
     // HTML 要素 #catalog-page-subtitle を取得して変数 pageSubtitle に格納します
     const pageSubtitle = document.getElementById('catalog-page-subtitle');
 
+    const menTotal = SAMPLE_PRODUCTS.filter(p => p.gender === 'MEN').length;
+    const womenTotal = SAMPLE_PRODUCTS.filter(p => p.gender === 'WOMEN').length;
+    const allTotal = SAMPLE_PRODUCTS.length;
+
     // 条件（AppState.selectedGender === 'MEN' || AppState.selectedGender === 'MAN'）が成り立つか判定し、該当する場合の処理を実行します
     if (AppState.selectedGender === 'MEN' || AppState.selectedGender === 'MAN') {
         // 条件（breadcrumbCurrent）が成り立つか判定し、該当する場合の処理を実行します
@@ -721,7 +821,7 @@ function renderCatalogProducts() {
         // 条件（pageTitle）が成り立つか判定し、該当する場合の処理を実行します
         if (pageTitle) pageTitle.textContent = "MEN COLLECTION";
         // 条件（pageSubtitle）が成り立つか判定し、該当する場合の処理を実行します
-        if (pageSubtitle) pageSubtitle.textContent = "現代の男性に向けた、洗練されたモダンウェア（全12アイテム）";
+        if (pageSubtitle) pageSubtitle.textContent = `現代の男性に向けた、洗練されたモダンウェア（全${menTotal}アイテム）`;
         // 前の if が偽で、かつ（AppState.selectedGender === 'WOMEN' || AppState.selectedGender === 'WOMAN'）を満たす場合の別条件分岐です
     } else if (AppState.selectedGender === 'WOMEN' || AppState.selectedGender === 'WOMAN') {
         // 条件（breadcrumbCurrent）が成り立つか判定し、該当する場合の処理を実行します
@@ -729,7 +829,7 @@ function renderCatalogProducts() {
         // 条件（pageTitle）が成り立つか判定し、該当する場合の処理を実行します
         if (pageTitle) pageTitle.textContent = "WOMEN COLLECTION";
         // 条件（pageSubtitle）が成り立つか判定し、該当する場合の処理を実行します
-        if (pageSubtitle) pageSubtitle.textContent = "凛とした美しさと現代的なリラックス感を纏うウィメンズウェア（全12アイテム）";
+        if (pageSubtitle) pageSubtitle.textContent = `凛とした美しさと現代的なリラックス感を纏うウィメンズウェア（全${womenTotal}アイテム）`;
         // 上記の if 条件に当てはまらなかった場合の分岐処理です（デフォルト: HOMEからすべて見るを押した時など）
     } else {
         // 条件（breadcrumbCurrent）が成り立つか判定し、該当する場合の処理を実行します
@@ -737,7 +837,7 @@ function renderCatalogProducts() {
         // 条件（pageTitle）が成り立つか判定し、該当する場合の処理を実行します
         if (pageTitle) pageTitle.textContent = "ALL COLLECTION";
         // 条件（pageSubtitle）が成り立つか判定し、該当する場合の処理を実行します
-        if (pageSubtitle) pageSubtitle.textContent = "すべての最新アイテム一覧（全24アイテム）";
+        if (pageSubtitle) pageSubtitle.textContent = `すべての最新アイテム一覧（全${allTotal}アイテム）`;
     }
 
     // 全商品マスター SAMPLE_PRODUCTS から条件に合う商品を検索・抽出して items に入れます
@@ -1962,8 +2062,34 @@ async function fetchUserCoupons() {
         // ブラウザのlocalStorageから「manekin_ls_coupons_ユーザーID」というキーで保存されたクーポン配列を取り出す（保存されていなければ空配列[]）
         // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
         const savedCoupons = lsGetJson(`manekin_ls_coupons_${uid}`, []);
-        // 取り出したデータが配列であればそのまま、配列でなければ安全のために空配列[]をAppState.userCouponsに代入する
-        AppState.userCoupons = Array.isArray(savedCoupons) ? savedCoupons : [];
+        const mergedCoupons = Array.isArray(savedCoupons) ? [...savedCoupons] : [];
+        // 管理者サイトから配布されたローカル共通クーポンも未取得分を自動反映します
+        const adminPool = lsGetJsonDirect('manekin_admin_distributed_coupons', []);
+        let addedFromAdmin = false;
+        if (Array.isArray(adminPool)) {
+            adminPool.forEach(ac => {
+                if (!ac || !ac.code) return;
+                const isTarget = (ac.target_type !== 'selected') ||
+                    (Array.isArray(ac.target_user_ids) && ac.target_user_ids.map(String).includes(String(uid)));
+                if (!isTarget) return;
+                if (!mergedCoupons.some(c => c && c.code === ac.code)) {
+                    mergedCoupons.unshift({
+                        id: ac.id || Date.now(),
+                        code: ac.code,
+                        name: ac.name,
+                        discount_rate: ac.discount_rate,
+                        discount_label: ac.discount_label,
+                        is_used: 0,
+                        created_at: ac.created_at || ''
+                    });
+                    addedFromAdmin = true;
+                }
+            });
+            if (addedFromAdmin) {
+                lsSetJson(`manekin_ls_coupons_${uid}`, mergedCoupons);
+            }
+        }
+        AppState.userCoupons = mergedCoupons;
         // 注文画面のクーポン一覧表示(renderCheckoutCoupons)を呼び出して、取り出したクーポンを画面に並べる
         // 【関数呼出】renderCheckoutCoupons()：お会計画面に今使えるクーポン一覧と適用ボタンを描き直す
         renderCheckoutCoupons();
