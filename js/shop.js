@@ -527,6 +527,17 @@ async function applyAccountSession(user, options = {}) {
     // 現在適用中のクーポンを初期化します
     currentAppliedCoupon = null;
 
+    // 発表用重ね着デモ：ログインするたびに「1番目に登録した手持ち服」カウントをリセットし、ページ再読込時は同一ログイン内を維持します
+    if (typeof resetPresentationDemoLayeredOuterSession === 'function') {
+        if (!user) {
+            resetPresentationDemoLayeredOuterSession(null);
+        } else {
+            resetPresentationDemoLayeredOuterSession(user.id, {
+                preserveIfSameUser: !!(options && options.fromSessionRestore)
+            });
+        }
+    }
+
     // 条件（!user）が成り立つか判定し、該当する場合の処理を実行します
     if (!user) {
         // アプリ全体状態 AppState.currentUser を最新値（null）に更新します

@@ -2642,6 +2642,10 @@ async function confirmSaveClosetDraft() {
 
         updateDirectClosetProgress('💾 マイクローゼットに登録中...', `「${baseName}」を保存しています`, 92);
         await persistSingleClosetItem(newItem, draft.userId);
+        // 発表用：ログイン後に最初に登録した1着目の手持ち服のみ重ね着対象として記録します
+        if (typeof registerPresentationDemoClosetItem === 'function') {
+            registerPresentationDemoClosetItem(newItem, draft.userId);
+        }
         updateDirectClosetProgress('✅ 登録完了！', `「${baseName}」をマイクローゼットに表示しました`, 100);
         closeClosetConfirmModal();
         renderManekinStudio(AppState.studioActiveTab);
@@ -5108,6 +5112,104 @@ const LAYERED_OUTFIT_IMAGE_MAP = {
     '16_20': 'assets/images/重ね着/women/黒レザー×ドットトップス.png'
 };
 
+// 発表用デモ：ログイン後に最初に登録した手持ちアウター × MENブランドトップス4種 の重ね着写真対応表
+const PRESENTATION_DEMO_LAYERED_MAP = {
+    '5': 'assets/images/トラ重ね着（発表用）/トラ×グレーパーカー.png',
+    '6': 'assets/images/トラ重ね着（発表用）/トラ×灰ニット.png',
+    '7': 'assets/images/トラ重ね着（発表用）/トラ×青シャツ.png',
+    '8': 'assets/images/トラ重ね着（発表用）/トラ×ワインシャツ.png'
+};
+
+const PRESENTATION_DEMO_STORAGE_KEY = 'manekin_presentation_demo_outer_state';
+let _presentationDemoSessionCache = null;
+
+function _readPresentationDemoSessionRaw() {
+    try {
+        if (typeof sessionStorage !== 'undefined') {
+            const raw = sessionStorage.getItem(PRESENTATION_DEMO_STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    _presentationDemoSessionCache = parsed;
+                    return parsed;
+                }
+            }
+        }
+    } catch (_) { }
+    return _presentationDemoSessionCache;
+}
+
+function _writePresentationDemoSessionRaw(state) {
+    _presentationDemoSessionCache = state;
+    try {
+        if (typeof sessionStorage !== 'undefined') {
+            if (!state) {
+                sessionStorage.removeItem(PRESENTATION_DEMO_STORAGE_KEY);
+            } else {
+                sessionStorage.setItem(PRESENTATION_DEMO_STORAGE_KEY, JSON.stringify(state));
+            }
+        }
+    } catch (_) { }
+}
+
+// ログイン・ログアウト時に発表用「1番目に登録した手持ち服」トラッカーを初期化します
+function resetPresentationDemoLayeredOuterSession(userId, options = {}) {
+    if (userId === null || userId === undefined || userId === '') {
+        _writePresentationDemoSessionRaw(null);
+        return null;
+    }
+    const uidStr = String(userId);
+    if (options && options.preserveIfSameUser) {
+        const existing = _readPresentationDemoSessionRaw();
+        if (existing && String(existing.userId) === uidStr) {
+            return existing;
+        }
+    }
+    const fresh = {
+        userId: uidStr,
+        registeredCount: 0,
+        firstClosetId: null
+    };
+    _writePresentationDemoSessionRaw(fresh);
+    return fresh;
+}
+
+// 手持ち服が新規登録されたときに呼び出し、ログイン後1着目のIDだけを唯一の対象として記憶します
+function registerPresentationDemoClosetItem(newItem, userId) {
+    if (!newItem || !newItem.id) return;
+    const uid = (userId !== undefined && userId !== null && userId !== '')
+        ? String(userId)
+        : ((typeof AppState !== 'undefined' && AppState.currentUser && AppState.currentUser.id) ? String(AppState.currentUser.id) : '');
+    if (!uid) return;
+
+    let state = _readPresentationDemoSessionRaw();
+    if (!state || String(state.userId) !== uid) {
+        state = { userId: uid, registeredCount: 0, firstClosetId: null };
+    }
+    if (state.registeredCount === 0) {
+        state.firstClosetId = String(newItem.id);
+    }
+    state.registeredCount += 1;
+    _writePresentationDemoSessionRaw(state);
+}
+
+// 対象アイテムが「今回のログイン後に1番目に登録された発表用重ね着対象の手持ち服」かを判定します
+function isPresentationDemoLayeredOuter(item) {
+    if (!item || !item.id) return false;
+    if (isSitePurchasedOrBrandItem(item)) return false;
+    const uid = (typeof AppState !== 'undefined' && AppState.currentUser && AppState.currentUser.id)
+        ? String(AppState.currentUser.id)
+        : '';
+    if (!uid) return false;
+    const state = _readPresentationDemoSessionRaw();
+    if (!state || String(state.userId) !== uid || !state.firstClosetId) return false;
+    return String(item.id) === String(state.firstClosetId);
+}
+
+if (typeof window !== 'undefined') {
+    window.resetPresentationDemoLayeredOuterSession = resetPresentationDemoLayeredOuterSession;
+}
+
 let _isOuterTopsLayeringOn = false;
 let _layeredRenderRequestSeq = 0;
 let _lastRenderedLayeredPairKey = '';
@@ -5149,7 +5251,12 @@ const LAYERED_UNTRIMMED_PROPORTION_FALLBACK = {
     '16_17': { scale: 1.326, offsetY: 35 },
     '16_18': { scale: 1.330, offsetY: 35 },
     '16_19': { scale: 1.346, offsetY: 33 },
-    '16_20': { scale: 1.327, offsetY: 35 }
+    '16_20': { scale: 1.327, offsetY: 35 },
+    // 発表用トラ重ね着（4パターン・file://未トリミング時のフォールバック補正）
+    'demo_5': { scale: 1.112, offsetY: 26 },
+    'demo_6': { scale: 1.075, offsetY: 20 },
+    'demo_7': { scale: 1.210, offsetY: 33 },
+    'demo_8': { scale: 1.117, offsetY: 27 }
 };
 
 // 着用アイテムからブランド商品ID・性別・元画像ファイル名を解決します
@@ -5251,7 +5358,44 @@ function evaluateOuterTopsLayering(outfitInput) {
         };
     }
 
-    // 自分が登録した手持ち服（サイト購入品以外の手持ち服）が含まれる場合は重ね着不可
+    // 発表用特例：今回のログイン後に最初に登録した1着目の手持ちアウター × MENブランドトップス4種のみ重ね着対応
+    if (isPresentationDemoLayeredOuter(outer)) {
+        if (!isSitePurchasedOrBrandItem(tops)) {
+            return {
+                hasBoth: true,
+                supported: false,
+                reasonCode: 'OWNED_ITEM_UNSUPPORTED',
+                message: LAYERING_UNSUPPORTED_MESSAGE
+            };
+        }
+        const topsMetaDemo = resolveStudioItemProductMeta(tops);
+        const demoTid = topsMetaDemo && topsMetaDemo.productId ? String(topsMetaDemo.productId) : '';
+        const demoPath = PRESENTATION_DEMO_LAYERED_MAP[demoTid] || '';
+        if (demoPath) {
+            return {
+                hasBoth: true,
+                supported: true,
+                isPresentationDemo: true,
+                reasonCode: 'OK',
+                pairKey: `DEMO:${outer.id}:${demoTid}`,
+                mapKey: `demo_${demoTid}`,
+                gender: 'MEN',
+                genderDir: 'men',
+                outerId: outer.id,
+                topsId: Number(demoTid),
+                primaryPath: demoPath,
+                candidates: [demoPath]
+            };
+        }
+        return {
+            hasBoth: true,
+            supported: false,
+            reasonCode: 'PRESENTATION_DEMO_TOPS_UNSUPPORTED',
+            message: LAYERING_UNSUPPORTED_MESSAGE
+        };
+    }
+
+    // 自分が登録した手持ち服（サイト購入品・発表用1着目アウター以外の手持ち服）が含まれる場合は重ね着不可
     if (!isSitePurchasedOrBrandItem(outer) || !isSitePurchasedOrBrandItem(tops)) {
         return {
             hasBoth: true,
