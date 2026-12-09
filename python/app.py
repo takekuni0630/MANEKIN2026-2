@@ -2209,19 +2209,80 @@ def save_user_studio_state():
         conn.close()
 
 # ==============================================================================
-#  11. HTML / 静的ファイル配信ルート & Web サーバー起動メイン処理
+#  11. 管理者サイト API（新商品追加・おすすめ商品変更・クーポン新規作成＆配布）
 # ==============================================================================
-# URL パス「/」（HTTP メソッド: GET）へのリクエストを下の関数へ割り当てます
-@app.route('/')
-# ==============================================================================
-#  管理者サイト API（新商品追加・おすすめ商品変更・クーポン新規作成＆配布）
-# ==============================================================================
+_admin_tables_ensured = False
+
+
+def ensure_admin_tables(conn=None):
+    global _admin_tables_ensured
+    if _admin_tables_ensured:
+        return True
+    own_conn = conn is None
+    if own_conn:
+        conn = get_db_connection()
+    if not conn:
+        return False
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS `admin_custom_products` (
+                  `id` int(11) NOT NULL AUTO_INCREMENT,
+                  `gender` varchar(16) NOT NULL DEFAULT 'MEN',
+                  `name` varchar(255) NOT NULL,
+                  `name_en` varchar(255) NOT NULL DEFAULT '',
+                  `category` varchar(32) NOT NULL DEFAULT 'TOPS',
+                  `price` int(11) NOT NULL DEFAULT 0,
+                  `image_url` longtext NOT NULL,
+                  `is_new` tinyint(1) NOT NULL DEFAULT 1,
+                  `is_featured` tinyint(1) NOT NULL DEFAULT 0,
+                  `description` text DEFAULT NULL,
+                  `material` varchar(255) NOT NULL DEFAULT '',
+                  `sku` varchar(64) NOT NULL DEFAULT '',
+                  `specs_json` text DEFAULT NULL,
+                  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+                  PRIMARY KEY (`id`)
+                ) ENGINE=InnoDB AUTO_INCREMENT=101 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            """)
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS `admin_featured_products` (
+                  `product_id` int(11) NOT NULL,
+                  `sort_order` int(11) NOT NULL DEFAULT 0,
+                  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+                  PRIMARY KEY (`product_id`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            """)
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS `admin_coupon_campaigns` (
+                  `id` int(11) NOT NULL AUTO_INCREMENT,
+                  `code` varchar(50) NOT NULL,
+                  `name` varchar(255) NOT NULL,
+                  `discount_rate` decimal(4,2) NOT NULL DEFAULT 0.10,
+                  `discount_label` varchar(64) NOT NULL DEFAULT '10% OFF',
+                  `target_type` varchar(20) NOT NULL DEFAULT 'all',
+                  `distributed_count` int(11) NOT NULL DEFAULT 0,
+                  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+                  PRIMARY KEY (`id`),
+                  KEY `idx_campaign_code` (`code`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            """)
+        conn.commit()
+        _admin_tables_ensured = True
+        return True
+    except Exception as e:
+        print(f"[!] 管理者テーブル作成エラー: {e}")
+        return False
+    finally:
+        if own_conn and conn:
+            conn.close()
+
 
 @app.route('/api/admin/store-config', methods=['GET'])
 def api_admin_get_store_config():
     conn = get_db_connection()
     if not conn:
         return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
+    ensure_admin_tables(conn)
     try:
         with conn.cursor() as cursor:
             cursor.execute("SELECT * FROM `admin_custom_products` ORDER BY `id` DESC;")
@@ -2306,6 +2367,7 @@ def api_admin_add_product():
     conn = get_db_connection()
     if not conn:
         return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
+    ensure_admin_tables(conn)
     try:
         with conn.cursor() as cursor:
             cursor.execute(
@@ -2365,6 +2427,7 @@ def api_admin_delete_product(product_id):
     conn = get_db_connection()
     if not conn:
         return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
+    ensure_admin_tables(conn)
     try:
         with conn.cursor() as cursor:
             cursor.execute("DELETE FROM `admin_custom_products` WHERE `id` = %s;", (product_id,))
@@ -2398,6 +2461,7 @@ def api_admin_update_featured():
     conn = get_db_connection()
     if not conn:
         return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
+    ensure_admin_tables(conn)
     try:
         with conn.cursor() as cursor:
             cursor.execute("DELETE FROM `admin_featured_products`;")
@@ -2463,6 +2527,7 @@ def api_admin_list_coupons():
     conn = get_db_connection()
     if not conn:
         return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
+    ensure_admin_tables(conn)
     try:
         with conn.cursor() as cursor:
             cursor.execute("SELECT * FROM `admin_coupon_campaigns` ORDER BY `id` DESC;")
@@ -2517,6 +2582,7 @@ def api_admin_distribute_coupon():
     conn = get_db_connection()
     if not conn:
         return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
+    ensure_admin_tables(conn)
     try:
         with conn.cursor() as cursor:
             if target_type == 'selected':
@@ -2581,6 +2647,7 @@ def api_admin_delete_coupon_campaign(campaign_id):
     conn = get_db_connection()
     if not conn:
         return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
+    ensure_admin_tables(conn)
     try:
         with conn.cursor() as cursor:
             cursor.execute("SELECT `code` FROM `admin_coupon_campaigns` WHERE `id` = %s;", (campaign_id,))
@@ -2600,9 +2667,15 @@ def api_admin_delete_coupon_campaign(campaign_id):
 
 @app.route('/admin')
 def serve_admin():
-    return send_from_directory('.', 'admin.html')
+    project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    return send_from_directory(project_root, 'admin.html')
 
 
+# ==============================================================================
+#  12. HTML / 静的ファイル配信ルート & Web サーバー起動メイン処理
+# ==============================================================================
+# URL パス「/」（HTTP メソッド: GET）へのリクエストを下の関数へ割り当てます
+@app.route('/')
 # トップアクセス('/')に対して SPA の本体 index.html ファイルを配信します
 def serve_index():
     # 現在のフォルダから静的ファイル（send_from_directory('.', 'index.html')）を読み取ってブラウザへ配信します

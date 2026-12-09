@@ -35,15 +35,13 @@ const DEFAULT_FEATURED_IDS = BASE_MASTER_PRODUCTS
     .slice(0, 4)
     .map(p => Number(p.id));
 
-// バックエンドAPIのベースURLを解決します
+// バックエンドAPIのベースURLを解決します（shop.js の getApiBaseUrl と完全一致）
 function getAdminApiBaseUrl() {
-    if (window.location.protocol === 'file:') {
-        return 'http://127.0.0.1:8080';
-    }
-    if (window.location.port === '8080') {
+    if (window.location.protocol !== 'file:' && window.location.port === '8080') {
         return '';
     }
-    return 'http://127.0.0.1:8080';
+    const host = (window.location.hostname === 'localhost') ? 'localhost' : '127.0.0.1';
+    return `http://${host}:8080`;
 }
 
 function adminLsGet(key, fallback) {
@@ -800,6 +798,19 @@ async function handleAdminDistributeCoupon(e) {
                 throw new Error(data.message || '配布に失敗しました');
             }
             distributedCount = Number((data.campaign && data.campaign.distributed_count) || 0);
+            // デモアカウントやスマホ版でも受け取れるようローカル共通配布キューへもミラー保存します
+            const globalPool = adminLsGet(ADMIN_LS_KEYS.DISTRIBUTED_COUPONS, []);
+            globalPool.unshift({
+                id: (data.campaign && data.campaign.id) || Date.now(),
+                code,
+                name,
+                discount_rate: discountRate,
+                discount_label: discountLabel,
+                target_type: targetType,
+                target_user_ids: selectedUserIds,
+                created_at: new Date().toLocaleString('ja-JP')
+            });
+            adminLsSet(ADMIN_LS_KEYS.DISTRIBUTED_COUPONS, globalPool);
         } else {
             // ローカル保存モードでも顧客側のお会計・マイページへ即時反映されるよう配布保存します
             const createdAt = new Date().toLocaleString('ja-JP');
@@ -880,6 +891,9 @@ async function deleteAdminCouponCampaign(campaignId) {
                 credentials: 'include'
             });
             if (!res.ok) throw new Error('削除に失敗しました');
+            const globalPool = adminLsGet(ADMIN_LS_KEYS.DISTRIBUTED_COUPONS, [])
+                .filter(c => c.code !== target.code);
+            adminLsSet(ADMIN_LS_KEYS.DISTRIBUTED_COUPONS, globalPool);
         } else {
             const lsCampaigns = adminLsGet(ADMIN_LS_KEYS.COUPON_CAMPAIGNS, [])
                 .filter(c => Number(c.id) !== Number(campaignId));
