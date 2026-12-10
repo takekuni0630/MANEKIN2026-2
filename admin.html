@@ -15,7 +15,7 @@
         rel="stylesheet">
     <link rel="stylesheet" href="css/base.css?v=20261209_admin_v2">
     <link rel="stylesheet" href="css/shop.css?v=20261209_admin_v2">
-    <link rel="stylesheet" href="css/admin.css?v=20261209_admin_v2">
+    <link rel="stylesheet" href="css/admin.css?v=20261210_admin_v3">
 </head>
 
 <body class="admin-body">
@@ -174,7 +174,20 @@
                                             <polyline points="21 15 16 10 5 21"></polyline>
                                         </svg>
                                         <span id="admin-upload-filename">クリックまたはドラッグで商品画像を選択（PNG / JPG）</span>
-                                        <small>透過PNGや白背景の商品写真をおすすめします（自動リサイズ対応）</small>
+                                        <small>画像を選ぶとAIが自動で背景を透過（透過PNG化）します</small>
+                                    </div>
+                                </div>
+                                <div class="admin-bg-status-box" id="admin-bg-status-box" style="display:none;">
+                                    <div class="admin-bg-status-top">
+                                        <span class="admin-bg-status-text" id="admin-bg-status-text">AIで背景を透過中...</span>
+                                        <div class="admin-bg-status-actions">
+                                            <span class="admin-bg-status-pct" id="admin-bg-status-pct">0%</span>
+                                            <button type="button" class="admin-bg-toggle-btn" id="btn-admin-bg-toggle"
+                                                style="display:none;" onclick="toggleAdminTransparentPreview()">元の画像を使う</button>
+                                        </div>
+                                    </div>
+                                    <div class="admin-bg-progress-track" id="admin-bg-progress-track">
+                                        <div class="admin-bg-progress-fill" id="admin-bg-progress-fill" style="width:0%;"></div>
                                     </div>
                                 </div>
                             </div>
@@ -484,9 +497,22 @@
     <!-- トースト通知コンテナ -->
     <div class="toast-container" id="admin-toast-container" aria-live="polite"></div>
 
-    <!-- 商品マスターデータ & 管理ロジック -->
+    <!-- AI自動背景透過モジュール（@imgly/background-removal）事前読み込み -->
+    <script type="module">
+        try {
+            const { removeBackground } = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal/+esm');
+            window.imglyRemoveBackground = removeBackground;
+            window.imglyAiReady = true;
+        } catch (e) {
+            console.warn('⚠️ 管理者画面AI背景透過モジュールの事前読込をスキップしました（フォールバック透過を使用）:', e);
+            window.imglyAiReady = false;
+        }
+    </script>
+
+    <!-- 環境接続設定 & 商品マスターデータ & 管理ロジック -->
+    <script src="js/config.js?v=20261210_v1"></script>
     <script src="js/products-data.js?v=20261209_v1"></script>
-    <script src="js/admin.js?v=20261209_admin_v4"></script>
+    <script src="js/admin.js?v=20261210_admin_v6"></script>
 </body>
 
 </html>

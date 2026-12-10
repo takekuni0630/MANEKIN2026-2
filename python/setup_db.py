@@ -10,25 +10,14 @@ import sys
 import os
 # Python から MySQL へ接続して SQL を実行するための pymysql を読み込みます
 import pymysql
-# SQL 結果を辞書形式で扱うための DictCursor を読み込みます
-from pymysql.cursors import DictCursor
+# 環境変数 / .env から共通DB接続設定を読み込むモジュールを利用します
+from db_config import get_db_config
 
-# データベース作成前でも接続できるよう、database 名を指定しない初期接続設定を定義します
-DB_CONFIG = {
-    # 接続先 MySQL の IP アドレス（127.0.0.1 ＝ ローカル環境）です
-    'host': '127.0.0.1',
-    # XAMPP の MySQL 標準ポート番号（3306）です
-    'port': 3306,
-    # MySQL の接続ユーザー名（XAMPP 既定の root）です
-    'user': 'root',
-    # MySQL の接続パスワード（XAMPP 初期設定は空文字）です
-    'password': '',
-    # 日本語・絵文字対応の UTF-8 文字コード（utf8mb4）を指定します
-    'charset': 'utf8mb4'
-}
+# データベース作成前でも接続できるよう、database 名を指定しない初期接続設定を取得します
+DB_CONFIG = get_db_config(include_database=False, use_dict_cursor=False)
 
-# 作成および操作対象にするデータベース名 'manekin_db' を定数に入れます
-DB_NAME = 'manekin_db'
+# 作成および操作対象にするデータベース名（環境変数 DB_NAME / MYSQLDATABASE、既定 'manekin_db'）
+DB_NAME = get_db_config(include_database=True, use_dict_cursor=False).get('database', 'manekin_db')
 
 
 # データベース作成と商品代表画像の更新を実行する関数 setup_database() を定義します

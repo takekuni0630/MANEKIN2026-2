@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: manekin-fashion-store
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --chdir python app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: FLASK_DEBUG
+        value: "false"
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        value: manekin_db
+      - key: DB_SSL
+        value: "true"
+      - key: COOKIE_SECURE
+        value: auto
+      - key: COOKIE_SAMESITE
+        value: Lax

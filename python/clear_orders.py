@@ -5,26 +5,11 @@
 
 # Python から MySQL データベースへ接続・SQL 実行するためのライブラリ pymysql を読み込みます
 import pymysql
-# SQL の検索結果を番号ではなく列名（辞書形式）で取得できる DictCursor 設定を読み込みます
-from pymysql.cursors import DictCursor
+# 環境変数 / .env から共通DB接続設定を読み込むモジュールを利用します
+from db_config import get_db_config, get_db_display_summary
 
-# 接続先の MySQL（XAMPP）の住所・ログイン情報をまとめた辞書定数 DB_CONFIG を定義します
-DB_CONFIG = {
-    # 接続先サーバーの IP アドレス（127.0.0.1 ＝ このパソコン自身）を指定します
-    'host': '127.0.0.1',
-    # MySQL が待ち受けている通信ポート番号（XAMPP 標準の 3306）を指定します
-    'port': 3306,
-    # MySQL へログインするユーザー名（XAMPP 初期設定の管理者 root）を指定します
-    'user': 'root',
-    # ログインパスワード（XAMPP 初期状態では空文字）を指定します
-    'password': '',
-    # 操作対象となるデータベース名（manekin_db）を指定します
-    'database': 'manekin_db',
-    # 日本語や絵文字が文字化けしない文字コード utf8mb4 を指定します
-    'charset': 'utf8mb4',
-    # 取得結果の各行を辞書 {'列名': 値} で返すように設定します
-    'cursorclass': DictCursor
-}
+# 環境変数（未設定時はローカル XAMPP MySQL）の接続設定を取得します
+DB_CONFIG = get_db_config(include_database=True, use_dict_cursor=True)
 
 
 # 注文明細（order_items）と注文ヘッダ（orders）を全件削除する main 関数を定義します

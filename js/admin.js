@@ -22,7 +22,12 @@ const AdminState = {
     featuredFilter: 'ALL',
     users: [],
     campaigns: [],
-    uploadedImageDataUrl: ''
+    uploadedImageDataUrl: '',
+    rawUploadedImageDataUrl: '',
+    transparentUploadedImageDataUrl: '',
+    usingTransparentImage: true,
+    isRemovingBg: false,
+    bgRemovalJobId: 0
 };
 
 // Base SAMPLE_PRODUCTS の初期スナップショット（リセット用）
@@ -35,13 +40,23 @@ const DEFAULT_FEATURED_IDS = BASE_MASTER_PRODUCTS
     .slice(0, 4)
     .map(p => Number(p.id));
 
-// バックエンドAPIのベースURLを解決します（shop.js の getApiBaseUrl と完全一致）
+// バックエンドAPIのベースURLを解決します（js/config.js を共通利用）
 function getAdminApiBaseUrl() {
+    if (typeof window !== 'undefined' && typeof window.getManekinApiBaseUrl === 'function') {
+        return window.getManekinApiBaseUrl();
+    }
     if (window.location.protocol !== 'file:' && (window.location.port === '8080' || window.location.protocol === 'https:' || window.__MANEKIN_API_ORIGIN__ === 'self')) {
         return '';
     }
     const host = (window.location.protocol !== 'file:' && window.location.hostname) ? window.location.hostname : '127.0.0.1';
     return `http://${host}:8080`;
+}
+
+function resolveAdminMediaUrl(url) {
+    if (typeof window !== 'undefined' && typeof window.resolveManekinMediaUrl === 'function') {
+        return window.resolveManekinMediaUrl(url);
+    }
+    return url || '';
 }
 
 function adminLsGet(key, fallback) {
@@ -150,7 +165,10 @@ async function loadAdminAllData() {
             const data = await res.json();
             if (data && data.status === 'success') {
                 online = true;
-                AdminState.customProducts = Array.isArray(data.custom_products) ? data.custom_products : [];
+                AdminState.customProducts = (Array.isArray(data.custom_products) ? data.custom_products : []).map(p => ({
+                    ...p,
+                    image: resolveAdminMediaUrl(p && p.image ? p.image : '')
+                }));
                 AdminState.featuredIds = (data.has_featured_override && Array.isArray(data.featured_ids))
                     ? data.featured_ids.map(Number)
                     : [...DEFAULT_FEATURED_IDS];
@@ -240,6 +258,30 @@ function renderAdminKpis() {
 // ==========================================================================
 //  TAB 1: 新商品の追加
 // ==========================================================================
+function readBlobAsDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('画像の読み込みに失敗しました'));
+        reader.onload = (ev) => resolve(ev.target.result);
+        reader.readAsDataURL(blob);
+    });
+}
+
+function loadImageElement(src) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('画像のデコードに失敗しました'));
+        img.src = src;
+    });
+}
+
+function canvasToBlob(canvas, type = 'image/png') {
+    return new Promise((resolve) => {
+        canvas.toBlob((b) => resolve(b), type);
+    });
+}
+
 function compressImageFileToDataUrl(file, maxSide = 900) {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -260,7 +302,7 @@ function compressImageFileToDataUrl(file, maxSide = 900) {
                 ctx.clearRect(0, 0, cw, ch);
                 ctx.drawImage(img, 0, 0, cw, ch);
                 const isPng = /png|webp/i.test(file.type || file.name || '');
-                resolve(isPng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.88));
+                resolve(isPng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.9));
             };
             img.onerror = () => resolve(rawUrl);
             img.src = rawUrl;
@@ -269,12 +311,274 @@ function compressImageFileToDataUrl(file, maxSide = 900) {
     });
 }
 
+// 画像の外周がすでに透過済みPNGかどうかを判定します
+function isImageAlreadyTransparent(canvas) {
+    const w = canvas.width;
+    const h = canvas.height;
+    if (w < 4 || h < 4) return false;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const data = ctx.getImageData(0, 0, w, h).data;
+    let borderTotal = 0;
+    let transparentBorder = 0;
+    const stepX = Math.max(1, Math.floor(w / 40));
+    const stepY = Math.max(1, Math.floor(h / 40));
+    for (let x = 0; x < w; x += stepX) {
+        borderTotal += 2;
+        if (data[(x) * 4 + 3] < 24) transparentBorder++;
+        if (data[((h - 1) * w + x) * 4 + 3] < 24) transparentBorder++;
+    }
+    for (let y = 0; y < h; y += stepY) {
+        borderTotal += 2;
+        if (data[(y * w) * 4 + 3] < 24) transparentBorder++;
+        if (data[(y * w + (w - 1)) * 4 + 3] < 24) transparentBorder++;
+    }
+    return borderTotal > 0 && (transparentBorder / borderTotal) >= 0.65;
+}
+
+// 透過後の余白をきれいにトリミングし、試着室・商品カードに映える透過PNG DataURLを生成します
+async function trimTransparentBoundsToPngDataUrl(srcUrl, maxSide = 900) {
+    const img = await loadImageElement(srcUrl);
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    const workCanvas = document.createElement('canvas');
+    workCanvas.width = w;
+    workCanvas.height = h;
+    const wCtx = workCanvas.getContext('2d', { willReadFrequently: true });
+    wCtx.clearRect(0, 0, w, h);
+    wCtx.drawImage(img, 0, 0, w, h);
+
+    const imgData = wCtx.getImageData(0, 0, w, h).data;
+    let minX = w, minY = h, maxX = -1, maxY = -1;
+    for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+            if (imgData[(y * w + x) * 4 + 3] > 20) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+            }
+        }
+    }
+    if (maxX < minX || maxY < minY) {
+        return workCanvas.toDataURL('image/png');
+    }
+
+    const cropW = maxX - minX + 1;
+    const cropH = maxY - minY + 1;
+    const pad = Math.round(Math.max(cropW, cropH) * 0.04);
+    const outRawW = cropW + pad * 2;
+    const outRawH = cropH + pad * 2;
+    const scale = Math.min(1, maxSide / Math.max(outRawW, outRawH));
+    const finalW = Math.max(1, Math.round(outRawW * scale));
+    const finalH = Math.max(1, Math.round(outRawH * scale));
+
+    const outCanvas = document.createElement('canvas');
+    outCanvas.width = finalW;
+    outCanvas.height = finalH;
+    const oCtx = outCanvas.getContext('2d');
+    oCtx.clearRect(0, 0, finalW, finalH);
+    oCtx.drawImage(
+        workCanvas,
+        minX, minY, cropW, cropH,
+        Math.round(pad * scale), Math.round(pad * scale),
+        Math.max(1, Math.round(cropW * scale)), Math.max(1, Math.round(cropH * scale))
+    );
+    return outCanvas.toDataURL('image/png');
+}
+
+// オフライン・CDN障害時でも動く Canvas 外周フラッドフィル背景透過フォールバック
+function removeBackgroundEdgeFloodFill(canvas) {
+    const w = canvas.width;
+    const h = canvas.height;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const data = imgData.data;
+
+    // 四隅の平均色を背景色として推定
+    const corners = [
+        [0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1],
+        [Math.floor(w / 2), 0], [0, Math.floor(h / 2)], [w - 1, Math.floor(h / 2)]
+    ];
+    let bgR = 0, bgG = 0, bgB = 0;
+    corners.forEach(([cx, cy]) => {
+        const idx = (cy * w + cx) * 4;
+        bgR += data[idx];
+        bgG += data[idx + 1];
+        bgB += data[idx + 2];
+    });
+    bgR /= corners.length;
+    bgG /= corners.length;
+    bgB /= corners.length;
+
+    const tol = 46;
+    const visited = new Uint8Array(w * h);
+    const queue = new Int32Array(w * h);
+    let head = 0, tail = 0;
+
+    const colorDist = (idx) => {
+        const dr = data[idx] - bgR;
+        const dg = data[idx + 1] - bgG;
+        const db = data[idx + 2] - bgB;
+        return Math.sqrt(dr * dr + dg * dg + db * db);
+    };
+
+    const tryPush = (x, y) => {
+        if (x < 0 || x >= w || y < 0 || y >= h) return;
+        const pos = y * w + x;
+        if (visited[pos]) return;
+        const idx = pos * 4;
+        if (data[idx + 3] < 16 || colorDist(idx) <= tol) {
+            visited[pos] = 1;
+            queue[tail++] = pos;
+        }
+    };
+
+    for (let x = 0; x < w; x++) {
+        tryPush(x, 0);
+        tryPush(x, h - 1);
+    }
+    for (let y = 0; y < h; y++) {
+        tryPush(0, y);
+        tryPush(w - 1, y);
+    }
+
+    while (head < tail) {
+        const pos = queue[head++];
+        data[pos * 4 + 3] = 0;
+        const x = pos % w;
+        const y = (pos - x) / w;
+        tryPush(x + 1, y);
+        tryPush(x - 1, y);
+        tryPush(x, y + 1);
+        tryPush(x, y - 1);
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+    return canvas.toDataURL('image/png');
+}
+
+function setAdminBgRemovalUI({ visible = false, text = '', pct = 0, done = false, showToggle = false }) {
+    const box = document.getElementById('admin-bg-status-box');
+    const textEl = document.getElementById('admin-bg-status-text');
+    const pctEl = document.getElementById('admin-bg-status-pct');
+    const trackEl = document.getElementById('admin-bg-progress-track');
+    const fillEl = document.getElementById('admin-bg-progress-fill');
+    const toggleBtn = document.getElementById('btn-admin-bg-toggle');
+    const zone = document.getElementById('admin-upload-dropzone');
+    const submitBtn = document.getElementById('btn-admin-submit-product');
+
+    if (box) {
+        box.style.display = visible ? 'flex' : 'none';
+        box.classList.toggle('is-done', !!done);
+    }
+    if (textEl) textEl.textContent = text;
+    if (pctEl) {
+        pctEl.style.display = done ? 'none' : 'inline';
+        pctEl.textContent = `${Math.max(0, Math.min(100, Math.round(pct)))}%`;
+    }
+    if (trackEl) trackEl.style.display = done ? 'none' : 'block';
+    if (fillEl) fillEl.style.width = `${Math.max(0, Math.min(100, Math.round(pct)))}%`;
+    if (toggleBtn) {
+        toggleBtn.style.display = showToggle ? 'inline-block' : 'none';
+        toggleBtn.textContent = AdminState.usingTransparentImage ? '元の画像を使う' : '背景透過画像に戻す';
+    }
+    if (zone) zone.classList.toggle('is-processing', !!AdminState.isRemovingBg);
+    if (submitBtn) {
+        submitBtn.disabled = !!AdminState.isRemovingBg;
+        submitBtn.textContent = AdminState.isRemovingBg ? 'AI背景透過処理中...' : '新商品をストアに追加する';
+    }
+}
+
+function toggleAdminTransparentPreview() {
+    if (!AdminState.rawUploadedImageDataUrl || !AdminState.transparentUploadedImageDataUrl) return;
+    AdminState.usingTransparentImage = !AdminState.usingTransparentImage;
+    AdminState.uploadedImageDataUrl = AdminState.usingTransparentImage
+        ? AdminState.transparentUploadedImageDataUrl
+        : AdminState.rawUploadedImageDataUrl;
+    setAdminBgRemovalUI({
+        visible: true,
+        text: AdminState.usingTransparentImage
+            ? '✅ AI背景透過を適用中（透過PNG）'
+            : '元の画像を表示中（背景透過オフ）',
+        pct: 100,
+        done: true,
+        showToggle: true
+    });
+    updateAdminProductPreview();
+}
+
+async function runAdminAiBackgroundRemoval(rawDataUrl, onProgress) {
+    // 1. 解析用に最大1024pxへ縮小してCanvas化
+    const img = await loadImageElement(rawDataUrl);
+    const nw = img.naturalWidth || img.width;
+    const nh = img.naturalHeight || img.height;
+    const scale = Math.min(1, 1024 / Math.max(nw, nh));
+    const cw = Math.max(1, Math.round(nw * scale));
+    const ch = Math.max(1, Math.round(nh * scale));
+    const workCanvas = document.createElement('canvas');
+    workCanvas.width = cw;
+    workCanvas.height = ch;
+    const ctx = workCanvas.getContext('2d', { willReadFrequently: true });
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.drawImage(img, 0, 0, cw, ch);
+
+    // すでに背景透過済みのPNGならそのまま余白トリミングのみ実施
+    if (isImageAlreadyTransparent(workCanvas)) {
+        if (onProgress) onProgress('透過済みPNGの余白を調整中...', 95);
+        const trimmed = await trimTransparentBoundsToPngDataUrl(workCanvas.toDataURL('image/png'), 900);
+        return { dataUrl: trimmed, mode: 'already_transparent' };
+    }
+
+    // 2. @imgly/background-removal（ブラウザ完結AI）を優先実行
+    try {
+        let removeBgFunc = window.imglyRemoveBackground;
+        if (!removeBgFunc) {
+            if (onProgress) onProgress('AI背景透過モジュールを読み込み中...', 10);
+            const mod = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal/+esm');
+            removeBgFunc = mod.removeBackground;
+            window.imglyRemoveBackground = removeBgFunc;
+            window.imglyAiReady = true;
+        }
+        const inputBlob = await canvasToBlob(workCanvas, 'image/png');
+        const outBlob = await removeBgFunc(inputBlob || rawDataUrl, {
+            model: 'small',
+            progress: (key, current, total) => {
+                if (total > 0 && onProgress) {
+                    const pct = Math.min(95, Math.max(10, Math.round((current / total) * 90)));
+                    const msg = (String(key).includes('model') || String(key).includes('onnx'))
+                        ? 'AIモデルを読み込み中...'
+                        : 'AIで服の背景を自動透過中...';
+                    onProgress(msg, pct);
+                }
+            }
+        });
+        if (onProgress) onProgress('透過PNGの余白を整えています...', 96);
+        const outDataUrl = await readBlobAsDataUrl(outBlob);
+        const trimmed = await trimTransparentBoundsToPngDataUrl(outDataUrl, 900);
+        return { dataUrl: trimmed, mode: 'ai' };
+    } catch (aiErr) {
+        console.warn('管理者AI背景透過フォールバック発動:', aiErr);
+        if (onProgress) onProgress('高速背景透過（エッジ解析）を実行中...', 85);
+        const fallbackUrl = removeBackgroundEdgeFloodFill(workCanvas);
+        const trimmed = await trimTransparentBoundsToPngDataUrl(fallbackUrl, 900);
+        return { dataUrl: trimmed, mode: 'fallback' };
+    }
+}
+
 async function handleAdminProductImageSelect(e) {
     const file = e && e.target && e.target.files ? e.target.files[0] : null;
     if (!file) return;
+    const jobId = ++AdminState.bgRemovalJobId;
     try {
-        const dataUrl = await compressImageFileToDataUrl(file, 900);
-        AdminState.uploadedImageDataUrl = dataUrl;
+        const rawDataUrl = await compressImageFileToDataUrl(file, 1024);
+        if (jobId !== AdminState.bgRemovalJobId) return;
+
+        AdminState.rawUploadedImageDataUrl = rawDataUrl;
+        AdminState.transparentUploadedImageDataUrl = '';
+        AdminState.uploadedImageDataUrl = rawDataUrl;
+        AdminState.usingTransparentImage = true;
+        AdminState.isRemovingBg = true;
+
         const nameLabel = document.getElementById('admin-upload-filename');
         if (nameLabel) nameLabel.textContent = `選択済み: ${file.name}`;
         // 商品名が未入力ならファイル名（拡張子なし）を自動セット
@@ -283,7 +587,49 @@ async function handleAdminProductImageSelect(e) {
             nameInput.value = file.name.replace(/\.[^/.]+$/, '').trim();
         }
         updateAdminProductPreview();
+        setAdminBgRemovalUI({
+            visible: true,
+            text: '✨ AIで商品画像の背景を自動透過しています...',
+            pct: 8,
+            done: false,
+            showToggle: false
+        });
+
+        const result = await runAdminAiBackgroundRemoval(rawDataUrl, (msg, pct) => {
+            if (jobId !== AdminState.bgRemovalJobId) return;
+            setAdminBgRemovalUI({
+                visible: true,
+                text: `✨ ${msg}`,
+                pct,
+                done: false,
+                showToggle: false
+            });
+        });
+
+        if (jobId !== AdminState.bgRemovalJobId) return;
+        AdminState.isRemovingBg = false;
+        AdminState.transparentUploadedImageDataUrl = result.dataUrl;
+        AdminState.uploadedImageDataUrl = result.dataUrl;
+        AdminState.usingTransparentImage = true;
+
+        const doneMsg = result.mode === 'already_transparent'
+            ? '✅ 透過済みPNGを検出しました（余白を自動調整）'
+            : (result.mode === 'ai'
+                ? '✅ AI背景透過が完了しました（透過PNG）'
+                : '✅ 背景透過が完了しました（エッジ自動透過PNG）');
+
+        setAdminBgRemovalUI({
+            visible: true,
+            text: doneMsg,
+            pct: 100,
+            done: true,
+            showToggle: result.mode !== 'already_transparent'
+        });
+        updateAdminProductPreview();
     } catch (err) {
+        if (jobId !== AdminState.bgRemovalJobId) return;
+        AdminState.isRemovingBg = false;
+        setAdminBgRemovalUI({ visible: false });
         showAdminToast(`⚠️ ${err.message || '画像の処理に失敗しました'}`);
     }
 }
@@ -325,16 +671,26 @@ function updateAdminProductPreview() {
 function resetAdminProductForm() {
     const form = document.getElementById('admin-add-product-form');
     if (form) form.reset();
+    AdminState.bgRemovalJobId++;
+    AdminState.isRemovingBg = false;
     AdminState.uploadedImageDataUrl = '';
+    AdminState.rawUploadedImageDataUrl = '';
+    AdminState.transparentUploadedImageDataUrl = '';
+    AdminState.usingTransparentImage = true;
     const fileInput = document.getElementById('admin-prod-file');
     if (fileInput) fileInput.value = '';
     const nameLabel = document.getElementById('admin-upload-filename');
     if (nameLabel) nameLabel.textContent = 'クリックまたはドラッグで商品画像を選択（PNG / JPG）';
+    setAdminBgRemovalUI({ visible: false });
     updateAdminProductPreview();
 }
 
 async function handleAdminAddProduct(e) {
     if (e) e.preventDefault();
+    if (AdminState.isRemovingBg) {
+        showAdminToast('⏳ AI背景透過の処理完了まで少々お待ちください');
+        return;
+    }
     const name = ((document.getElementById('admin-prod-name') || {}).value || '').trim();
     const nameEn = ((document.getElementById('admin-prod-name-en') || {}).value || '').trim();
     const gender = (document.getElementById('admin-prod-gender') || {}).value || 'MEN';
@@ -395,7 +751,10 @@ async function handleAdminAddProduct(e) {
             if (!res.ok || data.status !== 'success') {
                 throw new Error(data.message || 'API保存エラー');
             }
-            created = data.product;
+            created = data.product ? {
+                ...data.product,
+                image: resolveAdminMediaUrl(data.product.image)
+            } : null;
         } else {
             const maxId = getAllAdminProducts().reduce((mx, p) => Math.max(mx, Number(p.id) || 0), 100);
             const nextId = maxId + 1;

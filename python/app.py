@@ -7,8 +7,9 @@
 # ==============================================================================
 #  1. 標準・外部ライブラリの読み込み & Flask / CORS / Cookie 初期設定
 # ==============================================================================
-# 環境変数（PORT番号等）やファイル操作を行う標準ライブラリ os を読み込みます
+# 環境変数（PORT番号等）やファイル操作を行う標準ライブラリ os / sys を読み込みます
 import os
+import sys
 # JavaScript とやり取りする JSON データ形式を変換するための標準ライブラリ json を読み込みます
 import json
 # ランダムな英数字から重複しにくい注文番号を生成するため random を読み込みます
@@ -17,31 +18,42 @@ import random
 import string
 # クーポンコードの英数字サニタイズ用に re を読み込みます
 import re
-# 管理者サイトからアップロードされた商品画像DataURLを実ファイル保存するため base64 を読み込みます
+# 管理者サイトからアップロードされた商品画像DataURLをバイナリ変換するため base64 を読み込みます
 import base64
 # 現在日時の取得・書式整形（YYYYMMDD 等）のために datetime クラスを読み込みます
 from datetime import datetime
 # ログインセッション用に暗号学的に安全な推測困難トークンを作る secrets を読み込みます
 import secrets
 
+# python/ 配下の共通DB設定モジュール（db_config.py）をどの起動方法（gunicorn / python）でも読めるようにします
+_PYTHON_DIR = os.path.dirname(os.path.abspath(__file__))
+if _PYTHON_DIR not in sys.path:
+    sys.path.insert(0, _PYTHON_DIR)
+
 # Web サーバー本体の Flask、JSON応答の jsonify、受信取得の request 等を読み込みます
 # pyrefly: ignore[missing-import]
-from flask import Flask, jsonify, request, send_from_directory, make_response
-# 別オリジン（別ポートの XAMPP や localhost 等）からの Cookie 付き API 通信を許可する CORS を読み込みます
+from flask import Flask, jsonify, request, send_from_directory, make_response, abort
+# 別オリジン（別ポートの XAMPP や GitHub Pages 等）からの Cookie 付き API 通信を許可する CORS を読み込みます
 from flask_cors import CORS
-# Python から XAMPP の MySQL データベースへ接続・SQL 実行するライブラリ pymysql を読み込みます
+# Python から MySQL データベースへ接続・SQL 実行するライブラリ pymysql を読み込みます
 import pymysql
 # SQL 検索結果を番号ではなく列名（辞書形式）で受け取る DictCursor 設定を読み込みます
 from pymysql.cursors import DictCursor
+# 環境変数 / .env から DB接続設定を解決する共通モジュールを読み込みます
+from db_config import get_db_config, get_db_display_summary, PROJECT_ROOT
 
-# プロジェクトのルートディレクトリ（python/ の1つ上）を取得します
-PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # 静的配信は PROJECT_ROOT を参照する独自ルート（serve_index / serve_static）で行うため static_folder=None とします
 app = Flask(__name__, static_folder=None)
 # 静的ファイル（HTML/JS/CSS）のブラウザキャッシュ有効期限を 0 秒に設定し、常に最新ファイルを配信します
 app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
-# フロント側 fetch(..., credentials: 'include') での Cookie 送受信を許可する CORS 設定を有効化します
-CORS(app, supports_credentials=True)
+
+# CORS 設定（環境変数 CORS_ORIGINS にカンマ区切りで許可オリジンを指定可能。未設定時は全オリジンを動的許可）
+_cors_origins_env = (os.environ.get('CORS_ORIGINS') or '').strip()
+if _cors_origins_env and _cors_origins_env != '*':
+    _cors_origins = [o.strip() for o in _cors_origins_env.split(',') if o.strip()]
+    CORS(app, supports_credentials=True, origins=_cors_origins)
+else:
+    CORS(app, supports_credentials=True)
 
 # ブラウザの Cookie に保存するセッション鍵の名前定数です
 SESSION_COOKIE_NAME = 'manekin_session'
@@ -50,50 +62,29 @@ SESSION_TTL_DAYS = 7
 
 # すべての Flask レスポンスがクライアントへ返却される直前に自動実行されるフックを登録します
 @app.after_request
-# すべての HTTP レスポンス返却直前に割り込み、キャッシュ禁止ヘッダを付ける関数です
+# すべての HTTP レスポンス返却直前に割り込み、キャッシュ制御ヘッダを付ける関数です
 def disable_api_cache(response):
-    # ブラウザがHTML/JS/CSSや/api/応答を古いキャッシュで保持しないよう Cache-Control: no-store 等を指定します
-    response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
-    # 古い HTTP/1.0 互換キャッシュ機構にもキャッシュ禁止を伝える Pragma: no-cache を付与します
-    response.headers['Pragma'] = 'no-cache'
-    response.headers['Expires'] = '0'
-    # 結果（response）を呼び出し元へ返却します
+    # 管理者アップロード画像（/api/images/custom/）は明示キャッシュを尊重し、API・HTMLはキャッシュ禁止にします
+    if not request.path.startswith('/api/images/custom/'):
+        response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+        response.headers['Pragma'] = 'no-cache'
+        response.headers['Expires'] = '0'
     return response
 
 # ==============================================================================
 #  2. MySQL データベース接続設定 & 起動時テーブル自動作成ヘルパー
 # ==============================================================================
-# XAMPP で動かしている MySQL（manekin_db）への接続設定辞書です
-DB_CONFIG = {
-    # 接続先 MySQL サーバーのホストIP（XAMPP 標準はローカル 127.0.0.1）
-    'host': '127.0.0.1',
-    # MySQL 通信ポート番号（XAMPP 標準は 3306）
-    'port': 3306,
-    # MySQL 接続ユーザー名（XAMPP 初期値は root）
-    'user': 'root',
-    # MySQL 接続パスワード（XAMPP 初期設定は空文字）
-    'password': '',
-    # 使用するデータベース名（事前に作成した manekin_db）
-    'database': 'manekin_db',
-    # 日本語・絵文字の文字化けを防ぐ utf8mb4 文字コード設定
-    'charset': 'utf8mb4',
-    # SQL 検索結果を番号ではなく列名（辞書形式）で取得する指定
-    'cursorclass': DictCursor
-}
+# 環境変数 / .env（未設定時はローカル XAMPP MySQL）から接続設定を取得します
+DB_CONFIG = get_db_config(include_database=True, use_dict_cursor=True)
 
-# MySQL データベース（manekin_db）へ新しく接続を開き、失敗時は None を返す共通関数です
+# MySQL データベースへ新しく接続を開き、失敗時は None を返す共通関数です
 def get_db_connection():
-    # データベースエラーや想定外例外でサーバーが落ちないよう try ブロックで監視を開始します
     try:
-        # 右辺の結果（pymysql.connect(**DB_CONFIG)）を変数 connection に代入して以降の処理で使います
-        connection = pymysql.connect(**DB_CONFIG)
-        # 結果（connection）を呼び出し元へ返却します
+        cfg = get_db_config(include_database=True, use_dict_cursor=True)
+        connection = pymysql.connect(**cfg)
         return connection
-    # try ブロック内で例外エラーが発生したときに安全にエラー応答へ切り替える受け皿です
     except Exception as err:
-        # サーバーを起動しているコンソール（黒い画面）へ実行ログや案内メッセージを出力します
-        print(f"[!] MySQL接続エラー: {err}")
-        # 有効な値が取得できなかった合図として None（空）を返します
+        print(f"[!] MySQL接続エラー ({get_db_display_summary()}): {err}")
         return None
 
 # 文字列や数値のユーザーIDを検証し、「1以上の正しい整数」なら int・不正なら None を返す関数です
@@ -130,6 +121,116 @@ def ensure_account_tables():
     try:
         # MySQL に SQL 命令を送るためのカーソルを取得します（with ブロック終了時に自動解放されます）
         with conn.cursor() as cursor:
+            # 会員マスタテーブル `users` が無ければ自動作成します
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS `users` (
+                  `id` int(11) NOT NULL AUTO_INCREMENT,
+                  `name` varchar(255) NOT NULL,
+                  `email` varchar(255) NOT NULL,
+                  `password_hash` varchar(255) NOT NULL,
+                  `points` int(11) NOT NULL DEFAULT 0,
+                  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+                  PRIMARY KEY (`id`),
+                  UNIQUE KEY `uk_users_email` (`email`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            """)
+            # 基本商品テーブル `products` が無ければ自動作成します
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS `products` (
+                  `id` int(11) NOT NULL AUTO_INCREMENT,
+                  `gender` varchar(16) NOT NULL DEFAULT 'MEN',
+                  `name` varchar(255) NOT NULL,
+                  `category` varchar(50) NOT NULL DEFAULT 'TOPS',
+                  `price` int(11) NOT NULL DEFAULT 0,
+                  `image` varchar(512) DEFAULT NULL,
+                  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+                  PRIMARY KEY (`id`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            """)
+            # 注文ヘッダテーブル `orders` が無ければ自動作成します
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS `orders` (
+                  `id` int(11) NOT NULL AUTO_INCREMENT,
+                  `order_no` varchar(64) NOT NULL,
+                  `user_id` int(11) NOT NULL,
+                  `customer_name` varchar(255) DEFAULT NULL,
+                  `customer_email` varchar(255) DEFAULT NULL,
+                  `postal_code` varchar(32) DEFAULT NULL,
+                  `address` text DEFAULT NULL,
+                  `phone` varchar(64) DEFAULT NULL,
+                  `payment_method` varchar(64) DEFAULT NULL,
+                  `delivery_time` varchar(64) DEFAULT NULL,
+                  `subtotal` int(11) NOT NULL DEFAULT 0,
+                  `shipping_fee` int(11) NOT NULL DEFAULT 0,
+                  `total_amount` int(11) NOT NULL DEFAULT 0,
+                  `used_points` int(11) NOT NULL DEFAULT 0,
+                  `earned_points` int(11) NOT NULL DEFAULT 0,
+                  `coupon_code` varchar(50) DEFAULT NULL,
+                  `coupon_discount` int(11) NOT NULL DEFAULT 0,
+                  `status` varchar(50) NOT NULL DEFAULT '注文受付済み',
+                  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+                  PRIMARY KEY (`id`),
+                  UNIQUE KEY `uk_order_no` (`order_no`),
+                  KEY `idx_orders_user` (`user_id`),
+                  CONSTRAINT `fk_orders_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            """)
+            # 注文明細テーブル `order_items` が無ければ自動作成します
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS `order_items` (
+                  `id` int(11) NOT NULL AUTO_INCREMENT,
+                  `order_id` int(11) NOT NULL,
+                  `product_id` int(11) NOT NULL DEFAULT 0,
+                  `product_name` varchar(255) NOT NULL,
+                  `size` varchar(20) NOT NULL DEFAULT 'M',
+                  `quantity` int(11) NOT NULL DEFAULT 1,
+                  `unit_price` int(11) NOT NULL DEFAULT 0,
+                  `image_url` text DEFAULT NULL,
+                  PRIMARY KEY (`id`),
+                  KEY `idx_order_items_order` (`order_id`),
+                  CONSTRAINT `fk_order_items_order` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            """)
+            # 会員別マイクローゼットテーブル `closet_items` が無ければ自動作成します
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS `closet_items` (
+                  `id` int(11) NOT NULL AUTO_INCREMENT,
+                  `user_id` int(11) NOT NULL,
+                  `item_uid` varchar(128) NOT NULL,
+                  `product_id` int(11) DEFAULT NULL,
+                  `name` varchar(255) NOT NULL,
+                  `category` varchar(50) NOT NULL DEFAULT 'TOPS',
+                  `color` varchar(64) DEFAULT '',
+                  `season` varchar(64) DEFAULT 'オールシーズン',
+                  `image_url` longtext DEFAULT NULL,
+                  `is_owned` tinyint(1) NOT NULL DEFAULT 1,
+                  `is_purchased` tinyint(1) NOT NULL DEFAULT 0,
+                  `price` int(11) DEFAULT 0,
+                  `purchase_date` varchar(64) DEFAULT NULL,
+                  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+                  PRIMARY KEY (`id`),
+                  UNIQUE KEY `uk_closet_user_uid` (`user_id`, `item_uid`),
+                  KEY `idx_closet_user` (`user_id`),
+                  CONSTRAINT `fk_closet_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            """)
+            # 会員別保存済みコーデテーブル `saved_outfits` が無ければ自動作成します
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS `saved_outfits` (
+                  `id` int(11) NOT NULL AUTO_INCREMENT,
+                  `user_id` int(11) NOT NULL,
+                  `outfit_uid` varchar(128) NOT NULL,
+                  `title` varchar(255) NOT NULL DEFAULT 'マイスタイリングコーデ',
+                  `date` varchar(64) DEFAULT '',
+                  `comment` text DEFAULT NULL,
+                  `items_json` longtext DEFAULT NULL,
+                  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+                  PRIMARY KEY (`id`),
+                  UNIQUE KEY `uk_outfit_user_uid` (`user_id`, `outfit_uid`),
+                  KEY `idx_outfit_user` (`user_id`),
+                  CONSTRAINT `fk_outfit_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            """)
             # 会員別カートテーブル `cart_items` が無ければ自動作成します（user_id+商品+サイズで一意制約）
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS `cart_items` (
@@ -280,6 +381,18 @@ def ensure_account_tables():
                   KEY `idx_campaign_code` (`code`)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
             """)
+            # 管理者サイト用：クラウド再起動でも消えない商品画像バイナリ保存テーブル `admin_product_images`
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS `admin_product_images` (
+                  `id` int(11) NOT NULL AUTO_INCREMENT,
+                  `filename` varchar(128) NOT NULL,
+                  `mime_type` varchar(64) NOT NULL DEFAULT 'image/png',
+                  `image_data` longblob NOT NULL,
+                  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+                  PRIMARY KEY (`id`),
+                  UNIQUE KEY `uk_admin_img_filename` (`filename`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            """)
         # ここまでの INSERT / UPDATE / DELETE 変更を MySQL へ正式に確定保存（コミット）します
         conn.commit()
         # テーブル初期化成功フラグを立てます
@@ -352,17 +465,22 @@ def grant_welcome_coupon(cursor, user_id):
 @app.route('/api/health', methods=['GET'])
 # Flask サーバーと MySQL 接続が生きているかを確認して返すヘルスチェック GET API 関数です
 def health_check():
-    # get_db_connection() を呼んで MySQL データベースへの新しい接続を開きます
-    # 【関数呼出】get_db_connection()：MySQLデータベース（manekin_db）への新しい接続を開く
+    db_summary = get_db_display_summary()
     conn = get_db_connection()
-    # MySQL へ接続できなかった（conn が None）場合に 500 エラーを返すためのチェックです
     if not conn:
-        # 処理成功を示す HTTP ステータス 200 (OK) と共に JSON データをクライアントへ返却します
-        return jsonify({"status": "warning", "mysql": "disconnected", "message": "Flaskは稼働中ですが、MySQL(manekin_db)に接続できません。XAMPPでMySQLを起動してください。"}), 200
-    # 使い終わった MySQL データベース接続を閉じ、サーバーの接続リソースを解放します
+        return jsonify({
+            "status": "warning",
+            "mysql": "disconnected",
+            "db_target": db_summary,
+            "message": f"Flaskは稼働中ですが、MySQL ({db_summary}) に接続できません。"
+        }), 200
     conn.close()
-    # 処理成功を示す HTTP ステータス 200 (OK) と共に JSON データをクライアントへ返却します
-    return jsonify({"status": "ok", "mysql": "connected", "message": "Flask API & MySQL (manekin_db) は正常に稼働しています。"}), 200
+    return jsonify({
+        "status": "ok",
+        "mysql": "connected",
+        "db_target": db_summary,
+        "message": f"Flask API & MySQL ({db_summary}) は正常に稼働しています。"
+    }), 200
 
 # ==============================================================================
 #  4. 注文作成（ポイント清算＋クローゼット自動追加）・注文履歴 API (/api/orders)
@@ -863,31 +981,42 @@ def create_user_session(conn, user_id):
     # 結果（token）を呼び出し元へ返却します
     return token
 
+# HTTPS クラウド環境やクロスオリジン構成に応じた安全な Cookie 属性（Secure / SameSite）を判定します
+def _get_cookie_security_flags():
+    is_https = bool(request.is_secure or request.headers.get('X-Forwarded-Proto', '').split(',')[0].strip().lower() == 'https')
+    secure_env = (os.environ.get('COOKIE_SECURE') or 'auto').strip().lower()
+    if secure_env in ('1', 'true', 'yes', 'on'):
+        secure = True
+    elif secure_env in ('0', 'false', 'no', 'off'):
+        secure = False
+    else:
+        secure = is_https
+
+    samesite_env = (os.environ.get('COOKIE_SAMESITE') or 'Lax').strip()
+    samesite = samesite_env if samesite_env in ('Lax', 'Strict', 'None') else 'Lax'
+    if samesite == 'None':
+        # ブラウザ仕様上 SameSite=None には Secure=True が必須
+        secure = True
+    return secure, samesite
+
 # ブラウザの JS から盗み読みできない安全な HttpOnly フラグ付き Cookie にトークンを書き込む関数です
 def attach_session_cookie(response, token):
-    # HttpOnly 等のセキュリティオプション付きで Set-Cookie ヘッダを設定開始します
+    secure, samesite = _get_cookie_security_flags()
     response.set_cookie(
-        # Cookie 設定関数 response.set_cookie() へ渡す引数（SESSION_COOKIE_NAME）です
         SESSION_COOKIE_NAME,
-        # Cookie 設定関数 response.set_cookie() へ渡す引数（token）です
         token,
-        # Cookie の有効期限（秒数＝日数 × 24時間 × 60分 × 60秒）
         max_age=SESSION_TTL_DAYS * 24 * 60 * 60,
-        # JavaScript(document.cookie) からの読み取りを禁止して XSS 盗難を防ぐ最重要セキュリティ設定
         httponly=True,
-        # 他サイト経由の不審リクエスト(CSRF)でもCookie送出を抑える 'Lax' 設定
-        samesite='Lax',
-        # サイト内の全パス('/')で同じセッション Cookie を有効にする指定
+        secure=secure,
+        samesite=samesite,
         path='/'
     )
-    # 結果（response）を呼び出し元へ返却します
     return response
 
 # ログアウトや期限切れ時にブラウザのセッション Cookie を削除指示する関数です
 def clear_session_cookie(response):
-    # ブラウザ側の manekin_session Cookie を即時期限切れにして削除させます
-    response.delete_cookie(SESSION_COOKIE_NAME, path='/')
-    # 結果（response）を呼び出し元へ返却します
+    secure, samesite = _get_cookie_security_flags()
+    response.delete_cookie(SESSION_COOKIE_NAME, path='/', secure=secure, samesite=samesite)
     return response
 
 # URL パス「/api/auth/register」（HTTP メソッド: POST）へのリクエストを下の関数へ割り当てます
@@ -2272,6 +2401,17 @@ def ensure_admin_tables(conn=None):
                   KEY `idx_campaign_code` (`code`)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
             """)
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS `admin_product_images` (
+                  `id` int(11) NOT NULL AUTO_INCREMENT,
+                  `filename` varchar(128) NOT NULL,
+                  `mime_type` varchar(64) NOT NULL DEFAULT 'image/png',
+                  `image_data` longblob NOT NULL,
+                  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+                  PRIMARY KEY (`id`),
+                  UNIQUE KEY `uk_admin_img_filename` (`filename`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            """)
         conn.commit()
         _admin_tables_ensured = True
         return True
@@ -2283,8 +2423,12 @@ def ensure_admin_tables(conn=None):
             conn.close()
 
 
-def save_admin_product_image_to_disk(image_url):
-    """管理者サイトでアップロードされた data:image/... Base64 を assets/images/custom/ へ実ファイル保存し短い相対パスを返します"""
+def save_admin_product_image_to_storage(conn, image_url):
+    """
+    管理者サイトでアップロードされた data:image/... Base64 を MySQL（admin_product_images）へ永続保存し、
+    クラウド再起動・再デプロイでも消えない短い配信URL（api/images/custom/<filename>）を返します。
+    ローカル開発環境では assets/images/custom/ へもミラー保存します。
+    """
     if not image_url or not isinstance(image_url, str):
         return image_url
     m = re.match(r'^data:image/([a-zA-Z0-9.+-]+);base64,(.+)$', image_url, re.DOTALL)
@@ -2292,19 +2436,80 @@ def save_admin_product_image_to_disk(image_url):
         return image_url
     try:
         subtype = m.group(1).lower()
-        ext = 'png' if 'png' in subtype else ('webp' if 'webp' in subtype else 'jpg')
+        if 'png' in subtype:
+            ext, mime_type = 'png', 'image/png'
+        elif 'webp' in subtype:
+            ext, mime_type = 'webp', 'image/webp'
+        elif 'gif' in subtype:
+            ext, mime_type = 'gif', 'image/gif'
+        else:
+            ext, mime_type = 'jpg', 'image/jpeg'
+
         raw_bytes = base64.b64decode(m.group(2))
-        project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        custom_dir = os.path.join(project_root, 'assets', 'images', 'custom')
-        os.makedirs(custom_dir, exist_ok=True)
         fname = f"prod_{datetime.now().strftime('%Y%m%d%H%M%S')}_{secrets.token_hex(4)}.{ext}"
-        fpath = os.path.join(custom_dir, fname)
-        with open(fpath, 'wb') as f:
-            f.write(raw_bytes)
-        return f"assets/images/custom/{fname}"
+
+        # 1. 共有MySQLへ永続保存（Render / Railway 等のエフェメラル環境でも画像が消えない）
+        if conn:
+            with conn.cursor() as cursor:
+                cursor.execute(
+                    """
+                    INSERT INTO `admin_product_images` (`filename`, `mime_type`, `image_data`, `created_at`)
+                    VALUES (%s, %s, %s, NOW());
+                    """,
+                    (fname, mime_type, raw_bytes)
+                )
+
+        # 2. ローカルディスクにもミラー保存（書込不可環境では無視）
+        try:
+            custom_dir = os.path.join(PROJECT_ROOT, 'assets', 'images', 'custom')
+            os.makedirs(custom_dir, exist_ok=True)
+            with open(os.path.join(custom_dir, fname), 'wb') as f:
+                f.write(raw_bytes)
+        except Exception:
+            pass
+
+        return f"api/images/custom/{fname}"
     except Exception as e:
-        print(f"[!] 管理者商品画像のファイル保存フォールバック: {e}")
+        print(f"[!] 管理者商品画像の保存フォールバック: {e}")
         return image_url
+
+
+@app.route('/api/images/custom/<path:filename>', methods=['GET'])
+def serve_custom_product_image(filename):
+    """MySQL（admin_product_images）またはローカルディスクから管理者アップロード商品画像を配信します"""
+    safe_name = os.path.basename(str(filename or ''))
+    if not safe_name or not re.fullmatch(r'[A-Za-z0-9._-]+', safe_name):
+        return jsonify({"status": "error", "message": "不正なファイル名です。"}), 400
+
+    conn = get_db_connection()
+    if conn:
+        try:
+            ensure_admin_tables(conn)
+            with conn.cursor() as cursor:
+                cursor.execute(
+                    "SELECT `mime_type`, `image_data` FROM `admin_product_images` WHERE `filename` = %s LIMIT 1;",
+                    (safe_name,)
+                )
+                row = cursor.fetchone()
+                if row and row.get('image_data'):
+                    resp = make_response(bytes(row['image_data']))
+                    resp.headers['Content-Type'] = row.get('mime_type') or 'image/png'
+                    resp.headers['Cache-Control'] = 'public, max-age=86400'
+                    resp.headers['Access-Control-Allow-Origin'] = '*'
+                    return resp
+        except Exception as e:
+            print(f"[!] DB商品画像取得エラー: {e}")
+        finally:
+            conn.close()
+
+    # DB未登録の旧ファイル向けローカルフォールバック
+    custom_dir = os.path.join(PROJECT_ROOT, 'assets', 'images', 'custom')
+    if os.path.isfile(os.path.join(custom_dir, safe_name)):
+        resp = make_response(send_from_directory(custom_dir, safe_name))
+        resp.headers['Cache-Control'] = 'public, max-age=86400'
+        resp.headers['Access-Control-Allow-Origin'] = '*'
+        return resp
+    return jsonify({"status": "error", "message": "画像が見つかりませんでした。"}), 404
 
 
 def sync_global_admin_coupons_for_user(conn, user_id):
@@ -2430,14 +2635,13 @@ def api_admin_add_product():
     if not image_url:
         return jsonify({"status": "error", "message": "商品画像を選択してください。"}), 400
 
-    # DataURL画像は assets/images/custom/ へ実ファイル保存して全端末・カート・注文履歴で確実に扱える短いパスにします
-    image_url = save_admin_product_image_to_disk(image_url)
-
     conn = get_db_connection()
     if not conn:
         return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
     ensure_admin_tables(conn)
     try:
+        # DataURL画像は共有MySQL（admin_product_images）へ永続保存し、全端末で配信できる短いパスにします
+        image_url = save_admin_product_image_to_storage(conn, image_url)
         with conn.cursor() as cursor:
             cursor.execute(
                 """
@@ -2498,20 +2702,23 @@ def api_admin_delete_product(product_id):
         return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
     ensure_admin_tables(conn)
     try:
-        img_to_remove = None
+        img_filename = None
         with conn.cursor() as cursor:
             cursor.execute("SELECT `image_url` FROM `admin_custom_products` WHERE `id` = %s;", (product_id,))
             row = cursor.fetchone()
-            if row and isinstance(row.get('image_url'), str) and row['image_url'].startswith('assets/images/custom/'):
-                img_to_remove = row['image_url']
+            if row and isinstance(row.get('image_url'), str):
+                raw_url = row['image_url'].strip()
+                if raw_url.startswith('api/images/custom/') or raw_url.startswith('assets/images/custom/'):
+                    img_filename = os.path.basename(raw_url)
+            if img_filename:
+                cursor.execute("DELETE FROM `admin_product_images` WHERE `filename` = %s;", (img_filename,))
             cursor.execute("DELETE FROM `admin_custom_products` WHERE `id` = %s;", (product_id,))
             cursor.execute("DELETE FROM `admin_featured_products` WHERE `product_id` = %s;", (product_id,))
         conn.commit()
-        if img_to_remove:
+        if img_filename:
             try:
-                project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-                abs_path = os.path.normpath(os.path.join(project_root, img_to_remove))
-                custom_root = os.path.normpath(os.path.join(project_root, 'assets', 'images', 'custom'))
+                custom_root = os.path.normpath(os.path.join(PROJECT_ROOT, 'assets', 'images', 'custom'))
+                abs_path = os.path.normpath(os.path.join(custom_root, img_filename))
                 if abs_path.startswith(custom_root) and os.path.isfile(abs_path):
                     os.remove(abs_path)
             except Exception:
@@ -2763,12 +2970,24 @@ def serve_index():
     # プロジェクトルートから index.html を読み取ってブラウザへ配信します
     return send_from_directory(PROJECT_ROOT, 'index.html')
 
+# 外部公開時に機密ファイル（.env / pythonソース / Git管理情報 / 仮想環境）を絶対に静的配信しない保護リスト
+_BLOCKED_STATIC_PREFIXES = ('.env', '.git', '.venv', 'python/', 'venv/', 'env/', '__pycache__/')
+
 # URL パス「/<path:path>」（HTTP メソッド: GET）へのリクエストを下の関数へ割り当てます
 @app.route('/<path:path>')
-# CSS / JS / 商品画像（管理者追加の assets/images/custom/ を含む）などの静的ファイルを配信します
+# CSS / JS / 商品画像などの静的ファイルを配信します
 def serve_static(path):
+    norm_path = str(path or '').replace('\\', '/').lstrip('/')
+    lower_path = norm_path.lower()
+    if (
+        lower_path == '.env'
+        or any(lower_path.startswith(pref) for pref in _BLOCKED_STATIC_PREFIXES)
+        or '/.env' in lower_path
+        or lower_path.endswith('.py')
+    ):
+        abort(404)
     # プロジェクトルートから静的ファイルを読み取ってブラウザへ配信します
-    resp = make_response(send_from_directory(PROJECT_ROOT, path))
+    resp = make_response(send_from_directory(PROJECT_ROOT, norm_path))
     # クロスオリジン（CORS）からの画像読み込みやCanvas利用を許可するヘッダーを付与します
     resp.headers['Access-Control-Allow-Origin'] = '*'
     resp.headers['Access-Control-Allow-Methods'] = 'GET, OPTIONS'
@@ -2776,46 +2995,35 @@ def serve_static(path):
     return resp
 
 
-# テーブル確認後に起動案内をコンソール表示し、ポート 8080 で Flask Webサーバーを立ち上げるメイン関数です
+# テーブル確認後に起動案内をコンソール表示し、指定ポートで Flask Webサーバーを立ち上げるメイン関数です
 def main():
-    # サーバー待ち受け前に 3 つのアカウント専用テーブル（cart_items 等）が存在するか確認し、無ければ自動作成します
-    # 【関数呼出】ensure_account_tables()：会員別データ保存に必要なMySQLテーブル群と不足カラムを自動作成する
     ensure_account_tables()
-    # 右辺の結果（int(os.environ.get('PORT', 8080))）を変数 port に代入して以降の処理で使います
     port = int(os.environ.get('PORT', 8080))
-    # サーバーを起動しているコンソール（黒い画面）へ実行ログや案内メッセージを出力します
+    is_cloud = any(os.environ.get(k) for k in ('RENDER', 'RAILWAY_ENVIRONMENT', 'FLY_APP_NAME', 'DYNO'))
+    debug_env = os.environ.get('FLASK_DEBUG')
+    if debug_env is None or debug_env == '':
+        debug_mode = not is_cloud
+    else:
+        debug_mode = str(debug_env).strip().lower() in ('1', 'true', 'yes', 'on')
+
     print("=" * 70)
-    # サーバーを起動しているコンソール（黒い画面）へ実行ログや案内メッセージを出力します
     print("【MANEKIN FASHION バックエンドAPIサーバー (Python + MySQL) 起動中】")
-    # サーバーを起動しているコンソール（黒い画面）へ実行ログや案内メッセージを出力します
-    print(f"URL: http://localhost:{port}")
-    # サーバーを起動しているコンソール（黒い画面）へ実行ログや案内メッセージを出力します
-    print("接続先MySQL: manekin_db (localhost:3306)")
-    # サーバーを起動しているコンソール（黒い画面）へ実行ログや案内メッセージを出力します
+    print(f"URL: http://0.0.0.0:{port}")
+    print(f"接続先MySQL: {get_db_display_summary()}")
     print("API一覧:")
-    # サーバーを起動しているコンソール（黒い画面）へ実行ログや案内メッセージを出力します
+    print("  ・ヘルスチェック       : GET  /api/health")
     print("  ・注文作成 / 確定      : POST /api/orders (MySQLに書き込み)")
-    # サーバーを起動しているコンソール（黒い画面）へ実行ログや案内メッセージを出力します
     print("  ・購入履歴一覧        : GET  /api/orders (MySQLから取得)")
-    # サーバーを起動しているコンソール（黒い画面）へ実行ログや案内メッセージを出力します
     print("  ・カート管理          : GET/DELETE /api/cart/<user_id> , POST /api/cart/sync")
-    # サーバーを起動しているコンソール（黒い画面）へ実行ログや案内メッセージを出力します
     print("  ・スタジオ状態管理    : GET /api/studio-state/<user_id> , POST /api/studio-state/save")
-    # サーバーを起動しているコンソール（黒い画面）へ実行ログや案内メッセージを出力します
     print("  ・会員登録 / ログイン  : POST /api/auth/register , POST /api/auth/login , GET /api/auth/me , POST /api/auth/logout")
-    # サーバーを起動しているコンソール（黒い画面）へ実行ログや案内メッセージを出力します
     print("  ・マイクローゼット    : GET /api/closet/<user_id> , POST /api/closet/add , DELETE /api/closet/delete/<item_uid>")
-    # サーバーを起動しているコンソール（黒い画面）へ実行ログや案内メッセージを出力します
+    print("  ・管理者ストア連携    : GET /api/admin/store-config , POST /api/admin/products , GET /api/images/custom/<file>")
     print("=" * 70)
-    # 指定したホスト・ポートで開発用 Flask HTTP Web サーバーの待ち受けを開始します
-    # 同一ネットワーク内のPC・スマホ全ユーザーからMySQL連携APIへ接続できるよう 0.0.0.0 で待ち受けます
     app.run(
         host='0.0.0.0',
-        # 待ち受けHTTPポート番号（既定 8080 番）を指定します
         port=port,
-        # 開発中にエラー詳細やログを出力するデバッグモードを有効にします
-        debug=True,
-        # ファイル保存時の自動二重起動リロードを無効化し、ポート競合を防ぎます
+        debug=debug_mode,
         use_reloader=False
     )
 

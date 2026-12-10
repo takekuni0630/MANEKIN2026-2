@@ -100,18 +100,19 @@ function isMobileLocalStorageMode() {
     if (isOfflineDemoUser()) {
         return true;
     }
-    // 1. 実機スマートフォン環境の場合は true
-    // 【関数呼出】isMobileDevice()：アクセス中の端末がスマホ実機（iPhone/Android等）かどうかを判定する
-    if (isMobileDevice()) {
-        return true;
-    }
-    // 2. スマホ版として過去に端末に保存されたlocalStorage会員でログイン中の場合は true
+    // 1. 過去に端末ローカル専用会員としてログインしている場合は true
     if (typeof AppState !== 'undefined' && AppState.currentUser && AppState.currentUser.isLocalStorage) {
         return true;
     }
-    // 3. GitHub Pages 等の静的ホスティング上では Flask/MySQL サーバーが存在しないため localStorage モードで動作させます
+    // 2. ローカルファイル直開き（file://）時はサーバーがないため localStorage モード
     try {
-        if (window.location && window.location.hostname && window.location.hostname.endsWith('github.io')) {
+        if (window.location && window.location.protocol === 'file:') {
+            return true;
+        }
+        // 3. GitHub Pages 等の静的ホスティングで外部 API_BASE_URL 未設定の場合のみ localStorage モード
+        //    ※ Render / Railway / VPS 等の共有クラウドサーバー（HTTPS）や LAN (:8080) ではスマホ実機も共有MySQLへ接続します
+        const hasExternalApi = (typeof window.hasExplicitManekinApiBaseUrl === 'function') && window.hasExplicitManekinApiBaseUrl();
+        if (window.location && window.location.hostname && window.location.hostname.endsWith('github.io') && !hasExternalApi) {
             return true;
         }
     } catch (e) { }
@@ -282,6 +283,9 @@ window.addEventListener('resize', () => {
 //   ・現在開いているURLから、APIサーバー（http://127.0.0.1:8080 など）のアドレスを判定して返します
 // ==========================================================================
 function getApiBaseUrl() {
+    if (typeof window !== 'undefined' && typeof window.getManekinApiBaseUrl === 'function') {
+        return window.getManekinApiBaseUrl();
+    }
     if (window.location.protocol !== 'file:' && (window.location.port === '8080' || window.location.protocol === 'https:' || window.__MANEKIN_API_ORIGIN__ === 'self')) {
         return '';
     }
@@ -674,7 +678,13 @@ let _knownActiveCouponCodeSet = null;
 
 function applyAdminStoreConfigLocally(customProducts, featuredIds) {
     if (typeof SAMPLE_PRODUCTS === 'undefined' || !Array.isArray(SAMPLE_PRODUCTS)) return;
-    const customs = Array.isArray(customProducts) ? customProducts : [];
+    const resolveImg = (typeof window !== 'undefined' && typeof window.resolveManekinMediaUrl === 'function')
+        ? window.resolveManekinMediaUrl
+        : (u => u);
+    const customs = (Array.isArray(customProducts) ? customProducts : []).map(p => ({
+        ...p,
+        image: resolveImg(p && p.image ? p.image : '')
+    }));
     const featList = (Array.isArray(featuredIds) && featuredIds.length > 0) ? featuredIds.map(Number) : [];
     const nextSig = JSON.stringify({
         c: customs.map(p => [Number(p.id), p.name, p.price, p.gender, p.category, p.image, !!p.isNew, !!p.isFeatured]),
