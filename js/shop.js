@@ -5771,17 +5771,12 @@ async function openOrderReviewModal(orderIdx) {
 
     const modal = document.getElementById('modal-order-review');
     const container = document.getElementById('order-review-items-container');
-    const metaEl = document.getElementById('review-modal-order-meta');
     if (!modal || !container) return;
 
     _activeReviewOrderMeta = {
         order_no: order.order_no || `ORDER-${orderIdx}`,
         items: uniqueItems
     };
-
-    if (metaEl) {
-        metaEl.textContent = `注文番号: ${_activeReviewOrderMeta.order_no}（対象商品 ${uniqueItems.length}点・まとめて投稿できます）`;
-    }
 
     container.innerHTML = `<div class="detail-reviews-loading">読み込み中...</div>`;
     modal.classList.add('active');
