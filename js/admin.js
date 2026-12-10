@@ -1243,6 +1243,7 @@ async function deleteAdminCouponCampaign(campaignId) {
     if (!confirm(`クーポン「${target.name} (${target.code})」を削除しますか？（未使用の配布分も取り消されます）`)) return;
 
     try {
+        const targetCodeUpper = String(target.code || '').trim().toUpperCase();
         if (AdminState.backendOnline) {
             const apiBase = getAdminApiBaseUrl();
             const res = await fetch(`${apiBase}/api/admin/coupons/${campaignId}`, {
@@ -1250,24 +1251,28 @@ async function deleteAdminCouponCampaign(campaignId) {
                 credentials: 'include'
             });
             if (!res.ok) throw new Error('削除に失敗しました');
-            const globalPool = adminLsGet(ADMIN_LS_KEYS.DISTRIBUTED_COUPONS, [])
-                .filter(c => c.code !== target.code);
-            adminLsSet(ADMIN_LS_KEYS.DISTRIBUTED_COUPONS, globalPool);
         } else {
             const lsCampaigns = adminLsGet(ADMIN_LS_KEYS.COUPON_CAMPAIGNS, [])
                 .filter(c => Number(c.id) !== Number(campaignId));
             adminLsSet(ADMIN_LS_KEYS.COUPON_CAMPAIGNS, lsCampaigns);
+        }
 
-            const globalPool = adminLsGet(ADMIN_LS_KEYS.DISTRIBUTED_COUPONS, [])
-                .filter(c => c.code !== target.code);
-            adminLsSet(ADMIN_LS_KEYS.DISTRIBUTED_COUPONS, globalPool);
+        // MySQL連携中／ローカル保存モード問わず、同一ブラウザ内のテストアカウント・ローカル会員保有分からも確実に削除します
+        const globalPool = adminLsGet(ADMIN_LS_KEYS.DISTRIBUTED_COUPONS, [])
+            .filter(c => String((c && c.code) || '').trim().toUpperCase() !== targetCodeUpper);
+        adminLsSet(ADMIN_LS_KEYS.DISTRIBUTED_COUPONS, globalPool);
 
-            AdminState.users.forEach(u => {
-                const key = `manekin_ls_coupons_${u.id}`;
-                const list = adminLsGet(key, []).filter(c => !(c && c.code === target.code && !c.is_used));
+        try {
+            const lsKeys = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && k.startsWith('manekin_ls_coupons_')) lsKeys.push(k);
+            }
+            lsKeys.forEach(key => {
+                const list = adminLsGet(key, []).filter(c => !(c && String(c.code || '').trim().toUpperCase() === targetCodeUpper && !c.is_used));
                 adminLsSet(key, list);
             });
-        }
+        } catch (_) { }
 
         await refreshAdminCouponsAndUsers();
         showAdminToast(`クーポン「${target.code}」を削除しました`);

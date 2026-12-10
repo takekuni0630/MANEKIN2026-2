@@ -2404,6 +2404,456 @@
     padding: 16px 18px;
     /* 下辺だけの境界線を 1px solid var(--color-gray-light) に設定します */
     border-bottom: 1px solid var(--color-gray-light);
+    vertical-align: middle;
+}
+
+/* マイページ注文履歴の注文明細サムネイル一覧 */
+.order-history-items-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: flex-start;
+}
+
+.order-history-item-thumb-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    background: #fafafa;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.order-history-item-thumb-card:hover {
+    border-color: #111111;
+    transform: translateY(-1px);
+}
+
+.order-history-item-img {
+    width: 56px;
+    height: 64px;
+    object-fit: contain;
+    display: block;
+    border-radius: 4px;
+    background: #ffffff;
+    padding: 2px;
+}
+
+.order-history-item-img--empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.6rem;
+    color: #9ca3af;
+}
+
+.order-history-item-meta {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #374151;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+/* 注文明細セル：左にサムネイル群・右にレビューボタン配置 */
+.order-detail-cell-flex {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.order-detail-cell-main {
+    min-width: 0;
+    flex: 1;
+}
+
+.order-detail-cell-review-action {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+}
+
+.btn-order-review-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #111111;
+    background: #ffffff;
+    border: 1.5px solid #111111;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.16s ease;
+}
+
+.btn-order-review-open:hover {
+    background: #111111;
+    color: #ffffff;
+}
+
+.btn-order-review-open .btn-review-star {
+    color: #f59e0b;
+    font-size: 0.88rem;
+    line-height: 1;
+}
+
+/* 共通：星5評価ディスプレイ */
+.review-stars-display {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    line-height: 1;
+}
+
+.review-star {
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.review-star.is-filled {
+    color: #f59e0b;
+}
+
+.review-star.is-empty {
+    color: #d4d4d8;
+}
+
+/* 購入商品レビュー投稿モーダル（複数商品を1ページでまとめて記入） */
+.review-modal-dialog {
+    max-width: 620px;
+    width: 94%;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.review-modal-body {
+    overflow-y: auto;
+    padding-bottom: 20px;
+}
+
+.review-modal-sub {
+    font-size: 0.8rem;
+    color: #6b7280;
+    margin: 4px 0 16px;
+}
+
+.review-modal-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.review-form-product-card {
+    border: 1px solid #e4e4e7;
+    border-radius: 10px;
+    padding: 16px;
+    background: #fafafa;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.review-form-product-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e4e4e7;
+}
+
+.review-form-product-thumb-wrap {
+    width: 52px;
+    height: 60px;
+    border-radius: 6px;
+    background: #ffffff;
+    border: 1px solid #e4e4e7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.review-form-product-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 3px;
+}
+
+.review-form-product-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.review-form-product-name {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #111111;
+    line-height: 1.35;
+}
+
+.review-form-product-sub {
+    font-size: 0.74rem;
+    color: #6b7280;
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.review-already-badge {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #166534;
+}
+
+.review-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.review-form-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #27272a;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.review-req {
+    font-size: 0.62rem;
+    font-weight: 700;
+    background: #111111;
+    color: #ffffff;
+    padding: 1px 6px;
+    border-radius: 3px;
+}
+
+.review-star-picker {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.review-star-btn {
+    border: none;
+    background: transparent;
+    padding: 2px 3px;
+    font-size: 1.55rem;
+    line-height: 1;
+    color: #d4d4d8;
+    cursor: pointer;
+    transition: transform 0.12s ease, color 0.12s ease;
+}
+
+.review-star-btn:hover {
+    transform: scale(1.14);
+}
+
+.review-star-btn.is-selected {
+    color: #f59e0b;
+}
+
+.review-star-picker-val {
+    margin-left: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #111111;
+}
+
+.review-form-input,
+.review-form-textarea {
+    width: 100%;
+    border: 1px solid #d4d4d8;
+    border-radius: 6px;
+    padding: 9px 11px;
+    font-size: 0.86rem;
+    background: #ffffff;
+    box-sizing: border-box;
+}
+
+.review-form-textarea {
+    resize: vertical;
+    min-height: 76px;
+    line-height: 1.55;
+}
+
+.review-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid #e4e4e7;
+}
+
+/* 商品詳細ページ：商品画像の下に表示するレビューセクション */
+.detail-reviews-section {
+    margin-top: 24px;
+    padding: 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.detail-reviews-loading {
+    font-size: 0.82rem;
+    color: #6b7280;
+    text-align: center;
+    padding: 18px 8px;
+}
+
+.detail-reviews-header {
+    padding-bottom: 14px;
+    border-bottom: 1px solid #ececec;
+    margin-bottom: 14px;
+}
+
+.detail-reviews-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.detail-reviews-heading {
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #111111;
+    margin: 0;
+}
+
+.detail-reviews-count-pill {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #f4f4f5;
+    color: #27272a;
+}
+
+.detail-reviews-summary-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #fafafa;
+    border: 1px solid #f0f0f2;
+    border-radius: 8px;
+    padding: 12px 14px;
+}
+
+.detail-reviews-avg-num {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+    color: #111111;
+    font-variant-numeric: tabular-nums;
+}
+
+.detail-reviews-avg-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.detail-reviews-avg-meta .review-star {
+    font-size: 1.15rem;
+}
+
+.detail-reviews-avg-caption {
+    font-size: 0.74rem;
+    color: #6b7280;
+}
+
+.detail-reviews-empty {
+    text-align: center;
+    padding: 20px 12px;
+    background: #fafafa;
+    border-radius: 8px;
+    border: 1px dashed #d4d4d8;
+}
+
+.detail-reviews-empty-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #3f3f46;
+    margin: 0 0 4px;
+}
+
+.detail-reviews-empty-sub {
+    font-size: 0.76rem;
+    color: #71717a;
+    margin: 0;
+}
+
+.detail-reviews-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 420px;
+    overflow-y: auto;
+    padding-right: 2px;
+}
+
+.detail-review-card {
+    padding: 14px;
+    border: 1px solid #ececec;
+    border-radius: 8px;
+    background: #fcfcfc;
+}
+
+.detail-review-card-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.detail-review-rating-num {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #111111;
+}
+
+.detail-review-date {
+    margin-left: auto;
+    font-size: 0.7rem;
+    color: #9ca3af;
+}
+
+.detail-review-card-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #111111;
+    margin: 0 0 5px;
+    line-height: 1.4;
+}
+
+.detail-review-card-comment {
+    font-size: 0.82rem;
+    color: #3f3f46;
+    margin: 0;
+    line-height: 1.6;
+    word-break: break-word;
 }
 
 /* セレクタ「.status-badge」に対するスタイル定義を開始します（対象: .status-badge） */

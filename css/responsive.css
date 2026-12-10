@@ -1409,9 +1409,15 @@
         padding: 12px 10px 14px !important;
     }
 
-    #col-studio-closet,
-    #col-studio-brand {
+    #col-studio-closet {
         display: none !important;
+    }
+
+    #col-studio-reviews {
+        display: block !important;
+        width: 100% !important;
+        margin-top: 12px !important;
+        padding: 14px 12px !important;
     }
 
     /* マネキン試着ステージに対するスタイル定義を開始します（対象: .mannequin-toolbar） */

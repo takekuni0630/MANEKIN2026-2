@@ -893,6 +893,26 @@ function renderCatalogProducts() {
 
     // 値（AppState.selectedSort)）に応じて処理ケースを分岐する switch 文を開始します
     switch (AppState.selectedSort) {
+        // 値が 'newest'（新着順）だった場合の専用処理ルートです
+        case 'newest':
+            items.sort((a, b) => {
+                // 1. 管理者サイトから追加された新商品を最優先で新しい順（登録日時→ID降順）に並べる
+                const aCustom = (a.isCustom || Number(a.id) >= 101) ? 1 : 0;
+                const bCustom = (b.isCustom || Number(b.id) >= 101) ? 1 : 0;
+                if (bCustom !== aCustom) return bCustom - aCustom;
+                if (aCustom && bCustom) {
+                    const ta = a.createdAt ? (Date.parse(String(a.createdAt).replace(/\//g, '-')) || 0) : 0;
+                    const tb = b.createdAt ? (Date.parse(String(b.createdAt).replace(/\//g, '-')) || 0) : 0;
+                    if (tb !== ta) return tb - ta;
+                    return Number(b.id) - Number(a.id);
+                }
+                // 2. 既存商品は NEW フラグ付き（isNew: true）を優先し、同条件ならID降順
+                const aNew = a.isNew ? 1 : 0;
+                const bNew = b.isNew ? 1 : 0;
+                if (bNew !== aNew) return bNew - aNew;
+                return Number(b.id) - Number(a.id);
+            });
+            break;
         // 値が 'price-asc' だった場合の専用処理ルートです
         case 'price-asc':
             // 選択中の並び順指定（安い順／高い順／名前順／新着順）に沿って商品配列 items を並べ替えます
@@ -1003,6 +1023,11 @@ function renderItemDetail(productId) {
                 <!-- 写真切り替えメイン画像（画像がない場合も安全にフォールバック） -->
                 <img src="${initialImgUrl}" alt="${product.name}" class="detail-main-img" id="detail-main-img" onerror="this.src='${product.image}'">
             </div>
+
+            <!-- 商品画像の下に表示する購入者レビューセクション -->
+            <section class="detail-reviews-section" id="detail-reviews-section" data-product-id="${product.id}">
+                <div class="detail-reviews-loading">レビューを読み込み中...</div>
+            </section>
         </div>
 
         <div class="detail-info-column">
@@ -1059,6 +1084,9 @@ function renderItemDetail(productId) {
             </div>
         </div>
     `;
+
+    // 商品画像の下にあるレビューセクションを最新データで描画します
+    renderDetailProductReviews(product.id);
 }
 
 // 商品カテゴリ・性別に応じた「サイズ目安（男女相当表記＋実寸cm）」の配列データを返します
@@ -2111,21 +2139,26 @@ async function fetchUserCoupons(options = {}) {
     // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (isMobileLocalStorageMode()) {
         // ブラウザのlocalStorageから「manekin_ls_coupons_ユーザーID」というキーで保存されたクーポン配列を取り出す（保存されていなければ空配列[]）
-        // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
         const savedCoupons = lsGetJson(`manekin_ls_coupons_${uid}`, []);
-        const mergedCoupons = Array.isArray(savedCoupons) ? [...savedCoupons] : [];
-        let addedFromAdmin = false;
+        let mergedCoupons = Array.isArray(savedCoupons) ? [...savedCoupons] : [];
+        let changedCoupons = false;
+        let fetchedServerCampaigns = false;
+        const normCode = (v) => String(v || '').trim().toUpperCase();
 
-        // MySQLサーバー側の全会員配布クーポンも自動取得して反映します（スマホ・デモアカウントにも確実に行き渡らせる）
+        // MySQLサーバー側の全会員配布クーポンと完全同期します（新規配布の追加＋管理者削除分の自動消去）
         try {
             const apiBase = getApiBaseUrl();
             const cResp = await fetch(`${apiBase}/api/admin/coupons`, { credentials: 'include', cache: 'no-store' });
             if (cResp.ok) {
                 const cData = await cResp.json().catch(() => ({}));
                 if (cData && Array.isArray(cData.campaigns)) {
+                    fetchedServerCampaigns = true;
+                    const activeServerCodes = new Set();
                     cData.campaigns.forEach(ac => {
                         if (!ac || !ac.code || ac.target_type !== 'all') return;
-                        if (!mergedCoupons.some(c => c && c.code === ac.code)) {
+                        const codeUpper = normCode(ac.code);
+                        activeServerCodes.add(codeUpper);
+                        if (!mergedCoupons.some(c => c && normCode(c.code) === codeUpper)) {
                             mergedCoupons.unshift({
                                 id: ac.id || Date.now(),
                                 code: ac.code,
@@ -2133,105 +2166,107 @@ async function fetchUserCoupons(options = {}) {
                                 discount_rate: ac.discount_rate,
                                 discount_label: ac.discount_label,
                                 is_used: 0,
+                                from_admin: true,
                                 created_at: ac.created_at || ''
                             });
-                            addedFromAdmin = true;
+                            changedCoupons = true;
                         }
                     });
+                    // 管理者サイトから取り消し・削除された未使用クーポン（WELCOME10以外）を自動削除します
+                    const beforeLen = mergedCoupons.length;
+                    mergedCoupons = mergedCoupons.filter(c => {
+                        if (!c) return false;
+                        if (c.is_used) return true; // 使用済み履歴は再付与防止のため内部保持（UI非表示）
+                        const codeUpper = normCode(c.code);
+                        if (codeUpper === 'WELCOME10') return true;
+                        return activeServerCodes.has(codeUpper);
+                    });
+                    if (mergedCoupons.length !== beforeLen) changedCoupons = true;
                 }
             }
         } catch (_) { }
 
-        // 管理者サイトから配布されたローカル共通クーポンも未取得分を自動反映します
-        const adminPool = lsGetJsonDirect('manekin_admin_distributed_coupons', []);
-        if (Array.isArray(adminPool)) {
-            adminPool.forEach(ac => {
-                if (!ac || !ac.code) return;
-                const isTarget = (ac.target_type !== 'selected') ||
-                    (Array.isArray(ac.target_user_ids) && ac.target_user_ids.map(String).includes(String(uid)));
-                if (!isTarget) return;
-                if (!mergedCoupons.some(c => c && c.code === ac.code)) {
-                    mergedCoupons.unshift({
-                        id: ac.id || Date.now(),
-                        code: ac.code,
-                        name: ac.name,
-                        discount_rate: ac.discount_rate,
-                        discount_label: ac.discount_label,
-                        is_used: 0,
-                        created_at: ac.created_at || ''
-                    });
-                    addedFromAdmin = true;
-                }
+        // サーバー未接続（ローカル保存モード）時はローカル共通配布キューと完全同期（追加＋削除連動）
+        if (!fetchedServerCampaigns) {
+            const adminPool = lsGetJsonDirect('manekin_admin_distributed_coupons', []);
+            const activePoolCodes = new Set();
+            if (Array.isArray(adminPool)) {
+                adminPool.forEach(ac => {
+                    if (!ac || !ac.code) return;
+                    const isTarget = (ac.target_type !== 'selected') ||
+                        (Array.isArray(ac.target_user_ids) && ac.target_user_ids.map(String).includes(String(uid)));
+                    if (!isTarget) return;
+                    const codeUpper = normCode(ac.code);
+                    activePoolCodes.add(codeUpper);
+                    if (!mergedCoupons.some(c => c && normCode(c.code) === codeUpper)) {
+                        mergedCoupons.unshift({
+                            id: ac.id || Date.now(),
+                            code: ac.code,
+                            name: ac.name,
+                            discount_rate: ac.discount_rate,
+                            discount_label: ac.discount_label,
+                            is_used: 0,
+                            from_admin: true,
+                            created_at: ac.created_at || ''
+                        });
+                        changedCoupons = true;
+                    }
+                });
+            }
+            const beforeLen = mergedCoupons.length;
+            mergedCoupons = mergedCoupons.filter(c => {
+                if (!c) return false;
+                if (c.is_used) return true;
+                const codeUpper = normCode(c.code);
+                if (codeUpper === 'WELCOME10') return true;
+                return activePoolCodes.has(codeUpper);
             });
+            if (mergedCoupons.length !== beforeLen) changedCoupons = true;
         }
-        if (addedFromAdmin) {
+
+        if (changedCoupons) {
             lsSetJson(`manekin_ls_coupons_${uid}`, mergedCoupons);
         }
-        AppState.userCoupons = mergedCoupons;
+        // 使用済みクーポンは画面へ表示しない（未使用のみ保持）
+        AppState.userCoupons = mergedCoupons.filter(c => c && !c.is_used);
         notifyIfNewCoupons(AppState.userCoupons);
-        // 注文画面のクーポン一覧表示(renderCheckoutCoupons)を呼び出して、取り出したクーポンを画面に並べる
-        // 【関数呼出】renderCheckoutCoupons()：お会計画面に今使えるクーポン一覧と適用ボタンを描き直す
         renderCheckoutCoupons();
-        // マイページのクーポン枚数表示要素（id="mypage-coupon-count"）を取得する
+        renderMyPageCouponsModalList();
         const mypageCouponCount = document.getElementById('mypage-coupon-count');
-        // マイページの枚数表示要素が存在する場合
         if (mypageCouponCount) {
-            // クーポン配列の中から filter を使い、is_usedが0（まだ使われていない未使用）のクーポンだけを抽出する
-            const activeCoupons = (AppState.userCoupons || []).filter(c => !c.is_used);
-            // まだ使えるクーポンの件数(activeCoupons.length)をマイページのHTMLに「○ 枚」として表示する
-            mypageCouponCount.innerHTML = `${activeCoupons.length} <span class="stat-unit">枚</span>`;
+            mypageCouponCount.innerHTML = `${AppState.userCoupons.length} <span class="stat-unit">枚</span>`;
         }
-        // スマホ版のクーポン配列を返却してここで処理を終了する
         return AppState.userCoupons;
     }
 
-    // PC・MySQL版：Python(Flask)サーバーのURL（例: http://127.0.0.1:8080）を取得して変数 apiBase に入れる
-    // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
+    // PC・MySQL版：Python(Flask)サーバーのURLを取得して変数 apiBase に入れる
     const apiBase = getApiBaseUrl();
-    // サーバーとの通信が失敗したりネットが切れたりしても画面が止まらないよう、try〜catchで通信エラーをキャッチする
     try {
-        // サーバーへ「ログイン中の自分(user_id)が持っているクーポンをください」とリクエストを送信する
-        // （※全ユーザーの一覧ではなく、MySQLから『自分のクーポンデータ（割引内容など）』だけを検索して返してもらいます）
         const resp = await fetch(`${apiBase}/api/coupons?user_id=${AppState.currentUser.id}`, {
-            // ログイン認証用のCookie（セッション情報 manekin_session）をリクエストに一緒に含めて送信する
-            credentials: 'include'
+            credentials: 'include',
+            cache: 'no-store'
         });
-        // サーバーから届いた自分専用のクーポンデータ（JSON）をJavaScriptのオブジェクトに変換(翻訳)して data に入れる
-        // （dataの中身の例: { coupons: [ { name: "【初回限定】1割引クーポン", discount_rate: 0.10 } ] }）
         const data = await resp.json().catch(() => ({}));
-        // サーバー通信が成功（resp.ok）し、かつ自分のクーポン一覧（data.coupons）が配列で正しく届いたか確認する
         if (resp.ok && Array.isArray(data.coupons)) {
-            // サーバーから受け取った「自分のクーポン情報」を、アプリ全体で使える変数（AppState.userCoupons）に保存する
-            AppState.userCoupons = data.coupons;
-            // 通信に失敗した、またはクーポンが1枚もなかった場合の処理
+            // 使用済みクーポンは表示せず未使用のみ保持します
+            AppState.userCoupons = data.coupons.filter(c => c && !c.is_used);
         } else {
-            // 所持クーポンを空っぽ（[]）にする
             AppState.userCoupons = [];
         }
-        // サーバーが起動していないなど通信例外(エラー)が発生した場合にこのcatchブロックが実行される
     } catch (e) {
-        // ブラウザの開発者ツールのConsole（コンソール）にエラー内容を警告表示する
         console.warn('クーポン取得エラー:', e);
-        // もしAppState.userCouponsが配列以外の状態（undefinedなど）になっていたら空配列[]にして画面エラーを防ぐ
         if (!Array.isArray(AppState.userCoupons)) {
-            // クーポン配列を空の[]にする
             AppState.userCoupons = [];
         }
     }
-    // 注文手続き画面のクーポン表示関数(renderCheckoutCoupons)を呼んで、取得した最新のクーポンを画面に再描画する
-    // 【関数呼出】renderCheckoutCoupons()：お会計画面に今使えるクーポン一覧と適用ボタンを描き直す
     notifyIfNewCoupons(AppState.userCoupons);
     renderCheckoutCoupons();
-    // マイページのクーポン枚数を表示するHTML要素（id="mypage-coupon-count"）を取得する
+    renderMyPageCouponsModalList();
     const mypageCouponCount = document.getElementById('mypage-coupon-count');
-    // その要素が画面に存在する場合
     if (mypageCouponCount) {
-        // クーポンの中から !c.is_used（使用済みフラグが立っていない＝まだ使える）クーポンだけを抽出する
         const activeCoupons = (AppState.userCoupons || []).filter(c => !c.is_used);
-        // 使えるクーポンの枚数を計算し、マイページの要素のHTMLを「○ 枚」に書き換えて表示する
         mypageCouponCount.innerHTML = `${activeCoupons.length} <span class="stat-unit">枚</span>`;
     }
-    // 最終的に取得・更新されたクーポン一覧の配列(AppState.userCoupons)を返す
     return AppState.userCoupons;
 }
 
@@ -2272,36 +2307,30 @@ function renderCheckoutCoupons() {
     // クーポン一覧の中から「まだ使っていない未使用（!c.is_used）」のものだけを絞り込む
     const availableCoupons = coupons.filter(c => !c.is_used);
 
-    // もし現在選んでいるクーポンが既に使用済みになっていた場合は適用を解除する
+    // もし現在選んでいるクーポンが使用済みまたは管理者取消で無くなっていた場合は適用を解除し金額を再計算する
     if (currentAppliedCoupon && !availableCoupons.some(c => c.code === currentAppliedCoupon.code)) {
-        // 適用中クーポンをリセット（null）にする
         currentAppliedCoupon = null;
+        if (typeof updateCheckoutCalculations === 'function') {
+            updateCheckoutCalculations();
+        }
     }
 
     // 現在クーポンが適用されている（選択中）の場合
     if (currentAppliedCoupon) {
-        // バッジ要素が存在する場合に実行する
         if (badgeEl) {
-            // バッジに「✓ 適用中のクーポン名」を表示する
             badgeEl.textContent = `現在：✓ ${currentAppliedCoupon.name} を適用中`;
-            // バッジの文字色を緑色（#059669）にして適用中を目立たせる
             badgeEl.style.color = '#059669';
         }
-        // クーポンが適用されていない（未選択）の場合
     } else {
-        // バッジ要素が存在する場合に実行する
         if (badgeEl) {
-            // 使えるクーポンがあれば「現在：利用しない」、0枚なら「利用可能なクーポンなし」と文字を表示する
-            badgeEl.textContent = availableCoupons.length > 0 ? '現在：利用しない（未適用）' : '利用可能なクーポンなし（使用済み）';
-            // バッジの文字色を落ち着いたグレー（#6b7280）にする
+            badgeEl.textContent = availableCoupons.length > 0 ? '現在：利用しない（未適用）' : '利用可能なクーポンはありません';
             badgeEl.style.color = '#6b7280';
         }
     }
 
     // 使えるクーポンが1枚もない（0枚）の場合
     if (availableCoupons.length === 0) {
-        // クーポン枠に「現在ご利用可能な未使用クーポンはありません」というメッセージを表示して終了する
-        listEl.innerHTML = `<div style="padding: 10px 12px; background: #ffffff; border: 1px dashed #d1d5db; border-radius: 6px; font-size: 0.8rem; color: #6b7280;">現在ご利用可能な未使用クーポンはありません</div>`;
+        listEl.innerHTML = `<div style="padding: 10px 12px; background: #ffffff; border: 1px dashed #d1d5db; border-radius: 6px; font-size: 0.8rem; color: #6b7280;">現在ご利用可能なクーポンはありません</div>`;
         return;
     }
 
@@ -2362,7 +2391,7 @@ function handleApplyCouponCode(code) {
     if (!coupon) {
         // トースト通知で「利用可能なクーポンがありません」と知らせる
         // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
-        showToast('⚠️ ご利用可能なクーポンがありません（使用済み）');
+        showToast('⚠️ ご利用可能なクーポンがありません');
         // 処理をここで中断して終了する
         return;
     }
@@ -3388,30 +3417,32 @@ async function handlePlaceOrder() {
     // 使用したクーポンを消滅（1回限り有効）させます
     // 注文を確定するときにクーポンが存在していたら
     if (currentAppliedCoupon) {
-        // クーポン一覧が配列として存在する場合
-        if (Array.isArray(AppState.userCoupons)) {
-            // 使ったクーポンとコードが一致するものを探します
-            const usedC = AppState.userCoupons.find(c => c.code === currentAppliedCoupon.code);
-            // 見つかったら使用済みフラグ（is_used = 1）を立てます
-            if (usedC) {
-                usedC.is_used = 1;
-            }
-        }
-        // スマホ版の場合は更新されたクーポン一覧をlocalStorageに保存します
-        // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
+        const usedCodeUpper = String(currentAppliedCoupon.code || '').trim().toUpperCase();
+        // ローカル保存モード（テストアカウント等）では使用済み履歴を内部保持して再付与を防ぎます
         if (isMobileLocalStorageMode()) {
-            // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
-            lsSetJson(`manekin_ls_coupons_${targetUserId}`, AppState.userCoupons || []);
+            const storedAll = lsGetJson(`manekin_ls_coupons_${targetUserId}`, []);
+            const nextStored = Array.isArray(storedAll) ? storedAll.map(c => {
+                if (c && String(c.code || '').trim().toUpperCase() === usedCodeUpper) {
+                    return { ...c, is_used: 1 };
+                }
+                return c;
+            }) : [];
+            if (!nextStored.some(c => c && String(c.code || '').trim().toUpperCase() === usedCodeUpper)) {
+                nextStored.push({ ...currentAppliedCoupon, is_used: 1 });
+            }
+            lsSetJson(`manekin_ls_coupons_${targetUserId}`, nextStored);
         }
-        // 適用中クーポンを解除（null）にします
-        // nullにしないと一生適用されたままになる次の商品を購入するときも
-        // いちいち購入をし終わったらクーポンの効力を解除しないと次の買い物にも引き継いでしまう
+        // UI保持配列からは使用済みクーポンを即座に削除して表示しないようにします
+        if (Array.isArray(AppState.userCoupons)) {
+            AppState.userCoupons = AppState.userCoupons.filter(c => c && String(c.code || '').trim().toUpperCase() !== usedCodeUpper && !c.is_used);
+        }
         currentAppliedCoupon = null;
-        // お会計画面のクーポン選択欄を描き直します
-        // クーポンを適用して購入画面に進むともうクーポンの適用状態から利用しないなどを選べなくなるから
-        // 上の文でクーポンの効力を無くして、もう既に使用されましたよの表示に変更する
-        // 【関数呼出】renderCheckoutCoupons()：お会計画面に今使えるクーポン一覧と適用ボタンを描き直す
         renderCheckoutCoupons();
+        renderMyPageCouponsModalList();
+        const mypageCouponCount = document.getElementById('mypage-coupon-count');
+        if (mypageCouponCount) {
+            mypageCouponCount.innerHTML = `${(AppState.userCoupons || []).length} <span class="stat-unit">枚</span>`;
+        }
     }
 
     // 新規追加された最新データを配列 AppState.orderHistory の先頭へ挿入(unshift)して即画面反映します
@@ -3970,8 +4001,40 @@ function renderMyPage() {
             // mapはorderHistoryの中身を一つずつ取り出す　　
             // ある特定の人物が何かしら商品を1つ以上購入したときの　order(注文明細)　と　
             // 注文履歴(配列)として表示される中でその購入時に何回目(何番目)の購入なのか　idx
+            const resolveImg = (typeof window !== 'undefined' && typeof window.resolveManekinMediaUrl === 'function')
+                ? window.resolveManekinMediaUrl
+                : (u => u);
+            const buildOrderItemsThumbsHtml = (order) => {
+                const rawItems = Array.isArray(order.items) && order.items.length > 0
+                    ? order.items
+                    : (Array.isArray(order.items_detail) ? order.items_detail : []);
+                if (rawItems.length === 0) {
+                    return `<div style="font-size:0.78rem; color:#666;">${order.items_summary || "ご注文商品"}</div>`;
+                }
+                return `<div class="order-history-items-grid">${rawItems.map(it => {
+                    const pid = Number(it.id || it.product_id || 0);
+                    const matchedProd = (typeof SAMPLE_PRODUCTS !== 'undefined' && Array.isArray(SAMPLE_PRODUCTS))
+                        ? SAMPLE_PRODUCTS.find(p => Number(p.id) === pid)
+                        : null;
+                    const rawImg = it.image || it.image_url || (matchedProd && matchedProd.image) || '';
+                    const imgSrc = resolveImg(rawImg);
+                    const itemName = String(it.name || it.product_name || (matchedProd && matchedProd.name) || 'ご注文商品').replace(/"/g, '&quot;');
+                    const sizeLabel = it.size || 'M';
+                    const qty = Number(it.quantity || 1);
+                    const clickAttr = pid > 0 ? `onclick="navigateToDetail(${pid})" style="cursor:pointer;"` : '';
+                    return `
+                        <div class="order-history-item-thumb-card" ${clickAttr} title="${itemName}（${sizeLabel} × ${qty}）">
+                            ${imgSrc
+                                ? `<img src="${imgSrc}" alt="${itemName}" class="order-history-item-img" loading="lazy">`
+                                : `<div class="order-history-item-img order-history-item-img--empty">NO IMG</div>`
+                            }
+                            <div class="order-history-item-meta">${sizeLabel} × ${qty}</div>
+                        </div>
+                    `;
+                }).join('')}</div>`;
+            };
+
             ordersTbody.innerHTML = AppState.orderHistory.map((order, idx) =>
-                // table row （注文明細の横一行分のまとまり）table data(データが入るヒトマス)
                 ` <tr>
                     <td><strong>${order.order_no}</strong></td>
                     <td>
@@ -3980,11 +4043,20 @@ function renderMyPage() {
                     </td>
                     <td>${order.date}</td>
                     <td>
-                        <div>${order.items_summary || "ご注文商品"}</div>
-                        ${order.coupon_discount ? `<div style="font-size: 0.72rem; color: #ea580c; font-weight: 600; margin-top: 2px;">🎫 クーポン割引: -¥${Number(order.coupon_discount).toLocaleString()}</div>` : ''}
-                        <button class="btn btn-outline-xs mt-1" onclick="importOrderToCloset(${idx})" style="font-size: 0.72rem; padding: 2px 8px; margin-top: 4px;" title="購入した服をマイクローゼットへ登録">
-                            + クローゼットへ登録
-                        </button>
+                        <div class="order-detail-cell-flex">
+                            <div class="order-detail-cell-main">
+                                ${buildOrderItemsThumbsHtml(order)}
+                                ${order.coupon_discount ? `<div style="font-size: 0.72rem; color: #ea580c; font-weight: 600; margin-top: 4px;">🎫 クーポン割引: -¥${Number(order.coupon_discount).toLocaleString()}</div>` : ''}
+                                <button class="btn btn-outline-xs mt-1" onclick="importOrderToCloset(${idx})" style="font-size: 0.72rem; padding: 2px 8px; margin-top: 6px;" title="購入した服をマイクローゼットへ登録">
+                                    + クローゼットへ登録
+                                </button>
+                            </div>
+                            <div class="order-detail-cell-review-action">
+                                <button type="button" class="btn-order-review-open" onclick="openOrderReviewModal(${idx})" title="この注文の購入商品にレビューを書く">
+                                    <span class="btn-review-star">★</span> レビューを書く
+                                </button>
+                            </div>
+                        </div>
                     </td>
                     <td>
                         <strong>¥${(order.total_amount || 0).toLocaleString()}</strong>
@@ -5221,24 +5293,14 @@ function escapeHtml(str) {
 // 【具体的な処理内容】
 //   ・持っているクーポンの詳細（割引内容や有効期限）をモーダルウィンドウに一覧表示します
 // ==========================================================================
-async function openMyPageCouponsModal() {
-    // 最新の保有クーポン配列をサーバーまたはlocalStorageから取得して同期します
-    // 【関数呼出】fetchUserCoupons()：ログイン中の会員が持っているクーポン一覧をサーバーまたは保存箱から取得する
-    await fetchUserCoupons();
-
-    // クーポン表示モーダルウィンドウ要素を取得します
-    const modal = document.getElementById('modal-user-coupons');
-    // クーポン一覧を差し込む親コンテナ要素を取得します
+function renderMyPageCouponsModalList() {
     const listElem = document.getElementById('mypage-coupons-list');
-    // モーダル要素または一覧要素が存在しない場合は処理を終了します
-    if (!modal || !listElem) return;
+    if (!listElem) return;
 
-    // 保有クーポン配列を安全に配列型として取得します
-    const coupons = Array.isArray(AppState.userCoupons) ? AppState.userCoupons : [];
+    // 未使用（利用可能）のクーポンのみ表示し、使用済みクーポンは完全に非表示にします
+    const coupons = (Array.isArray(AppState.userCoupons) ? AppState.userCoupons : []).filter(c => c && !c.is_used);
 
-    // クーポンを1枚も持っていない場合の画面表示処理です
     if (coupons.length === 0) {
-        // クーポンなし用の案内メッセージHTMLを書き込みます
         listElem.innerHTML = `
             <div style="text-align: center; padding: 36px 16px; color: #888; background: #fafafa; border-radius: 8px;">
                 <div style="font-size: 2rem; margin-bottom: 8px;">🎫</div>
@@ -5246,66 +5308,43 @@ async function openMyPageCouponsModal() {
                 <p style="font-size: 0.8rem; margin: 0;">新規会員登録特典やキャンペーン開催時にクーポンが付与されます。</p>
             </div>
         `;
-        // クーポンを1枚以上持っている場合のカード一覧描画処理です
-    } else {
-        // 各クーポンのカードHTMLを生成して結合し、一覧要素に流し込みます
-        listElem.innerHTML = coupons.map(c => {
-            // 使用済みフラグ（true / false）を判定します
-            const isUsed = Boolean(c.is_used);
-            // 割引内容の表示ラベル（例: 10% OFF）を安全に決定します
-            const discountLabel = c.discount_label || (c.discount_rate ? `${Math.round(c.discount_rate * 100)}% OFF` : (c.discount_amount ? `¥${c.discount_amount} 割引` : '1割引 (10% OFF)'));
-            // クーポンコード（例: WELCOME10）を取得します
-            const code = c.code || c.coupon_code || 'WELCOME10';
-            // クーポン名（例: 【初回限定】1割引クーポン）を取得します
-            const name = c.name || c.title || '【初回限定】1割引クーポン (10% OFF)';
-
-            // すでに使い終わったクーポン（使用済み）のカードHTMLです
-            if (isUsed) {
-                return `
-                    <div class="coupon-item-card is-used" style="border: 1px dashed #d1d5db; border-radius: 10px; padding: 14px 16px; background: #f9fafb; opacity: 0.65; position: relative;">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px;">
-                            <div style="font-weight: 600; color: #4b5563; font-size: 0.95rem; line-height: 1.4;">
-                                ${escapeHtml(name)}
-                            </div>
-                            <span style="font-size: 0.72rem; background: #6b7280; color: #fff; padding: 2px 8px; border-radius: 4px; font-weight: 600; white-space: nowrap;">使用済み</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px dashed #e5e7eb;">
-                            <div style="font-size: 0.8rem; color: #9ca3af; font-family: monospace;">
-                                コード: <span style="letter-spacing: 0.05em;">${escapeHtml(code)}</span>
-                            </div>
-                            <div style="font-size: 0.9rem; color: #9ca3af; font-weight: 700;">
-                                ${escapeHtml(discountLabel)}
-                            </div>
-                        </div>
-                    </div>
-                `;
-                // まだ使えるクーポン（利用可能）のカードHTMLです
-            } else {
-                return `
-                    <div class="coupon-item-card" style="border: 2px solid #22c55e; border-radius: 10px; padding: 14px 16px; background: #f0fdf4; box-shadow: 0 3px 10px rgba(34,197,94,0.08); position: relative;">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px;">
-                            <div style="font-weight: 700; color: #166534; font-size: 1rem; line-height: 1.4;">
-                                🎁 ${escapeHtml(name)}
-                            </div>
-                            <span style="font-size: 0.75rem; background: #22c55e; color: #fff; padding: 3px 10px; border-radius: 20px; font-weight: bold; white-space: nowrap; box-shadow: 0 1px 3px rgba(34,197,94,0.3);">利用可能</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px dashed #bbf7d0;">
-                            <div>
-                                <span style="font-size: 0.75rem; color: #166534; font-weight: 600;">クーポンコード:</span>
-                                <span style="font-family: monospace; font-size: 0.95rem; font-weight: bold; background: #fff; padding: 2px 8px; border: 1px solid #86efac; border-radius: 4px; margin-left: 4px; color: #111;">${escapeHtml(code)}</span>
-                            </div>
-                            <div style="font-size: 1.15rem; color: #dc2626; font-weight: 800;">
-                                ${escapeHtml(discountLabel)}
-                            </div>
-                        </div>
-                        <div style="font-size: 0.75rem; color: #15803d; margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(34,197,94,0.15); display: flex; align-items: center; gap: 4px;">
-                            <span>ℹ️ ご注文手続き画面で「適用する」を選択すると割引されます</span>
-                        </div>
-                    </div>
-                `;
-            }
-        }).join('');
+        return;
     }
+
+    listElem.innerHTML = coupons.map(c => {
+        const discountLabel = c.discount_label || (c.discount_rate ? `${Math.round(c.discount_rate * 100)}% OFF` : (c.discount_amount ? `¥${c.discount_amount} 割引` : '1割引 (10% OFF)'));
+        const code = c.code || c.coupon_code || 'WELCOME10';
+        const name = c.name || c.title || '【初回限定】1割引クーポン (10% OFF)';
+        return `
+            <div class="coupon-item-card" style="border: 2px solid #22c55e; border-radius: 10px; padding: 14px 16px; background: #f0fdf4; box-shadow: 0 3px 10px rgba(34,197,94,0.08); position: relative;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px;">
+                    <div style="font-weight: 700; color: #166534; font-size: 1rem; line-height: 1.4;">
+                        🎁 ${escapeHtml(name)}
+                    </div>
+                    <span style="font-size: 0.75rem; background: #22c55e; color: #fff; padding: 3px 10px; border-radius: 20px; font-weight: bold; white-space: nowrap; box-shadow: 0 1px 3px rgba(34,197,94,0.3);">利用可能</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px dashed #bbf7d0;">
+                    <div>
+                        <span style="font-size: 0.75rem; color: #166534; font-weight: 600;">クーポンコード:</span>
+                        <span style="font-family: monospace; font-size: 0.95rem; font-weight: bold; background: #fff; padding: 2px 8px; border: 1px solid #86efac; border-radius: 4px; margin-left: 4px; color: #111;">${escapeHtml(code)}</span>
+                    </div>
+                    <div style="font-size: 1.15rem; color: #dc2626; font-weight: 800;">
+                        ${escapeHtml(discountLabel)}
+                    </div>
+                </div>
+                <div style="font-size: 0.75rem; color: #15803d; margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(34,197,94,0.15); display: flex; align-items: center; gap: 4px;">
+                    <span>ℹ️ ご注文手続き画面で「適用する」を選択すると割引されます</span>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+async function openMyPageCouponsModal() {
+    await fetchUserCoupons();
+    const modal = document.getElementById('modal-user-coupons');
+    if (!modal) return;
+    renderMyPageCouponsModalList();
 
     // モーダル要素に open クラスを追加して表示状態にします
     modal.classList.add('open');
@@ -5521,3 +5560,425 @@ window.closeAdminGateModal = closeAdminGateModal;
 window.submitAdminGatePassword = submitAdminGatePassword;
 window.syncAdminStoreConfig = syncAdminStoreConfig;
 window.startAdminLiveSyncPolling = startAdminLiveSyncPolling;
+
+// ==========================================================================
+// 商品レビュー機能（MYPAGEからの複数商品一括投稿 / 商品詳細＆スタジオ閲覧）
+// ==========================================================================
+const REVIEW_LS_KEY = 'manekin_ls_product_reviews';
+let _activeReviewOrderMeta = null;
+
+function renderStarsHtml(rating, maxStars = 5) {
+    const val = Math.max(0, Math.min(maxStars, Number(rating) || 0));
+    const fullCount = Math.round(val);
+    let html = '<span class="review-stars-display" aria-label="5段階中 ' + val.toFixed(1) + '">';
+    for (let i = 1; i <= maxStars; i++) {
+        html += `<span class="review-star ${i <= fullCount ? 'is-filled' : 'is-empty'}">★</span>`;
+    }
+    html += '</span>';
+    return html;
+}
+
+function getLocalStoredReviews() {
+    const raw = lsGetJsonDirect(REVIEW_LS_KEY, []);
+    return Array.isArray(raw) ? raw : [];
+}
+
+function saveLocalStoredReviews(list) {
+    lsSetJsonDirect(REVIEW_LS_KEY, Array.isArray(list) ? list : []);
+}
+
+async function fetchProductReviews(productId) {
+    const pid = Number(productId);
+    if (!pid || isNaN(pid)) {
+        return { product_id: 0, average_rating: 0, review_count: 0, reviews: [] };
+    }
+    let serverReviews = [];
+    let fetchedFromServer = false;
+    try {
+        const apiBase = getApiBaseUrl();
+        const res = await fetch(`${apiBase}/api/reviews?product_id=${pid}`, {
+            credentials: 'include',
+            cache: 'no-store'
+        });
+        if (res.ok) {
+            const data = await res.json().catch(() => ({}));
+            if (data && data.status === 'success' && Array.isArray(data.reviews)) {
+                fetchedFromServer = true;
+                serverReviews = data.reviews;
+            }
+        }
+    } catch (_) {
+        fetchedFromServer = false;
+    }
+
+    // テストアカウントやオフライン保存分のローカルレビューもマージ（重複排除）
+    const localReviews = getLocalStoredReviews().filter(r => Number(r.product_id) === pid);
+    const mergedMap = new Map();
+    const makeKey = (r) => `${r.user_id || 0}_${r.order_no || ''}_${r.product_id}`;
+    if (fetchedFromServer) {
+        serverReviews.forEach(r => mergedMap.set(makeKey(r), r));
+    }
+    localReviews.forEach(r => {
+        const k = makeKey(r);
+        if (!mergedMap.has(k)) mergedMap.set(k, r);
+    });
+
+    const merged = Array.from(mergedMap.values()).sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+    const cnt = merged.length;
+    const avg = cnt > 0
+        ? Math.round((merged.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) / cnt) * 10) / 10
+        : 0;
+    return {
+        product_id: pid,
+        average_rating: avg,
+        review_count: cnt,
+        reviews: merged
+    };
+}
+
+async function fetchUserOrderReviews(userId, orderNo) {
+    const map = new Map();
+    const uid = Number(userId);
+    const oNo = String(orderNo || '').trim();
+    if (!uid || !oNo) return map;
+
+    try {
+        const apiBase = getApiBaseUrl();
+        const res = await fetch(`${apiBase}/api/reviews/order?user_id=${uid}&order_no=${encodeURIComponent(oNo)}`, {
+            credentials: 'include',
+            cache: 'no-store'
+        });
+        if (res.ok) {
+            const data = await res.json().catch(() => ({}));
+            if (data && Array.isArray(data.reviews)) {
+                data.reviews.forEach(r => map.set(Number(r.product_id), r));
+            }
+        }
+    } catch (_) { }
+
+    getLocalStoredReviews()
+        .filter(r => Number(r.user_id) === uid && String(r.order_no || '') === oNo)
+        .forEach(r => {
+            if (!map.has(Number(r.product_id))) map.set(Number(r.product_id), r);
+        });
+    return map;
+}
+
+async function renderDetailProductReviews(productId) {
+    const section = document.getElementById('detail-reviews-section');
+    if (!section) return;
+    if (Number(section.dataset.productId) !== Number(productId)) return;
+
+    const data = await fetchProductReviews(productId);
+    if (Number(section.dataset.productId) !== Number(productId)) return;
+
+    const avgDisplay = data.review_count > 0 ? data.average_rating.toFixed(1) : '0.0';
+
+    if (data.review_count === 0) {
+        section.innerHTML = `
+            <div class="detail-reviews-header">
+                <div class="detail-reviews-title-row">
+                    <h3 class="detail-reviews-heading">CUSTOMER REVIEWS</h3>
+                    <span class="detail-reviews-count-pill">評価件数 ${data.review_count}件</span>
+                </div>
+                <div class="detail-reviews-summary-bar">
+                    <div class="detail-reviews-avg-num">${avgDisplay}</div>
+                    <div class="detail-reviews-avg-meta">
+                        ${renderStarsHtml(0)}
+                        <span class="detail-reviews-avg-caption">星5評価平均（0件）</span>
+                    </div>
+                </div>
+            </div>
+            <div class="detail-reviews-empty">
+                <p class="detail-reviews-empty-title">この商品のレビューはまだありません</p>
+                <p class="detail-reviews-empty-sub">商品をご購入後、MYPAGEの「ご注文履歴一覧」からレビューを投稿できます。</p>
+            </div>
+        `;
+        return;
+    }
+
+    section.innerHTML = `
+        <div class="detail-reviews-header">
+            <div class="detail-reviews-title-row">
+                <h3 class="detail-reviews-heading">CUSTOMER REVIEWS</h3>
+                <span class="detail-reviews-count-pill">評価件数 ${data.review_count}件</span>
+            </div>
+            <div class="detail-reviews-summary-bar">
+                <div class="detail-reviews-avg-num">${avgDisplay}</div>
+                <div class="detail-reviews-avg-meta">
+                    ${renderStarsHtml(data.average_rating)}
+                    <span class="detail-reviews-avg-caption">星5評価平均 / 全${data.review_count}件のレビュー</span>
+                </div>
+            </div>
+        </div>
+        <div class="detail-reviews-list">
+            ${data.reviews.map(r => `
+                <article class="detail-review-card">
+                    <div class="detail-review-card-top">
+                        ${renderStarsHtml(r.rating)}
+                        <span class="detail-review-rating-num">${Number(r.rating).toFixed(1)}</span>
+                        <span class="detail-review-date">${escapeHtml(r.created_at || '')}</span>
+                    </div>
+                    <h4 class="detail-review-card-title">${escapeHtml(r.title)}</h4>
+                    <p class="detail-review-card-comment">${escapeHtml(r.comment).replace(/\n/g, '<br>')}</p>
+                </article>
+            `).join('')}
+        </div>
+    `;
+}
+
+async function openOrderReviewModal(orderIdx) {
+    if (!AppState.currentUser || !isServerUserId(AppState.currentUser.id)) {
+        showToast('⚠️ レビューを書くにはログインが必要です');
+        return;
+    }
+    const order = Array.isArray(AppState.orderHistory) ? AppState.orderHistory[orderIdx] : null;
+    if (!order) {
+        showToast('⚠️ 注文データが見つかりませんでした');
+        return;
+    }
+
+    const rawItems = (Array.isArray(order.items) && order.items.length > 0)
+        ? order.items
+        : (Array.isArray(order.items_detail) ? order.items_detail : []);
+
+    // 同じ注文内で同じ商品が複数サイズ・数量ある場合は商品IDごとにまとめて1ページに表示
+    const uniqueItems = [];
+    const seenPid = new Set();
+    const resolveImg = (typeof window !== 'undefined' && typeof window.resolveManekinMediaUrl === 'function')
+        ? window.resolveManekinMediaUrl
+        : (u => u);
+
+    rawItems.forEach(it => {
+        const pid = Number(it.id || it.product_id || 0);
+        if (!pid || seenPid.has(pid)) return;
+        seenPid.add(pid);
+        const matchedProd = (typeof SAMPLE_PRODUCTS !== 'undefined' && Array.isArray(SAMPLE_PRODUCTS))
+            ? SAMPLE_PRODUCTS.find(p => Number(p.id) === pid)
+            : null;
+        uniqueItems.push({
+            product_id: pid,
+            name: it.name || it.product_name || (matchedProd && matchedProd.name) || '購入商品',
+            size: it.size || 'M',
+            image: resolveImg(it.image || it.image_url || (matchedProd && matchedProd.image) || '')
+        });
+    });
+
+    if (uniqueItems.length === 0) {
+        showToast('⚠️ レビュー対象の商品が見つかりませんでした');
+        return;
+    }
+
+    const modal = document.getElementById('modal-order-review');
+    const container = document.getElementById('order-review-items-container');
+    const metaEl = document.getElementById('review-modal-order-meta');
+    if (!modal || !container) return;
+
+    _activeReviewOrderMeta = {
+        order_no: order.order_no || `ORDER-${orderIdx}`,
+        items: uniqueItems
+    };
+
+    if (metaEl) {
+        metaEl.textContent = `注文番号: ${_activeReviewOrderMeta.order_no}（対象商品 ${uniqueItems.length}点・まとめて投稿できます）`;
+    }
+
+    container.innerHTML = `<div class="detail-reviews-loading">読み込み中...</div>`;
+    modal.classList.add('active');
+
+    const existingMap = await fetchUserOrderReviews(AppState.currentUser.id, _activeReviewOrderMeta.order_no);
+
+    container.innerHTML = uniqueItems.map((item, idx) => {
+        const ex = existingMap.get(item.product_id);
+        const initRating = ex ? Number(ex.rating || 5) : 5;
+        const initTitle = ex ? (ex.title || '') : '';
+        const initComment = ex ? (ex.comment || '') : '';
+        const editedBadge = ex ? `<span class="review-already-badge">投稿済み（編集可）</span>` : '';
+        return `
+            <div class="review-form-product-card" data-review-card-idx="${idx}" data-product-id="${item.product_id}">
+                <div class="review-form-product-head">
+                    <div class="review-form-product-thumb-wrap">
+                        ${item.image ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" class="review-form-product-thumb">` : ''}
+                    </div>
+                    <div class="review-form-product-info">
+                        <div class="review-form-product-name">${escapeHtml(item.name)}</div>
+                        <div class="review-form-product-sub">サイズ: ${escapeHtml(item.size)} ${editedBadge}</div>
+                    </div>
+                </div>
+
+                <div class="review-form-field">
+                    <label class="review-form-label">星5評価 <span class="review-req">必須</span></label>
+                    <div class="review-star-picker" data-rating="${initRating}" id="review-star-picker-${idx}">
+                        ${[1, 2, 3, 4, 5].map(st => `
+                            <button type="button" class="review-star-btn ${st <= initRating ? 'is-selected' : ''}"
+                                data-star="${st}" onclick="setOrderReviewItemRating(${idx}, ${st})"
+                                aria-label="${st}つ星">★</button>
+                        `).join('')}
+                        <span class="review-star-picker-val" id="review-star-val-${idx}">${initRating} / 5</span>
+                    </div>
+                </div>
+
+                <div class="review-form-field">
+                    <label class="review-form-label" for="review-title-${idx}">タイトル</label>
+                    <input type="text" id="review-title-${idx}" class="form-input review-form-input" maxlength="100"
+                        value="${escapeHtml(initTitle)}" placeholder="例: シルエットがきれいで着回しやすい！">
+                </div>
+
+                <div class="review-form-field">
+                    <label class="review-form-label" for="review-comment-${idx}">評価文</label>
+                    <textarea id="review-comment-${idx}" class="form-input review-form-textarea" rows="3" maxlength="1000"
+                        placeholder="着心地・サイズ感・他の服との合わせやすさなどをご記入ください">${escapeHtml(initComment)}</textarea>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function setOrderReviewItemRating(cardIdx, stars) {
+    const picker = document.getElementById(`review-star-picker-${cardIdx}`);
+    const valEl = document.getElementById(`review-star-val-${cardIdx}`);
+    const n = Math.max(1, Math.min(5, Number(stars) || 5));
+    if (picker) {
+        picker.dataset.rating = String(n);
+        picker.querySelectorAll('.review-star-btn').forEach(btn => {
+            const st = Number(btn.dataset.star || 0);
+            btn.classList.toggle('is-selected', st <= n);
+        });
+    }
+    if (valEl) valEl.textContent = `${n} / 5`;
+}
+
+function closeOrderReviewModal() {
+    const modal = document.getElementById('modal-order-review');
+    if (modal) modal.classList.remove('active');
+    _activeReviewOrderMeta = null;
+}
+
+async function submitOrderReviews(e) {
+    if (e) e.preventDefault();
+    if (!AppState.currentUser || !isServerUserId(AppState.currentUser.id) || !_activeReviewOrderMeta) {
+        showToast('⚠️ ログイン状態を確認してください');
+        return;
+    }
+
+    const cards = Array.from(document.querySelectorAll('#order-review-items-container .review-form-product-card'));
+    const toSubmit = [];
+    for (const card of cards) {
+        const idx = card.dataset.reviewCardIdx;
+        const pid = Number(card.dataset.productId || 0);
+        const picker = document.getElementById(`review-star-picker-${idx}`);
+        const rating = Number((picker && picker.dataset.rating) || 5);
+        const title = ((document.getElementById(`review-title-${idx}`) || {}).value || '').trim();
+        const comment = ((document.getElementById(`review-comment-${idx}`) || {}).value || '').trim();
+
+        if (!title && !comment) {
+            // 複数商品ある場合、未記入の商品はスキップ可能（ただし全部空ならエラー）
+            continue;
+        }
+        if (!title || !comment) {
+            showToast('⚠️ 記入した商品は「タイトル」と「評価文」の両方を入力してください');
+            return;
+        }
+        toSubmit.push({ product_id: pid, rating, title, comment });
+    }
+
+    if (toSubmit.length === 0) {
+        showToast('⚠️ 少なくとも1商品のタイトルと評価文を入力してください');
+        return;
+    }
+
+    const submitBtn = document.getElementById('btn-submit-order-reviews');
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = '投稿中...';
+    }
+
+    try {
+        const payload = {
+            user_id: Number(AppState.currentUser.id),
+            user_name: AppState.currentUser.name || '会員',
+            order_no: _activeReviewOrderMeta.order_no,
+            reviews: toSubmit
+        };
+
+        let savedToServer = false;
+        try {
+            const apiBase = getApiBaseUrl();
+            const res = await fetch(`${apiBase}/api/reviews/submit`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data && data.status === 'success') {
+                savedToServer = true;
+            } else if (!isMobileLocalStorageMode()) {
+                throw new Error(data.message || 'レビューの保存に失敗しました');
+            }
+        } catch (apiErr) {
+            if (!isMobileLocalStorageMode()) {
+                throw apiErr;
+            }
+        }
+
+        // サーバー未接続・デモモード時でも確実に反映できるようローカルへも保存
+        if (!savedToServer || isMobileLocalStorageMode()) {
+            const existing = getLocalStoredReviews();
+            const today = new Date();
+            const dateStr = `${today.getFullYear()}/${String(today.getMonth() + 1).padStart(2, '0')}/${String(today.getDate()).padStart(2, '0')}`;
+            toSubmit.forEach(item => {
+                const matchIdx = existing.findIndex(r =>
+                    Number(r.user_id) === payload.user_id &&
+                    String(r.order_no || '') === String(payload.order_no || '') &&
+                    Number(r.product_id) === Number(item.product_id)
+                );
+                const record = {
+                    id: Date.now() + Math.floor(Math.random() * 1000),
+                    product_id: item.product_id,
+                    user_id: payload.user_id,
+                    user_name: payload.user_name,
+                    order_no: payload.order_no,
+                    rating: item.rating,
+                    title: item.title,
+                    comment: item.comment,
+                    created_at: dateStr
+                };
+                if (matchIdx >= 0) {
+                    existing[matchIdx] = record;
+                } else {
+                    existing.unshift(record);
+                }
+            });
+            saveLocalStoredReviews(existing);
+        }
+
+        const submittedPids = toSubmit.map(r => r.product_id);
+        closeOrderReviewModal();
+        showToast(`⭐ レビューを${toSubmit.length}件投稿しました！`);
+
+        // 詳細ページやスタジオのレビュー表示中であれば即時最新化
+        const detailSec = document.getElementById('detail-reviews-section');
+        if (detailSec && submittedPids.includes(Number(detailSec.dataset.productId))) {
+            renderDetailProductReviews(Number(detailSec.dataset.productId));
+        }
+        if (typeof refreshStudioReviewPanelIfNeeded === 'function') {
+            refreshStudioReviewPanelIfNeeded(submittedPids);
+        }
+    } catch (err) {
+        showToast(`⚠️ ${err.message || 'レビューの投稿に失敗しました'}`);
+    } finally {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'レビューを投稿する';
+        }
+    }
+}
+
+window.renderStarsHtml = renderStarsHtml;
+window.fetchProductReviews = fetchProductReviews;
+window.renderDetailProductReviews = renderDetailProductReviews;
+window.openOrderReviewModal = openOrderReviewModal;
+window.closeOrderReviewModal = closeOrderReviewModal;
+window.setOrderReviewItemRating = setOrderReviewItemRating;
+window.submitOrderReviews = submitOrderReviews;

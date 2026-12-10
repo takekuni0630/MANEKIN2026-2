@@ -394,6 +394,11 @@ function toggleWearItem(itemId, isOwned) {
     // 条件（!targetItem）が成り立つか判定し、該当する場合の処理を実行します
     if (!targetItem) return;
 
+    // 最後にクリックしたアイテムとして右カラムのレビューパネルを即時更新します
+    if (typeof updateStudioReviewPanelForItem === 'function') {
+        updateStudioReviewPanelForItem(targetItem, !!isOwned);
+    }
+
     // 定数 slotKey を宣言し、値（getSlotKeyByCategory(targetItem.catego…）をセットします
     // 【関数呼出】getSlotKeyByCategory()：カテゴリ名（TOPS等）をマネキンスロット名（tops等）へ変換する
     const slotKey = getSlotKeyByCategory(targetItem.category);
@@ -5990,3 +5995,185 @@ window.renderMobileStageDockCloset = renderMobileStageDockCloset;
 window.renderMobileStageDockBrand = renderMobileStageDockBrand;
 window.switchMobileDockPage = switchMobileDockPage;
 window.handleMobileDockScroll = handleMobileDockScroll;
+
+// ==========================================================================
+//  MANEKIN AI STUDIO 左カラム切替（手持ち服 ⇄ ブランド商品）& 右カラムレビューパネル
+// ==========================================================================
+let _studioLeftPanelMode = 'closet';
+let _studioLastClickedReviewTarget = null;
+let _studioReviewRenderSeq = 0;
+
+function switchStudioLeftPanel(mode) {
+    const next = (mode === 'brand') ? 'brand' : 'closet';
+    _studioLeftPanelMode = next;
+
+    const btnCloset = document.getElementById('btn-switch-studio-closet');
+    const btnBrand = document.getElementById('btn-switch-studio-brand');
+    const paneCloset = document.getElementById('studio-left-pane-closet');
+    const paneBrand = document.getElementById('studio-left-pane-brand');
+
+    if (btnCloset) {
+        btnCloset.classList.toggle('active', next === 'closet');
+        btnCloset.setAttribute('aria-selected', next === 'closet' ? 'true' : 'false');
+    }
+    if (btnBrand) {
+        btnBrand.classList.toggle('active', next === 'brand');
+        btnBrand.setAttribute('aria-selected', next === 'brand' ? 'true' : 'false');
+    }
+    if (paneCloset) {
+        paneCloset.style.display = (next === 'closet') ? '' : 'none';
+        paneCloset.classList.toggle('active', next === 'closet');
+    }
+    if (paneBrand) {
+        paneBrand.style.display = (next === 'brand') ? '' : 'none';
+        paneBrand.classList.toggle('active', next === 'brand');
+    }
+
+    if (next === 'closet' && typeof renderStudioClosetList === 'function') {
+        renderStudioClosetList();
+    } else if (next === 'brand' && typeof renderStudioBrandList === 'function') {
+        renderStudioBrandList();
+    }
+}
+
+async function updateStudioReviewPanelForItem(item, isOwned) {
+    const body = document.getElementById('studio-review-panel-body');
+    if (!body || !item) return;
+
+    const seq = ++_studioReviewRenderSeq;
+    const esc = (typeof window.escapeHtml === 'function')
+        ? window.escapeHtml
+        : (s => String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])));
+    const resolveImg = (typeof window.resolveManekinMediaUrl === 'function')
+        ? window.resolveManekinMediaUrl
+        : (u => u || '');
+
+    _studioLastClickedReviewTarget = {
+        isOwned: !!isOwned,
+        id: item.id,
+        name: item.name || 'アイテム',
+        image: resolveImg(item.image || ''),
+        category: item.category || ''
+    };
+
+    const target = _studioLastClickedReviewTarget;
+
+    // 手持ち服がクリックされた場合：レビューなしに適した専用表示
+    if (target.isOwned) {
+        body.innerHTML = `
+            <div class="studio-review-target-card">
+                <div class="studio-review-target-thumb-wrap">
+                    ${target.image ? `<img src="${target.image}" alt="${esc(target.name)}" class="studio-review-target-thumb">` : ''}
+                </div>
+                <div class="studio-review-target-info">
+                    <span class="studio-review-target-badge is-owned">手持ちの服</span>
+                    <div class="studio-review-target-name">${esc(target.name)}</div>
+                </div>
+            </div>
+            <div class="studio-review-empty-state is-owned-state">
+                <div class="studio-review-empty-icon">🧥</div>
+                <p class="studio-review-empty-title">手持ちの服のためレビューはありません</p>
+                <p class="studio-review-empty-desc">左パネルのスイッチを「ブランド商品」に切り替えてアイテムをクリックすると、購入者の星評価とレビューを確認できます。</p>
+            </div>
+        `;
+        return;
+    }
+
+    // ブランド商品がクリックされた場合：まず選択アイテムヘッダー＋読込表示
+    const pid = Number(target.id);
+    body.innerHTML = `
+        <div class="studio-review-target-card">
+            <div class="studio-review-target-thumb-wrap">
+                ${target.image ? `<img src="${target.image}" alt="${esc(target.name)}" class="studio-review-target-thumb">` : ''}
+            </div>
+            <div class="studio-review-target-info">
+                <span class="studio-review-target-badge is-brand">BRAND ITEM</span>
+                <div class="studio-review-target-name">${esc(target.name)}</div>
+                <a href="#item-detail?id=${pid}" class="studio-review-detail-link">商品詳細を見る &rarr;</a>
+            </div>
+        </div>
+        <div class="studio-review-loading">レビューを読み込み中...</div>
+    `;
+
+    const fetchFn = (typeof window.fetchProductReviews === 'function')
+        ? window.fetchProductReviews
+        : async () => ({ average_rating: 0, review_count: 0, reviews: [] });
+    const starsFn = (typeof window.renderStarsHtml === 'function')
+        ? window.renderStarsHtml
+        : (r => '★'.repeat(Math.round(r || 0)));
+
+    const data = await fetchFn(pid);
+    if (seq !== _studioReviewRenderSeq) return;
+
+    const avgDisplay = data.review_count > 0 ? Number(data.average_rating || 0).toFixed(1) : '0.0';
+
+    const headerCardHtml = `
+        <div class="studio-review-target-card">
+            <div class="studio-review-target-thumb-wrap">
+                ${target.image ? `<img src="${target.image}" alt="${esc(target.name)}" class="studio-review-target-thumb">` : ''}
+            </div>
+            <div class="studio-review-target-info">
+                <span class="studio-review-target-badge is-brand">BRAND ITEM</span>
+                <div class="studio-review-target-name">${esc(target.name)}</div>
+                <a href="#item-detail?id=${pid}" class="studio-review-detail-link">商品詳細を見る &rarr;</a>
+            </div>
+        </div>
+    `;
+
+    const summaryCardHtml = `
+        <div class="studio-review-summary-card">
+            <div class="studio-review-summary-score">
+                <span class="studio-review-score-num">${avgDisplay}</span>
+                <span class="studio-review-score-denom">/ 5.0</span>
+            </div>
+            <div class="studio-review-summary-right">
+                ${starsFn(data.average_rating)}
+                <div class="studio-review-count-label">評価件数：<strong>${data.review_count}件</strong></div>
+            </div>
+        </div>
+    `;
+
+    // ブランド商品でレビューが0件の場合の専用表示
+    if (!data.reviews || data.reviews.length === 0) {
+        body.innerHTML = `
+            ${headerCardHtml}
+            ${summaryCardHtml}
+            <div class="studio-review-empty-state is-zero-reviews">
+                <div class="studio-review-empty-icon">☆</div>
+                <p class="studio-review-empty-title">この商品のレビューはまだ0件です</p>
+                <p class="studio-review-empty-desc">商品を購入すると、MYPAGEの「ご注文履歴一覧」から最初のレビューを投稿できます。</p>
+            </div>
+        `;
+        return;
+    }
+
+    body.innerHTML = `
+        ${headerCardHtml}
+        ${summaryCardHtml}
+        <div class="studio-review-cards-list">
+            ${data.reviews.map(r => `
+                <article class="studio-review-card">
+                    <div class="studio-review-card-head">
+                        ${starsFn(r.rating)}
+                        <span class="studio-review-card-rating">${Number(r.rating).toFixed(1)}</span>
+                        <span class="studio-review-card-date">${esc(r.created_at || '')}</span>
+                    </div>
+                    <h4 class="studio-review-card-title">${esc(r.title)}</h4>
+                    <p class="studio-review-card-comment">${esc(r.comment).replace(/\n/g, '<br>')}</p>
+                </article>
+            `).join('')}
+        </div>
+    `;
+}
+
+function refreshStudioReviewPanelIfNeeded(updatedProductIds) {
+    if (!_studioLastClickedReviewTarget || _studioLastClickedReviewTarget.isOwned) return;
+    const pid = Number(_studioLastClickedReviewTarget.id);
+    if (!Array.isArray(updatedProductIds) || updatedProductIds.map(Number).includes(pid)) {
+        updateStudioReviewPanelForItem(_studioLastClickedReviewTarget, false);
+    }
+}
+
+window.switchStudioLeftPanel = switchStudioLeftPanel;
+window.updateStudioReviewPanelForItem = updateStudioReviewPanelForItem;
+window.refreshStudioReviewPanelIfNeeded = refreshStudioReviewPanelIfNeeded;

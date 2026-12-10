@@ -393,6 +393,24 @@ def ensure_account_tables():
                   UNIQUE KEY `uk_admin_img_filename` (`filename`)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
             """)
+            # 購入商品のレビュー保存テーブル `product_reviews`
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS `product_reviews` (
+                  `id` int(11) NOT NULL AUTO_INCREMENT,
+                  `product_id` int(11) NOT NULL,
+                  `user_id` int(11) NOT NULL,
+                  `user_name` varchar(255) NOT NULL DEFAULT '会員',
+                  `order_no` varchar(64) NOT NULL DEFAULT '',
+                  `rating` tinyint(4) NOT NULL DEFAULT 5,
+                  `title` varchar(255) NOT NULL,
+                  `comment` text NOT NULL,
+                  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+                  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+                  PRIMARY KEY (`id`),
+                  UNIQUE KEY `uk_review_user_order_prod` (`user_id`, `order_no`, `product_id`),
+                  KEY `idx_review_product` (`product_id`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            """)
         # ここまでの INSERT / UPDATE / DELETE 変更を MySQL へ正式に確定保存（コミット）します
         conn.commit()
         # テーブル初期化成功フラグを立てます
@@ -1309,8 +1327,8 @@ def get_user_coupons():
         sync_global_admin_coupons_for_user(conn, user_id)
         # SQL操作用カーソルを開きます
         with conn.cursor() as cursor:
-            # ユーザーの所持クーポン一覧を取得します（未使用を優先表示）
-            cursor.execute("SELECT * FROM `user_coupons` WHERE `user_id` = %s ORDER BY `is_used` ASC, `created_at` DESC;", (user_id,))
+            # ユーザーの所持クーポン一覧から「未使用（is_used = 0）」のみ取得します（使用済みは表示しない）
+            cursor.execute("SELECT * FROM `user_coupons` WHERE `user_id` = %s AND `is_used` = 0 ORDER BY `created_at` DESC;", (user_id,))
             # 取得結果の全レコードをリストで受け取ります
             coupons = cursor.fetchall()
             # 各クーポンの日付型や数値をJSONで送れる形式に1件ずつ整形します
@@ -2412,6 +2430,24 @@ def ensure_admin_tables(conn=None):
                   UNIQUE KEY `uk_admin_img_filename` (`filename`)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
             """)
+            # 購入商品のレビュー保存テーブル `product_reviews`
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS `product_reviews` (
+                  `id` int(11) NOT NULL AUTO_INCREMENT,
+                  `product_id` int(11) NOT NULL,
+                  `user_id` int(11) NOT NULL,
+                  `user_name` varchar(255) NOT NULL DEFAULT '会員',
+                  `order_no` varchar(64) NOT NULL DEFAULT '',
+                  `rating` tinyint(4) NOT NULL DEFAULT 5,
+                  `title` varchar(255) NOT NULL,
+                  `comment` text NOT NULL,
+                  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+                  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+                  PRIMARY KEY (`id`),
+                  UNIQUE KEY `uk_review_user_order_prod` (`user_id`, `order_no`, `product_id`),
+                  KEY `idx_review_product` (`product_id`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            """)
         conn.commit()
         _admin_tables_ensured = True
         return True
@@ -2943,13 +2979,203 @@ def api_admin_delete_coupon_campaign(campaign_id):
             cursor.execute("SELECT `code` FROM `admin_coupon_campaigns` WHERE `id` = %s;", (campaign_id,))
             row = cursor.fetchone()
             if row and row.get('code'):
-                cursor.execute("DELETE FROM `user_coupons` WHERE `code` = %s AND `is_used` = 0;", (row['code'],))
+                cursor.execute("DELETE FROM `user_coupons` WHERE UPPER(TRIM(`code`)) = UPPER(TRIM(%s)) AND `is_used` = 0;", (row['code'],))
             cursor.execute("DELETE FROM `admin_coupon_campaigns` WHERE `id` = %s;", (campaign_id,))
         conn.commit()
         return jsonify({"status": "success", "deleted_id": campaign_id}), 200
     except Exception as e:
         conn.rollback()
         print(f"[!] 管理者クーポン削除エラー: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+    finally:
+        conn.close()
+
+
+# ==============================================================================
+#  11.5 商品レビュー API (/api/reviews, /api/reviews/order, /api/reviews/submit)
+# ==============================================================================
+def ensure_reviews_table(conn):
+    if not conn:
+        return False
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS `product_reviews` (
+                  `id` int(11) NOT NULL AUTO_INCREMENT,
+                  `product_id` int(11) NOT NULL,
+                  `user_id` int(11) NOT NULL,
+                  `user_name` varchar(255) NOT NULL DEFAULT '会員',
+                  `order_no` varchar(64) NOT NULL DEFAULT '',
+                  `rating` tinyint(4) NOT NULL DEFAULT 5,
+                  `title` varchar(255) NOT NULL,
+                  `comment` text NOT NULL,
+                  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+                  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+                  PRIMARY KEY (`id`),
+                  UNIQUE KEY `uk_review_user_order_prod` (`user_id`, `order_no`, `product_id`),
+                  KEY `idx_review_product` (`product_id`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            """)
+        conn.commit()
+        return True
+    except Exception as e:
+        print(f"[!] レビューテーブル作成エラー: {e}")
+        return False
+
+
+def _serialize_review_row(r):
+    created = r.get('updated_at') or r.get('created_at')
+    date_str = created.strftime('%Y/%m/%d') if isinstance(created, datetime) else str(created or '')
+    return {
+        "id": int(r['id']),
+        "product_id": int(r['product_id']),
+        "user_id": int(r['user_id']),
+        "user_name": r.get('user_name') or '会員',
+        "order_no": r.get('order_no') or '',
+        "rating": int(r.get('rating') or 5),
+        "title": r.get('title') or '',
+        "comment": r.get('comment') or '',
+        "created_at": date_str
+    }
+
+
+@app.route('/api/reviews', methods=['GET'])
+def api_get_product_reviews():
+    product_id = parse_user_id(request.args.get('product_id'))
+    if not product_id:
+        return jsonify({"status": "error", "message": "有効な product_id を指定してください。"}), 400
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
+    ensure_reviews_table(conn)
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT * FROM `product_reviews`
+                WHERE `product_id` = %s
+                ORDER BY `updated_at` DESC, `id` DESC;
+                """,
+                (product_id,)
+            )
+            rows = cursor.fetchall() or []
+        reviews = [_serialize_review_row(r) for r in rows]
+        cnt = len(reviews)
+        avg = round(sum(r['rating'] for r in reviews) / cnt, 1) if cnt > 0 else 0.0
+        return jsonify({
+            "status": "success",
+            "product_id": product_id,
+            "average_rating": avg,
+            "review_count": cnt,
+            "reviews": reviews
+        }), 200
+    except Exception as e:
+        print(f"[!] レビュー取得エラー: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+    finally:
+        conn.close()
+
+
+@app.route('/api/reviews/order', methods=['GET'])
+def api_get_order_reviews():
+    user_id = parse_user_id(request.args.get('user_id'))
+    order_no = str(request.args.get('order_no') or '').strip()
+    if not user_id or not order_no:
+        return jsonify({"status": "success", "order_no": order_no, "reviews": []}), 200
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
+    ensure_reviews_table(conn)
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT * FROM `product_reviews`
+                WHERE `user_id` = %s AND `order_no` = %s
+                ORDER BY `id` ASC;
+                """,
+                (user_id, order_no)
+            )
+            rows = cursor.fetchall() or []
+        return jsonify({
+            "status": "success",
+            "order_no": order_no,
+            "reviews": [_serialize_review_row(r) for r in rows]
+        }), 200
+    except Exception as e:
+        print(f"[!] 注文別レビュー取得エラー: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+    finally:
+        conn.close()
+
+
+@app.route('/api/reviews/submit', methods=['POST'])
+def api_submit_reviews():
+    req = request.get_json(silent=True) or {}
+    user_id = parse_user_id(req.get('user_id'))
+    user_name = str(req.get('user_name') or '会員').strip()[:100] or '会員'
+    order_no = str(req.get('order_no') or '').strip()[:64]
+    raw_reviews = req.get('reviews')
+
+    if not user_id:
+        return jsonify({"status": "error", "message": "レビュー投稿にはログインが必要です。"}), 400
+    if not isinstance(raw_reviews, list) or len(raw_reviews) == 0:
+        return jsonify({"status": "error", "message": "投稿するレビュー内容を入力してください。"}), 400
+
+    valid_items = []
+    for item in raw_reviews:
+        if not isinstance(item, dict):
+            continue
+        pid = parse_user_id(item.get('product_id'))
+        try:
+            rating = int(item.get('rating') or 0)
+        except Exception:
+            rating = 0
+        title = str(item.get('title') or '').strip()[:255]
+        comment = str(item.get('comment') or '').strip()
+        if not pid:
+            continue
+        if rating < 1 or rating > 5:
+            return jsonify({"status": "error", "message": "星評価は1〜5の範囲で選択してください。"}), 400
+        if not title or not comment:
+            return jsonify({"status": "error", "message": "タイトルと評価文の両方を入力してください。"}), 400
+        valid_items.append((pid, rating, title, comment))
+
+    if not valid_items:
+        return jsonify({"status": "error", "message": "有効なレビューがありませんでした。"}), 400
+
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({"status": "error", "message": "データベースに接続できませんでした。"}), 500
+    ensure_reviews_table(conn)
+    try:
+        saved_pids = []
+        with conn.cursor() as cursor:
+            for pid, rating, title, comment in valid_items:
+                cursor.execute(
+                    """
+                    INSERT INTO `product_reviews`
+                    (`product_id`, `user_id`, `user_name`, `order_no`, `rating`, `title`, `comment`, `created_at`, `updated_at`)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, NOW(), NOW())
+                    ON DUPLICATE KEY UPDATE
+                      `user_name` = VALUES(`user_name`),
+                      `rating` = VALUES(`rating`),
+                      `title` = VALUES(`title`),
+                      `comment` = VALUES(`comment`),
+                      `updated_at` = NOW();
+                    """,
+                    (pid, user_id, user_name, order_no, rating, title, comment)
+                )
+                saved_pids.append(pid)
+        conn.commit()
+        return jsonify({
+            "status": "success",
+            "saved_count": len(saved_pids),
+            "product_ids": saved_pids
+        }), 201
+    except Exception as e:
+        conn.rollback()
+        print(f"[!] レビュー投稿エラー: {e}")
         return jsonify({"status": "error", "message": str(e)}), 500
     finally:
         conn.close()

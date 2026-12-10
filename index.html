@@ -33,7 +33,7 @@ index.html
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap"
         rel="stylesheet">
     <!-- メインのスタイルシート「css/style.css?v=20261209_v8」を読み込み、全CSSをサイトへ適用します -->
-    <link rel="stylesheet" href="css/style.css?v=20261209_v8">
+    <link rel="stylesheet" href="css/style.css?v=20261210_v10">
     <!-- ここまで <head>（裏方設定・CSS読込エリア）の終了です -->
 </head>
 
@@ -424,6 +424,8 @@ index.html
                         <select id="sort-select" class="sort-select">
                             <!-- ドロップダウン内の選択肢「おすすめ順」（値: default）です -->
                             <option value="default">おすすめ順</option>
+                            <!-- ドロップダウン内の選択肢「新着順」（値: newest）です -->
+                            <option value="newest">新着順</option>
                             <!-- ドロップダウン内の選択肢「価格の安い順」（値: price-asc）です -->
                             <option value="price-asc">価格の安い順</option>
                             <!-- ドロップダウン内の選択肢「価格の高い順」（値: price-desc）です -->
@@ -1348,8 +1350,8 @@ index.html
                                     <th>購入者</th>
                                     <!-- 表の列見出しセル「注文日時」（<th>）です -->
                                     <th>注文日時</th>
-                                    <!-- 表の列見出しセル「注文明細（商品名 / サイズ / 数量）」（<th>）です -->
-                                    <th>注文明細（商品名 / サイズ / 数量）</th>
+                                    <!-- 表の列見出しセル「注文明細（商品画像 / サイズ / 数量）」（<th>）です -->
+                                    <th>注文明細（商品画像 / サイズ / 数量）</th>
                                     <!-- 表の列見出しセル「合計金額」（<th>）です -->
                                     <th>合計金額</th>
                                     <!-- 表の列見出しセル「配送状況」（<th>）です -->
@@ -1518,39 +1520,69 @@ index.html
 
                     <!-- レイアウト容器または JS が HTML カードを動的挿入するコンテナ枠（#studio-workspace-grid）です -->
                     <div class="studio-workspace-grid" id="studio-workspace-grid">
-                        <!-- 【col-studio-closet】画面のレイアウトや配置を整えるブロック要素（<div id="col-studio-closet" class="studio-col studio-col-left">）を開始します -->
+                        <!-- 【col-studio-closet】左カラム：手持ちの服 ⇄ ブランド商品をスイッチ切替で表示 -->
                         <div class="studio-col studio-col-left" id="col-studio-closet">
-                            <!-- 【col-header】各カラムの最上部にカラム名（「マイクローゼット」「試着室」「ショップアイテム」）を表示する見出しバー枠（<div class="col-header">）を開始します -->
-                            <div class="col-header">
-                                <!-- 【col-title-wrap】カラムタイトルと服の件数バッジを横並びに配置するラッパー枠（<div class="col-title-wrap">）を開始します -->
-                                <div class="col-title-wrap">
-                                    <!-- セクションの見出し（<h3>: 1. 手持ちの服）を表示します -->
-                                    <h3 class="col-title">1. 手持ちの服</h3>
-                                    <!-- インライン装飾／グルーピング用の <span> 要素（.col-badge MY CLOSET）です -->
-                                    <span class="col-badge">MY CLOSET</span>
+                            <!-- 手持ち服／ブランド商品の切替スイッチ -->
+                            <div class="studio-left-switcher" id="studio-left-switcher" role="tablist" aria-label="アイテム切替">
+                                <button type="button" class="studio-left-switch-btn active" id="btn-switch-studio-closet"
+                                    role="tab" aria-selected="true" onclick="switchStudioLeftPanel('closet')">
+                                    手持ちの服
+                                </button>
+                                <button type="button" class="studio-left-switch-btn" id="btn-switch-studio-brand"
+                                    role="tab" aria-selected="false" onclick="switchStudioLeftPanel('brand')">
+                                    ブランド商品
+                                </button>
+                            </div>
+
+                            <!-- 左カラム表示1：手持ちの服（既存表示そのまま） -->
+                            <div class="studio-left-pane active" id="studio-left-pane-closet">
+                                <div class="col-header">
+                                    <div class="col-title-wrap">
+                                        <h3 class="col-title">1. 手持ちの服</h3>
+                                        <span class="col-badge">MY CLOSET</span>
+                                    </div>
+                                    <button class="btn btn-outline-xs" onclick="openAddClosetModal()">+ 登録</button>
                                 </div>
-                                <!-- 押すと関数 openAddClosetModal() を実行する操作ボタン「+ 登録」です -->
-                                <button class="btn btn-outline-xs" onclick="openAddClosetModal()">+ 登録</button>
+
+                                <div class="mini-filter-bar" id="col-closet-filter">
+                                    <button class="mini-chip active" data-cat="ALL"
+                                        onclick="handleStudioClosetFilter('ALL')">ALL</button>
+                                    <button class="mini-chip" data-cat="OUTER"
+                                        onclick="handleStudioClosetFilter('OUTER')">OUTER</button>
+                                    <button class="mini-chip" data-cat="TOPS"
+                                        onclick="handleStudioClosetFilter('TOPS')">TOPS</button>
+                                    <button class="mini-chip" data-cat="BOTTOMS"
+                                        onclick="handleStudioClosetFilter('BOTTOMS')">BOTTOMS</button>
+                                </div>
+
+                                <div class="studio-item-list" id="studio-closet-list">
+                                </div>
                             </div>
 
-                            <!-- 【col-closet-filter】画面のレイアウトや配置を整えるブロック要素（<div id="col-closet-filter" class="mini-filter-bar">）を開始します -->
-                            <div class="mini-filter-bar" id="col-closet-filter">
-                                <!-- 押すと関数 handleStudioClosetFilter('ALL') を実行する操作ボタン「<button class="mini-chip active"…」です -->
-                                <button class="mini-chip active" data-cat="ALL"
-                                    onclick="handleStudioClosetFilter('ALL')">ALL</button>
-                                <!-- 押すと関数 handleStudioClosetFilter('OUTER') を実行する操作ボタン「<button class="mini-chip" data-c…」です -->
-                                <button class="mini-chip" data-cat="OUTER"
-                                    onclick="handleStudioClosetFilter('OUTER')">OUTER</button>
-                                <!-- 押すと関数 handleStudioClosetFilter('TOPS') を実行する操作ボタン「<button class="mini-chip" data-c…」です -->
-                                <button class="mini-chip" data-cat="TOPS"
-                                    onclick="handleStudioClosetFilter('TOPS')">TOPS</button>
-                                <!-- 押すと関数 handleStudioClosetFilter('BOTTOMS') を実行する操作ボタン「<button class="mini-chip" data-c…」です -->
-                                <button class="mini-chip" data-cat="BOTTOMS"
-                                    onclick="handleStudioClosetFilter('BOTTOMS')">BOTTOMS</button>
-                            </div>
+                            <!-- 左カラム表示2：ブランド商品（既存表示そのまま） -->
+                            <div class="studio-left-pane" id="studio-left-pane-brand" style="display:none;">
+                                <div class="col-header">
+                                    <div class="col-title-wrap">
+                                        <h3 class="col-title"><span class="desktop-brand-title">1. ブランド商品</span><span
+                                                class="mobile-fav-title">1. お気に入り商品</span></h3>
+                                        <span class="col-badge col-badge-fav">お気に入り</span>
+                                    </div>
+                                    <a href="#items" class="btn btn-outline-xs" title="商品一覧でお気に入り商品を探す">+ 探す</a>
+                                </div>
 
-                            <!-- レイアウト容器または JS が HTML カードを動的挿入するコンテナ枠（#studio-closet-list）です -->
-                            <div class="studio-item-list" id="studio-closet-list">
+                                <div class="mini-filter-bar" id="col-brand-filter">
+                                    <button class="mini-chip active" data-brand-cat="ALL"
+                                        onclick="handleStudioBrandFilter('ALL')">ALL</button>
+                                    <button class="mini-chip" data-brand-cat="OUTER"
+                                        onclick="handleStudioBrandFilter('OUTER')">OUTER</button>
+                                    <button class="mini-chip" data-brand-cat="TOPS"
+                                        onclick="handleStudioBrandFilter('TOPS')">TOPS</button>
+                                    <button class="mini-chip" data-brand-cat="BOTTOMS"
+                                        onclick="handleStudioBrandFilter('BOTTOMS')">BOTTOMS</button>
+                                </div>
+
+                                <div class="studio-item-list" id="studio-brand-list">
+                                </div>
                             </div>
                         </div>
 
@@ -1749,40 +1781,21 @@ index.html
                             </div>
                         </div>
 
-                        <!-- 【col-studio-brand】画面のレイアウトや配置を整えるブロック要素（<div id="col-studio-brand" class="studio-col studio-col-right">）を開始します -->
-                        <div class="studio-col studio-col-right" id="col-studio-brand">
-                            <!-- 【col-header】各カラムの最上部にカラム名（「マイクローゼット」「試着室」「ショップアイテム」）を表示する見出しバー枠（<div class="col-header">）を開始します -->
+                        <!-- 【col-studio-reviews】右カラム：最後にクリックしたアイテムのレビュー表示 -->
+                        <div class="studio-col studio-col-right" id="col-studio-reviews">
                             <div class="col-header">
-                                <!-- 【col-title-wrap】カラムタイトルと服の件数バッジを横並びに配置するラッパー枠（<div class="col-title-wrap">）を開始します -->
                                 <div class="col-title-wrap">
-                                    <!-- セクションの見出し（<h3>: 3. ブランド商品 / お気に入り商品）を表示します -->
-                                    <h3 class="col-title"><span class="desktop-brand-title">3. ブランド商品</span><span
-                                            class="mobile-fav-title">3. お気に入り商品</span></h3>
-                                    <!-- インライン装飾／グルーピング用の <span> 要素（.col-badge col-badge-fav お気に入り）です -->
-                                    <span class="col-badge col-badge-fav">お気に入り</span>
+                                    <h3 class="col-title">3. 商品レビュー</h3>
+                                    <span class="col-badge col-badge-review">REVIEW</span>
                                 </div>
-                                <!-- クリックで画面ハッシュを「#items」へ切り替える SPA リンクです（+ 探す） -->
-                                <a href="#items" class="btn btn-outline-xs" title="商品一覧でお気に入り商品を探す">+ 探す</a>
                             </div>
 
-                            <!-- 【col-brand-filter】画面のレイアウトや配置を整えるブロック要素（<div id="col-brand-filter" class="mini-filter-bar">）を開始します -->
-                            <div class="mini-filter-bar" id="col-brand-filter">
-                                <!-- 押すと関数 handleStudioBrandFilter('ALL') を実行する操作ボタン「<button class="mini-chip active"…」です -->
-                                <button class="mini-chip active" data-brand-cat="ALL"
-                                    onclick="handleStudioBrandFilter('ALL')">ALL</button>
-                                <!-- 押すと関数 handleStudioBrandFilter('OUTER') を実行する操作ボタン「<button class="mini-chip" data-b…」です -->
-                                <button class="mini-chip" data-brand-cat="OUTER"
-                                    onclick="handleStudioBrandFilter('OUTER')">OUTER</button>
-                                <!-- 押すと関数 handleStudioBrandFilter('TOPS') を実行する操作ボタン「<button class="mini-chip" data-b…」です -->
-                                <button class="mini-chip" data-brand-cat="TOPS"
-                                    onclick="handleStudioBrandFilter('TOPS')">TOPS</button>
-                                <!-- 押すと関数 handleStudioBrandFilter('BOTTOMS') を実行する操作ボタン「<button class="mini-chip" data-b…」です -->
-                                <button class="mini-chip" data-brand-cat="BOTTOMS"
-                                    onclick="handleStudioBrandFilter('BOTTOMS')">BOTTOMS</button>
-                            </div>
-
-                            <!-- レイアウト容器または JS が HTML カードを動的挿入するコンテナ枠（#studio-brand-list）です -->
-                            <div class="studio-item-list" id="studio-brand-list">
+                            <div class="studio-review-panel-body" id="studio-review-panel-body">
+                                <div class="studio-review-empty-state">
+                                    <div class="studio-review-empty-icon">★</div>
+                                    <p class="studio-review-empty-title">アイテムをクリックしてレビューを見る</p>
+                                    <p class="studio-review-empty-desc">左側の「ブランド商品」をクリックすると、星5評価平均・件数・購入者のレビューがここに表示されます。</p>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -2044,6 +2057,32 @@ index.html
         </div>
     </div>
 
+    <!-- 購入商品レビュー投稿モーダル（複数商品を1ページでまとめて投稿可能） -->
+    <div class="modal-backdrop" id="modal-order-review" role="dialog" aria-modal="true"
+        aria-labelledby="order-review-modal-title"
+        onclick="if(event.target===this) closeOrderReviewModal();">
+        <div class="modal-dialog review-modal-dialog">
+            <div class="modal-header">
+                <span class="modal-badge">PRODUCT REVIEW</span>
+                <button type="button" class="modal-close-btn" onclick="closeOrderReviewModal()"
+                    aria-label="閉じる">&times;</button>
+            </div>
+            <div class="modal-body review-modal-body">
+                <h2 class="modal-title" id="order-review-modal-title">購入商品のレビューを書く</h2>
+                <p class="review-modal-sub" id="review-modal-order-meta">星評価・タイトル・評価文をご記入ください。</p>
+                <form id="order-review-form" onsubmit="submitOrderReviews(event)">
+                    <div id="order-review-items-container" class="review-modal-items-list">
+                        <!-- JSで購入商品ごとの入力カードを動的描画 -->
+                    </div>
+                    <div class="review-modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeOrderReviewModal()">キャンセル</button>
+                        <button type="submit" class="btn btn-primary" id="btn-submit-order-reviews">レビューを投稿する</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <!-- ================================================================== -->
     <!--  6. 外部AIライブラリ（背景透過 / TensorFlow.js） & 自作JS読込 -->
     <!-- ================================================================== -->
@@ -2080,9 +2119,9 @@ index.html
     <!-- 最初に全24着の商品マスター配列（SAMPLE_PRODUCTS）を読み込みます -->
     <script src="js/products-data.js?v=20261209_v1"></script>
     <!-- 2番目にEC機能・会員認証・MySQL同期ロジック（shop.js）を読み込みます -->
-    <script src="js/shop.js?v=20261210_v10"></script>
+    <script src="js/shop.js?v=20261210_v14"></script>
     <!-- 3番目にAI試着マネキンスタジオ機能（studio.js）を読み込みます -->
-    <script src="js/studio.js?v=20261209_v12"></script>
+    <script src="js/studio.js?v=20261210_v13"></script>
     <!-- 最後にアプリ起動初期化と画面ルーター（app.js）を読み込みます -->
     <script src="js/app.js?v=20261209_v4"></script>
     <!-- ここまで画面表示本体 </body> の終了です -->
