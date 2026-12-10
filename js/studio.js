@@ -83,22 +83,29 @@ function renderManekinStudio(activeTab = 'create') {
 // ==========================================================================
 //  2. ブランド規格サイズ定数・手持ち服棚／ブランド一覧描画
 // ==========================================================================
-// ブランド販売商品のサイズ調整スライダー(0〜4)に対応するサイズ名配列です
-const BRAND_SIZE_LIST = ['XS', 'S', 'M', 'L', 'XL'];
-// XS〜XL の各サイズ選択時にマネキン上で服画像を拡大縮小する倍率(%)マップです
+// ブランド販売商品の規格サイズ名配列です（S / M / L）
+const BRAND_SIZE_LIST = ['S', 'M', 'L'];
+// S〜L の各サイズ選択時にマネキン上で服画像を拡大縮小する倍率(%)マップです
 const BRAND_SIZE_SCALES = {
-    // オブジェクトの 'XS' プロパティ値を設定します
-    'XS': 88,
-    // オブジェクトの 'S' プロパティ値を設定します
     'S': 94,
-    // オブジェクトの 'M' プロパティ値を設定します
     'M': 100,
-    // オブジェクトの 'L' プロパティ値を設定します
-    'L': 106,
-    // オブジェクトの 'XL' プロパティ値を設定します
-    'XL': 112
+    'L': 106
 };
 
+
+// 手持ち服が「このサイトで購入して移動した服」か「自分で写真登録した服」かを判定する共通ヘルパー
+function isClosetItemPurchased(item) {
+    if (!item) return false;
+    return Boolean(
+        item.isPurchased ||
+        item.is_purchased ||
+        (item.id && String(item.id).startsWith('purchased-')) ||
+        (item.product_id && Number(item.product_id) > 0) ||
+        (item.productId && Number(item.productId) > 0) ||
+        item.purchaseDate ||
+        item.purchase_date
+    );
+}
 
 // スタジオ「マイクローゼット」タブ内に所有している服カード一覧を描画します
 function renderPaneClosetGrid() {
@@ -131,18 +138,22 @@ function renderPaneClosetGrid() {
         return;
     }
 
-    // 配列の各アイテムを順番に加工・HTMLカード化して新しい配列に変換します
     grid.innerHTML = items.map(item => {
-        // 定数 isWearing を宣言し、値（isItemWearing(item)）をセットします
-        // 【関数呼出】isItemWearing()：指定した服が現在マネキンに着用されているかどうかを判定する
         const isWearing = isItemWearing(item);
+        const isPurchased = isClosetItemPurchased(item);
+        const originClass = isPurchased ? 'is-origin-purchased' : 'is-origin-registered';
+        const originBadge = isPurchased
+            ? '<span class="closet-badge-origin is-purchased">🛍 購入</span>'
+            : '<span class="closet-badge-origin is-registered">📷 登録</span>';
+        const subMetaText = isPurchased
+            ? (item.purchaseDate || item.purchase_date ? `購入日: ${item.purchaseDate || item.purchase_date}` : 'このサイトで購入したアイテム')
+            : `季節: ${item.season || '通年'}`;
 
-        // 変数値を埋め込んだテンプレートリテラル文字列（HTMLカードやテキスト）を生成して呼び出し元へ返します
         return `
-            <div class="closet-card ${isWearing ? 'is-wearing' : ''}">
+            <div class="closet-card ${originClass} ${isWearing ? 'is-wearing' : ''}">
                 <div class="closet-card-thumb-wrap">
                     <img src="${item.image}" alt="${item.name}" class="closet-card-img" onerror="this.src='assets/images/men/スカイオックスフォードシャツ.png'">
-                    <span class="closet-badge-owned">手持ち服</span>
+                    ${originBadge}
                     ${isWearing ? '<span class="closet-badge-wearing">● 着用中</span>' : ''}
                 </div>
                 <div class="closet-card-body">
@@ -154,7 +165,7 @@ function renderPaneClosetGrid() {
                         </select>
                     </div>
                     <h4 class="closet-card-name">${item.name}</h4>
-                    <p class="closet-card-season">季節: ${item.season || '通年'}</p>
+                    <p class="closet-card-season">${subMetaText}</p>
                     <div class="closet-card-actions">
                         <button class="btn-wear-toggle ${isWearing ? 'is-active' : ''}" onclick="toggleWearItem('${item.id}', true)">
                             ${isWearing ? '試着を外す' : 'マネキンに着せる'}
@@ -166,7 +177,6 @@ function renderPaneClosetGrid() {
                 </div>
             </div>
         `;
-        // 上で配列ごとに生成した HTML 文字列を 1 つの連続した HTML テキストに連結します
     }).join('');
 }
 
@@ -200,30 +210,32 @@ function renderStudioClosetList() {
         return;
     }
 
-    // 配列の各アイテムを順番に加工・HTMLカード化して新しい配列に変換します
     list.innerHTML = items.map(item => {
-        // 定数 isWearing を宣言し、値（isItemWearing(item)）をセットします
-        // 【関数呼出】isItemWearing()：指定した服が現在マネキンに着用されているかどうかを判定する
         const isWearing = isItemWearing(item);
-        // 定数 fallback を宣言し、値（getCategoryFallbackImage(item.category…）をセットします
-        // 【関数呼出】getCategoryFallbackImage()：画像読み込み失敗時にカテゴリ別の代用画像パスを返す
+        const isPurchased = isClosetItemPurchased(item);
+        const originClass = isPurchased ? 'is-origin-purchased' : 'is-origin-registered';
+        const originPill = isPurchased
+            ? '<span class="studio-origin-pill is-purchased">🛍 購入</span>'
+            : '<span class="studio-origin-pill is-registered">📷 登録</span>';
+        const subText = isPurchased
+            ? (item.purchaseDate || item.purchase_date ? `購入: ${item.purchaseDate || item.purchase_date}` : 'サイト購入品')
+            : (item.season || '通年');
         const fallback = getCategoryFallbackImage(item.category);
 
-        // 変数値を埋め込んだテンプレートリテラル文字列（HTMLカードやテキスト）を生成して呼び出し元へ返します
         return `
-            <div class="studio-item-card ${isWearing ? 'is-active' : ''}" onclick="toggleWearItem('${item.id}', true)" title="${isWearing ? 'クリックして脱がす' : 'クリックしてマネキンに試着'}">
+            <div class="studio-item-card ${originClass} ${isWearing ? 'is-active' : ''}" onclick="toggleWearItem('${item.id}', true)" title="${isWearing ? 'クリックして脱がす' : 'クリックしてマネキンに試着'}">
                 <img src="${item.image}" alt="${item.name}" class="studio-item-card-img" onerror="this.onerror=null;this.src='${fallback}';" >
                 <div class="studio-item-card-info">
                     <div class="studio-card-cat-row">
                         <span class="studio-card-cat">${getCategoryNameJP(item.category)}</span>
+                        ${originPill}
                     </div>
                     <div class="studio-card-name" title="${item.name}">${item.name}</div>
-                    <div class="studio-card-sub">${item.season || '通年'}</div>
+                    <div class="studio-card-sub">${subText}</div>
                 </div>
                 ${isWearing ? '<span class="studio-card-badge-wearing">着用中</span>' : ''}
             </div>
             `;
-        // 上で配列ごとに生成した HTML 文字列を 1 つの連続した HTML テキストに連結します
     }).join('');
     if (typeof renderMobileStageDockCloset === 'function') renderMobileStageDockCloset();
 }
@@ -312,20 +324,17 @@ function renderStudioBrandList() {
 
     // 配列の各アイテムを順番に加工・HTMLカード化して新しい配列に変換します
     list.innerHTML = products.map(product => {
-        // 定数 isWearing を宣言し、値（isItemWearing(product)）をセットします
-        // 【関数呼出】isItemWearing()：指定した服が現在マネキンに着用されているかどうかを判定する
         const isWearing = isItemWearing(product);
-        // 定数 fallback を宣言し、値（getCategoryFallbackImage(product.categ…）をセットします
-        // 【関数呼出】getCategoryFallbackImage()：画像読み込み失敗時にカテゴリ別の代用画像パスを返す
+        const favSize = (typeof getFavoriteProductSize === 'function') ? getFavoriteProductSize(product.id) : 'M';
         const fallback = getCategoryFallbackImage(product.category);
 
-        // 変数値を埋め込んだテンプレートリテラル文字列（HTMLカードやテキスト）を生成して呼び出し元へ返します
         return `
             <div class="studio-item-card ${isWearing ? 'is-active' : ''}" onclick="toggleWearItem(${product.id}, false)" title="${isWearing ? 'クリックして脱がす' : 'クリックしてマネキンに試着'}">
                 <img src="${product.image}" alt="${product.name}" class="studio-item-card-img" onerror="this.onerror=null;this.src='${fallback}';">
                 <div class="studio-item-card-info">
                     <div class="studio-card-cat-row">
                         <span class="studio-card-cat">${product.category}</span>
+                        <span class="studio-card-size-badge">${favSize}</span>
                     </div>
                     <div class="studio-card-name" title="${product.name}">${product.name}</div>
                     <div class="studio-card-sub">¥${product.price.toLocaleString()}</div>
@@ -441,7 +450,7 @@ function toggleWearItem(itemId, isOwned) {
             // ブランド商品ID（購入済み手持ち服からも重ね着ペアを照合できるように保持）
             productId: targetItem.productId || (!isOwned ? targetItem.id : null),
             // このサイトで購入して手持ち服に入った商品かどうかのフラグ
-            isPurchased: Boolean(targetItem.isPurchased),
+            isPurchased: isOwned ? isClosetItemPurchased(targetItem) : false,
             // ユーザーの手持ち私物であるかどうかのフラグ
             isOwned: !!isOwned
         };
@@ -1033,13 +1042,16 @@ function renderMannequinStage() {
             const item = outfit[slotKey];
             // 条件（item）が成り立つか判定し、該当する場合の処理を実行します
             if (item) {
-                // 定数 badgeLabel を宣言し、値（item.isOwned ? '手持ち' : 'ブランド'）をセットします
-                const badgeLabel = item.isOwned ? '手持ち' : 'ブランド';
-                // 定数 sizeBadge を宣言し、値（(!item.isOwned && item.size) ? ...）をセットします
+                const isPurchasedOwned = item.isOwned && isClosetItemPurchased(item);
+                const badgeLabel = item.isOwned
+                    ? (isPurchasedOwned ? '購入' : '登録')
+                    : 'ブランド';
+                const chipOriginClass = item.isOwned
+                    ? (isPurchasedOwned ? 'is-chip-purchased' : 'is-chip-registered')
+                    : '';
                 const sizeBadge = (!item.isOwned && item.size) ? ` [${item.size}]` : '';
-                // 配列の末尾に新しい要素を追加します（chipsHtml.push(`）
                 chipsHtml.push(`
-                    <span class="wearing-chip">
+                    <span class="wearing-chip ${chipOriginClass}">
                         <span>${getCategoryNameJP(item.category)}: ${item.name}${sizeBadge} (${badgeLabel})</span>
                         <button class="wearing-chip-del" onclick="unwearSlot('${slotKey}')" title="脱がせる">×</button>
                     </span>
@@ -5816,11 +5828,17 @@ function renderMobileStageDockCloset() {
 
     listEl.innerHTML = validCloset.map(item => {
         const isWearing = isItemWearing(item);
+        const isPurchased = isClosetItemPurchased(item);
+        const originClass = isPurchased ? 'is-origin-purchased' : 'is-origin-registered';
+        const originMiniBadge = isPurchased
+            ? '<span class="mobile-dock-origin-badge is-purchased">購入</span>'
+            : '<span class="mobile-dock-origin-badge is-registered">登録</span>';
         const fallback = getCategoryFallbackImage(item.category);
         return `
-            <button type="button" class="mobile-dock-item ${isWearing ? 'is-active' : ''}" onclick="toggleWearItem('${item.id}', true)" title="${item.name}">
+            <button type="button" class="mobile-dock-item ${originClass} ${isWearing ? 'is-active' : ''}" onclick="toggleWearItem('${item.id}', true)" title="${item.name}">
                 <div class="mobile-dock-thumb-wrap">
                     <img src="${item.image}" alt="${item.name}" class="mobile-dock-thumb" onerror="this.onerror=null;this.src='${fallback}';">
+                    ${originMiniBadge}
                     ${isWearing ? '<span class="mobile-dock-wearing-badge">着用</span>' : ''}
                 </div>
                 <span class="mobile-dock-name">${item.name}</span>
@@ -5851,11 +5869,13 @@ function renderMobileStageDockBrand() {
 
     listEl.innerHTML = allFavProducts.map(product => {
         const isWearing = isItemWearing(product);
+        const favSize = (typeof getFavoriteProductSize === 'function') ? getFavoriteProductSize(product.id) : 'M';
         const fallback = getCategoryFallbackImage(product.category);
         return `
             <button type="button" class="mobile-dock-item ${isWearing ? 'is-active' : ''}" onclick="toggleWearItem(${product.id}, false)" title="${product.name}">
                 <div class="mobile-dock-thumb-wrap">
                     <img src="${product.image}" alt="${product.name}" class="mobile-dock-thumb" onerror="this.onerror=null;this.src='${fallback}';">
+                    <span class="mobile-dock-size-badge">${favSize}</span>
                     ${isWearing ? '<span class="mobile-dock-wearing-badge">着用</span>' : ''}
                 </div>
                 <span class="mobile-dock-name">${product.name}</span>
@@ -6158,7 +6178,10 @@ async function updateStudioReviewPanelForItem(item, isOwned) {
                         <span class="studio-review-card-rating">${Number(r.rating).toFixed(1)}</span>
                         <span class="studio-review-card-date">${esc(r.created_at || '')}</span>
                     </div>
-                    <h4 class="studio-review-card-title">${esc(r.title)}</h4>
+                    <div class="studio-review-spec-row">
+                        <h4 class="studio-review-card-title">${esc(r.title)}</h4>
+                        ${r.purchased_size ? `<span class="review-purchased-size-pill">購入サイズ: ${esc(r.purchased_size)}</span>` : ''}
+                    </div>
                     <p class="studio-review-card-comment">${esc(r.comment).replace(/\n/g, '<br>')}</p>
                 </article>
             `).join('')}

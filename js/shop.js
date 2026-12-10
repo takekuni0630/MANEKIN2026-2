@@ -1010,7 +1010,7 @@ function renderItemDetail(productId) {
     // お気に入り登録済みのサイズ（未登録なら基準の M）を選択状態の初期値にします
     const currentSize = isFav ? getFavoriteProductSize(product.id) : (AppState.selectedDetailSize || 'M');
     AppState.selectedDetailSize = currentSize;
-    const sizeOptions = ['XS', 'S', 'M', 'L', 'XL'];
+    const sizeOptions = ['S', 'M', 'L'];
     // 定数 formattedPrice を宣言し、値（"¥" + product.price.toLocaleString()）をセットします
     const formattedPrice = "¥" + product.price.toLocaleString();
     // 定数 initialImgUrl を宣言し、値（product.image）をセットします
@@ -1097,64 +1097,50 @@ function getProductSizeGuideSpecs(product) {
 
     const equivMap = isWomen
         ? {
-            XS: { men: 'XXS相当', women: 'XSサイズ相当' },
-            S: { men: 'XS相当', women: 'Sサイズ相当' },
+            S: { men: '小さめS相当', women: 'Sサイズ相当' },
             M: { men: 'S相当', women: 'Mサイズ相当' },
-            L: { men: 'M相当', women: 'Lサイズ相当' },
-            XL: { men: 'L相当', women: 'XLサイズ相当' }
+            L: { men: 'M相当', women: 'Lサイズ相当' }
         }
         : {
-            XS: { men: 'XS', women: 'S,Mサイズ相当' },
             S: { men: 'S', women: 'M,Lサイズ相当' },
-            M: { men: 'M', women: 'L,XLサイズ相当' },
-            L: { men: 'L', women: 'XL,2XLサイズ相当' },
-            XL: { men: 'XL', women: '2XL,3XLサイズ相当' }
+            M: { men: 'M', women: 'Lサイズ相当' },
+            L: { men: 'L', women: 'ゆったりLサイズ相当' }
         };
 
     if (cat === 'BOTTOMS') {
         const rows = isWomen
             ? [
-                { size: 'XS', metrics: [['ウエスト', '60.0'], ['ヒップ', '90.0'], ['股上', '28.5'], ['股下', '65.0'], ['もも周り', '58.0']] },
                 { size: 'S', metrics: [['ウエスト', '64.0'], ['ヒップ', '94.0'], ['股上', '29.5'], ['股下', '67.0'], ['もも周り', '60.5']] },
                 { size: 'M', metrics: [['ウエスト', '68.0'], ['ヒップ', '98.0'], ['股上', '30.5'], ['股下', '69.0'], ['もも周り', '63.0']] },
-                { size: 'L', metrics: [['ウエスト', '72.0'], ['ヒップ', '102.0'], ['股上', '31.5'], ['股下', '71.0'], ['もも周り', '65.5']] },
-                { size: 'XL', metrics: [['ウエスト', '76.0'], ['ヒップ', '106.0'], ['股上', '32.5'], ['股下', '73.0'], ['もも周り', '68.0']] }
+                { size: 'L', metrics: [['ウエスト', '72.0'], ['ヒップ', '102.0'], ['股上', '31.5'], ['股下', '71.0'], ['もも周り', '65.5']] }
             ]
             : [
-                { size: 'XS', metrics: [['ウエスト', '70.0'], ['ヒップ', '96.0'], ['股上', '28.0'], ['股下', '68.0'], ['もも周り', '60.0']] },
                 { size: 'S', metrics: [['ウエスト', '74.0'], ['ヒップ', '100.0'], ['股上', '29.0'], ['股下', '70.0'], ['もも周り', '63.0']] },
                 { size: 'M', metrics: [['ウエスト', '78.0'], ['ヒップ', '104.0'], ['股上', '30.0'], ['股下', '72.0'], ['もも周り', '66.0']] },
-                { size: 'L', metrics: [['ウエスト', '82.0'], ['ヒップ', '108.0'], ['股上', '31.0'], ['股下', '74.0'], ['もも周り', '69.0']] },
-                { size: 'XL', metrics: [['ウエスト', '86.0'], ['ヒップ', '112.0'], ['股上', '32.0'], ['股下', '76.0'], ['もも周り', '72.0']] }
+                { size: 'L', metrics: [['ウエスト', '82.0'], ['ヒップ', '108.0'], ['股上', '31.0'], ['股下', '74.0'], ['もも周り', '69.0']] }
             ];
         return rows.map(r => ({ ...r, equiv: equivMap[r.size] }));
     }
 
     if (isLongCoat) {
         const rows = [
-            { size: 'XS', metrics: [['身幅', '58.0'], ['肩幅', '48.0'], ['総丈', '110.0'], ['そで丈', '57.0']] },
             { size: 'S', metrics: [['身幅', '60.0'], ['肩幅', '50.0'], ['総丈', '114.0'], ['そで丈', '58.5']] },
             { size: 'M', metrics: [['身幅', '62.5'], ['肩幅', '52.0'], ['総丈', '118.0'], ['そで丈', '60.5']] },
-            { size: 'L', metrics: [['身幅', '65.0'], ['肩幅', '54.0'], ['総丈', '121.0'], ['そで丈', '62.5']] },
-            { size: 'XL', metrics: [['身幅', '67.5'], ['肩幅', '56.0'], ['総丈', '124.0'], ['そで丈', '64.0']] }
+            { size: 'L', metrics: [['身幅', '65.0'], ['肩幅', '54.0'], ['総丈', '121.0'], ['そで丈', '62.5']] }
         ];
         return rows.map(r => ({ ...r, equiv: equivMap[r.size] }));
     }
 
     const upperRows = isWomen
         ? [
-            { size: 'XS', metrics: [['身幅', '48.0'], ['肩幅', '40.0'], ['総丈', '56.0'], ['そで丈', '52.0']] },
             { size: 'S', metrics: [['身幅', '50.5'], ['肩幅', '42.0'], ['総丈', '58.5'], ['そで丈', '54.0']] },
             { size: 'M', metrics: [['身幅', '53.0'], ['肩幅', '44.0'], ['総丈', '61.0'], ['そで丈', '56.0']] },
-            { size: 'L', metrics: [['身幅', '55.5'], ['肩幅', '46.0'], ['総丈', '63.5'], ['そで丈', '57.5']] },
-            { size: 'XL', metrics: [['身幅', '58.0'], ['肩幅', '48.0'], ['総丈', '65.5'], ['そで丈', '59.0']] }
+            { size: 'L', metrics: [['身幅', '55.5'], ['肩幅', '46.0'], ['総丈', '63.5'], ['そで丈', '57.5']] }
         ]
         : [
-            { size: 'XS', metrics: [['身幅', '53.0'], ['肩幅', '44.0'], ['総丈', '63.0'], ['そで丈', '55.0']] },
             { size: 'S', metrics: [['身幅', '55.0'], ['肩幅', '46.0'], ['総丈', '65.0'], ['そで丈', '56.5']] },
             { size: 'M', metrics: [['身幅', '57.0'], ['肩幅', '48.0'], ['総丈', '67.0'], ['そで丈', '58.5']] },
-            { size: 'L', metrics: [['身幅', '59.0'], ['肩幅', '50.0'], ['総丈', '69.0'], ['そで丈', '60.5']] },
-            { size: 'XL', metrics: [['身幅', '61.5'], ['肩幅', '52.0'], ['総丈', '71.5'], ['そで丈', '62.0']] }
+            { size: 'L', metrics: [['身幅', '59.0'], ['肩幅', '50.0'], ['総丈', '69.0'], ['そで丈', '60.5']] }
         ];
     return upperRows.map(r => ({ ...r, equiv: equivMap[r.size] }));
 }
@@ -1189,7 +1175,7 @@ function buildProductSizeGuideHTML(product, activeSize = 'M', mode = 'detail') {
 
 // 商品詳細画面のサイズチップ押下時の処理（お気に入り登録済みならそのまま登録サイズと試着室サイズも更新します）
 function selectDetailSize(productId, size) {
-    const validSize = ['XS', 'S', 'M', 'L', 'XL'].includes(String(size).toUpperCase()) ? String(size).toUpperCase() : 'M';
+    const validSize = ['S', 'M', 'L'].includes(String(size).toUpperCase()) ? String(size).toUpperCase() : 'M';
     AppState.selectedDetailSize = validSize;
     const label = document.getElementById('detail-selected-size-label');
     if (label) label.textContent = validSize;
@@ -4310,7 +4296,7 @@ function getFavoriteProductSize(productId) {
     if (!AppState || !AppState.favoriteSizes) return 'M';
     const raw = AppState.favoriteSizes[String(productId)];
     const sz = raw ? String(raw).toUpperCase() : 'M';
-    return ['XS', 'S', 'M', 'L', 'XL'].includes(sz) ? sz : 'M';
+    return ['S', 'M', 'L'].includes(sz) ? sz : 'M';
 }
 
 // ==========================================================================
@@ -4335,9 +4321,11 @@ async function handleToggleFavorite(productId, selectedSize = null, options = {}
     const existingIndex = AppState.favorites.findIndex(f => Number(f) === numId);
     const forceUpdateSize = !!(options && options.forceUpdateSize);
 
-    const normalizedSize = selectedSize && ['XS', 'S', 'M', 'L', 'XL'].includes(String(selectedSize).toUpperCase())
+    const normalizedSize = selectedSize && ['S', 'M', 'L'].includes(String(selectedSize).toUpperCase())
         ? String(selectedSize).toUpperCase()
-        : (AppState.favoriteSizes[String(numId)] || 'M');
+        : (['S', 'M', 'L'].includes(String(AppState.favoriteSizes[String(numId)] || '').toUpperCase())
+            ? String(AppState.favoriteSizes[String(numId)]).toUpperCase()
+            : 'M');
 
     // _favoritesMutationSeq（お気に入りデータが追加・解除された回数のバージョン番号）を +1 して、操作前の古いお気に入り取得通信の結果でハート状態が元に戻されるのを防ぎます
     _favoritesMutationSeq++;
@@ -5719,7 +5707,10 @@ async function renderDetailProductReviews(productId) {
                         <span class="detail-review-rating-num">${Number(r.rating).toFixed(1)}</span>
                         <span class="detail-review-date">${escapeHtml(r.created_at || '')}</span>
                     </div>
-                    <h4 class="detail-review-card-title">${escapeHtml(r.title)}</h4>
+                    <div class="detail-review-spec-row">
+                        <h4 class="detail-review-card-title">${escapeHtml(r.title)}</h4>
+                        ${r.purchased_size ? `<span class="review-purchased-size-pill">購入サイズ: ${escapeHtml(r.purchased_size)}</span>` : ''}
+                    </div>
                     <p class="detail-review-card-comment">${escapeHtml(r.comment).replace(/\n/g, '<br>')}</p>
                 </article>
             `).join('')}
@@ -5786,18 +5777,21 @@ async function openOrderReviewModal(orderIdx) {
     container.innerHTML = uniqueItems.map((item, idx) => {
         const ex = existingMap.get(item.product_id);
         const initRating = ex ? Number(ex.rating || 5) : 5;
-        const initTitle = ex ? (ex.title || '') : '';
+        const rawSpec = ex ? String(ex.title || '') : '';
+        const specMatch = rawSpec.match(/(\d+)\s*cm\s*(\d+)\s*kg/i);
+        const initHeight = specMatch ? specMatch[1] : '';
+        const initWeight = specMatch ? specMatch[2] : '';
         const initComment = ex ? (ex.comment || '') : '';
         const editedBadge = ex ? `<span class="review-already-badge">投稿済み（編集可）</span>` : '';
         return `
-            <div class="review-form-product-card" data-review-card-idx="${idx}" data-product-id="${item.product_id}">
+            <div class="review-form-product-card" data-review-card-idx="${idx}" data-product-id="${item.product_id}" data-purchased-size="${escapeHtml(item.size)}">
                 <div class="review-form-product-head">
                     <div class="review-form-product-thumb-wrap">
                         ${item.image ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" class="review-form-product-thumb">` : ''}
                     </div>
                     <div class="review-form-product-info">
                         <div class="review-form-product-name">${escapeHtml(item.name)}</div>
-                        <div class="review-form-product-sub">サイズ: ${escapeHtml(item.size)} ${editedBadge}</div>
+                        <div class="review-form-product-sub">購入サイズ: ${escapeHtml(item.size)} ${editedBadge}</div>
                     </div>
                 </div>
 
@@ -5813,10 +5807,27 @@ async function openOrderReviewModal(orderIdx) {
                     </div>
                 </div>
 
-                <div class="review-form-field">
-                    <label class="review-form-label" for="review-title-${idx}">タイトル</label>
-                    <input type="text" id="review-title-${idx}" class="form-input review-form-input" maxlength="100"
-                        value="${escapeHtml(initTitle)}" placeholder="例: シルエットがきれいで着回しやすい！">
+                <div class="review-body-spec-row">
+                    <div class="review-form-field">
+                        <label class="review-form-label" for="review-height-${idx}">身長</label>
+                        <div class="review-body-input-wrap">
+                            <input type="text" id="review-height-${idx}" class="form-input review-form-input review-body-num-input"
+                                inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off"
+                                oninput="this.value=this.value.replace(/[^0-9]/g,'')"
+                                value="${escapeHtml(initHeight)}" placeholder="例: 170">
+                            <span class="review-body-unit">cm</span>
+                        </div>
+                    </div>
+                    <div class="review-form-field">
+                        <label class="review-form-label" for="review-weight-${idx}">体重</label>
+                        <div class="review-body-input-wrap">
+                            <input type="text" id="review-weight-${idx}" class="form-input review-form-input review-body-num-input"
+                                inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off"
+                                oninput="this.value=this.value.replace(/[^0-9]/g,'')"
+                                value="${escapeHtml(initWeight)}" placeholder="例: 62">
+                            <span class="review-body-unit">kg</span>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="review-form-field">
@@ -5861,24 +5872,29 @@ async function submitOrderReviews(e) {
     for (const card of cards) {
         const idx = card.dataset.reviewCardIdx;
         const pid = Number(card.dataset.productId || 0);
+        const purchasedSize = String(card.dataset.purchasedSize || '').trim().toUpperCase();
         const picker = document.getElementById(`review-star-picker-${idx}`);
         const rating = Number((picker && picker.dataset.rating) || 5);
-        const title = ((document.getElementById(`review-title-${idx}`) || {}).value || '').trim();
+        const heightStr = ((document.getElementById(`review-height-${idx}`) || {}).value || '').trim();
+        const weightStr = ((document.getElementById(`review-weight-${idx}`) || {}).value || '').trim();
         const comment = ((document.getElementById(`review-comment-${idx}`) || {}).value || '').trim();
 
-        if (!title && !comment) {
+        if (!heightStr && !weightStr && !comment) {
             // 複数商品ある場合、未記入の商品はスキップ可能（ただし全部空ならエラー）
             continue;
         }
-        if (!title || !comment) {
-            showToast('⚠️ 記入した商品は「タイトル」と「評価文」の両方を入力してください');
+        const hNum = Math.round(Number(heightStr));
+        const wNum = Math.round(Number(weightStr));
+        if (!heightStr || !weightStr || !comment || isNaN(hNum) || isNaN(wNum) || hNum < 100 || hNum > 250 || wNum < 25 || wNum > 200) {
+            showToast('⚠️ 身長（cm）・体重（kg）・評価文を正しく入力してください');
             return;
         }
-        toSubmit.push({ product_id: pid, rating, title, comment });
+        const title = `${hNum}cm ${wNum}kg`;
+        toSubmit.push({ product_id: pid, purchased_size: purchasedSize, rating, title, comment });
     }
 
     if (toSubmit.length === 0) {
-        showToast('⚠️ 少なくとも1商品のタイトルと評価文を入力してください');
+        showToast('⚠️ 少なくとも1商品の身長・体重・評価文を入力してください');
         return;
     }
 
@@ -5934,6 +5950,7 @@ async function submitOrderReviews(e) {
                     user_id: payload.user_id,
                     user_name: payload.user_name,
                     order_no: payload.order_no,
+                    purchased_size: item.purchased_size || '',
                     rating: item.rating,
                     title: item.title,
                     comment: item.comment,

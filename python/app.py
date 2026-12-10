@@ -401,6 +401,7 @@ def ensure_account_tables():
                   `user_id` int(11) NOT NULL,
                   `user_name` varchar(255) NOT NULL DEFAULT '会員',
                   `order_no` varchar(64) NOT NULL DEFAULT '',
+                  `purchased_size` varchar(16) NOT NULL DEFAULT '',
                   `rating` tinyint(4) NOT NULL DEFAULT 5,
                   `title` varchar(255) NOT NULL,
                   `comment` text NOT NULL,
@@ -411,6 +412,12 @@ def ensure_account_tables():
                   KEY `idx_review_product` (`product_id`)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
             """)
+            cursor.execute("SHOW COLUMNS FROM `product_reviews` LIKE 'purchased_size';")
+            if not cursor.fetchone():
+                try:
+                    cursor.execute("ALTER TABLE `product_reviews` ADD COLUMN `purchased_size` varchar(16) NOT NULL DEFAULT '' AFTER `order_no`;")
+                except Exception:
+                    pass
         # ここまでの INSERT / UPDATE / DELETE 変更を MySQL へ正式に確定保存（コミット）します
         conn.commit()
         # テーブル初期化成功フラグを立てます
@@ -1401,7 +1408,7 @@ def get_favorites():
             fav_sizes = {}
             for r in rows:
                 sz = (r.get('size') or 'M').strip().upper()
-                if sz not in ('XS', 'S', 'M', 'L', 'XL'):
+                if sz not in ('S', 'M', 'L'):
                     sz = 'M'
                 fav_sizes[str(r['product_id'])] = sz
         # 処理成功を示す HTTP ステータス 200 (OK) と共に JSON データをクライアントへ返却します
@@ -1431,7 +1438,7 @@ def toggle_favorite():
     # クライアント指定のアクション（'add' / 'remove' / 'update_size' / None）と選択サイズを取得します
     req_action = (req.get('action') or '').strip().lower()
     size = str(req.get('size') or 'M').strip().upper()
-    if size not in ('XS', 'S', 'M', 'L', 'XL'):
+    if size not in ('S', 'M', 'L'):
         size = 'M'
 
     # 有効な数値ユーザーIDが指定されていない場合のチェックです
@@ -2438,6 +2445,7 @@ def ensure_admin_tables(conn=None):
                   `user_id` int(11) NOT NULL,
                   `user_name` varchar(255) NOT NULL DEFAULT '会員',
                   `order_no` varchar(64) NOT NULL DEFAULT '',
+                  `purchased_size` varchar(16) NOT NULL DEFAULT '',
                   `rating` tinyint(4) NOT NULL DEFAULT 5,
                   `title` varchar(255) NOT NULL,
                   `comment` text NOT NULL,
@@ -2448,6 +2456,12 @@ def ensure_admin_tables(conn=None):
                   KEY `idx_review_product` (`product_id`)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
             """)
+            cursor.execute("SHOW COLUMNS FROM `product_reviews` LIKE 'purchased_size';")
+            if not cursor.fetchone():
+                try:
+                    cursor.execute("ALTER TABLE `product_reviews` ADD COLUMN `purchased_size` varchar(16) NOT NULL DEFAULT '' AFTER `order_no`;")
+                except Exception:
+                    pass
         conn.commit()
         _admin_tables_ensured = True
         return True
@@ -3006,6 +3020,7 @@ def ensure_reviews_table(conn):
                   `user_id` int(11) NOT NULL,
                   `user_name` varchar(255) NOT NULL DEFAULT '会員',
                   `order_no` varchar(64) NOT NULL DEFAULT '',
+                  `purchased_size` varchar(16) NOT NULL DEFAULT '',
                   `rating` tinyint(4) NOT NULL DEFAULT 5,
                   `title` varchar(255) NOT NULL,
                   `comment` text NOT NULL,
@@ -3016,6 +3031,12 @@ def ensure_reviews_table(conn):
                   KEY `idx_review_product` (`product_id`)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
             """)
+            cursor.execute("SHOW COLUMNS FROM `product_reviews` LIKE 'purchased_size';")
+            if not cursor.fetchone():
+                try:
+                    cursor.execute("ALTER TABLE `product_reviews` ADD COLUMN `purchased_size` varchar(16) NOT NULL DEFAULT '' AFTER `order_no`;")
+                except Exception:
+                    pass
         conn.commit()
         return True
     except Exception as e:
@@ -3026,12 +3047,14 @@ def ensure_reviews_table(conn):
 def _serialize_review_row(r):
     created = r.get('updated_at') or r.get('created_at')
     date_str = created.strftime('%Y/%m/%d') if isinstance(created, datetime) else str(created or '')
+    p_size = str(r.get('resolved_purchased_size') or r.get('purchased_size') or '').strip().upper()
     return {
         "id": int(r['id']),
         "product_id": int(r['product_id']),
         "user_id": int(r['user_id']),
         "user_name": r.get('user_name') or '会員',
         "order_no": r.get('order_no') or '',
+        "purchased_size": p_size,
         "rating": int(r.get('rating') or 5),
         "title": r.get('title') or '',
         "comment": r.get('comment') or '',
@@ -3052,9 +3075,19 @@ def api_get_product_reviews():
         with conn.cursor() as cursor:
             cursor.execute(
                 """
-                SELECT * FROM `product_reviews`
-                WHERE `product_id` = %s
-                ORDER BY `updated_at` DESC, `id` DESC;
+                SELECT r.*,
+                       COALESCE(
+                           NULLIF(r.`purchased_size`, ''),
+                           (SELECT oi.`size`
+                            FROM `orders` o
+                            INNER JOIN `order_items` oi ON oi.`order_id` = o.`id`
+                            WHERE o.`order_no` = r.`order_no` AND oi.`product_id` = r.`product_id`
+                            LIMIT 1),
+                           ''
+                       ) AS `resolved_purchased_size`
+                FROM `product_reviews` r
+                WHERE r.`product_id` = %s
+                ORDER BY r.`updated_at` DESC, r.`id` DESC;
                 """,
                 (product_id,)
             )
@@ -3090,9 +3123,19 @@ def api_get_order_reviews():
         with conn.cursor() as cursor:
             cursor.execute(
                 """
-                SELECT * FROM `product_reviews`
-                WHERE `user_id` = %s AND `order_no` = %s
-                ORDER BY `id` ASC;
+                SELECT r.*,
+                       COALESCE(
+                           NULLIF(r.`purchased_size`, ''),
+                           (SELECT oi.`size`
+                            FROM `orders` o
+                            INNER JOIN `order_items` oi ON oi.`order_id` = o.`id`
+                            WHERE o.`order_no` = r.`order_no` AND oi.`product_id` = r.`product_id`
+                            LIMIT 1),
+                           ''
+                       ) AS `resolved_purchased_size`
+                FROM `product_reviews` r
+                WHERE r.`user_id` = %s AND r.`order_no` = %s
+                ORDER BY r.`id` ASC;
                 """,
                 (user_id, order_no)
             )
@@ -3133,13 +3176,14 @@ def api_submit_reviews():
             rating = 0
         title = str(item.get('title') or '').strip()[:255]
         comment = str(item.get('comment') or '').strip()
+        purchased_size = str(item.get('purchased_size') or '').strip().upper()[:16]
         if not pid:
             continue
         if rating < 1 or rating > 5:
             return jsonify({"status": "error", "message": "星評価は1〜5の範囲で選択してください。"}), 400
         if not title or not comment:
-            return jsonify({"status": "error", "message": "タイトルと評価文の両方を入力してください。"}), 400
-        valid_items.append((pid, rating, title, comment))
+            return jsonify({"status": "error", "message": "身長・体重・評価文を入力してください。"}), 400
+        valid_items.append((pid, rating, title, comment, purchased_size))
 
     if not valid_items:
         return jsonify({"status": "error", "message": "有効なレビューがありませんでした。"}), 400
@@ -3151,20 +3195,36 @@ def api_submit_reviews():
     try:
         saved_pids = []
         with conn.cursor() as cursor:
-            for pid, rating, title, comment in valid_items:
+            for pid, rating, title, comment, purchased_size in valid_items:
+                if not purchased_size and order_no:
+                    cursor.execute(
+                        """
+                        SELECT oi.`size`
+                        FROM `orders` o
+                        INNER JOIN `order_items` oi ON oi.`order_id` = o.`id`
+                        WHERE o.`order_no` = %s AND oi.`product_id` = %s
+                        LIMIT 1;
+                        """,
+                        (order_no, pid)
+                    )
+                    s_row = cursor.fetchone()
+                    if s_row and s_row.get('size'):
+                        purchased_size = str(s_row['size']).strip().upper()[:16]
+
                 cursor.execute(
                     """
                     INSERT INTO `product_reviews`
-                    (`product_id`, `user_id`, `user_name`, `order_no`, `rating`, `title`, `comment`, `created_at`, `updated_at`)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, NOW(), NOW())
+                    (`product_id`, `user_id`, `user_name`, `order_no`, `purchased_size`, `rating`, `title`, `comment`, `created_at`, `updated_at`)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, NOW(), NOW())
                     ON DUPLICATE KEY UPDATE
                       `user_name` = VALUES(`user_name`),
+                      `purchased_size` = IF(VALUES(`purchased_size`) <> '', VALUES(`purchased_size`), `purchased_size`),
                       `rating` = VALUES(`rating`),
                       `title` = VALUES(`title`),
                       `comment` = VALUES(`comment`),
                       `updated_at` = NOW();
                     """,
-                    (pid, user_id, user_name, order_no, rating, title, comment)
+                    (pid, user_id, user_name, order_no, purchased_size, rating, title, comment)
                 )
                 saved_pids.append(pid)
         conn.commit()

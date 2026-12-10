@@ -2678,6 +2678,38 @@
     color: #111111;
 }
 
+.review-body-spec-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.review-body-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.review-body-num-input {
+    padding-right: 36px;
+    -moz-appearance: textfield;
+}
+
+.review-body-num-input::-webkit-outer-spin-button,
+.review-body-num-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.review-body-unit {
+    position: absolute;
+    right: 11px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #71717a;
+    pointer-events: none;
+}
+
 .review-form-input,
 .review-form-textarea {
     width: 100%;
@@ -2838,6 +2870,34 @@
     margin-left: auto;
     font-size: 0.7rem;
     color: #9ca3af;
+}
+
+.detail-review-spec-row,
+.studio-review-spec-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 5px;
+}
+
+.detail-review-spec-row .detail-review-card-title,
+.studio-review-spec-row .studio-review-card-title {
+    margin: 0;
+}
+
+.review-purchased-size-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #f4f4f5;
+    border: 1px solid #e4e4e7;
+    color: #27272a;
+    font-size: 0.7rem;
+    font-weight: 700;
+    white-space: nowrap;
 }
 
 .detail-review-card-title {
