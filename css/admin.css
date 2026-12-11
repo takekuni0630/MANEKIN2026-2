@@ -1,266 +1,446 @@
 @charset "UTF-8";
+/* CSSファイルの文字コードをUTF-8に指定します */
 /* ========================================================================== */
 /*  MANEKIN FASHION - 管理者サイト専用スタイル (css/admin.css) */
 /*  顧客サイト（base.css / shop.css）のミニマル＆モノトーン高級感を踏襲します。 */
 /* ========================================================================== */
 
 .admin-body {
+    /* 背景の塗りつぶし色（var(--color-gray-bg)）を設定します */
     background-color: var(--color-gray-bg);
+    /* 文字色（var(--color-black)）を設定します */
     color: var(--color-black);
 }
 
+/* セレクタ「.admin-logo-pill」に対するスタイル定義を開始します */
 .admin-logo-pill {
+    /* 要素のレイアウト方式（inline-block）を指定します */
     display: inline-block;
+    /* 背景色またはグラデーション（var(--color-black)）を設定します */
     background: var(--color-black);
+    /* 文字色（var(--color-white)）を設定します */
     color: var(--color-white);
+    /* 文字サイズ（0.56rem）を設定します */
     font-size: 0.56rem;
+    /* 文字の太さ（800）を設定します */
     font-weight: 800;
+    /* 文字と文字の横間隔（0.1em）を調整します */
     letter-spacing: 0.1em;
+    /* 要素の内側余白（2px 6px）を設定します */
     padding: 2px 6px;
+    /* 角丸の半径（3px）を設定します */
     border-radius: 3px;
+    /* 要素の左側の外側余白（4px）を設定します */
     margin-left: 4px;
+    /* 表セル・インライン要素の縦方向揃え（middle）を指定します */
     vertical-align: middle;
 }
 
+/* セレクタ「.admin-header-tools」に対するスタイル定義を開始します */
 .admin-header-tools {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（12px）を設定します */
     gap: 12px;
 }
 
+/* セレクタ「.admin-sync-badge」に対するスタイル定義を開始します */
 .admin-sync-badge {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（6px）を設定します */
     gap: 6px;
+    /* 文字サイズ（0.72rem）を設定します */
     font-size: 0.72rem;
+    /* 文字の太さ（600）を設定します */
     font-weight: 600;
+    /* 文字色（var(--color-gray-dark)）を設定します */
     color: var(--color-gray-dark);
+    /* 背景色またはグラデーション（var(--color-gray-bg)）を設定します */
     background: var(--color-gray-bg);
+    /* 枠線の太さ・種類・色（1px solid var(--color-gray-light)）を設定します */
     border: 1px solid var(--color-gray-light);
+    /* 要素の内側余白（5px 11px）を設定します */
     padding: 5px 11px;
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
+    /* 空白とテキスト折り返し制御（nowrap）を指定します */
     white-space: nowrap;
 }
 
+/* セレクタ「.admin-sync-dot」に対するスタイル定義を開始します */
 .admin-sync-dot {
+    /* 要素の横幅（7px）を設定します */
     width: 7px;
+    /* 要素の高さ（7px）を設定します */
     height: 7px;
+    /* 角丸の半径（50%）を設定します */
     border-radius: 50%;
+    /* 背景色またはグラデーション（#9ca3af）を設定します */
     background: #9ca3af;
 }
 
+/* セレクタ「.admin-sync-badge.is-online .admin-sync-dot」に対するスタイル定義を開始します */
 .admin-sync-badge.is-online .admin-sync-dot {
+    /* 背景色またはグラデーション（#16a34a）を設定します */
     background: #16a34a;
+    /* 立体感を出すドロップシャドウ（0 0 0 3px rgba(22, 163, 74, 0.16)）を付けます */
     box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
 }
 
+/* セレクタ「.admin-sync-badge.is-local .admin-sync-dot」に対するスタイル定義を開始します */
 .admin-sync-badge.is-local .admin-sync-dot {
+    /* 背景色またはグラデーション（#d97706）を設定します */
     background: #d97706;
+    /* 立体感を出すドロップシャドウ（0 0 0 3px rgba(217, 119, 6, 0.16)）を付けます */
     box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.16);
 }
 
+/* セレクタ「.admin-store-link」に対するスタイル定義を開始します */
 .admin-store-link {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（6px）を設定します */
     gap: 6px;
+    /* 文字サイズ（0.76rem）を設定します */
     font-size: 0.76rem;
+    /* 要素の内側余白（7px 14px）を設定します */
     padding: 7px 14px;
+    /* 空白とテキスト折り返し制御（nowrap）を指定します */
     white-space: nowrap;
 }
 
+/* セレクタ「.admin-mobile-tabs」に対するスタイル定義を開始します */
 .admin-mobile-tabs {
+    /* 要素のレイアウト方式（none）を指定します */
     display: none;
+    /* 要素の配置基準モード（sticky）を指定します */
     position: sticky;
+    /* 基準位置の上端からの距離（var(--header-height)）を指定します */
     top: var(--header-height);
+    /* 要素どうしの重なり順（手前・奥: 90）を指定します */
     z-index: 90;
+    /* 背景色またはグラデーション（var(--color-white)）を設定します */
     background: var(--color-white);
+    /* 下辺の境界線（1px solid var(--color-gray-light)）を設定します */
     border-bottom: 1px solid var(--color-gray-light);
+    /* 要素の内側余白（8px 14px）を設定します */
     padding: 8px 14px;
+    /* 子要素どうしの間隔（6px）を設定します */
     gap: 6px;
 }
 
+/* セレクタ「.admin-mobile-tab」に対するスタイル定義を開始します */
 .admin-mobile-tab {
+    /* フレックスアイテムの伸縮比率・基準サイズ（1）を設定します */
     flex: 1;
+    /* 枠線の太さ・種類・色（1px solid var(--color-gray-light)）を設定します */
     border: 1px solid var(--color-gray-light);
+    /* 背景色またはグラデーション（var(--color-white)）を設定します */
     background: var(--color-white);
+    /* 文字色（var(--color-gray-dark)）を設定します */
     color: var(--color-gray-dark);
+    /* 使用するフォントファミリー（inherit）を指定します */
     font-family: inherit;
+    /* 文字サイズ（0.76rem）を設定します */
     font-size: 0.76rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 要素の内側余白（8px 6px）を設定します */
     padding: 8px 6px;
+    /* 角丸の半径（6px）を設定します */
     border-radius: 6px;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
+    /* 状態変化時のなめらかなアニメーション設定（all var(--transition-fast)）です */
     transition: all var(--transition-fast);
 }
 
+/* セレクタ「.admin-mobile-tab.active」に対するスタイル定義を開始します */
 .admin-mobile-tab.active {
+    /* 背景色またはグラデーション（var(--color-black)）を設定します */
     background: var(--color-black);
+    /* 枠線の色（var(--color-black)）を変更します */
     border-color: var(--color-black);
+    /* 文字色（var(--color-white)）を設定します */
     color: var(--color-white);
 }
 
+/* セレクタ「.admin-main」に対するスタイル定義を開始します */
 .admin-main {
+    /* フレックスアイテムの伸縮比率・基準サイズ（1）を設定します */
     flex: 1;
+    /* 要素の上側の内側余白（calc(var(--header-height) + 28px)）を設定します */
     padding-top: calc(var(--header-height) + 28px);
+    /* 要素の下側の内側余白（64px）を設定します */
     padding-bottom: 64px;
 }
 
+/* セレクタ「.admin-container」に対するスタイル定義を開始します */
 .admin-container {
+    /* 要素の最大横幅（var(--container-max-width)）を制限します */
     max-width: var(--container-max-width);
+    /* 要素の外側余白（0 auto）を設定します */
     margin: 0 auto;
+    /* 要素の内側余白（0 24px）を設定します */
     padding: 0 24px;
 }
 
+/* セレクタ「.admin-hero-bar」に対するスタイル定義を開始します */
 .admin-hero-bar {
+    /* 要素の下側の外側余白（24px）を設定します */
     margin-bottom: 24px;
 }
 
+/* セレクタ「.admin-page-title」に対するスタイル定義を開始します */
 .admin-page-title {
+    /* 文字サイズ（1.65rem）を設定します */
     font-size: 1.65rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字と文字の横間隔（0.04em）を調整します */
     letter-spacing: 0.04em;
+    /* 要素の上側の外側余白（4px）を設定します */
     margin-top: 4px;
+    /* 要素の下側の外側余白（6px）を設定します */
     margin-bottom: 6px;
 }
 
+/* セレクタ「.admin-page-desc」に対するスタイル定義を開始します */
 .admin-page-desc {
+    /* 文字サイズ（0.85rem）を設定します */
     font-size: 0.85rem;
+    /* 文字色（var(--color-gray-medium)）を設定します */
     color: var(--color-gray-medium);
 }
 
 /* KPIカード（マイページ統計カードと同系統のシャープなモノトーンデザイン） */
 .admin-kpi-grid {
+    /* 要素のレイアウト方式（grid）を指定します */
     display: grid;
+    /* グリッドの横列（カラム）構成（repeat(4, 1fr)）を定義します */
     grid-template-columns: repeat(4, 1fr);
+    /* 子要素どうしの間隔（16px）を設定します */
     gap: 16px;
+    /* 要素の下側の外側余白（32px）を設定します */
     margin-bottom: 32px;
 }
 
+/* セレクタ「.admin-kpi-card」に対するスタイル定義を開始します */
 .admin-kpi-card {
+    /* 背景色またはグラデーション（var(--color-white)）を設定します */
     background: var(--color-white);
+    /* 枠線の太さ・種類・色（1px solid var(--color-gray-light)）を設定します */
     border: 1px solid var(--color-gray-light);
+    /* 角丸の半径（8px）を設定します */
     border-radius: 8px;
+    /* 要素の内側余白（18px 20px）を設定します */
     padding: 18px 20px;
+    /* 立体感を出すドロップシャドウ（var(--shadow-subtle)）を付けます */
     box-shadow: var(--shadow-subtle);
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 子要素どうしの間隔（4px）を設定します */
     gap: 4px;
 }
 
+/* セレクタ「.admin-kpi-label」に対するスタイル定義を開始します */
 .admin-kpi-label {
+    /* 文字サイズ（0.72rem）を設定します */
     font-size: 0.72rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字と文字の横間隔（0.06em）を調整します */
     letter-spacing: 0.06em;
+    /* 文字色（var(--color-gray-medium)）を設定します */
     color: var(--color-gray-medium);
 }
 
+/* セレクタ「.admin-kpi-value」に対するスタイル定義を開始します */
 .admin-kpi-value {
+    /* 文字サイズ（1.75rem）を設定します */
     font-size: 1.75rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字と文字の横間隔（-0.02em）を調整します */
     letter-spacing: -0.02em;
+    /* 文字色（var(--color-black)）を設定します */
     color: var(--color-black);
+    /* 1行あたりの行間（1.2）を設定します */
     line-height: 1.2;
 }
 
+/* セレクタ「.admin-kpi-unit」に対するスタイル定義を開始します */
 .admin-kpi-unit {
+    /* 文字サイズ（0.82rem）を設定します */
     font-size: 0.82rem;
+    /* 文字の太さ（500）を設定します */
     font-weight: 500;
+    /* 文字色（var(--color-gray-medium)）を設定します */
     color: var(--color-gray-medium);
 }
 
+/* セレクタ「.admin-kpi-sub」に対するスタイル定義を開始します */
 .admin-kpi-sub {
+    /* 文字サイズ（0.72rem）を設定します */
     font-size: 0.72rem;
+    /* 文字色（var(--color-gray-medium)）を設定します */
     color: var(--color-gray-medium);
 }
 
 /* パネル切替 */
 .admin-panel {
+    /* 要素のレイアウト方式（none）を指定します */
     display: none;
+    /* キーフレームアニメーション設定（adminFadeIn 0.22s ease）を適用します */
     animation: adminFadeIn 0.22s ease;
 }
 
+/* セレクタ「.admin-panel.active」に対するスタイル定義を開始します */
 .admin-panel.active {
+    /* 要素のレイアウト方式（block）を指定します */
     display: block;
 }
 
+/* アニメーション「adminFadeIn」の動きのステップを定義します */
 @keyframes adminFadeIn {
+    /* セレクタ「from」に対するスタイル定義を開始します */
     from {
+        /* 要素の不透明度（0）を設定します */
         opacity: 0;
+        /* 移動・拡大縮小・回転などの変形（translateY(6px)）を適用します */
         transform: translateY(6px);
     }
+    /* セレクタ「to」に対するスタイル定義を開始します */
     to {
+        /* 要素の不透明度（1）を設定します */
         opacity: 1;
+        /* 移動・拡大縮小・回転などの変形（translateY(0)）を適用します */
         transform: translateY(0);
     }
 }
 
+/* セレクタ「.admin-section-head」に対するスタイル定義を開始します */
 .admin-section-head {
+    /* 要素の下側の外側余白（18px）を設定します */
     margin-bottom: 18px;
 }
 
+/* セレクタ「.admin-section-head-flex」に対するスタイル定義を開始します */
 .admin-section-head-flex {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（flex-end）を指定します */
     align-items: flex-end;
+    /* 主軸方向の子要素の配置・間隔揃え（space-between）を指定します */
     justify-content: space-between;
+    /* 子要素どうしの間隔（16px）を設定します */
     gap: 16px;
+    /* フレックス子要素の折り返し有無（wrap）を指定します */
     flex-wrap: wrap;
 }
 
+/* セレクタ「.admin-section-note」に対するスタイル定義を開始します */
 .admin-section-note {
+    /* 文字サイズ（0.82rem）を設定します */
     font-size: 0.82rem;
+    /* 文字色（var(--color-gray-medium)）を設定します */
     color: var(--color-gray-medium);
+    /* 要素の上側の外側余白（4px）を設定します */
     margin-top: 4px;
 }
 
+/* セレクタ「.admin-head-actions」に対するスタイル定義を開始します */
 .admin-head-actions {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 子要素どうしの間隔（10px）を設定します */
     gap: 10px;
+    /* フレックス子要素の折り返し有無（wrap）を指定します */
     flex-wrap: wrap;
 }
 
+/* セレクタ「.admin-sub-section」に対するスタイル定義を開始します */
 .admin-sub-section {
+    /* 要素の上側の外側余白（36px）を設定します */
     margin-top: 36px;
 }
 
+/* セレクタ「.admin-sub-title」に対するスタイル定義を開始します */
 .admin-sub-title {
+    /* 文字サイズ（1.1rem）を設定します */
     font-size: 1.1rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 要素の上側の外側余白（2px）を設定します */
     margin-top: 2px;
 }
 
 /* カードボックス共通 */
 .admin-card-box {
+    /* 背景色またはグラデーション（var(--color-white)）を設定します */
     background: var(--color-white);
+    /* 枠線の太さ・種類・色（1px solid var(--color-gray-light)）を設定します */
     border: 1px solid var(--color-gray-light);
+    /* 角丸の半径（10px）を設定します */
     border-radius: 10px;
+    /* 要素の内側余白（24px）を設定します */
     padding: 24px;
+    /* 立体感を出すドロップシャドウ（var(--shadow-subtle)）を付けます */
     box-shadow: var(--shadow-subtle);
 }
 
+/* セレクタ「.admin-box-label」に対するスタイル定義を開始します */
 .admin-box-label {
+    /* 文字サイズ（0.7rem）を設定します */
     font-size: 0.7rem;
+    /* 文字の太さ（800）を設定します */
     font-weight: 800;
+    /* 文字と文字の横間隔（0.14em）を調整します */
     letter-spacing: 0.14em;
+    /* 文字色（var(--color-gray-medium)）を設定します */
     color: var(--color-gray-medium);
+    /* 要素の下側の外側余白（14px）を設定します */
     margin-bottom: 14px;
+    /* 要素のレイアウト方式（block）を指定します */
     display: block;
 }
 
+/* セレクタ「.admin-box-label-row」に対するスタイル定義を開始します */
 .admin-box-label-row {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（space-between）を指定します */
     justify-content: space-between;
+    /* 要素の下側の外側余白（14px）を設定します */
     margin-bottom: 14px;
 }
 
+/* セレクタ「.admin-box-label-row .admin-box-label」に対するスタイル定義を開始します */
 .admin-box-label-row .admin-box-label {
+    /* 要素の下側の外側余白（0）を設定します */
     margin-bottom: 0;
 }
 
+/* セレクタ「.admin-box-hint」に対するスタイル定義を開始します */
 .admin-box-hint {
+    /* 文字サイズ（0.76rem）を設定します */
     font-size: 0.76rem;
+    /* 文字色（var(--color-gray-medium)）を設定します */
     color: var(--color-gray-medium);
+    /* 要素の上側の外側余白（-8px）を設定します */
     margin-top: -8px;
+    /* 要素の下側の外側余白（16px）を設定します */
     margin-bottom: 16px;
 }
 
@@ -268,382 +448,663 @@
 /*  TAB 1: 新商品追加ワークベンチ */
 /* ========================================================================== */
 .admin-product-workbench {
+    /* 要素のレイアウト方式（grid）を指定します */
     display: grid;
+    /* グリッドの横列（カラム）構成（320px 1fr）を定義します */
     grid-template-columns: 320px 1fr;
+    /* 子要素どうしの間隔（24px）を設定します */
     gap: 24px;
+    /* 交差軸方向の子要素の揃え位置（start）を指定します */
     align-items: start;
 }
 
+/* セレクタ「.admin-preview-card-box」に対するスタイル定義を開始します */
 .admin-preview-card-box {
+    /* 要素の配置基準モード（sticky）を指定します */
     position: sticky;
+    /* 基準位置の上端からの距離（calc(var(--header-height) + 20px)）を指定します */
     top: calc(var(--header-height) + 20px);
 }
 
+/* セレクタ「.admin-preview-replica」に対するスタイル定義を開始します */
 .admin-preview-replica {
+    /* クリック・タッチイベントの受け付け可否（none）を設定します */
     pointer-events: none;
+    /* 要素の外側余白（0）を設定します */
     margin: 0;
 }
 
+/* セレクタ「.admin-preview-replica .product-img-wrap」に対するスタイル定義を開始します */
 .admin-preview-replica .product-img-wrap {
+    /* 要素の縦横比率（3 / 4）を固定します */
     aspect-ratio: 3 / 4;
+    /* 背景色またはグラデーション（var(--color-gray-bg)）を設定します */
     background: var(--color-gray-bg);
+    /* 角丸の半径（6px）を設定します */
     border-radius: 6px;
+    /* 領域外へのはみ出し表示制御（hidden）を設定します */
     overflow: hidden;
+    /* 要素の配置基準モード（relative）を指定します */
     position: relative;
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（center）を指定します */
     justify-content: center;
 }
 
+/* セレクタ「.admin-preview-replica .product-img」に対するスタイル定義を開始します */
 .admin-preview-replica .product-img {
+    /* 要素の横幅（100%）を設定します */
     width: 100%;
+    /* 要素の高さ（100%）を設定します */
     height: 100%;
+    /* 画像の枠内収め方（contain）を指定します */
     object-fit: contain;
+    /* 要素の内側余白（12px）を設定します */
     padding: 12px;
 }
 
+/* セレクタ「.badge-featured」に対するスタイル定義を開始します */
 .badge-featured {
+    /* 背景色またはグラデーション（#111111）を設定します */
     background: #111111;
+    /* 文字色（#fde68a）を設定します */
     color: #fde68a;
 }
 
+/* セレクタ「.admin-form」に対するスタイル定義を開始します */
 .admin-form {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 子要素どうしの間隔（16px）を設定します */
     gap: 16px;
 }
 
+/* セレクタ「.admin-form .admin-box-label」に対するスタイル定義を開始します */
 .admin-form .admin-box-label {
+    /* 要素の下側の外側余白（2px）を設定します */
     margin-bottom: 2px;
 }
 
+/* セレクタ「.admin-form-group」に対するスタイル定義を開始します */
 .admin-form-group {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 子要素どうしの間隔（6px）を設定します */
     gap: 6px;
+    /* 要素の下側の外側余白（0）を設定します */
     margin-bottom: 0;
+    /* 要素の最小横幅（0）を設定します */
     min-width: 0;
+    /* 要素の横幅（100%）を設定します */
     width: 100%;
 }
 
+/* セレクタ「.admin-form .form-label」に対するスタイル定義を開始します */
 .admin-form .form-label {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（6px）を設定します */
     gap: 6px;
+    /* 文字サイズ（0.8rem）を設定します */
     font-size: 0.8rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（var(--color-dark)）を設定します */
     color: var(--color-dark);
+    /* 1行あたりの行間（1.35）を設定します */
     line-height: 1.35;
+    /* 要素の最小高さ（22px）を確保します */
     min-height: 22px;
+    /* 要素の外側余白（0）を設定します */
     margin: 0;
 }
 
+/* セレクタ「.admin-form .form-input」に対するスタイル定義を開始します */
 .admin-form .form-input {
+    /* 要素のレイアウト方式（block）を指定します */
     display: block;
+    /* 要素の横幅（100%）を設定します */
     width: 100%;
+    /* 要素の最小横幅（0）を設定します */
     min-width: 0;
+    /* 要素の高さ（42px）を設定します */
     height: 42px;
+    /* 要素の内側余白（9px 12px）を設定します */
     padding: 9px 12px;
+    /* 文字サイズ（0.88rem）を設定します */
     font-size: 0.88rem;
+    /* 1行あたりの行間（1.4）を設定します */
     line-height: 1.4;
+    /* 文字色（var(--color-black)）を設定します */
     color: var(--color-black);
+    /* 背景色またはグラデーション（var(--color-white)）を設定します */
     background: var(--color-white);
+    /* 枠線の太さ・種類・色（1px solid #d4d4d8）を設定します */
     border: 1px solid #d4d4d8;
+    /* 角丸の半径（6px）を設定します */
     border-radius: 6px;
+    /* 幅・高さに余白と枠線を含める計算方式（border-box）を指定します */
     box-sizing: border-box;
+    /* 状態変化時のなめらかなアニメーション設定（border-color var(--transition-fas…）です */
     transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
+/* セレクタ「.admin-form .form-input:focus」に対するスタイル定義を開始します */
 .admin-form .form-input:focus {
+    /* 枠線の色（var(--color-black)）を変更します */
     border-color: var(--color-black);
+    /* 立体感を出すドロップシャドウ（0 0 0 2px rgba(17, 17, 17, 0.08)）を付けます */
     box-shadow: 0 0 0 2px rgba(17, 17, 17, 0.08);
 }
 
+/* セレクタ「.admin-form textarea.form-input」に対するスタイル定義を開始します */
 .admin-form textarea.form-input {
+    /* 要素の高さ（auto）を設定します */
     height: auto;
+    /* 要素の最小高さ（84px）を確保します */
     min-height: 84px;
+    /* 要素の内側余白（10px 12px）を設定します */
     padding: 10px 12px;
+    /* 1行あたりの行間（1.6）を設定します */
     line-height: 1.6;
 }
 
+/* セレクタ「.admin-form-row-2」に対するスタイル定義を開始します */
 .admin-form-row-2 {
+    /* 要素のレイアウト方式（grid）を指定します */
     display: grid;
+    /* グリッドの横列（カラム）構成（repeat(2, minmax(0, 1fr))）を定義します */
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* 子要素どうしの間隔（14px）を設定します */
     gap: 14px;
+    /* 交差軸方向の子要素の揃え位置（start）を指定します */
     align-items: start;
 }
 
+/* セレクタ「.admin-form-row-3」に対するスタイル定義を開始します */
 .admin-form-row-3 {
+    /* 要素のレイアウト方式（grid）を指定します */
     display: grid;
+    /* グリッドの横列（カラム）構成（repeat(3, minmax(0, 1fr))）を定義します */
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* 子要素どうしの間隔（14px）を設定します */
     gap: 14px;
+    /* 交差軸方向の子要素の揃え位置（start）を指定します */
     align-items: start;
 }
 
+/* セレクタ「.admin-req」に対するスタイル定義を開始します */
 .admin-req {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（center）を指定します */
     justify-content: center;
+    /* 背景色またはグラデーション（var(--color-black)）を設定します */
     background: var(--color-black);
+    /* 文字色（var(--color-white)）を設定します */
     color: var(--color-white);
+    /* 文字サイズ（0.58rem）を設定します */
     font-size: 0.58rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 要素の内側余白（2px 6px）を設定します */
     padding: 2px 6px;
+    /* 角丸の半径（3px）を設定します */
     border-radius: 3px;
+    /* 1行あたりの行間（1.1）を設定します */
     line-height: 1.1;
+    /* スペース不足時の縮みやすさ（0）を設定します */
     flex-shrink: 0;
 }
 
+/* セレクタ「.admin-textarea」に対するスタイル定義を開始します */
 .admin-textarea {
+    /* テキストエリアのリサイズ許可方向（vertical）を指定します */
     resize: vertical;
+    /* 要素の最小高さ（84px）を確保します */
     min-height: 84px;
+    /* 1行あたりの行間（1.6）を設定します */
     line-height: 1.6;
 }
 
+/* セレクタ「.admin-upload-dropzone」に対するスタイル定義を開始します */
 .admin-upload-dropzone {
+    /* 枠線の太さ・種類・色（1.5px dashed #cbd5e1）を設定します */
     border: 1.5px dashed #cbd5e1;
+    /* 角丸の半径（8px）を設定します */
     border-radius: 8px;
+    /* 背景色またはグラデーション（var(--color-gray-bg)）を設定します */
     background: var(--color-gray-bg);
+    /* 要素の内側余白（20px 16px）を設定します */
     padding: 20px 16px;
+    /* テキストの水平揃え位置（center）を指定します */
     text-align: center;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
+    /* 状態変化時のなめらかなアニメーション設定（all var(--transition-fast)）です */
     transition: all var(--transition-fast);
 }
 
+/* セレクタ「.admin-upload-dropzone:hover」に対するスタイル定義を開始します */
 .admin-upload-dropzone:hover,
+/* セレクタ「.admin-upload-dropzone.is-dragover」に対するスタイル定義を開始します */
 .admin-upload-dropzone.is-dragover {
+    /* 枠線の色（var(--color-black)）を変更します */
     border-color: var(--color-black);
+    /* 背景色またはグラデーション（#f1f5f9）を設定します */
     background: #f1f5f9;
 }
 
+/* セレクタ「.admin-upload-inner」に対するスタイル定義を開始します */
 .admin-upload-inner {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（6px）を設定します */
     gap: 6px;
+    /* 文字色（var(--color-dark)）を設定します */
     color: var(--color-dark);
+    /* 文字サイズ（0.82rem）を設定します */
     font-size: 0.82rem;
+    /* 文字の太さ（600）を設定します */
     font-weight: 600;
 }
 
+/* セレクタ「.admin-upload-inner small」に対するスタイル定義を開始します */
 .admin-upload-inner small {
+    /* 文字サイズ（0.72rem）を設定します */
     font-size: 0.72rem;
+    /* 文字の太さ（400）を設定します */
     font-weight: 400;
+    /* 文字色（var(--color-gray-medium)）を設定します */
     color: var(--color-gray-medium);
 }
 
+/* セレクタ「.admin-upload-dropzone.is-processing」に対するスタイル定義を開始します */
 .admin-upload-dropzone.is-processing {
+    /* 要素の不透明度（0.72）を設定します */
     opacity: 0.72;
+    /* クリック・タッチイベントの受け付け可否（none）を設定します */
     pointer-events: none;
+    /* 枠線の色（var(--color-black)）を変更します */
     border-color: var(--color-black);
 }
 
+/* セレクタ「.admin-bg-status-box」に対するスタイル定義を開始します */
 .admin-bg-status-box {
+    /* 要素の上側の外側余白（8px）を設定します */
     margin-top: 8px;
+    /* 要素の内側余白（10px 12px）を設定します */
     padding: 10px 12px;
+    /* 角丸の半径（6px）を設定します */
     border-radius: 6px;
+    /* 枠線の太さ・種類・色（1px solid #e4e4e7）を設定します */
     border: 1px solid #e4e4e7;
+    /* 背景色またはグラデーション（#fafafa）を設定します */
     background: #fafafa;
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 子要素どうしの間隔（7px）を設定します */
     gap: 7px;
 }
 
+/* セレクタ「.admin-bg-status-box.is-done」に対するスタイル定義を開始します */
 .admin-bg-status-box.is-done {
+    /* 枠線の色（#bbf7d0）を変更します */
     border-color: #bbf7d0;
+    /* 背景色またはグラデーション（#f0fdf4）を設定します */
     background: #f0fdf4;
 }
 
+/* セレクタ「.admin-bg-status-top」に対するスタイル定義を開始します */
 .admin-bg-status-top {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（space-between）を指定します */
     justify-content: space-between;
+    /* 子要素どうしの間隔（8px）を設定します */
     gap: 8px;
+    /* 文字サイズ（0.76rem）を設定します */
     font-size: 0.76rem;
+    /* 文字の太さ（600）を設定します */
     font-weight: 600;
+    /* 文字色（var(--color-dark)）を設定します */
     color: var(--color-dark);
 }
 
+/* セレクタ「.admin-bg-status-actions」に対するスタイル定義を開始します */
 .admin-bg-status-actions {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（8px）を設定します */
     gap: 8px;
+    /* スペース不足時の縮みやすさ（0）を設定します */
     flex-shrink: 0;
 }
 
+/* セレクタ「.admin-bg-status-pct」に対するスタイル定義を開始します */
 .admin-bg-status-pct {
+    /* 文字サイズ（0.74rem）を設定します */
     font-size: 0.74rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（var(--color-black)）を設定します */
     color: var(--color-black);
+    /* 数字の幅揃え表示設定（tabular-nums）を指定します */
     font-variant-numeric: tabular-nums;
 }
 
+/* セレクタ「.admin-bg-progress-track」に対するスタイル定義を開始します */
 .admin-bg-progress-track {
+    /* 要素の横幅（100%）を設定します */
     width: 100%;
+    /* 要素の高さ（6px）を設定します */
     height: 6px;
+    /* 背景色またはグラデーション（#e4e4e7）を設定します */
     background: #e4e4e7;
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
+    /* 領域外へのはみ出し表示制御（hidden）を設定します */
     overflow: hidden;
 }
 
+/* セレクタ「.admin-bg-progress-fill」に対するスタイル定義を開始します */
 .admin-bg-progress-fill {
+    /* 要素の高さ（100%）を設定します */
     height: 100%;
+    /* 背景色またはグラデーション（var(--color-black)）を設定します */
     background: var(--color-black);
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
+    /* 状態変化時のなめらかなアニメーション設定（width 0.2s ease）です */
     transition: width 0.2s ease;
 }
 
+/* セレクタ「.admin-bg-toggle-btn」に対するスタイル定義を開始します */
 .admin-bg-toggle-btn {
+    /* 要素の内側余白（3px 9px）を設定します */
     padding: 3px 9px;
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
+    /* 枠線の太さ・種類・色（1px solid #d4d4d8）を設定します */
     border: 1px solid #d4d4d8;
+    /* 背景色またはグラデーション（#ffffff）を設定します */
     background: #ffffff;
+    /* 文字色（var(--color-dark)）を設定します */
     color: var(--color-dark);
+    /* 文字サイズ（0.7rem）を設定します */
     font-size: 0.7rem;
+    /* 文字の太さ（600）を設定します */
     font-weight: 600;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
+    /* 状態変化時のなめらかなアニメーション設定（all var(--transition-fast)）です */
     transition: all var(--transition-fast);
 }
 
+/* セレクタ「.admin-bg-toggle-btn:hover」に対するスタイル定義を開始します */
 .admin-bg-toggle-btn:hover {
+    /* 枠線の色（var(--color-black)）を変更します */
     border-color: var(--color-black);
+    /* 文字色（var(--color-black)）を設定します */
     color: var(--color-black);
 }
 
+/* セレクタ「.admin-checkbox-row」に対するスタイル定義を開始します */
 .admin-checkbox-row {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 子要素どうしの間隔（10px）を設定します */
     gap: 10px;
+    /* フレックス子要素の折り返し有無（wrap）を指定します */
     flex-wrap: wrap;
+    /* 要素の下側の外側余白（0）を設定します */
     margin-bottom: 0;
 }
 
+/* セレクタ「.admin-check-pill」に対するスタイル定義を開始します */
 .admin-check-pill {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（8px）を設定します */
     gap: 8px;
+    /* 要素の内側余白（8px 14px）を設定します */
     padding: 8px 14px;
+    /* 枠線の太さ・種類・色（1px solid var(--color-gray-light)）を設定します */
     border: 1px solid var(--color-gray-light);
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
+    /* 背景色またはグラデーション（var(--color-gray-bg)）を設定します */
     background: var(--color-gray-bg);
+    /* 文字サイズ（0.8rem）を設定します */
     font-size: 0.8rem;
+    /* 文字の太さ（600）を設定します */
     font-weight: 600;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
+    /* 状態変化時のなめらかなアニメーション設定（all var(--transition-fast)）です */
     transition: all var(--transition-fast);
 }
 
+/* セレクタ「.admin-check-pill:has(input:checked)」に対するスタイル定義を開始します */
 .admin-check-pill:has(input:checked) {
+    /* 背景色またはグラデーション（var(--color-black)）を設定します */
     background: var(--color-black);
+    /* 枠線の色（var(--color-black)）を変更します */
     border-color: var(--color-black);
+    /* 文字色（var(--color-white)）を設定します */
     color: var(--color-white);
 }
 
+/* セレクタ「.admin-check-pill input」に対するスタイル定義を開始します */
 .admin-check-pill input {
+    /* CSSプロパティ accent-color に値（var(--color-black)）を設定します */
     accent-color: var(--color-black);
 }
 
+/* セレクタ「.admin-form-actions」に対するスタイル定義を開始します */
 .admin-form-actions {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 主軸方向の子要素の配置・間隔揃え（flex-end）を指定します */
     justify-content: flex-end;
+    /* 子要素どうしの間隔（10px）を設定します */
     gap: 10px;
+    /* 要素の上側の内側余白（8px）を設定します */
     padding-top: 8px;
+    /* 上辺の境界線（1px solid var(--color-gray-light)）を設定します */
     border-top: 1px solid var(--color-gray-light);
 }
 
 /* 追加済み新商品グリッド */
 .admin-custom-products-grid {
+    /* 要素のレイアウト方式（grid）を指定します */
     display: grid;
+    /* グリッドの横列（カラム）構成（repeat(4, 1fr)）を定義します */
     grid-template-columns: repeat(4, 1fr);
+    /* 子要素どうしの間隔（18px）を設定します */
     gap: 18px;
 }
 
+/* セレクタ「.admin-custom-card」に対するスタイル定義を開始します */
 .admin-custom-card {
+    /* 背景色またはグラデーション（var(--color-white)）を設定します */
     background: var(--color-white);
+    /* 枠線の太さ・種類・色（1px solid var(--color-gray-light)）を設定します */
     border: 1px solid var(--color-gray-light);
+    /* 角丸の半径（8px）を設定します */
     border-radius: 8px;
+    /* 領域外へのはみ出し表示制御（hidden）を設定します */
     overflow: hidden;
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 立体感を出すドロップシャドウ（var(--shadow-subtle)）を付けます */
     box-shadow: var(--shadow-subtle);
 }
 
+/* セレクタ「.admin-custom-card-img-wrap」に対するスタイル定義を開始します */
 .admin-custom-card-img-wrap {
+    /* 要素の縦横比率（3 / 4）を固定します */
     aspect-ratio: 3 / 4;
+    /* 背景色またはグラデーション（var(--color-gray-bg)）を設定します */
     background: var(--color-gray-bg);
+    /* 要素の配置基準モード（relative）を指定します */
     position: relative;
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（center）を指定します */
     justify-content: center;
+    /* 要素の内側余白（12px）を設定します */
     padding: 12px;
 }
 
+/* セレクタ「.admin-custom-card-img」に対するスタイル定義を開始します */
 .admin-custom-card-img {
+    /* 要素の横幅（100%）を設定します */
     width: 100%;
+    /* 要素の高さ（100%）を設定します */
     height: 100%;
+    /* 画像の枠内収め方（contain）を指定します */
     object-fit: contain;
 }
 
+/* セレクタ「.admin-custom-card-body」に対するスタイル定義を開始します */
 .admin-custom-card-body {
+    /* 要素の内側余白（14px）を設定します */
     padding: 14px;
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 子要素どうしの間隔（4px）を設定します */
     gap: 4px;
+    /* フレックスアイテムの伸縮比率・基準サイズ（1）を設定します */
     flex: 1;
 }
 
+/* セレクタ「.admin-custom-card-meta」に対するスタイル定義を開始します */
 .admin-custom-card-meta {
+    /* 文字サイズ（0.68rem）を設定します */
     font-size: 0.68rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（var(--color-gray-medium)）を設定します */
     color: var(--color-gray-medium);
+    /* 文字と文字の横間隔（0.04em）を調整します */
     letter-spacing: 0.04em;
 }
 
+/* セレクタ「.admin-custom-card-name」に対するスタイル定義を開始します */
 .admin-custom-card-name {
+    /* 文字サイズ（0.88rem）を設定します */
     font-size: 0.88rem;
+    /* 文字の太さ（600）を設定します */
     font-weight: 600;
+    /* 1行あたりの行間（1.4）を設定します */
     line-height: 1.4;
 }
 
+/* セレクタ「.admin-custom-card-price」に対するスタイル定義を開始します */
 .admin-custom-card-price {
+    /* 文字サイズ（0.92rem）を設定します */
     font-size: 0.92rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 要素の上側の外側余白（2px）を設定します */
     margin-top: 2px;
 }
 
+/* セレクタ「.admin-custom-card-foot」に対するスタイル定義を開始します */
 .admin-custom-card-foot {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（space-between）を指定します */
     justify-content: space-between;
+    /* 子要素どうしの間隔（8px）を設定します */
     gap: 8px;
+    /* 要素の上側の外側余白（auto）を設定します */
     margin-top: auto;
+    /* 要素の上側の内側余白（12px）を設定します */
     padding-top: 12px;
 }
 
+/* セレクタ「.admin-btn-danger-xs」に対するスタイル定義を開始します */
 .admin-btn-danger-xs {
+    /* 枠線の太さ・種類・色（1px solid #fecaca）を設定します */
     border: 1px solid #fecaca;
+    /* 背景色またはグラデーション（#fff5f5）を設定します */
     background: #fff5f5;
+    /* 文字色（#dc2626）を設定します */
     color: #dc2626;
+    /* 文字サイズ（0.72rem）を設定します */
     font-size: 0.72rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 要素の内側余白（5px 10px）を設定します */
     padding: 5px 10px;
+    /* 角丸の半径（4px）を設定します */
     border-radius: 4px;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
+    /* 状態変化時のなめらかなアニメーション設定（all var(--transition-fast)）です */
     transition: all var(--transition-fast);
 }
 
+/* セレクタ「.admin-btn-danger-xs:hover」に対するスタイル定義を開始します */
 .admin-btn-danger-xs:hover {
+    /* 背景色またはグラデーション（#dc2626）を設定します */
     background: #dc2626;
+    /* 枠線の色（#dc2626）を変更します */
     border-color: #dc2626;
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
 }
 
+/* セレクタ「.admin-empty-box」に対するスタイル定義を開始します */
 .admin-empty-box {
+    /* グリッド内で占有する横列範囲（1 / -1）を指定します */
     grid-column: 1 / -1;
+    /* 背景色またはグラデーション（var(--color-white)）を設定します */
     background: var(--color-white);
+    /* 枠線の太さ・種類・色（1px dashed var(--color-gray-light)）を設定します */
     border: 1px dashed var(--color-gray-light);
+    /* 角丸の半径（10px）を設定します */
     border-radius: 10px;
+    /* 要素の内側余白（36px 20px）を設定します */
     padding: 36px 20px;
+    /* テキストの水平揃え位置（center）を指定します */
     text-align: center;
+    /* 文字色（var(--color-gray-medium)）を設定します */
     color: var(--color-gray-medium);
+    /* 文字サイズ（0.86rem）を設定します */
     font-size: 0.86rem;
 }
 
@@ -651,614 +1112,1100 @@
 /*  TAB 2: おすすめ商品の変更 */
 /* ========================================================================== */
 .admin-featured-stage-head {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（space-between）を指定します */
     justify-content: space-between;
+    /* 要素の下側の外側余白（14px）を設定します */
     margin-bottom: 14px;
 }
 
+/* セレクタ「.admin-featured-stage-head .admin-box-label」に対するスタイル定義を開始します */
 .admin-featured-stage-head .admin-box-label {
+    /* 要素の下側の外側余白（0）を設定します */
     margin-bottom: 0;
 }
 
+/* セレクタ「.admin-featured-counter」に対するスタイル定義を開始します */
 .admin-featured-counter {
+    /* 文字サイズ（0.76rem）を設定します */
     font-size: 0.76rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 要素の内側余白（3px 10px）を設定します */
     padding: 3px 10px;
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
+    /* 背景色またはグラデーション（var(--color-black)）を設定します */
     background: var(--color-black);
+    /* 文字色（var(--color-white)）を設定します */
     color: var(--color-white);
 }
 
+/* セレクタ「.admin-featured-slots-grid」に対するスタイル定義を開始します */
 .admin-featured-slots-grid {
+    /* 要素のレイアウト方式（grid）を指定します */
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    /* グリッドの横列（カラム）構成（repeat(4, minmax(0, 1fr))）を定義します */
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    /* 子要素どうしの間隔（16px）を設定します */
     gap: 16px;
+    /* 交差軸方向の子要素の揃え位置（stretch）を指定します */
+    align-items: stretch;
 }
 
+/* セレクタ「.admin-featured-slot-card」に対するスタイル定義を開始します */
 .admin-featured-slot-card {
+    /* 枠線の太さ・種類・色（1.5px solid var(--color-black)）を設定します */
     border: 1.5px solid var(--color-black);
+    /* 角丸の半径（8px）を設定します */
     border-radius: 8px;
+    /* 背景色またはグラデーション（var(--color-white)）を設定します */
     background: var(--color-white);
+    /* 領域外へのはみ出し表示制御（hidden）を設定します */
     overflow: hidden;
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
 }
 
+/* セレクタ「.admin-featured-slot-card.is-empty」に対するスタイル定義を開始します */
 .admin-featured-slot-card.is-empty {
+    /* 枠線の太さ・種類・色（1.5px dashed #cbd5e1）を設定します */
     border: 1.5px dashed #cbd5e1;
+    /* 背景色またはグラデーション（var(--color-gray-bg)）を設定します */
     background: var(--color-gray-bg);
+    /* 要素の最小高さ（240px）を確保します */
     min-height: 240px;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（center）を指定します */
     justify-content: center;
+    /* 文字色（var(--color-gray-medium)）を設定します */
     color: var(--color-gray-medium);
+    /* 文字サイズ（0.8rem）を設定します */
     font-size: 0.8rem;
+    /* テキストの水平揃え位置（center）を指定します */
     text-align: center;
+    /* 要素の内側余白（16px）を設定します */
     padding: 16px;
 }
 
+/* セレクタ「.admin-slot-top-bar」に対するスタイル定義を開始します */
 .admin-slot-top-bar {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（space-between）を指定します */
     justify-content: space-between;
+    /* 要素の内側余白（7px 10px）を設定します */
     padding: 7px 10px;
+    /* 背景色またはグラデーション（var(--color-black)）を設定します */
     background: var(--color-black);
+    /* 文字色（var(--color-white)）を設定します */
     color: var(--color-white);
+    /* 文字サイズ（0.7rem）を設定します */
     font-size: 0.7rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字と文字の横間隔（0.06em）を調整します */
     letter-spacing: 0.06em;
 }
 
+/* セレクタ「.admin-slot-remove-btn」に対するスタイル定義を開始します */
 .admin-slot-remove-btn {
+    /* 枠線の太さ・種類・色（none）を設定します */
     border: none;
+    /* 背景色またはグラデーション（transparent）を設定します */
     background: transparent;
+    /* 文字色（rgba(255, 255, 255, 0.8)）を設定します */
     color: rgba(255, 255, 255, 0.8);
+    /* 文字サイズ（0.95rem）を設定します */
     font-size: 0.95rem;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
+    /* 1行あたりの行間（1）を設定します */
     line-height: 1;
+    /* 要素の内側余白（0 2px）を設定します */
     padding: 0 2px;
 }
 
+/* セレクタ「.admin-slot-remove-btn:hover」に対するスタイル定義を開始します */
 .admin-slot-remove-btn:hover {
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
 }
 
+/* セレクタ「.admin-slot-img-wrap」に対するスタイル定義を開始します */
 .admin-slot-img-wrap {
-    aspect-ratio: 3 / 4;
-    background: var(--color-gray-bg);
-    padding: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.admin-slot-img-wrap img {
+    /* 要素の配置基準モード（relative）を指定します */
+    position: relative;
+    /* 要素の横幅（100%）を設定します */
     width: 100%;
-    height: 100%;
-    object-fit: contain;
+    /* 要素の縦横比率（3 / 4）を固定します */
+    aspect-ratio: 3 / 4;
+    /* フレックスアイテムの伸縮比率・基準サイズ（0 0 auto）を設定します */
+    flex: 0 0 auto;
+    /* 領域外へのはみ出し表示制御（hidden）を設定します */
+    overflow: hidden;
+    /* 背景色またはグラデーション（var(--color-gray-bg)）を設定します */
+    background: var(--color-gray-bg);
 }
 
+/* セレクタ「.admin-slot-img-wrap img」に対するスタイル定義を開始します */
+.admin-slot-img-wrap img {
+    /* 要素の配置基準モード（absolute）を指定します */
+    position: absolute;
+    /* 上下左右の配置オフセット（10px）をまとめて指定します */
+    inset: 10px;
+    /* 要素の横幅（calc(100% - 20px)）を設定します */
+    width: calc(100% - 20px);
+    /* 要素の高さ（calc(100% - 20px)）を設定します */
+    height: calc(100% - 20px);
+    /* 画像の枠内収め方（contain）を指定します */
+    object-fit: contain;
+    /* 要素のレイアウト方式（block）を指定します */
+    display: block;
+}
+
+/* セレクタ「.admin-slot-body」に対するスタイル定義を開始します */
 .admin-slot-body {
+    /* 要素の内側余白（10px 12px 12px）を設定します */
     padding: 10px 12px 12px;
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 子要素どうしの間隔（4px）を設定します */
     gap: 4px;
+    /* フレックスアイテムの伸縮比率・基準サイズ（1）を設定します */
     flex: 1;
 }
 
+/* セレクタ「.admin-slot-name」に対するスタイル定義を開始します */
 .admin-slot-name {
+    /* 文字サイズ（0.8rem）を設定します */
     font-size: 0.8rem;
+    /* 文字の太さ（600）を設定します */
     font-weight: 600;
+    /* 1行あたりの行間（1.35）を設定します */
     line-height: 1.35;
+    /* 要素のレイアウト方式（-webkit-box）を指定します */
     display: -webkit-box;
+    /* 複数行テキストの最大表示行数（2行）を制限します */
     -webkit-line-clamp: 2;
+    /* 行数制限ボックスの並び方向（vertical）を指定します */
     -webkit-box-orient: vertical;
+    /* 領域外へのはみ出し表示制御（hidden）を設定します */
     overflow: hidden;
 }
 
+/* セレクタ「.admin-slot-price」に対するスタイル定義を開始します */
 .admin-slot-price {
+    /* 文字サイズ（0.82rem）を設定します */
     font-size: 0.82rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
 }
 
+/* セレクタ「.admin-slot-order-btns」に対するスタイル定義を開始します */
 .admin-slot-order-btns {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 子要素どうしの間隔（6px）を設定します */
     gap: 6px;
+    /* 要素の上側の外側余白（auto）を設定します */
     margin-top: auto;
+    /* 要素の上側の内側余白（8px）を設定します */
     padding-top: 8px;
 }
 
+/* セレクタ「.admin-slot-order-btn」に対するスタイル定義を開始します */
 .admin-slot-order-btn {
+    /* フレックスアイテムの伸縮比率・基準サイズ（1）を設定します */
     flex: 1;
+    /* 枠線の太さ・種類・色（1px solid var(--color-gray-light)）を設定します */
     border: 1px solid var(--color-gray-light);
+    /* 背景色またはグラデーション（var(--color-gray-bg)）を設定します */
     background: var(--color-gray-bg);
+    /* 文字色（var(--color-black)）を設定します */
     color: var(--color-black);
+    /* 文字サイズ（0.74rem）を設定します */
     font-size: 0.74rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 要素の内側余白（4px 0）を設定します */
     padding: 4px 0;
+    /* 角丸の半径（4px）を設定します */
     border-radius: 4px;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
 }
 
+/* セレクタ「.admin-slot-order-btn:hover:not(:disabled)」に対するスタイル定義を開始します */
 .admin-slot-order-btn:hover:not(:disabled) {
+    /* 背景色またはグラデーション（var(--color-black)）を設定します */
     background: var(--color-black);
+    /* 文字色（var(--color-white)）を設定します */
     color: var(--color-white);
+    /* 枠線の色（var(--color-black)）を変更します */
     border-color: var(--color-black);
 }
 
+/* セレクタ「.admin-slot-order-btn:disabled」に対するスタイル定義を開始します */
 .admin-slot-order-btn:disabled {
+    /* 要素の不透明度（0.35）を設定します */
     opacity: 0.35;
+    /* マウスホバー時のカーソル形状（not-allowed）を指定します */
     cursor: not-allowed;
 }
 
+/* セレクタ「.admin-filter-toolbar」に対するスタイル定義を開始します */
 .admin-filter-toolbar {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（space-between）を指定します */
     justify-content: space-between;
+    /* 子要素どうしの間隔（14px）を設定します */
     gap: 14px;
+    /* フレックス子要素の折り返し有無（wrap）を指定します */
     flex-wrap: wrap;
+    /* 要素の下側の外側余白（18px）を設定します */
     margin-bottom: 18px;
 }
 
+/* セレクタ「.admin-filter-pills」に対するスタイル定義を開始します */
 .admin-filter-pills {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 子要素どうしの間隔（6px）を設定します */
     gap: 6px;
+    /* フレックス子要素の折り返し有無（wrap）を指定します */
     flex-wrap: wrap;
 }
 
+/* セレクタ「.admin-search-input」に対するスタイル定義を開始します */
 .admin-search-input {
+    /* 要素の横幅（240px）を設定します */
     width: 240px;
+    /* 要素の最大横幅（100%）を制限します */
     max-width: 100%;
+    /* 要素の内側余白（8px 12px）を設定します */
     padding: 8px 12px;
 }
 
+/* セレクタ「.admin-select-catalog-grid」に対するスタイル定義を開始します */
 .admin-select-catalog-grid {
+    /* 要素のレイアウト方式（grid）を指定します */
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    /* グリッドの横列（カラム）構成（repeat(4, minmax(0, 1fr))）を定義します */
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    /* 子要素どうしの間隔（16px）を設定します */
     gap: 16px;
+    /* 交差軸方向の子要素の揃え位置（stretch）を指定します */
+    align-items: stretch;
 }
 
+/* セレクタ「.admin-pick-card」に対するスタイル定義を開始します */
 .admin-pick-card {
+    /* 背景色またはグラデーション（var(--color-white)）を設定します */
     background: var(--color-white);
+    /* 枠線の太さ・種類・色（1.5px solid var(--color-gray-light)）を設定します */
     border: 1.5px solid var(--color-gray-light);
+    /* 角丸の半径（8px）を設定します */
     border-radius: 8px;
+    /* 領域外へのはみ出し表示制御（hidden）を設定します */
     overflow: hidden;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
+    /* 状態変化時のなめらかなアニメーション設定（all var(--transition-fast)）です */
     transition: all var(--transition-fast);
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 交差軸方向の子要素の揃え位置（stretch）を指定します */
+    align-items: stretch;
+    /* 主軸方向の子要素の配置・間隔揃え（flex-start）を指定します */
+    justify-content: flex-start;
+    /* 要素の横幅（100%）を設定します */
+    width: 100%;
+    /* 要素の高さ（100%）を設定します */
+    height: 100%;
+    /* 要素の最小横幅（0）を設定します */
+    min-width: 0;
+    /* テキストの水平揃え位置（left）を指定します */
     text-align: left;
+    /* 要素の内側余白（0）を設定します */
     padding: 0;
+    /* 使用するフォントファミリー（inherit）を指定します */
     font-family: inherit;
+    /* 文字色（inherit）を設定します */
     color: inherit;
 }
 
+/* セレクタ「.admin-pick-card:hover」に対するスタイル定義を開始します */
 .admin-pick-card:hover {
+    /* 枠線の色（#999999）を変更します */
     border-color: #999999;
+    /* 移動・拡大縮小・回転などの変形（translateY(-2px)）を適用します */
     transform: translateY(-2px);
+    /* 立体感を出すドロップシャドウ（var(--shadow-card)）を付けます */
     box-shadow: var(--shadow-card);
 }
 
+/* セレクタ「.admin-pick-card.is-picked」に対するスタイル定義を開始します */
 .admin-pick-card.is-picked {
+    /* 枠線の色（var(--color-black)）を変更します */
     border-color: var(--color-black);
+    /* 立体感を出すドロップシャドウ（0 0 0 1px var(--color-black)）を付けます */
     box-shadow: 0 0 0 1px var(--color-black);
 }
 
+/* セレクタ「.admin-pick-img-wrap」に対するスタイル定義を開始します */
 .admin-pick-img-wrap {
-    aspect-ratio: 3 / 4;
-    background: var(--color-gray-bg);
+    /* 要素の配置基準モード（relative）を指定します */
     position: relative;
-    padding: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.admin-pick-img-wrap img {
+    /* 要素の横幅（100%）を設定します */
     width: 100%;
-    height: 100%;
-    object-fit: contain;
+    /* 要素の縦横比率（3 / 4）を固定します */
+    aspect-ratio: 3 / 4;
+    /* フレックスアイテムの伸縮比率・基準サイズ（0 0 auto）を設定します */
+    flex: 0 0 auto;
+    /* 領域外へのはみ出し表示制御（hidden）を設定します */
+    overflow: hidden;
+    /* 背景色またはグラデーション（var(--color-gray-bg)）を設定します */
+    background: var(--color-gray-bg);
 }
 
-.admin-pick-rank-badge {
+/* セレクタ「.admin-pick-img-wrap img」に対するスタイル定義を開始します */
+.admin-pick-img-wrap img {
+    /* 要素の配置基準モード（absolute）を指定します */
     position: absolute;
+    /* 上下左右の配置オフセット（12px）をまとめて指定します */
+    inset: 12px;
+    /* 要素の横幅（calc(100% - 24px)）を設定します */
+    width: calc(100% - 24px);
+    /* 要素の高さ（calc(100% - 24px)）を設定します */
+    height: calc(100% - 24px);
+    /* 画像の枠内収め方（contain）を指定します */
+    object-fit: contain;
+    /* 要素のレイアウト方式（block）を指定します */
+    display: block;
+}
+
+/* セレクタ「.admin-pick-rank-badge」に対するスタイル定義を開始します */
+.admin-pick-rank-badge {
+    /* 要素の配置基準モード（absolute）を指定します */
+    position: absolute;
+    /* 基準位置の上端からの距離（10px）を指定します */
     top: 10px;
+    /* 基準位置の左端からの距離（10px）を指定します */
     left: 10px;
+    /* 要素どうしの重なり順（手前・奥: 2）を指定します */
+    z-index: 2;
+    /* 背景色またはグラデーション（var(--color-black)）を設定します */
     background: var(--color-black);
+    /* 文字色（#fde68a）を設定します */
     color: #fde68a;
+    /* 文字サイズ（0.66rem）を設定します */
     font-size: 0.66rem;
+    /* 文字の太さ（800）を設定します */
     font-weight: 800;
+    /* 要素の内側余白（3px 9px）を設定します */
     padding: 3px 9px;
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
+    /* 文字と文字の横間隔（0.04em）を調整します */
     letter-spacing: 0.04em;
 }
 
+/* セレクタ「.admin-pick-custom-badge」に対するスタイル定義を開始します */
 .admin-pick-custom-badge {
+    /* 要素の配置基準モード（absolute）を指定します */
     position: absolute;
+    /* 基準位置の上端からの距離（10px）を指定します */
     top: 10px;
+    /* 基準位置の右端からの距離（10px）を指定します */
     right: 10px;
+    /* 要素どうしの重なり順（手前・奥: 2）を指定します */
+    z-index: 2;
+    /* 背景色またはグラデーション（#eff6ff）を設定します */
     background: #eff6ff;
+    /* 文字色（#1d4ed8）を設定します */
     color: #1d4ed8;
+    /* 枠線の太さ・種類・色（1px solid #bfdbfe）を設定します */
     border: 1px solid #bfdbfe;
+    /* 文字サイズ（0.6rem）を設定します */
     font-size: 0.6rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 要素の内側余白（2px 7px）を設定します */
     padding: 2px 7px;
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
 }
 
+/* セレクタ「.admin-pick-body」に対するスタイル定義を開始します */
 .admin-pick-body {
+    /* 要素の横幅（100%）を設定します */
+    width: 100%;
+    /* フレックスアイテムの伸縮比率・基準サイズ（1）を設定します */
+    flex: 1;
+    /* 幅・高さに余白と枠線を含める計算方式（border-box）を指定します */
+    box-sizing: border-box;
+    /* 要素の内側余白（12px）を設定します */
     padding: 12px;
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
-    gap: 3px;
+    /* 子要素どうしの間隔（4px）を設定します */
+    gap: 4px;
 }
 
+/* セレクタ「.admin-pick-cat」に対するスタイル定義を開始します */
 .admin-pick-cat {
+    /* 文字サイズ（0.66rem）を設定します */
     font-size: 0.66rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（var(--color-gray-medium)）を設定します */
     color: var(--color-gray-medium);
+    /* 1行あたりの行間（1.3）を設定します */
+    line-height: 1.3;
 }
 
+/* セレクタ「.admin-pick-name」に対するスタイル定義を開始します */
 .admin-pick-name {
+    /* 文字サイズ（0.84rem）を設定します */
     font-size: 0.84rem;
+    /* 文字の太さ（600）を設定します */
     font-weight: 600;
-    line-height: 1.35;
+    /* 1行あたりの行間（1.38）を設定します */
+    line-height: 1.38;
+    /* 要素の最小高さ（2.76em）を確保します */
+    min-height: 2.76em;
+    /* 要素のレイアウト方式（-webkit-box）を指定します */
+    display: -webkit-box;
+    /* 複数行テキストの最大表示行数（2行）を制限します */
+    -webkit-line-clamp: 2;
+    /* 行数制限ボックスの並び方向（vertical）を指定します */
+    -webkit-box-orient: vertical;
+    /* 領域外へのはみ出し表示制御（hidden）を設定します */
+    overflow: hidden;
 }
 
+/* セレクタ「.admin-pick-price」に対するスタイル定義を開始します */
 .admin-pick-price {
+    /* 文字サイズ（0.86rem）を設定します */
     font-size: 0.86rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
-    margin-top: 2px;
+    /* 要素の上側の外側余白（auto）を設定します */
+    margin-top: auto;
+    /* 要素の上側の内側余白（4px）を設定します */
+    padding-top: 4px;
 }
 
 /* ========================================================================== */
 /*  TAB 3: クーポン新規作成・配布 */
 /* ========================================================================== */
 .admin-coupon-layout {
+    /* 要素のレイアウト方式（grid）を指定します */
     display: grid;
+    /* グリッドの横列（カラム）構成（1.05fr 0.95fr）を定義します */
     grid-template-columns: 1.05fr 0.95fr;
+    /* 子要素どうしの間隔（24px）を設定します */
     gap: 24px;
+    /* 交差軸方向の子要素の揃え位置（start）を指定します */
     align-items: start;
 }
 
+/* セレクタ「.admin-coupon-ticket-preview」に対するスタイル定義を開始します */
 .admin-coupon-ticket-preview {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（stretch）を指定します */
     align-items: stretch;
+    /* 背景色またはグラデーション（linear-gradient(135deg, #111111 0…）を設定します */
     background: linear-gradient(135deg, #111111 0%, #262626 100%);
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
+    /* 角丸の半径（10px）を設定します */
     border-radius: 10px;
+    /* 領域外へのはみ出し表示制御（hidden）を設定します */
     overflow: hidden;
+    /* 要素の下側の外側余白（20px）を設定します */
     margin-bottom: 20px;
+    /* 立体感を出すドロップシャドウ（0 8px 24px rgba(0, 0, 0, 0.14)）を付けます */
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
 }
 
+/* セレクタ「.ticket-left」に対するスタイル定義を開始します */
 .ticket-left {
+    /* フレックスアイテムの伸縮比率・基準サイズ（1）を設定します */
     flex: 1;
+    /* 要素の内側余白（18px 20px）を設定します */
     padding: 18px 20px;
 }
 
+/* セレクタ「.ticket-brand」に対するスタイル定義を開始します */
 .ticket-brand {
+    /* 文字サイズ（0.6rem）を設定します */
     font-size: 0.6rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字と文字の横間隔（0.16em）を調整します */
     letter-spacing: 0.16em;
+    /* 文字色（#fde68a）を設定します */
     color: #fde68a;
+    /* 要素のレイアウト方式（block）を指定します */
     display: block;
+    /* 要素の下側の外側余白（4px）を設定します */
     margin-bottom: 4px;
 }
 
+/* セレクタ「.ticket-rate」に対するスタイル定義を開始します */
 .ticket-rate {
+    /* 文字サイズ（1.7rem）を設定します */
     font-size: 1.7rem;
+    /* 文字の太さ（800）を設定します */
     font-weight: 800;
+    /* 文字と文字の横間隔（0.02em）を調整します */
     letter-spacing: 0.02em;
+    /* 1行あたりの行間（1.15）を設定します */
     line-height: 1.15;
 }
 
+/* セレクタ「.ticket-name」に対するスタイル定義を開始します */
 .ticket-name {
+    /* 文字サイズ（0.78rem）を設定します */
     font-size: 0.78rem;
+    /* 文字色（rgba(255, 255, 255, 0.86)）を設定します */
     color: rgba(255, 255, 255, 0.86);
+    /* 要素の上側の外側余白（6px）を設定します */
     margin-top: 6px;
 }
 
+/* セレクタ「.ticket-divider」に対するスタイル定義を開始します */
 .ticket-divider {
+    /* 要素の横幅（1px）を設定します */
     width: 1px;
+    /* 左辺の境界線（1.5px dashed rgba(255, 255, 255, …）を設定します */
     border-left: 1.5px dashed rgba(255, 255, 255, 0.25);
+    /* 要素の外側余白（12px 0）を設定します */
     margin: 12px 0;
 }
 
+/* セレクタ「.ticket-right」に対するスタイル定義を開始します */
 .ticket-right {
+    /* 要素の横幅（138px）を設定します */
     width: 138px;
+    /* 要素の内側余白（16px 14px）を設定します */
     padding: 16px 14px;
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（center）を指定します */
     justify-content: center;
+    /* 背景色またはグラデーション（rgba(255, 255, 255, 0.05)）を設定します */
     background: rgba(255, 255, 255, 0.05);
+    /* テキストの水平揃え位置（center）を指定します */
     text-align: center;
 }
 
+/* セレクタ「.ticket-code-label」に対するスタイル定義を開始します */
 .ticket-code-label {
+    /* 文字サイズ（0.58rem）を設定します */
     font-size: 0.58rem;
+    /* 文字と文字の横間隔（0.14em）を調整します */
     letter-spacing: 0.14em;
+    /* 文字色（rgba(255, 255, 255, 0.6)）を設定します */
     color: rgba(255, 255, 255, 0.6);
+    /* 要素の下側の外側余白（4px）を設定します */
     margin-bottom: 4px;
 }
 
+/* セレクタ「.ticket-code」に対するスタイル定義を開始します */
 .ticket-code {
+    /* 文字サイズ（0.88rem）を設定します */
     font-size: 0.88rem;
+    /* 文字と文字の横間隔（0.06em）を調整します */
     letter-spacing: 0.06em;
+    /* 文字色（#fde68a）を設定します */
     color: #fde68a;
+    /* 長い単語・URLの折り返しルール（break-all）を指定します */
     word-break: break-all;
 }
 
+/* セレクタ「.admin-code-input-wrap」に対するスタイル定義を開始します */
 .admin-code-input-wrap {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（8px）を設定します */
     gap: 8px;
 }
 
+/* セレクタ「.admin-code-input-wrap .form-input」に対するスタイル定義を開始します */
 .admin-code-input-wrap .form-input {
+    /* フレックスアイテムの伸縮比率・基準サイズ（1）を設定します */
     flex: 1;
 }
 
+/* セレクタ「.admin-code-input-wrap .btn」に対するスタイル定義を開始します */
 .admin-code-input-wrap .btn {
+    /* 要素の高さ（42px）を設定します */
     height: 42px;
+    /* 要素の内側余白（0 12px）を設定します */
     padding: 0 12px;
+    /* 空白とテキスト折り返し制御（nowrap）を指定します */
     white-space: nowrap;
+    /* スペース不足時の縮みやすさ（0）を設定します */
     flex-shrink: 0;
 }
 
+/* セレクタ「.admin-pct-quick-row」に対するスタイル定義を開始します */
 .admin-pct-quick-row {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 子要素どうしの間隔（6px）を設定します */
     gap: 6px;
+    /* フレックス子要素の折り返し有無（wrap）を指定します */
     flex-wrap: wrap;
+    /* 要素の下側の外側余白（0）を設定します */
     margin-bottom: 0;
 }
 
+/* セレクタ「.admin-pct-chip」に対するスタイル定義を開始します */
 .admin-pct-chip {
+    /* 枠線の太さ・種類・色（1px solid var(--color-gray-light)）を設定します */
     border: 1px solid var(--color-gray-light);
+    /* 背景色またはグラデーション（var(--color-white)）を設定します */
     background: var(--color-white);
+    /* 文字色（var(--color-dark)）を設定します */
     color: var(--color-dark);
+    /* 文字サイズ（0.74rem）を設定します */
     font-size: 0.74rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 要素の内側余白（5px 11px）を設定します */
     padding: 5px 11px;
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
+    /* 状態変化時のなめらかなアニメーション設定（all var(--transition-fast)）です */
     transition: all var(--transition-fast);
 }
 
+/* セレクタ「.admin-pct-chip:hover」に対するスタイル定義を開始します */
 .admin-pct-chip:hover {
+    /* 枠線の色（var(--color-black)）を変更します */
     border-color: var(--color-black);
 }
 
+/* セレクタ「.admin-pct-chip.active」に対するスタイル定義を開始します */
 .admin-pct-chip.active {
+    /* 背景色またはグラデーション（var(--color-black)）を設定します */
     background: var(--color-black);
+    /* 枠線の色（var(--color-black)）を変更します */
     border-color: var(--color-black);
+    /* 文字色（var(--color-white)）を設定します */
     color: var(--color-white);
 }
 
+/* セレクタ「.admin-target-radios」に対するスタイル定義を開始します */
 .admin-target-radios {
+    /* 要素のレイアウト方式（grid）を指定します */
     display: grid;
+    /* グリッドの横列（カラム）構成（1fr 1fr）を定義します */
     grid-template-columns: 1fr 1fr;
+    /* 子要素どうしの間隔（10px）を設定します */
     gap: 10px;
 }
 
+/* セレクタ「.admin-radio-card」に対するスタイル定義を開始します */
 .admin-radio-card {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（flex-start）を指定します */
     align-items: flex-start;
+    /* 子要素どうしの間隔（10px）を設定します */
     gap: 10px;
+    /* 要素の内側余白（12px）を設定します */
     padding: 12px;
+    /* 枠線の太さ・種類・色（1.5px solid var(--color-gray-light)）を設定します */
     border: 1.5px solid var(--color-gray-light);
+    /* 角丸の半径（8px）を設定します */
     border-radius: 8px;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
+    /* 状態変化時のなめらかなアニメーション設定（all var(--transition-fast)）です */
     transition: all var(--transition-fast);
+    /* 背景色またはグラデーション（var(--color-white)）を設定します */
     background: var(--color-white);
 }
 
+/* セレクタ「.admin-radio-card.active」に対するスタイル定義を開始します */
 .admin-radio-card.active {
+    /* 枠線の色（var(--color-black)）を変更します */
     border-color: var(--color-black);
+    /* 背景色またはグラデーション（#fafafa）を設定します */
     background: #fafafa;
 }
 
+/* セレクタ「.admin-radio-card strong」に対するスタイル定義を開始します */
 .admin-radio-card strong {
+    /* 要素のレイアウト方式（block）を指定します */
     display: block;
+    /* 文字サイズ（0.82rem）を設定します */
     font-size: 0.82rem;
+    /* 要素の下側の外側余白（2px）を設定します */
     margin-bottom: 2px;
 }
 
+/* セレクタ「.admin-radio-card small」に対するスタイル定義を開始します */
 .admin-radio-card small {
+    /* 要素のレイアウト方式（block）を指定します */
     display: block;
+    /* 文字サイズ（0.7rem）を設定します */
     font-size: 0.7rem;
+    /* 文字色（var(--color-gray-medium)）を設定します */
     color: var(--color-gray-medium);
+    /* 1行あたりの行間（1.4）を設定します */
     line-height: 1.4;
 }
 
+/* セレクタ「.admin-user-picker」に対するスタイル定義を開始します */
 .admin-user-picker {
+    /* 枠線の太さ・種類・色（1px solid var(--color-gray-light)）を設定します */
     border: 1px solid var(--color-gray-light);
+    /* 角丸の半径（8px）を設定します */
     border-radius: 8px;
+    /* 背景色またはグラデーション（var(--color-gray-bg)）を設定します */
     background: var(--color-gray-bg);
+    /* 要素の内側余白（12px）を設定します */
     padding: 12px;
+    /* 要素の下側の外側余白（16px）を設定します */
     margin-bottom: 16px;
 }
 
+/* セレクタ「.admin-user-picker-head」に対するスタイル定義を開始します */
 .admin-user-picker-head {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（space-between）を指定します */
     justify-content: space-between;
+    /* 文字サイズ（0.76rem）を設定します */
     font-size: 0.76rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 要素の下側の外側余白（8px）を設定します */
     margin-bottom: 8px;
 }
 
+/* セレクタ「.admin-text-btn」に対するスタイル定義を開始します */
 .admin-text-btn {
+    /* 枠線の太さ・種類・色（none）を設定します */
     border: none;
+    /* 背景色またはグラデーション（transparent）を設定します */
     background: transparent;
+    /* 文字色（var(--color-black)）を設定します */
     color: var(--color-black);
+    /* 文字サイズ（0.74rem）を設定します */
     font-size: 0.74rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 下線などのテキスト装飾（underline）を設定します */
     text-decoration: underline;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
 }
 
+/* セレクタ「.admin-user-picker-list」に対するスタイル定義を開始します */
 .admin-user-picker-list {
+    /* 要素の最大高さ（200px）を制限します */
     max-height: 200px;
+    /* 縦方向のはみ出し・スクロール制御（auto）を設定します */
     overflow-y: auto;
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 子要素どうしの間隔（6px）を設定します */
     gap: 6px;
 }
 
+/* セレクタ「.admin-user-check-row」に対するスタイル定義を開始します */
 .admin-user-check-row {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（space-between）を指定します */
     justify-content: space-between;
+    /* 子要素どうしの間隔（10px）を設定します */
     gap: 10px;
+    /* 背景色またはグラデーション（var(--color-white)）を設定します */
     background: var(--color-white);
+    /* 枠線の太さ・種類・色（1px solid var(--color-gray-light)）を設定します */
     border: 1px solid var(--color-gray-light);
+    /* 角丸の半径（6px）を設定します */
     border-radius: 6px;
+    /* 要素の内側余白（8px 10px）を設定します */
     padding: 8px 10px;
+    /* 文字サイズ（0.78rem）を設定します */
     font-size: 0.78rem;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
 }
 
+/* セレクタ「.admin-user-check-left」に対するスタイル定義を開始します */
 .admin-user-check-left {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（8px）を設定します */
     gap: 8px;
+    /* 要素の最小横幅（0）を設定します */
     min-width: 0;
 }
 
+/* セレクタ「.admin-user-check-meta」に対するスタイル定義を開始します */
 .admin-user-check-meta {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 要素の最小横幅（0）を設定します */
     min-width: 0;
 }
 
+/* セレクタ「.admin-user-check-meta small」に対するスタイル定義を開始します */
 .admin-user-check-meta small {
+    /* 文字色（var(--color-gray-medium)）を設定します */
     color: var(--color-gray-medium);
+    /* 文字サイズ（0.68rem）を設定します */
     font-size: 0.68rem;
+    /* 領域外へのはみ出し表示制御（hidden）を設定します */
     overflow: hidden;
+    /* はみ出し文字の省略表示方式（ellipsis）を指定します */
     text-overflow: ellipsis;
 }
 
+/* セレクタ「.admin-user-coupon-mini」に対するスタイル定義を開始します */
 .admin-user-coupon-mini {
+    /* 文字サイズ（0.68rem）を設定します */
     font-size: 0.68rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（var(--color-gray-medium)）を設定します */
     color: var(--color-gray-medium);
+    /* 空白とテキスト折り返し制御（nowrap）を指定します */
     white-space: nowrap;
 }
 
+/* セレクタ「.btn-full」に対するスタイル定義を開始します */
 .btn-full {
+    /* 要素の横幅（100%）を設定します */
     width: 100%;
+    /* 主軸方向の子要素の配置・間隔揃え（center）を指定します */
     justify-content: center;
 }
 
 /* 配布済みクーポン一覧 */
 .admin-coupon-history-list {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 子要素どうしの間隔（12px）を設定します */
     gap: 12px;
 }
 
+/* セレクタ「.admin-coupon-history-card」に対するスタイル定義を開始します */
 .admin-coupon-history-card {
+    /* 枠線の太さ・種類・色（1px solid var(--color-gray-light)）を設定します */
     border: 1px solid var(--color-gray-light);
+    /* 左辺の境界線（3.5px solid var(--color-black)）を設定します */
     border-left: 3.5px solid var(--color-black);
+    /* 角丸の半径（8px）を設定します */
     border-radius: 8px;
+    /* 要素の内側余白（14px 16px）を設定します */
     padding: 14px 16px;
+    /* 背景色またはグラデーション（var(--color-white)）を設定します */
     background: var(--color-white);
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 子要素どうしの間隔（6px）を設定します */
     gap: 6px;
 }
 
+/* セレクタ「.admin-coupon-history-top」に対するスタイル定義を開始します */
 .admin-coupon-history-top {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（space-between）を指定します */
     justify-content: space-between;
+    /* 子要素どうしの間隔（8px）を設定します */
     gap: 8px;
+    /* フレックス子要素の折り返し有無（wrap）を指定します */
     flex-wrap: wrap;
 }
 
+/* セレクタ「.admin-coupon-code-pill」に対するスタイル定義を開始します */
 .admin-coupon-code-pill {
+    /* 文字サイズ（0.72rem）を設定します */
     font-size: 0.72rem;
+    /* 文字の太さ（800）を設定します */
     font-weight: 800;
+    /* 文字と文字の横間隔（0.06em）を調整します */
     letter-spacing: 0.06em;
+    /* 背景色またはグラデーション（var(--color-black)）を設定します */
     background: var(--color-black);
+    /* 文字色（#fde68a）を設定します */
     color: #fde68a;
+    /* 要素の内側余白（2px 9px）を設定します */
     padding: 2px 9px;
+    /* 角丸の半径（4px）を設定します */
     border-radius: 4px;
 }
 
+/* セレクタ「.admin-coupon-rate-pill」に対するスタイル定義を開始します */
 .admin-coupon-rate-pill {
+    /* 文字サイズ（0.72rem）を設定します */
     font-size: 0.72rem;
+    /* 文字の太さ（800）を設定します */
     font-weight: 800;
+    /* 背景色またはグラデーション（#f3f4f6）を設定します */
     background: #f3f4f6;
+    /* 文字色（var(--color-black)）を設定します */
     color: var(--color-black);
+    /* 要素の内側余白（2px 8px）を設定します */
     padding: 2px 8px;
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
 }
 
+/* セレクタ「.admin-coupon-history-name」に対するスタイル定義を開始します */
 .admin-coupon-history-name {
+    /* 文字サイズ（0.88rem）を設定します */
     font-size: 0.88rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
 }
 
+/* セレクタ「.admin-coupon-history-stats」に対するスタイル定義を開始します */
 .admin-coupon-history-stats {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（space-between）を指定します */
     justify-content: space-between;
+    /* 子要素どうしの間隔（10px）を設定します */
     gap: 10px;
+    /* 文字サイズ（0.74rem）を設定します */
     font-size: 0.74rem;
+    /* 文字色（var(--color-gray-medium)）を設定します */
     color: var(--color-gray-medium);
+    /* 要素の上側の外側余白（4px）を設定します */
     margin-top: 4px;
+    /* フレックス子要素の折り返し有無（wrap）を指定します */
     flex-wrap: wrap;
 }
 
+/* セレクタ「.admin-footer」に対するスタイル定義を開始します */
 .admin-footer {
+    /* 要素の内側余白（24px 0）を設定します */
     padding: 24px 0;
+    /* 要素の上側の外側余白（auto）を設定します */
     margin-top: auto;
 }
 
 /* レスポンシブ */
 @media screen and (max-width: 992px) {
+    /* セレクタ「.admin-kpi-grid」に対するスタイル定義を開始します */
     .admin-kpi-grid {
+        /* グリッドの横列（カラム）構成（repeat(2, 1fr)）を定義します */
         grid-template-columns: repeat(2, 1fr);
     }
+    /* セレクタ「.admin-product-workbench」に対するスタイル定義を開始します */
     .admin-product-workbench,
     .admin-coupon-layout {
+        /* グリッドの横列（カラム）構成（1fr）を定義します */
         grid-template-columns: 1fr;
     }
+    /* セレクタ「.admin-preview-card-box」に対するスタイル定義を開始します */
     .admin-preview-card-box {
+        /* 要素の配置基準モード（static）を指定します */
         position: static;
     }
+    /* セレクタ「.admin-custom-products-grid」に対するスタイル定義を開始します */
     .admin-custom-products-grid,
     .admin-featured-slots-grid,
     .admin-select-catalog-grid {
+        /* グリッドの横列（カラム）構成（repeat(2, 1fr)）を定義します */
         grid-template-columns: repeat(2, 1fr);
     }
 }
 
+/* 画面幅や端末条件（screen and (max-width: 768px)）に応じたレスポンシブスタイルを定義します */
 @media screen and (max-width: 768px) {
+    /* セレクタ「.admin-nav」に対するスタイル定義を開始します */
     .admin-nav {
+        /* 要素のレイアウト方式（none）を指定します */
         display: none;
     }
+    /* セレクタ「.admin-mobile-tabs」に対するスタイル定義を開始します */
     .admin-mobile-tabs {
+        /* 要素のレイアウト方式（flex）を指定します */
         display: flex;
     }
+    /* セレクタ「.admin-sync-badge」に対するスタイル定義を開始します */
     .admin-sync-badge {
+        /* 要素のレイアウト方式（none）を指定します */
         display: none;
     }
+    /* セレクタ「.admin-main」に対するスタイル定義を開始します */
     .admin-main {
+        /* 要素の上側の内側余白（20px）を設定します */
         padding-top: 20px;
     }
+    /* セレクタ「.admin-container」に対するスタイル定義を開始します */
     .admin-container {
+        /* 要素の内側余白（0 14px）を設定します */
         padding: 0 14px;
     }
+    /* セレクタ「.admin-card-box」に対するスタイル定義を開始します */
     .admin-card-box {
+        /* 要素の内側余白（16px）を設定します */
         padding: 16px;
     }
+    /* セレクタ「.admin-form-row-2」に対するスタイル定義を開始します */
     .admin-form-row-2,
     .admin-form-row-3,
     .admin-target-radios {
+        /* グリッドの横列（カラム）構成（1fr）を定義します */
         grid-template-columns: 1fr;
     }
 }

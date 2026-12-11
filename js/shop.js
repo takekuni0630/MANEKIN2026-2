@@ -34,21 +34,28 @@
 //   ・パソコン（デスクトップ・ノートPC）のブラウザでは常に false を返します
 // ==========================================================================
 function isMobileDevice() {
+    // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
     try {
+        // 定数 ua を用意し、算出結果や参照値をセットします
         const ua = navigator.userAgent || '';
         // 1. 実機スマートフォン（iPhone / Android / iPadOS / Mobile UA）判定
         if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua)) {
+            // 処理結果（true;）を呼び出し元へ返却します
             return true;
         }
         // 1b. iPadOS / iOS の「デスクトップ用Webサイトを表示」時もタッチ端末として判定
         if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) {
+            // 処理結果（true;）を呼び出し元へ返却します
             return true;
         }
         // 2. タッチ専用端末（hover不可・coarseポインタ）かつ画面幅768px以下の場合のみ true
         if (window.matchMedia && window.matchMedia('(max-width: 768px) and (pointer: coarse) and (hover: none)').matches) {
+            // 処理結果（true;）を呼び出し元へ返却します
             return true;
         }
+    // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
     } catch (e) { }
+    // 処理結果（false;）を呼び出し元へ返却します
     return false;
 }
 
@@ -62,6 +69,7 @@ function isMobileDevice() {
 function isOfflineDemoUser(user = (typeof AppState !== 'undefined' ? AppState.currentUser : null)) {
     // ログイン中のユーザーオブジェクトが存在する場合のみデモ判定を行います
     if (user) {
+        // 処理結果（!!(user.isDemo || user.email === 'demo@ma…）を呼び出し元へ返却します
         return !!(user.isDemo || user.email === 'demo@manekin.jp');
     }
     // 未ログイン時はデモユーザーではありません（未ログイン時のPC誤判定を防止）
@@ -69,20 +77,43 @@ function isOfflineDemoUser(user = (typeof AppState !== 'undefined' ? AppState.cu
 }
 
 // 直接 localStorage を安全に取得・保存するヘルパー関数
+// ==========================================================================
+// 【関数】lsGetJsonDirect(key, fallback)
+// 【役割】ブラウザのlocalStorageから指定キーのJSONデータを直接取り出す係
+// 【具体的な処理内容】
+//   ・保存文字列をJSON解析して返し、未保存や破損時は既定値(fallback)を返します
+// ==========================================================================
 function lsGetJsonDirect(key, fallback) {
+    // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
     try {
+        // ブラウザの保存領域（localStorage）から保存済みデータを取り出します
         const raw = window.localStorage.getItem(key);
+        // 条件（raw === null || raw === undefined）を満たすか判定し、該当する場合の処理を実行します
         if (raw === null || raw === undefined) return fallback;
+        // 処理結果（JSON.parse(raw);）を呼び出し元へ返却します
         return JSON.parse(raw);
+    // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
     } catch (e) {
+        // 処理結果（fallback;）を呼び出し元へ返却します
         return fallback;
     }
 }
+// ==========================================================================
+// 【関数】lsSetJsonDirect(key, val)
+// 【役割】ブラウザのlocalStorageへデータをJSON文字列として直接保存する係
+// 【具体的な処理内容】
+//   ・値をJSON.stringifyで文字列化してlocalStorageへ書き込み、成否を返します
+// ==========================================================================
 function lsSetJsonDirect(key, val) {
+    // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
     try {
+        // ブラウザの保存領域（localStorage）へ最新データを書き込みます
         window.localStorage.setItem(key, JSON.stringify(val));
+        // 処理結果（true;）を呼び出し元へ返却します
         return true;
+    // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
     } catch (e) {
+        // 処理結果（false;）を呼び出し元へ返却します
         return false;
     }
 }
@@ -98,24 +129,32 @@ function isMobileLocalStorageMode() {
     // 0. テストアカウント（簡単ログイン）時は、PCでもスマホでも常にデータベース接続不要（localStorage完結モード）！
     // 【関数呼出】isOfflineDemoUser()：テストアカウント（簡単お試しログイン）でログイン中かどうかを判定する
     if (isOfflineDemoUser()) {
+        // 処理結果（true;）を呼び出し元へ返却します
         return true;
     }
     // 1. 過去に端末ローカル専用会員としてログインしている場合は true
     if (typeof AppState !== 'undefined' && AppState.currentUser && AppState.currentUser.isLocalStorage) {
+        // 処理結果（true;）を呼び出し元へ返却します
         return true;
     }
     // 2. ローカルファイル直開き（file://）時はサーバーがないため localStorage モード
     try {
+        // 条件（window.location && window.location.protocol =…）を満たすか判定し、該当する場合の処理を実行します
         if (window.location && window.location.protocol === 'file:') {
+            // 処理結果（true;）を呼び出し元へ返却します
             return true;
         }
         // 3. GitHub Pages 等の静的ホスティングで外部 API_BASE_URL 未設定の場合のみ localStorage モード
         //    ※ Render / Railway / VPS 等の共有クラウドサーバー（HTTPS）や LAN (:8080) ではスマホ実機も共有MySQLへ接続します
         const hasExternalApi = (typeof window.hasExplicitManekinApiBaseUrl === 'function') && window.hasExplicitManekinApiBaseUrl();
+        // 条件（window.location && window.location.hostname &…）を満たすか判定し、該当する場合の処理を実行します
         if (window.location && window.location.hostname && window.location.hostname.endsWith('github.io') && !hasExternalApi) {
+            // 処理結果（true;）を呼び出し元へ返却します
             return true;
         }
+    // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
     } catch (e) { }
+    // 処理結果（false;）を呼び出し元へ返却します
     return false;
 }
 
@@ -129,11 +168,17 @@ function isMobileLocalStorageMode() {
 function lsGetJson(key, fallback) {
     // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (!isMobileLocalStorageMode()) return fallback;
+    // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
     try {
+        // ブラウザの保存領域（localStorage）から保存済みデータを取り出します
         const raw = window.localStorage.getItem(key);
+        // 条件（raw === null || raw === undefined）を満たすか判定し、該当する場合の処理を実行します
         if (raw === null || raw === undefined) return fallback;
+        // 処理結果（JSON.parse(raw);）を呼び出し元へ返却します
         return JSON.parse(raw);
+    // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
     } catch (e) {
+        // 処理結果（fallback;）を呼び出し元へ返却します
         return fallback;
     }
 }
@@ -147,11 +192,17 @@ function lsGetJson(key, fallback) {
 function lsSetJson(key, val) {
     // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (!isMobileLocalStorageMode()) return false;
+    // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
     try {
+        // ブラウザの保存領域（localStorage）へ最新データを書き込みます
         window.localStorage.setItem(key, JSON.stringify(val));
+        // 処理結果（true;）を呼び出し元へ返却します
         return true;
+    // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
     } catch (e) {
+        // 開発者ツールのコンソールへ診断ログを出力します
         console.warn('localStorage 保存失敗:', key, e);
+        // 処理結果（false;）を呼び出し元へ返却します
         return false;
     }
 }
@@ -161,6 +212,7 @@ function lsSetJson(key, val) {
 // 【役割】初回起動時の手持ち服初期配列を返します（初期サンプル服は入れず空配列）
 // ==========================================================================
 function getDefaultMobileClosetItems() {
+    // 処理結果（[];）を呼び出し元へ返却します
     return [];
 }
 
@@ -174,23 +226,33 @@ function getDefaultMobileClosetItems() {
 function ensureMobileUserInitialized(user) {
     // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (!isMobileLocalStorageMode() || !user || !user.id) return;
+    // 定数 uid を用意し、算出結果や参照値をセットします
     const uid = String(user.id);
     // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
     const existingCloset = lsGetJson(`manekin_ls_closet_${uid}`, null);
+    // 条件（existingCloset === null）を満たすか判定し、該当する場合の処理を実行します
     if (existingCloset === null) {
         // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
         lsSetJson(`manekin_ls_closet_${uid}`, []);
+    // 前の条件に当てはまらず、別の条件（Array.isArray(existingCloset)）を満たす場合の分岐処理です
     } else if (Array.isArray(existingCloset)) {
         // 旧仕様で最初から入っていた初期サンプル2着（c1/c2）が残っていれば自動削除します
         const cleaned = existingCloset.filter(item => {
+            // 条件（!item）を満たすか判定し、該当する場合の処理を実行します
             if (!item) return false;
+            // 定数 idStr を用意し、算出結果や参照値をセットします
             const idStr = String(item.id || '');
+            // 条件（!item.isPurchased && (idStr === 'c1' || idStr…）を満たすか判定し、該当する場合の処理を実行します
             if (!item.isPurchased && (idStr === 'c1' || idStr === 'c2')) {
+                // 処理結果（false;）を呼び出し元へ返却します
                 return false;
             }
+            // 処理結果（true;）を呼び出し元へ返却します
             return true;
         });
+        // 条件（cleaned.length !== existingCloset.length）を満たすか判定し、該当する場合の処理を実行します
         if (cleaned.length !== existingCloset.length) {
+            // ブラウザの保存領域（localStorage）へ最新データを書き込みます
             lsSetJson(`manekin_ls_closet_${uid}`, cleaned);
         }
     }
@@ -209,7 +271,9 @@ function ensureMobileUserInitialized(user) {
         // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
         lsSetJson(`manekin_ls_favorites_${uid}`, []);
     }
+    // ブラウザの保存領域（localStorage）から保存済みデータを取り出します
     if (lsGetJson(`manekin_ls_favorite_sizes_${uid}`, null) === null) {
+        // ブラウザの保存領域（localStorage）へ最新データを書き込みます
         lsSetJson(`manekin_ls_favorite_sizes_${uid}`, {});
     }
     // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
@@ -229,31 +293,52 @@ function ensureMobileUserInitialized(user) {
 function purgeAllManekinLocalStorage() {
     // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     const isMobile = isMobileLocalStorageMode();
+    // ブラウザの保存領域（localStorage）から保存済みデータを取り出します
     const savedUser = lsGetJsonDirect('manekin_ls_current_user', null);
+    // 定数 hasDemoSession を用意し、算出結果や参照値をセットします
     const hasDemoSession = !!(savedUser && (savedUser.isDemo || savedUser.email === 'demo@manekin.jp'));
+    // 配列内の全要素に対して1件ずつ順番に処理を実行します
     [window.localStorage, window.sessionStorage].forEach(storage => {
+        // 条件（!storage）を満たすか判定し、該当する場合の処理を実行します
         if (!storage) return;
+        // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
         try {
+            // 定数 targetKeys を用意し、算出結果や参照値をセットします
             const targetKeys = [];
+            // 対象データを1件ずつ順番に処理する繰り返しループを実行します
             for (let i = 0; i < storage.length; i++) {
+                // 定数 k を用意し、算出結果や参照値をセットします
                 const k = storage.key(i);
+                // 条件（!k || !k.startsWith('manekin')）を満たすか判定し、該当する場合の処理を実行します
                 if (!k || !k.startsWith('manekin')) continue;
                 // 未ログイン用お気に入り・フォールバック保存・管理者サイト設定は削除対象から保護します
                 if (storage === window.localStorage && (
+                    // k の値を最新状態へ更新します
                     k === 'manekin_guest_favorites' ||
+                    // k の値を最新状態へ更新します
                     k === 'manekin_guest_favorite_sizes' ||
+                    // 処理関数 k.startsWith() を呼び出して画面更新またはデータ処理を実行します
                     k.startsWith('manekin_fallback_favorites_') ||
+                    // 処理関数 k.startsWith() を呼び出して画面更新またはデータ処理を実行します
                     k.startsWith('manekin_fallback_favorite_sizes_') ||
+                    // 処理関数 k.startsWith() を呼び出して画面更新またはデータ処理を実行します
                     k.startsWith('manekin_admin_')
+                // 後続処理に必要なデータ整形・状態更新を実行します
                 )) {
+                    // この要素をスキップして次の繰り返しへ進みます
                     continue;
                 }
+                // 条件（(isMobile || hasDemoSession) && storage === w…）を満たすか判定し、該当する場合の処理を実行します
                 if ((isMobile || hasDemoSession) && storage === window.localStorage && k.startsWith('manekin_ls_')) {
+                    // この要素をスキップして次の繰り返しへ進みます
                     continue;
                 }
+                // 処理関数 targetKeys.push() を呼び出して画面更新またはデータ処理を実行します
                 targetKeys.push(k);
             }
+            // 配列内の全要素に対して1件ずつ順番に処理を実行します
             targetKeys.forEach(k => storage.removeItem(k));
+        // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
         } catch (e) { }
     });
 }
@@ -261,13 +346,17 @@ function purgeAllManekinLocalStorage() {
 // 開発者ツール等でスマホ表示 ⇔ デスクトップ表示を切り替えた際、デスクトップ版では即座にlocalStorageを破棄してMySQLへ切り替えます
 // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
 let _lastMobileStorageModeState = isMobileLocalStorageMode();
+// 「resize」イベント発生時に実行される処理リスナーを登録します
 window.addEventListener('resize', () => {
     // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     const currentMode = isMobileLocalStorageMode();
+    // 条件（currentMode !== _lastMobileStorageModeState）を満たすか判定し、該当する場合の処理を実行します
     if (currentMode !== _lastMobileStorageModeState) {
+        // _lastMobileStorageModeState の値を最新状態へ更新します
         _lastMobileStorageModeState = currentMode;
         // 【関数呼出】purgeAllManekinLocalStorage()：PC版利用時に不要な古いスマホ用localStorageデータを掃除する
         purgeAllManekinLocalStorage();
+        // 条件（typeof restoreAuthSessionFromBackend === 'fun…）を満たすか判定し、該当する場合の処理を実行します
         if (typeof restoreAuthSessionFromBackend === 'function' && typeof applyAccountSession === 'function') {
             // 【関数呼出】restoreAuthSessionFromBackend()：ブラウザのCookieや保存箱からログイン中の会員情報を復元する
             // 【関数呼出】applyAccountSession()：ログイン・ログアウトに合わせて会員のカート・お気に入り・注文等を丸ごと入れ替える
@@ -283,13 +372,19 @@ window.addEventListener('resize', () => {
 //   ・現在開いているURLから、APIサーバー（http://127.0.0.1:8080 など）のアドレスを判定して返します
 // ==========================================================================
 function getApiBaseUrl() {
+    // 条件（typeof window !== 'undefined' && typeof windo…）を満たすか判定し、該当する場合の処理を実行します
     if (typeof window !== 'undefined' && typeof window.getManekinApiBaseUrl === 'function') {
+        // 処理結果（window.getManekinApiBaseUrl();）を呼び出し元へ返却します
         return window.getManekinApiBaseUrl();
     }
+    // 条件（window.location.protocol !== 'file:' && (wind…）を満たすか判定し、該当する場合の処理を実行します
     if (window.location.protocol !== 'file:' && (window.location.port === '8080' || window.location.protocol === 'https:' || window.__MANEKIN_API_ORIGIN__ === 'self')) {
+        // 処理結果（'';）を呼び出し元へ返却します
         return '';
     }
+    // 定数 host を用意し、算出結果や参照値をセットします
     const host = (window.location.protocol !== 'file:' && window.location.hostname) ? window.location.hostname : '127.0.0.1';
+    // 処理結果（`http://${host}:8080`;）を呼び出し元へ返却します
     return `http://${host}:8080`;
 }
 
@@ -320,9 +415,13 @@ function isServerUserId(uid) {
 async function restoreAuthSessionFromBackend() {
     // PCブラウザ上でもテストアカウント（簡単ログイン）セッションが保存されていれば優先復元します
     const savedDemoOrMobileUser = lsGetJsonDirect('manekin_ls_current_user', null);
+    // 条件（savedDemoOrMobileUser && (savedDemoOrMobileUs…）を満たすか判定し、該当する場合の処理を実行します
     if (savedDemoOrMobileUser && (savedDemoOrMobileUser.isDemo || savedDemoOrMobileUser.email === 'demo@manekin.jp')) {
+        // savedDemoOrMobileUser.isLocalStorage の値を最新状態へ更新します
         savedDemoOrMobileUser.isLocalStorage = true;
+        // savedDemoOrMobileUser.isDemo の値を最新状態へ更新します
         savedDemoOrMobileUser.isDemo = true;
+        // 処理結果（savedDemoOrMobileUser;）を呼び出し元へ返却します
         return savedDemoOrMobileUser;
     }
 
@@ -333,12 +432,16 @@ async function restoreAuthSessionFromBackend() {
         const savedUser = savedDemoOrMobileUser;
         // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
         if (savedUser && isServerUserId(savedUser.id)) {
+            // savedUser.isLocalStorage の値を最新状態へ更新します
             savedUser.isLocalStorage = true;
+            // 条件（savedUser.email === 'demo@manekin.jp'）を満たすか判定し、該当する場合の処理を実行します
             if (savedUser.email === 'demo@manekin.jp') savedUser.isDemo = true;
             // 【関数呼出】ensureMobileUserInitialized()：スマホ版ユーザー用の初期データ（クローゼットや試着状態）を準備する
             ensureMobileUserInitialized(savedUser);
+            // 処理結果（savedUser;）を呼び出し元へ返却します
             return savedUser;
         }
+        // 処理結果（null;）を呼び出し元へ返却します
         return null;
     }
 
@@ -385,7 +488,9 @@ function resetAccountScopedDomInputs(user) {
         // 変数・配列項目 checkoutUsedPoints の値を更新・計算します
         checkoutUsedPoints = 0;
     }
+    // 条件（typeof currentAppliedCoupon !== 'undefined'）を満たすか判定し、該当する場合の処理を実行します
     if (typeof currentAppliedCoupon !== 'undefined') {
+        // currentAppliedCoupon の値を最新状態へ更新します
         currentAppliedCoupon = null;
     }
     // HTML 要素 #order-name を取得して変数 orderName に格納します
@@ -454,9 +559,11 @@ async function applyAccountSession(user, options = {}) {
     const guestFavSnap = (typeof getGuestFavoritesSnapshot === 'function')
         ? getGuestFavoritesSnapshot()
         : { ids: [], sizes: {} };
+    // 定数 mergeFavIds を用意し、算出結果や参照値をセットします
     const mergeFavIds = Array.isArray(options.mergeGuestFavorites)
         ? options.mergeGuestFavorites
         : (wasGuest ? guestFavSnap.ids : []);
+    // 定数 mergeFavSizes を用意し、算出結果や参照値をセットします
     const mergeFavSizes = (options.mergeGuestFavoriteSizes && typeof options.mergeGuestFavoriteSizes === 'object')
         ? options.mergeGuestFavoriteSizes
         : (wasGuest ? guestFavSnap.sizes : {});
@@ -485,6 +592,7 @@ async function applyAccountSession(user, options = {}) {
     AppState.orderHistory = [];
     // ログイン時の引き継ぎ分があれば初期表示から即反映し、ログアウト時はクリアします
     AppState.favorites = (user && mergeFavIds.length > 0) ? [...mergeFavIds] : [];
+    // AppState.favoriteSizes の値を最新状態へ更新します
     AppState.favoriteSizes = (user && mergeFavSizes && typeof mergeFavSizes === 'object') ? { ...mergeFavSizes } : {};
     // アプリ全体状態 AppState.cart を最新値（[]）に更新します
     AppState.cart = [];
@@ -501,6 +609,7 @@ async function applyAccountSession(user, options = {}) {
     AppState.userCoupons = [];
     // 現在適用中のクーポンを初期化します
     currentAppliedCoupon = null;
+    // _knownActiveCouponCodeSet の値を最新状態へ更新します
     _knownActiveCouponCodeSet = null;
 
     // 条件（!user）が成り立つか判定し、該当する場合の処理を実行します
@@ -540,10 +649,13 @@ async function applyAccountSession(user, options = {}) {
 
     // アプリ全体状態 AppState.currentUser を最新値（user）に更新します
     AppState.currentUser = user;
+    // 条件（isMobileLocalStorageMode() && typeof ensureMo…）を満たすか判定し、該当する場合の処理を実行します
     if (isMobileLocalStorageMode() && typeof ensureMobileUserInitialized === 'function') {
+        // 処理関数 ensureMobileUserInitialized() を呼び出して画面更新またはデータ処理を実行します
         ensureMobileUserInitialized(user);
     }
 
+    // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
     try {
         // 条件（typeof renderMannequinStage === 'function'）が成り立つか判定し、該当する場合の処理を実行します
         // 【関数呼出】renderMannequinStage()：中央のマネキン試着室（5部位の服レイヤー・着用バー・合計金額）を描き直す
@@ -575,7 +687,9 @@ async function applyAccountSession(user, options = {}) {
         // 条件（typeof renderManekinStudio === 'function'）が成り立つか判定し、該当する場合の処理を実行します
         // 【関数呼出】renderManekinStudio()：試着スタジオ全体の会員表示・件数バッジ・各タブの描画を最新化する
         if (typeof renderManekinStudio === 'function') renderManekinStudio(AppState.studioActiveTab || 'create');
+    // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
     } catch (uiErr) {
+        // 開発者ツールのコンソールへ診断ログを出力します
         console.warn('UI初期描画中の軽微なエラー:', uiErr);
     }
 
@@ -592,10 +706,15 @@ async function applyAccountSession(user, options = {}) {
             syncOrdersFromBackend(),
             // 【関数呼出】syncFavoritesFromBackend()：お気に入り（ハート登録）商品一覧をMySQLまたは保存箱から読み込む（ゲスト時の登録分も統合）
             syncFavoritesFromBackend({
+                // 設定・データ項目「mergeFavorites」の値を定義します
                 mergeFavorites: mergeFavIds,
+                // 設定・データ項目「mergeFavoriteSizes」の値を定義します
                 mergeFavoriteSizes: mergeFavSizes
+            // 後続処理に必要なデータ整形・状態更新を実行します
             }).then(() => {
+                // 条件（mergeFavIds.length > 0 && typeof clearGuestFa…）を満たすか判定し、該当する場合の処理を実行します
                 if (mergeFavIds.length > 0 && typeof clearGuestFavoritesStorage === 'function') {
+                    // 処理関数 clearGuestFavoritesStorage() を呼び出して画面更新またはデータ処理を実行します
                     clearGuestFavoritesStorage();
                 }
             }),
@@ -613,6 +732,7 @@ async function applyAccountSession(user, options = {}) {
         ]);
         // どれかの通信や同期でエラーが出ても警告文だけで済ませる
     } catch (syncErr) {
+        // 開発者ツールのコンソールへ診断ログを出力します
         console.warn('ログイン後のMySQL並列同期エラー:', syncErr);
     }
 }
@@ -671,122 +791,216 @@ function createProductCardHTML(product) {
 const _baseSampleProductsSnapshot = (typeof SAMPLE_PRODUCTS !== 'undefined' && Array.isArray(SAMPLE_PRODUCTS))
     ? SAMPLE_PRODUCTS.map(p => ({ ...p }))
     : [];
+// 変数 _adminFeaturedOrderIds を用意し、算出結果や参照値をセットします
 let _adminFeaturedOrderIds = null;
+// 変数 _lastAdminStoreConfigSig を用意し、算出結果や参照値をセットします
 let _lastAdminStoreConfigSig = null;
+// 変数 _adminLiveSyncTimer を用意し、算出結果や参照値をセットします
 let _adminLiveSyncTimer = null;
+// 変数 _knownActiveCouponCodeSet を用意し、算出結果や参照値をセットします
 let _knownActiveCouponCodeSet = null;
 
+// ==========================================================================
+// 【関数】applyAdminStoreConfigLocally(customProducts, featuredIds)
+// 【役割】管理者サイトの商品・おすすめ設定を顧客画面のメモリと表示へ即時反映する係
+// 【具体的な処理内容】
+//   ・追加商品をSAMPLE_PRODUCTS先頭へ結合し、おすすめ4点フラグを更新して各一覧を再描画します
+// ==========================================================================
 function applyAdminStoreConfigLocally(customProducts, featuredIds) {
+    // 条件（typeof SAMPLE_PRODUCTS === 'undefined' || !Ar…）を満たすか判定し、該当する場合の処理を実行します
     if (typeof SAMPLE_PRODUCTS === 'undefined' || !Array.isArray(SAMPLE_PRODUCTS)) return;
+    // 定数 resolveImg を用意し、算出結果や参照値をセットします
     const resolveImg = (typeof window !== 'undefined' && typeof window.resolveManekinMediaUrl === 'function')
         ? window.resolveManekinMediaUrl
         : (u => u);
+    // 配列の各要素を変換・加工した新しい配列を生成します
     const customs = (Array.isArray(customProducts) ? customProducts : []).map(p => ({
         ...p,
+        // 設定・データ項目「image」の値を定義します
         image: resolveImg(p && p.image ? p.image : '')
     }));
+    // 配列の各要素を変換・加工した新しい配列を生成します
     const featList = (Array.isArray(featuredIds) && featuredIds.length > 0) ? featuredIds.map(Number) : [];
+    // 定数 nextSig を用意し、算出結果や参照値をセットします
     const nextSig = JSON.stringify({
+        // 配列の各要素を変換・加工した新しい配列を生成します
         c: customs.map(p => [Number(p.id), p.name, p.price, p.gender, p.category, p.image, !!p.isNew, !!p.isFeatured]),
+        // 設定・データ項目「f」の値を定義します
         f: featList
     });
+    // 条件（_lastAdminStoreConfigSig === nextSig）を満たすか判定し、該当する場合の処理を実行します
     if (_lastAdminStoreConfigSig === nextSig) return;
+    // _lastAdminStoreConfigSig の値を最新状態へ更新します
     _lastAdminStoreConfigSig = nextSig;
 
+    // 配列の各要素を変換・加工した新しい配列を生成します
     const merged = [...customs.map(p => ({ ...p })), ..._baseSampleProductsSnapshot.map(p => ({ ...p }))];
+    // 定数 seen を用意し、算出結果や参照値をセットします
     const seen = new Set();
+    // 配列から条件に一致する要素だけを抽出して絞り込みます
     const deduped = merged.filter(p => {
+        // 定数 pid を用意し、算出結果や参照値をセットします
         const pid = Number(p && p.id);
+        // 条件（!pid || seen.has(pid)）を満たすか判定し、該当する場合の処理を実行します
         if (!pid || seen.has(pid)) return false;
+        // 処理関数 seen.add() を呼び出して画面更新またはデータ処理を実行します
         seen.add(pid);
+        // 処理結果（true;）を呼び出し元へ返却します
         return true;
     });
 
+    // 条件（featList.length > 0）を満たすか判定し、該当する場合の処理を実行します
     if (featList.length > 0) {
+        // 定数 featSet を用意し、算出結果や参照値をセットします
         const featSet = new Set(featList);
+        // _adminFeaturedOrderIds の値を最新状態へ更新します
         _adminFeaturedOrderIds = featList;
+        // 配列内の全要素に対して1件ずつ順番に処理を実行します
         deduped.forEach(p => {
+            // p.isFeatured の値を最新状態へ更新します
             p.isFeatured = featSet.has(Number(p.id));
         });
+    // 上記のいずれの条件にも当てはまらなかった場合の分岐処理を実行します
     } else {
+        // _adminFeaturedOrderIds の値を最新状態へ更新します
         _adminFeaturedOrderIds = null;
     }
 
+    // 処理関数 SAMPLE_PRODUCTS.splice() を呼び出して画面更新またはデータ処理を実行します
     SAMPLE_PRODUCTS.splice(0, SAMPLE_PRODUCTS.length, ...deduped);
+    // 条件（typeof window !== 'undefined'）を満たすか判定し、該当する場合の処理を実行します
     if (typeof window !== 'undefined') {
+        // 関数／変数 SAMPLE_PRODUCTS をHTMLのonclickや他ファイルから呼べるようグローバル公開します
         window.SAMPLE_PRODUCTS = SAMPLE_PRODUCTS;
     }
 
+    // 条件（typeof renderHomeProducts === 'function') ren…）を満たすか判定し、該当する場合の処理を実行します
     if (typeof renderHomeProducts === 'function') renderHomeProducts();
+    // 条件（typeof renderCatalogProducts === 'function') …）を満たすか判定し、該当する場合の処理を実行します
     if (typeof renderCatalogProducts === 'function') renderCatalogProducts();
+    // 条件（typeof renderNewItems === 'function') renderN…）を満たすか判定し、該当する場合の処理を実行します
     if (typeof renderNewItems === 'function') renderNewItems();
+    // 条件（typeof renderStudioBrandList === 'function') …）を満たすか判定し、該当する場合の処理を実行します
     if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
+    // 条件（typeof renderMobileStageDockBrand === 'functi…）を満たすか判定し、該当する場合の処理を実行します
     if (typeof renderMobileStageDockBrand === 'function') renderMobileStageDockBrand();
 }
 
 // すべてのユーザーへ管理者の変更（新商品・おすすめ商品・配布クーポン）を自動で最新同期します
+// ==========================================================================
+// 【関数】startAdminLiveSyncPolling()
+// 【役割】管理者サイトの変更を全ユーザーの画面へ5秒ごとに自動同期する監視係
+// 【具体的な処理内容】
+//   ・タブ表示中5秒間隔とフォーカス復帰時に最新商品・おすすめ・クーポンを自動取得します
+// ==========================================================================
 function startAdminLiveSyncPolling() {
+    // 条件（_adminLiveSyncTimer）を満たすか判定し、該当する場合の処理を実行します
     if (_adminLiveSyncTimer) return;
+    // 定数 tick を用意し、算出結果や参照値をセットします
     const tick = async () => {
+        // 条件（typeof document !== 'undefined' && document.v…）を満たすか判定し、該当する場合の処理を実行します
         if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+        // 処理関数 syncAdminStoreConfig() を呼び出して画面更新またはデータ処理を実行します
         await syncAdminStoreConfig();
+        // 条件（AppState && AppState.currentUser && AppState.…）を満たすか判定し、該当する場合の処理を実行します
         if (AppState && AppState.currentUser && AppState.currentUser.id && typeof fetchUserCoupons === 'function') {
+            // 処理関数 fetchUserCoupons() を呼び出して画面更新またはデータ処理を実行します
             await fetchUserCoupons({ silentPoll: true });
         }
     };
+    // _adminLiveSyncTimer の値を最新状態へ更新します
     _adminLiveSyncTimer = setInterval(tick, 5000);
+    // 条件（typeof window !== 'undefined' && window.addEv…）を満たすか判定し、該当する場合の処理を実行します
     if (typeof window !== 'undefined' && window.addEventListener) {
+        // 「focus」イベント発生時に実行される処理リスナーを登録します
         window.addEventListener('focus', tick);
     }
+    // 条件（typeof document !== 'undefined' && document.a…）を満たすか判定し、該当する場合の処理を実行します
     if (typeof document !== 'undefined' && document.addEventListener) {
+        // 「visibilitychange」イベント発生時に実行される処理リスナーを登録します
         document.addEventListener('visibilitychange', () => {
+            // 条件（document.visibilityState === 'visible') tick(）を満たすか判定し、該当する場合の処理を実行します
             if (document.visibilityState === 'visible') tick();
         });
     }
 }
 
+// ==========================================================================
+// 【関数】syncAdminStoreConfig()
+// 【役割】サーバー（またはlocalStorage）から管理者設定を取得して画面へ反映する係
+// 【具体的な処理内容】
+//   ・GET /api/admin/store-config から追加商品とおすすめID一覧を読み込み、失敗時はlocalStorageを参照します
+// ==========================================================================
 async function syncAdminStoreConfig() {
+    // 変数 customProducts を用意し、算出結果や参照値をセットします
     let customProducts = [];
+    // 変数 featuredIds を用意し、算出結果や参照値をセットします
     let featuredIds = null;
+    // 変数 fetchedFromApi を用意し、算出結果や参照値をセットします
     let fetchedFromApi = false;
 
+    // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
     try {
+        // 定数 apiBase を用意し、算出結果や参照値をセットします
         const apiBase = getApiBaseUrl();
+        // バックエンドAPIサーバーへ非同期HTTPリクエストを送信して最新データをやり取りします
         const res = await fetch(`${apiBase}/api/admin/store-config`, {
+            // 設定・データ項目「credentials」の値を定義します
             credentials: 'include',
+            // 設定・データ項目「cache」の値を定義します
             cache: 'no-store'
         });
+        // 条件（res.ok）を満たすか判定し、該当する場合の処理を実行します
         if (res.ok) {
+            // 定数 data を用意し、算出結果や参照値をセットします
             const data = await res.json().catch(() => ({}));
+            // 条件（data && data.status === 'success'）を満たすか判定し、該当する場合の処理を実行します
             if (data && data.status === 'success') {
+                // fetchedFromApi の値を最新状態へ更新します
                 fetchedFromApi = true;
+                // customProducts の値を最新状態へ更新します
                 customProducts = Array.isArray(data.custom_products) ? data.custom_products : [];
+                // featuredIds の値を最新状態へ更新します
                 featuredIds = (data.has_featured_override && Array.isArray(data.featured_ids) && data.featured_ids.length > 0)
                     ? data.featured_ids.map(Number)
                     : null;
             }
         }
+    // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
     } catch (_) {
+        // fetchedFromApi の値を最新状態へ更新します
         fetchedFromApi = false;
     }
 
+    // 条件（!fetchedFromApi）を満たすか判定し、該当する場合の処理を実行します
     if (!fetchedFromApi) {
+        // ブラウザの保存領域（localStorage）から保存済みデータを取り出します
         const lsCustom = lsGetJsonDirect('manekin_admin_custom_products', []);
+        // ブラウザの保存領域（localStorage）から保存済みデータを取り出します
         const lsFeatured = lsGetJsonDirect('manekin_admin_featured_ids', null);
+        // customProducts の値を最新状態へ更新します
         customProducts = Array.isArray(lsCustom) ? lsCustom : [];
+        // 配列の各要素を変換・加工した新しい配列を生成します
         featuredIds = (Array.isArray(lsFeatured) && lsFeatured.length > 0) ? lsFeatured.map(Number) : null;
     }
 
+    // 処理関数 applyAdminStoreConfigLocally() を呼び出して画面更新またはデータ処理を実行します
     applyAdminStoreConfigLocally(customProducts, featuredIds);
 }
 
 // 別タブの管理者サイトで変更した際に、顧客サイト側へ即座に反映します
 if (typeof window !== 'undefined' && window.addEventListener) {
+    // 「storage」イベント発生時に実行される処理リスナーを登録します
     window.addEventListener('storage', (ev) => {
+        // 条件（!ev || !ev.key）を満たすか判定し、該当する場合の処理を実行します
         if (!ev || !ev.key) return;
+        // 条件（ev.key === 'manekin_admin_custom_products' ||…）を満たすか判定し、該当する場合の処理を実行します
         if (ev.key === 'manekin_admin_custom_products' || ev.key === 'manekin_admin_featured_ids') {
+            // 処理関数 syncAdminStoreConfig() を呼び出して画面更新またはデータ処理を実行します
             syncAdminStoreConfig();
+        // 前の条件に当てはまらず、別の条件（ev.key === 'manekin_admin_distributed_coupons…）を満たす場合の分岐処理です
         } else if (ev.key === 'manekin_admin_distributed_coupons' && typeof fetchUserCoupons === 'function') {
+            // 処理関数 fetchUserCoupons() を呼び出して画面更新またはデータ処理を実行します
             fetchUserCoupons({ silentPoll: true });
         }
     });
@@ -806,12 +1020,18 @@ function renderHomeProducts() {
     const newContainer = document.getElementById('home-new-grid');
     // 条件（featuredContainer）が成り立つか判定し、該当する場合の処理を実行します
     if (featuredContainer) {
+        // 変数 featuredItems を用意し、算出結果や参照値をセットします
         let featuredItems = [];
+        // 条件（Array.isArray(_adminFeaturedOrderIds) && _adm…）を満たすか判定し、該当する場合の処理を実行します
         if (Array.isArray(_adminFeaturedOrderIds) && _adminFeaturedOrderIds.length > 0) {
+            // 配列の各要素を変換・加工した新しい配列を生成します
             const prodMap = new Map(SAMPLE_PRODUCTS.map(p => [Number(p.id), p]));
+            // 配列の各要素を変換・加工した新しい配列を生成します
             featuredItems = _adminFeaturedOrderIds.map(id => prodMap.get(Number(id))).filter(Boolean).slice(0, 4);
         }
+        // 条件（featuredItems.length === 0）を満たすか判定し、該当する場合の処理を実行します
         if (featuredItems.length === 0) {
+            // 配列から条件に一致する要素だけを抽出して絞り込みます
             featuredItems = SAMPLE_PRODUCTS.filter(p => p.isFeatured).slice(0, 4);
         }
         // 生成・変換した HTML 文字列を要素 featuredContainer の中身として描画します
@@ -848,8 +1068,11 @@ function renderCatalogProducts() {
     // HTML 要素 #catalog-page-subtitle を取得して変数 pageSubtitle に格納します
     const pageSubtitle = document.getElementById('catalog-page-subtitle');
 
+    // 配列から条件に一致する要素だけを抽出して絞り込みます
     const menTotal = SAMPLE_PRODUCTS.filter(p => p.gender === 'MEN').length;
+    // 配列から条件に一致する要素だけを抽出して絞り込みます
     const womenTotal = SAMPLE_PRODUCTS.filter(p => p.gender === 'WOMEN').length;
+    // 定数 allTotal を用意し、算出結果や参照値をセットします
     const allTotal = SAMPLE_PRODUCTS.length;
 
     // 条件（AppState.selectedGender === 'MEN' || AppState.selectedGender === 'MAN'）が成り立つか判定し、該当する場合の処理を実行します
@@ -895,23 +1118,35 @@ function renderCatalogProducts() {
     switch (AppState.selectedSort) {
         // 値が 'newest'（新着順）だった場合の専用処理ルートです
         case 'newest':
+            // 配列内の要素を指定の並び替えルールに従って整列します
             items.sort((a, b) => {
                 // 1. 管理者サイトから追加された新商品を最優先で新しい順（登録日時→ID降順）に並べる
                 const aCustom = (a.isCustom || Number(a.id) >= 101) ? 1 : 0;
+                // 定数 bCustom を用意し、算出結果や参照値をセットします
                 const bCustom = (b.isCustom || Number(b.id) >= 101) ? 1 : 0;
+                // 条件（bCustom !== aCustom）を満たすか判定し、該当する場合の処理を実行します
                 if (bCustom !== aCustom) return bCustom - aCustom;
+                // 条件（aCustom && bCustom）を満たすか判定し、該当する場合の処理を実行します
                 if (aCustom && bCustom) {
+                    // 定数 ta を用意し、算出結果や参照値をセットします
                     const ta = a.createdAt ? (Date.parse(String(a.createdAt).replace(/\//g, '-')) || 0) : 0;
+                    // 定数 tb を用意し、算出結果や参照値をセットします
                     const tb = b.createdAt ? (Date.parse(String(b.createdAt).replace(/\//g, '-')) || 0) : 0;
+                    // 条件（tb !== ta）を満たすか判定し、該当する場合の処理を実行します
                     if (tb !== ta) return tb - ta;
+                    // 処理結果（Number(b.id) - Number(a.id);）を呼び出し元へ返却します
                     return Number(b.id) - Number(a.id);
                 }
                 // 2. 既存商品は NEW フラグ付き（isNew: true）を優先し、同条件ならID降順
                 const aNew = a.isNew ? 1 : 0;
+                // 定数 bNew を用意し、算出結果や参照値をセットします
                 const bNew = b.isNew ? 1 : 0;
+                // 条件（bNew !== aNew）を満たすか判定し、該当する場合の処理を実行します
                 if (bNew !== aNew) return bNew - aNew;
+                // 処理結果（Number(b.id) - Number(a.id);）を呼び出し元へ返却します
                 return Number(b.id) - Number(a.id);
             });
+            // 現在の分岐またはループ処理をここで抜けます
             break;
         // 値が 'price-asc' だった場合の専用処理ルートです
         case 'price-asc':
@@ -1009,7 +1244,9 @@ function renderItemDetail(productId) {
     const isFav = Array.isArray(AppState.favorites) && AppState.favorites.some(f => Number(f) === Number(product.id));
     // お気に入り登録済みのサイズ（未登録なら基準の M）を選択状態の初期値にします
     const currentSize = isFav ? getFavoriteProductSize(product.id) : (AppState.selectedDetailSize || 'M');
+    // AppState.selectedDetailSize の値を最新状態へ更新します
     AppState.selectedDetailSize = currentSize;
+    // 定数 sizeOptions を用意し、算出結果や参照値をセットします
     const sizeOptions = ['S', 'M', 'L'];
     // 定数 formattedPrice を宣言し、値（"¥" + product.price.toLocaleString()）をセットします
     const formattedPrice = "¥" + product.price.toLocaleString();
@@ -1090,77 +1327,131 @@ function renderItemDetail(productId) {
 }
 
 // 商品カテゴリ・性別に応じた「サイズ目安（男女相当表記＋実寸cm）」の配列データを返します
+// ==========================================================================
+// 【関数】getProductSizeGuideSpecs(product)
+// 【役割】商品の性別・カテゴリに応じたサイズ目安表（実寸cm・相当表記）を組み立てる係
+// 【具体的な処理内容】
+//   ・S・M・Lごとの寸法データと男女相当サイズ表記を配列で返します
+// ==========================================================================
 function getProductSizeGuideSpecs(product) {
+    // 定数 isWomen を用意し、算出結果や参照値をセットします
     const isWomen = product && product.gender === 'WOMEN';
+    // 定数 cat を用意し、算出結果や参照値をセットします
     const cat = (product && product.category) ? product.category.toUpperCase() : 'TOPS';
+    // 定数 isLongCoat を用意し、算出結果や参照値をセットします
     const isLongCoat = !!(product && product.name && /コート|トレンチ/.test(product.name));
 
+    // 定数 equivMap を用意し、算出結果や参照値をセットします
     const equivMap = isWomen
         ? {
+            // 設定・データ項目「S」の値を定義します
             S: { men: '小さめS相当', women: 'Sサイズ相当' },
+            // 設定・データ項目「M」の値を定義します
             M: { men: 'S相当', women: 'Mサイズ相当' },
+            // 設定・データ項目「L」の値を定義します
             L: { men: 'M相当', women: 'Lサイズ相当' }
         }
         : {
+            // 設定・データ項目「S」の値を定義します
             S: { men: 'S', women: 'M,Lサイズ相当' },
+            // 設定・データ項目「M」の値を定義します
             M: { men: 'M', women: 'Lサイズ相当' },
+            // 設定・データ項目「L」の値を定義します
             L: { men: 'L', women: 'ゆったりLサイズ相当' }
         };
 
+    // 条件（cat === 'BOTTOMS'）を満たすか判定し、該当する場合の処理を実行します
     if (cat === 'BOTTOMS') {
+        // 定数 rows を用意し、算出結果や参照値をセットします
         const rows = isWomen
             ? [
+                // 後続処理に必要なデータ整形・状態更新を実行します
                 { size: 'S', metrics: [['ウエスト', '64.0'], ['ヒップ', '94.0'], ['股上', '29.5'], ['股下', '67.0'], ['もも周り', '60.5']] },
+                // 後続処理に必要なデータ整形・状態更新を実行します
                 { size: 'M', metrics: [['ウエスト', '68.0'], ['ヒップ', '98.0'], ['股上', '30.5'], ['股下', '69.0'], ['もも周り', '63.0']] },
+                // 後続処理に必要なデータ整形・状態更新を実行します
                 { size: 'L', metrics: [['ウエスト', '72.0'], ['ヒップ', '102.0'], ['股上', '31.5'], ['股下', '71.0'], ['もも周り', '65.5']] }
             ]
             : [
+                // 後続処理に必要なデータ整形・状態更新を実行します
                 { size: 'S', metrics: [['ウエスト', '74.0'], ['ヒップ', '100.0'], ['股上', '29.0'], ['股下', '70.0'], ['もも周り', '63.0']] },
+                // 後続処理に必要なデータ整形・状態更新を実行します
                 { size: 'M', metrics: [['ウエスト', '78.0'], ['ヒップ', '104.0'], ['股上', '30.0'], ['股下', '72.0'], ['もも周り', '66.0']] },
+                // 後続処理に必要なデータ整形・状態更新を実行します
                 { size: 'L', metrics: [['ウエスト', '82.0'], ['ヒップ', '108.0'], ['股上', '31.0'], ['股下', '74.0'], ['もも周り', '69.0']] }
             ];
+        // 配列の各要素を変換・加工した新しい配列を生成します
         return rows.map(r => ({ ...r, equiv: equivMap[r.size] }));
     }
 
+    // 条件（isLongCoat）を満たすか判定し、該当する場合の処理を実行します
     if (isLongCoat) {
+        // 定数 rows を用意し、算出結果や参照値をセットします
         const rows = [
+            // 後続処理に必要なデータ整形・状態更新を実行します
             { size: 'S', metrics: [['身幅', '60.0'], ['肩幅', '50.0'], ['総丈', '114.0'], ['そで丈', '58.5']] },
+            // 後続処理に必要なデータ整形・状態更新を実行します
             { size: 'M', metrics: [['身幅', '62.5'], ['肩幅', '52.0'], ['総丈', '118.0'], ['そで丈', '60.5']] },
+            // 後続処理に必要なデータ整形・状態更新を実行します
             { size: 'L', metrics: [['身幅', '65.0'], ['肩幅', '54.0'], ['総丈', '121.0'], ['そで丈', '62.5']] }
         ];
+        // 配列の各要素を変換・加工した新しい配列を生成します
         return rows.map(r => ({ ...r, equiv: equivMap[r.size] }));
     }
 
+    // 定数 upperRows を用意し、算出結果や参照値をセットします
     const upperRows = isWomen
         ? [
+            // 後続処理に必要なデータ整形・状態更新を実行します
             { size: 'S', metrics: [['身幅', '50.5'], ['肩幅', '42.0'], ['総丈', '58.5'], ['そで丈', '54.0']] },
+            // 後続処理に必要なデータ整形・状態更新を実行します
             { size: 'M', metrics: [['身幅', '53.0'], ['肩幅', '44.0'], ['総丈', '61.0'], ['そで丈', '56.0']] },
+            // 後続処理に必要なデータ整形・状態更新を実行します
             { size: 'L', metrics: [['身幅', '55.5'], ['肩幅', '46.0'], ['総丈', '63.5'], ['そで丈', '57.5']] }
         ]
         : [
+            // 後続処理に必要なデータ整形・状態更新を実行します
             { size: 'S', metrics: [['身幅', '55.0'], ['肩幅', '46.0'], ['総丈', '65.0'], ['そで丈', '56.5']] },
+            // 後続処理に必要なデータ整形・状態更新を実行します
             { size: 'M', metrics: [['身幅', '57.0'], ['肩幅', '48.0'], ['総丈', '67.0'], ['そで丈', '58.5']] },
+            // 後続処理に必要なデータ整形・状態更新を実行します
             { size: 'L', metrics: [['身幅', '59.0'], ['肩幅', '50.0'], ['総丈', '69.0'], ['そで丈', '60.5']] }
         ];
+    // 配列の各要素を変換・加工した新しい配列を生成します
     return upperRows.map(r => ({ ...r, equiv: equivMap[r.size] }));
 }
 
 // ZOZOTOWN風のクリーンなサイズ目安ブロック（男女アイコン＋相当サイズ＋身幅/肩幅/総丈/そで丈 等）のHTMLを生成します
+// ==========================================================================
+// 【関数】buildProductSizeGuideHTML(product, activeSize = 'M', mode = 'detail')
+// 【役割】商品詳細ページに表示するサイズ目安表のHTMLを組み立てる描画係
+// 【具体的な処理内容】
+//   ・getProductSizeGuideSpecsの寸法データをタップ選択可能なサイズガイドカードHTMLへ変換します
+// ==========================================================================
 function buildProductSizeGuideHTML(product, activeSize = 'M', mode = 'detail') {
+    // 定数 specs を用意し、算出結果や参照値をセットします
     const specs = getProductSizeGuideSpecs(product);
+    // 定数 manSvg を用意し、算出結果や参照値をセットします
     const manSvg = `<svg class="size-guide-gender-icon is-men" viewBox="0 0 16 24" width="12" height="17" aria-hidden="true"><circle cx="8" cy="3.2" r="2.3"/><path d="M5.2 6.8h5.6c1 0 1.7.8 1.7 1.8v5.2c0 .6-.4 1-1 1s-1-.4-1-1V9.6h-.6v12.2c0 .7-.5 1.2-1.2 1.2s-1.2-.5-1.2-1.2V15.5h-.2v6.3c0 .7-.5 1.2-1.2 1.2s-1.2-.5-1.2-1.2V9.6h-.6v4.2c0 .6-.4 1-1 1s-1-.4-1-1V8.6c0-1 .7-1.8 1.7-1.8z"/></svg>`;
+    // 定数 womanSvg を用意し、算出結果や参照値をセットします
     const womanSvg = `<svg class="size-guide-gender-icon is-women" viewBox="0 0 16 24" width="12" height="17" aria-hidden="true"><circle cx="8" cy="3.2" r="2.3"/><path d="M6.2 6.8h3.6c.9 0 1.6.6 1.9 1.5l1.3 4.3c.2.5-.1 1.1-.6 1.2-.5.2-1.1-.1-1.2-.6l-.9-2.8-.5.2 1.6 6.2H9.6v5c0 .7-.5 1.2-1.1 1.2s-1.1-.5-1.1-1.2v-5H6.6v5c0 .7-.5 1.2-1.1 1.2s-1.1-.5-1.1-1.2v-5H2.6l1.6-6.2-.5-.2-.9 2.8c-.2.5-.7.8-1.2.6-.5-.2-.8-.7-.6-1.2l1.3-4.3c.3-.9 1-1.5 1.9-1.5z"/></svg>`;
 
+    // 配列の各要素を変換・加工した新しい配列を生成します
     return specs.map(row => {
+        // 定数 isCurrent を用意し、算出結果や参照値をセットします
         const isCurrent = row.size === activeSize;
+        // 定数 clickHandler を用意し、算出結果や参照値をセットします
         const clickHandler = `selectDetailSize(${product.id}, '${row.size}')`;
+        // 定数 metricsHtml を用意し、算出結果や参照値をセットします
         const metricsHtml = row.metrics
             .map(([k, v]) => `<span class="size-guide-metric">${k}：${v}</span>`)
             .join('<span class="size-guide-sep">/</span>');
+        // 定数 equivHtml を用意し、算出結果や参照値をセットします
         const equivHtml = product.gender === 'WOMEN'
             ? `(${womanSvg}<span>${row.equiv.women}</span><span class="size-guide-equiv-gap"></span>${manSvg}<span>${row.equiv.men}</span>)`
             : `(${manSvg}<span>${row.equiv.men}</span><span class="size-guide-equiv-gap"></span>${womanSvg}<span>${row.equiv.women}</span>)`;
 
+        // 処理結果（`）を呼び出し元へ返却します
         return `
             <div class="size-guide-item ${isCurrent ? 'is-selected' : ''}" data-guide-size="${row.size}" onclick="${clickHandler}" role="button" tabindex="0">
                 <div class="size-guide-head">
@@ -1170,28 +1461,49 @@ function buildProductSizeGuideHTML(product, activeSize = 'M', mode = 'detail') {
                 <div class="size-guide-metrics">${metricsHtml}</div>
             </div>
         `;
+    // 後続処理に必要なデータ整形・状態更新を実行します
     }).join('');
 }
 
 // 商品詳細画面のサイズチップ押下時の処理（お気に入り登録済みならそのまま登録サイズと試着室サイズも更新します）
+// ==========================================================================
+// 【関数】selectDetailSize(productId, size)
+// 【役割】商品詳細ページでサイズチップを押したときに選択サイズを切り替える係
+// 【具体的な処理内容】
+//   ・選択サイズ(S/M/L)を保存し、お気に入り登録済みなら登録サイズと試着室サイズも同期します
+// ==========================================================================
 function selectDetailSize(productId, size) {
+    // 定数 validSize を用意し、算出結果や参照値をセットします
     const validSize = ['S', 'M', 'L'].includes(String(size).toUpperCase()) ? String(size).toUpperCase() : 'M';
+    // AppState.selectedDetailSize の値を最新状態へ更新します
     AppState.selectedDetailSize = validSize;
+    // HTML要素 #detail-selected-size-label を取得して変数 label に格納します
     const label = document.getElementById('detail-selected-size-label');
+    // 対象要素の表示テキストを最新の文字列へ安全に書き換えます
     if (label) label.textContent = validSize;
+    // 配列内の全要素に対して1件ずつ順番に処理を実行します
     document.querySelectorAll('#detail-size-chips .detail-size-chip').forEach(btn => {
+        // 条件に応じて要素のCSSクラスをON/OFF切り替えして見た目を更新します
         btn.classList.toggle('active', btn.getAttribute('data-size') === validSize);
     });
+    // 配列内の全要素に対して1件ずつ順番に処理を実行します
     document.querySelectorAll('#detail-size-guide-list .size-guide-item').forEach(item => {
+        // 条件に応じて要素のCSSクラスをON/OFF切り替えして見た目を更新します
         item.classList.toggle('is-selected', item.getAttribute('data-guide-size') === validSize);
     });
+    // 定数 isFav を用意し、算出結果や参照値をセットします
     const isFav = Array.isArray(AppState.favorites) && AppState.favorites.some(f => Number(f) === Number(productId));
+    // 条件（isFav）を満たすか判定し、該当する場合の処理を実行します
     if (isFav) {
         // 既にお気に入り登録済みなら、登録サイズを即時更新してマネキン試着サイズにも反映します
         handleToggleFavorite(productId, validSize, { forceUpdateSize: true });
+    // 上記のいずれの条件にも当てはまらなかった場合の分岐処理を実行します
     } else {
+        // HTML要素 #detail-fav-btn を取得して変数 detailFavBtn に格納します
         const detailFavBtn = document.getElementById('detail-fav-btn');
+        // 条件（detailFavBtn）を満たすか判定し、該当する場合の処理を実行します
         if (detailFavBtn) {
+            // 組み立てたHTML文字列を対象要素の中身へ差し込んで画面表示を更新します
             detailFavBtn.innerHTML = `
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -1349,26 +1661,37 @@ async function syncCartFromBackend(options = {}) {
     if (isMobileLocalStorageMode()) {
         // 【関数呼出】lsGetJson()：スマホ版の保存箱（localStorage）からデータを安全に取り出す
         const savedItems = lsGetJson(`manekin_ls_cart_${targetUserId}`, []);
+        // 定数 finalCart を用意し、算出結果や参照値をセットします
         const finalCart = Array.isArray(savedItems) ? [...savedItems] : [];
+        // 条件（mergeItems.length > 0）を満たすか判定し、該当する場合の処理を実行します
         if (mergeItems.length > 0) {
+            // 配列内の全要素に対して1件ずつ順番に処理を実行します
             mergeItems.forEach(item => {
+                // 定数 idx を用意し、算出結果や参照値をセットします
                 const idx = finalCart.findIndex(c => c.id === item.id);
+                // 条件（idx > -1）を満たすか判定し、該当する場合の処理を実行します
                 if (idx > -1) {
+                    // finalCart[idx].quantity の値を最新状態へ更新します
                     finalCart[idx].quantity = (finalCart[idx].quantity || 1) + (item.quantity || 1);
+                // 上記のいずれの条件にも当てはまらなかった場合の分岐処理を実行します
                 } else {
+                    // 処理関数 finalCart.push() を呼び出して画面更新またはデータ処理を実行します
                     finalCart.push({ ...item });
                 }
             });
             // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
             lsSetJson(`manekin_ls_cart_${targetUserId}`, finalCart);
         }
+        // AppState.cart の値を最新状態へ更新します
         AppState.cart = finalCart;
         // 【関数呼出】updateCartBadge()：画面右上のカートアイコンにある購入点数の数字バッジを更新する
         updateCartBadge();
+        // 条件（window.location.hash === '#checkout' && typeo…）を満たすか判定し、該当する場合の処理を実行します
         if (window.location.hash === '#checkout' && typeof renderCheckoutPage === 'function') {
             // 【関数呼出】renderCheckoutPage()：お会計画面（カート一覧・配送先・クーポン・合計金額）全体を描き直す
             renderCheckoutPage();
         }
+        // これ以降の処理を行わず、ここで関数を終了します
         return;
     }
 
@@ -1622,6 +1945,7 @@ async function handleBuyNow(productId) {
     if (!AppState.currentUser) {
         // アプリ全体状態 AppState.pendingAuthTarget を最新値（'checkout'）に更新します
         AppState.pendingAuthTarget = 'checkout';
+        // 処理関数 sessionStorage.setItem() を呼び出して画面更新またはデータ処理を実行します
         sessionStorage.setItem('manekin_pending_auth_target', 'checkout');
         // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast('⚠️ ご購入には会員登録またはログインが必要です');
@@ -1846,6 +2170,7 @@ function renderCheckoutPage() {
         // 獲得予定ポイント表示をデフォルトの 0 pt に更新します
         // 今回獲得予定のポイント
         const earnedPointsEl = document.getElementById('checkout-earned-points');
+        // 対象要素の表示テキストを最新の文字列へ安全に書き換えます
         if (earnedPointsEl) earnedPointsEl.textContent = "0 pt";
         // HTML 要素 #btn-place-order を取得して変数 placeBtn に格納します
         // 注文確定ボタン
@@ -2003,6 +2328,7 @@ function setUserPoints(points, options = {}) {
     // アプリ全体状態 AppState.currentUser.points を最新値（Math.max(0, points)）に更新します
     // ポイントを小数点切り捨てた0~の数字に計算したものをnormalizePtsに格納して、現在のユーザーのポイントを小数以下切り捨てポイントに変更
     const normalizedPts = Math.max(0, Math.floor(Number(points) || 0));
+    // AppState.currentUser.points の値を最新状態へ更新します
     AppState.currentUser.points = normalizedPts;
 
     // スマホ版の場合は localStorage のユーザー情報にもポイント残高を反映します
@@ -2048,6 +2374,7 @@ function setUserPoints(points, options = {}) {
     // チェックアウト画面の「保有ポイント: XX pt」表示を即時更新します
     // 購入手続きのポイントの更新
     const checkoutUserPoints = document.getElementById('checkout-user-points');
+    // 条件（checkoutUserPoints）を満たすか判定し、該当する場合の処理を実行します
     if (checkoutUserPoints) {
         // toLocalStringは3桁ごとに、が入る
         checkoutUserPoints.textContent = normalizedPts.toLocaleString();
@@ -2056,7 +2383,9 @@ function setUserPoints(points, options = {}) {
     // 注文完了画面の「現在の保有ポイント」表示も即時更新します
     // 注文確定時に表示される現在の保有ポイント(購入確定時にリアルタイム更新)
     const compBalancePoints = document.getElementById('comp-balance-points');
+    // 条件（compBalancePoints）を満たすか判定し、該当する場合の処理を実行します
     if (compBalancePoints) {
+        // 対象要素の表示テキストを最新の文字列へ安全に書き換えます
         compBalancePoints.textContent = `${normalizedPts.toLocaleString()} pt`;
     }
 
@@ -2085,17 +2414,26 @@ let currentAppliedCoupon = null;
 //   ※ クーポンは新規会員登録したユーザーにのみ付与され、未ログイン時には配布・表示されません
 // ==========================================================================
 async function fetchUserCoupons(options = {}) {
+    // 定数 isSilentPoll を用意し、算出結果や参照値をセットします
     const isSilentPoll = !!(options && options.silentPoll);
+    // 定数 notifyIfNewCoupons を用意し、算出結果や参照値をセットします
     const notifyIfNewCoupons = (list) => {
+        // 配列の各要素を変換・加工した新しい配列を生成します
         const activeCodes = new Set((Array.isArray(list) ? list : []).filter(c => c && !c.is_used && c.code).map(c => c.code));
+        // 条件（_knownActiveCouponCodeSet !== null && isSilen…）を満たすか判定し、該当する場合の処理を実行します
         if (_knownActiveCouponCodeSet !== null && isSilentPoll) {
+            // 対象データを1件ずつ順番に処理する繰り返しループを実行します
             for (const code of activeCodes) {
+                // 条件（!_knownActiveCouponCodeSet.has(code)）を満たすか判定し、該当する場合の処理を実行します
                 if (!_knownActiveCouponCodeSet.has(code)) {
+                    // 画面右下に操作結果や注意メッセージのトースト通知を表示します
                     showToast('🎁 新しいクーポンが届きました！マイページ・お会計画面からご利用いただけます');
+                    // 現在の分岐またはループ処理をここで抜けます
                     break;
                 }
             }
         }
+        // _knownActiveCouponCodeSet の値を最新状態へ更新します
         _knownActiveCouponCodeSet = activeCodes;
     };
     // ログイン中のユーザー(AppState.currentUser)が存在しない、または会員IDがサーバーの正規IDでない場合
@@ -2126,133 +2464,225 @@ async function fetchUserCoupons(options = {}) {
     if (isMobileLocalStorageMode()) {
         // ブラウザのlocalStorageから「manekin_ls_coupons_ユーザーID」というキーで保存されたクーポン配列を取り出す（保存されていなければ空配列[]）
         const savedCoupons = lsGetJson(`manekin_ls_coupons_${uid}`, []);
+        // 変数 mergedCoupons を用意し、算出結果や参照値をセットします
         let mergedCoupons = Array.isArray(savedCoupons) ? [...savedCoupons] : [];
+        // 変数 changedCoupons を用意し、算出結果や参照値をセットします
         let changedCoupons = false;
+        // 変数 fetchedServerCampaigns を用意し、算出結果や参照値をセットします
         let fetchedServerCampaigns = false;
+        // 定数 normCode を用意し、算出結果や参照値をセットします
         const normCode = (v) => String(v || '').trim().toUpperCase();
 
         // MySQLサーバー側の全会員配布クーポンと完全同期します（新規配布の追加＋管理者削除分の自動消去）
         try {
+            // 定数 apiBase を用意し、算出結果や参照値をセットします
             const apiBase = getApiBaseUrl();
+            // バックエンドAPIサーバーへ非同期HTTPリクエストを送信して最新データをやり取りします
             const cResp = await fetch(`${apiBase}/api/admin/coupons`, { credentials: 'include', cache: 'no-store' });
+            // 条件（cResp.ok）を満たすか判定し、該当する場合の処理を実行します
             if (cResp.ok) {
+                // 定数 cData を用意し、算出結果や参照値をセットします
                 const cData = await cResp.json().catch(() => ({}));
+                // 条件（cData && Array.isArray(cData.campaigns)）を満たすか判定し、該当する場合の処理を実行します
                 if (cData && Array.isArray(cData.campaigns)) {
+                    // fetchedServerCampaigns の値を最新状態へ更新します
                     fetchedServerCampaigns = true;
+                    // 定数 activeServerCodes を用意し、算出結果や参照値をセットします
                     const activeServerCodes = new Set();
+                    // 配列内の全要素に対して1件ずつ順番に処理を実行します
                     cData.campaigns.forEach(ac => {
+                        // 条件（!ac || !ac.code || ac.target_type !== 'all'）を満たすか判定し、該当する場合の処理を実行します
                         if (!ac || !ac.code || ac.target_type !== 'all') return;
+                        // 定数 codeUpper を用意し、算出結果や参照値をセットします
                         const codeUpper = normCode(ac.code);
+                        // 処理関数 activeServerCodes.add() を呼び出して画面更新またはデータ処理を実行します
                         activeServerCodes.add(codeUpper);
+                        // 条件（!mergedCoupons.some(c => c && normCode(c.code…）を満たすか判定し、該当する場合の処理を実行します
                         if (!mergedCoupons.some(c => c && normCode(c.code) === codeUpper)) {
+                            // 処理関数 mergedCoupons.unshift() を呼び出して画面更新またはデータ処理を実行します
                             mergedCoupons.unshift({
+                                // 設定・データ項目「id」の値を定義します
                                 id: ac.id || Date.now(),
+                                // 設定・データ項目「code」の値を定義します
                                 code: ac.code,
+                                // 設定・データ項目「name」の値を定義します
                                 name: ac.name,
+                                // 設定・データ項目「discount_rate」の値を定義します
                                 discount_rate: ac.discount_rate,
+                                // 設定・データ項目「discount_label」の値を定義します
                                 discount_label: ac.discount_label,
+                                // 設定・データ項目「is_used」の値を定義します
                                 is_used: 0,
+                                // 設定・データ項目「from_admin」の値を定義します
                                 from_admin: true,
+                                // 設定・データ項目「created_at」の値を定義します
                                 created_at: ac.created_at || ''
                             });
+                            // changedCoupons の値を最新状態へ更新します
                             changedCoupons = true;
                         }
                     });
                     // 管理者サイトから取り消し・削除された未使用クーポン（WELCOME10以外）を自動削除します
                     const beforeLen = mergedCoupons.length;
+                    // 配列から条件に一致する要素だけを抽出して絞り込みます
                     mergedCoupons = mergedCoupons.filter(c => {
+                        // 条件（!c）を満たすか判定し、該当する場合の処理を実行します
                         if (!c) return false;
+                        // 条件（c.is_used）を満たすか判定し、該当する場合の処理を実行します
                         if (c.is_used) return true; // 使用済み履歴は再付与防止のため内部保持（UI非表示）
+                        // 定数 codeUpper を用意し、算出結果や参照値をセットします
                         const codeUpper = normCode(c.code);
+                        // 条件（codeUpper === 'WELCOME10'）を満たすか判定し、該当する場合の処理を実行します
                         if (codeUpper === 'WELCOME10') return true;
+                        // 処理結果（activeServerCodes.has(codeUpper);）を呼び出し元へ返却します
                         return activeServerCodes.has(codeUpper);
                     });
+                    // 条件（mergedCoupons.length !== beforeLen）を満たすか判定し、該当する場合の処理を実行します
                     if (mergedCoupons.length !== beforeLen) changedCoupons = true;
                 }
             }
+        // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
         } catch (_) { }
 
         // サーバー未接続（ローカル保存モード）時はローカル共通配布キューと完全同期（追加＋削除連動）
         if (!fetchedServerCampaigns) {
+            // ブラウザの保存領域（localStorage）から保存済みデータを取り出します
             const adminPool = lsGetJsonDirect('manekin_admin_distributed_coupons', []);
+            // 定数 activePoolCodes を用意し、算出結果や参照値をセットします
             const activePoolCodes = new Set();
+            // 条件（Array.isArray(adminPool)）を満たすか判定し、該当する場合の処理を実行します
             if (Array.isArray(adminPool)) {
+                // 配列内の全要素に対して1件ずつ順番に処理を実行します
                 adminPool.forEach(ac => {
+                    // 条件（!ac || !ac.code）を満たすか判定し、該当する場合の処理を実行します
                     if (!ac || !ac.code) return;
+                    // 定数 isTarget を用意し、算出結果や参照値をセットします
                     const isTarget = (ac.target_type !== 'selected') ||
+                        // 配列の各要素を変換・加工した新しい配列を生成します
                         (Array.isArray(ac.target_user_ids) && ac.target_user_ids.map(String).includes(String(uid)));
+                    // 条件（!isTarget）を満たすか判定し、該当する場合の処理を実行します
                     if (!isTarget) return;
+                    // 定数 codeUpper を用意し、算出結果や参照値をセットします
                     const codeUpper = normCode(ac.code);
+                    // 処理関数 activePoolCodes.add() を呼び出して画面更新またはデータ処理を実行します
                     activePoolCodes.add(codeUpper);
+                    // 条件（!mergedCoupons.some(c => c && normCode(c.code…）を満たすか判定し、該当する場合の処理を実行します
                     if (!mergedCoupons.some(c => c && normCode(c.code) === codeUpper)) {
+                        // 処理関数 mergedCoupons.unshift() を呼び出して画面更新またはデータ処理を実行します
                         mergedCoupons.unshift({
+                            // 設定・データ項目「id」の値を定義します
                             id: ac.id || Date.now(),
+                            // 設定・データ項目「code」の値を定義します
                             code: ac.code,
+                            // 設定・データ項目「name」の値を定義します
                             name: ac.name,
+                            // 設定・データ項目「discount_rate」の値を定義します
                             discount_rate: ac.discount_rate,
+                            // 設定・データ項目「discount_label」の値を定義します
                             discount_label: ac.discount_label,
+                            // 設定・データ項目「is_used」の値を定義します
                             is_used: 0,
+                            // 設定・データ項目「from_admin」の値を定義します
                             from_admin: true,
+                            // 設定・データ項目「created_at」の値を定義します
                             created_at: ac.created_at || ''
                         });
+                        // changedCoupons の値を最新状態へ更新します
                         changedCoupons = true;
                     }
                 });
             }
+            // 定数 beforeLen を用意し、算出結果や参照値をセットします
             const beforeLen = mergedCoupons.length;
+            // 配列から条件に一致する要素だけを抽出して絞り込みます
             mergedCoupons = mergedCoupons.filter(c => {
+                // 条件（!c）を満たすか判定し、該当する場合の処理を実行します
                 if (!c) return false;
+                // 条件（c.is_used）を満たすか判定し、該当する場合の処理を実行します
                 if (c.is_used) return true;
+                // 定数 codeUpper を用意し、算出結果や参照値をセットします
                 const codeUpper = normCode(c.code);
+                // 条件（codeUpper === 'WELCOME10'）を満たすか判定し、該当する場合の処理を実行します
                 if (codeUpper === 'WELCOME10') return true;
+                // 処理結果（activePoolCodes.has(codeUpper);）を呼び出し元へ返却します
                 return activePoolCodes.has(codeUpper);
             });
+            // 条件（mergedCoupons.length !== beforeLen）を満たすか判定し、該当する場合の処理を実行します
             if (mergedCoupons.length !== beforeLen) changedCoupons = true;
         }
 
+        // 条件（changedCoupons）を満たすか判定し、該当する場合の処理を実行します
         if (changedCoupons) {
+            // ブラウザの保存領域（localStorage）へ最新データを書き込みます
             lsSetJson(`manekin_ls_coupons_${uid}`, mergedCoupons);
         }
         // 使用済みクーポンは画面へ表示しない（未使用のみ保持）
         AppState.userCoupons = mergedCoupons.filter(c => c && !c.is_used);
+        // 処理関数 notifyIfNewCoupons() を呼び出して画面更新またはデータ処理を実行します
         notifyIfNewCoupons(AppState.userCoupons);
+        // 処理関数 renderCheckoutCoupons() を呼び出して画面更新またはデータ処理を実行します
         renderCheckoutCoupons();
+        // 処理関数 renderMyPageCouponsModalList() を呼び出して画面更新またはデータ処理を実行します
         renderMyPageCouponsModalList();
+        // HTML要素 #mypage-coupon-count を取得して変数 mypageCouponCount に格納します
         const mypageCouponCount = document.getElementById('mypage-coupon-count');
+        // 条件（mypageCouponCount）を満たすか判定し、該当する場合の処理を実行します
         if (mypageCouponCount) {
+            // 組み立てたHTML文字列を対象要素の中身へ差し込んで画面表示を更新します
             mypageCouponCount.innerHTML = `${AppState.userCoupons.length} <span class="stat-unit">枚</span>`;
         }
+        // 処理結果（AppState.userCoupons;）を呼び出し元へ返却します
         return AppState.userCoupons;
     }
 
     // PC・MySQL版：Python(Flask)サーバーのURLを取得して変数 apiBase に入れる
     const apiBase = getApiBaseUrl();
+    // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
     try {
+        // バックエンドAPIサーバーへ非同期HTTPリクエストを送信して最新データをやり取りします
         const resp = await fetch(`${apiBase}/api/coupons?user_id=${AppState.currentUser.id}`, {
+            // 設定・データ項目「credentials」の値を定義します
             credentials: 'include',
+            // 設定・データ項目「cache」の値を定義します
             cache: 'no-store'
         });
+        // 定数 data を用意し、算出結果や参照値をセットします
         const data = await resp.json().catch(() => ({}));
+        // 条件（resp.ok && Array.isArray(data.coupons)）を満たすか判定し、該当する場合の処理を実行します
         if (resp.ok && Array.isArray(data.coupons)) {
             // 使用済みクーポンは表示せず未使用のみ保持します
             AppState.userCoupons = data.coupons.filter(c => c && !c.is_used);
+        // 上記のいずれの条件にも当てはまらなかった場合の分岐処理を実行します
         } else {
+            // AppState.userCoupons の値を最新状態へ更新します
             AppState.userCoupons = [];
         }
+    // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
     } catch (e) {
+        // 開発者ツールのコンソールへ診断ログを出力します
         console.warn('クーポン取得エラー:', e);
+        // 条件（!Array.isArray(AppState.userCoupons)）を満たすか判定し、該当する場合の処理を実行します
         if (!Array.isArray(AppState.userCoupons)) {
+            // AppState.userCoupons の値を最新状態へ更新します
             AppState.userCoupons = [];
         }
     }
+    // 処理関数 notifyIfNewCoupons() を呼び出して画面更新またはデータ処理を実行します
     notifyIfNewCoupons(AppState.userCoupons);
+    // 処理関数 renderCheckoutCoupons() を呼び出して画面更新またはデータ処理を実行します
     renderCheckoutCoupons();
+    // 処理関数 renderMyPageCouponsModalList() を呼び出して画面更新またはデータ処理を実行します
     renderMyPageCouponsModalList();
+    // HTML要素 #mypage-coupon-count を取得して変数 mypageCouponCount に格納します
     const mypageCouponCount = document.getElementById('mypage-coupon-count');
+    // 条件（mypageCouponCount）を満たすか判定し、該当する場合の処理を実行します
     if (mypageCouponCount) {
+        // 配列から条件に一致する要素だけを抽出して絞り込みます
         const activeCoupons = (AppState.userCoupons || []).filter(c => !c.is_used);
+        // 組み立てたHTML文字列を対象要素の中身へ差し込んで画面表示を更新します
         mypageCouponCount.innerHTML = `${activeCoupons.length} <span class="stat-unit">枚</span>`;
     }
+    // 処理結果（AppState.userCoupons;）を呼び出し元へ返却します
     return AppState.userCoupons;
 }
 
@@ -2285,6 +2715,7 @@ function renderCheckoutCoupons() {
         }
         // クーポン表示枠に「ログイン・新規会員登録はこちら」の案内リンクを表示してここで終了する
         listEl.innerHTML = `<div style="padding: 10px 12px; background: #ffffff; border: 1px dashed #d1d5db; border-radius: 6px; font-size: 0.8rem; color: #6b7280;">クーポンは新規会員登録した会員様に配布されます。<a href="#login" style="color: #2563eb; text-decoration: underline; margin-left: 6px; font-weight: 600;">ログイン・新規会員登録はこちら</a></div>`;
+        // これ以降の処理を行わず、ここで関数を終了します
         return;
     }
 
@@ -2295,28 +2726,40 @@ function renderCheckoutCoupons() {
 
     // もし現在選んでいるクーポンが使用済みまたは管理者取消で無くなっていた場合は適用を解除し金額を再計算する
     if (currentAppliedCoupon && !availableCoupons.some(c => c.code === currentAppliedCoupon.code)) {
+        // currentAppliedCoupon の値を最新状態へ更新します
         currentAppliedCoupon = null;
+        // 条件（typeof updateCheckoutCalculations === 'function'）を満たすか判定し、該当する場合の処理を実行します
         if (typeof updateCheckoutCalculations === 'function') {
+            // 処理関数 updateCheckoutCalculations() を呼び出して画面更新またはデータ処理を実行します
             updateCheckoutCalculations();
         }
     }
 
     // 現在クーポンが適用されている（選択中）の場合
     if (currentAppliedCoupon) {
+        // 条件（badgeEl）を満たすか判定し、該当する場合の処理を実行します
         if (badgeEl) {
+            // 対象要素の表示テキストを最新の文字列へ安全に書き換えます
             badgeEl.textContent = `現在：✓ ${currentAppliedCoupon.name} を適用中`;
+            // 対象要素のインラインCSSスタイルを動的に更新します
             badgeEl.style.color = '#059669';
         }
+    // 上記のいずれの条件にも当てはまらなかった場合の分岐処理を実行します
     } else {
+        // 条件（badgeEl）を満たすか判定し、該当する場合の処理を実行します
         if (badgeEl) {
+            // 対象要素の表示テキストを最新の文字列へ安全に書き換えます
             badgeEl.textContent = availableCoupons.length > 0 ? '現在：利用しない（未適用）' : '利用可能なクーポンはありません';
+            // 対象要素のインラインCSSスタイルを動的に更新します
             badgeEl.style.color = '#6b7280';
         }
     }
 
     // 使えるクーポンが1枚もない（0枚）の場合
     if (availableCoupons.length === 0) {
+        // 組み立てたHTML文字列を対象要素の中身へ差し込んで画面表示を更新します
         listEl.innerHTML = `<div style="padding: 10px 12px; background: #ffffff; border: 1px dashed #d1d5db; border-radius: 6px; font-size: 0.8rem; color: #6b7280;">現在ご利用可能なクーポンはありません</div>`;
+        // これ以降の処理を行わず、ここで関数を終了します
         return;
     }
 
@@ -2370,6 +2813,7 @@ function handleApplyCouponCode(code) {
     let coupon = (AppState.userCoupons || []).find(c => c.code === targetCode && !c.is_used);
     // コードが一致するものが見つからなければ、未使用のクーポンを1つ探す
     if (!coupon) {
+        // coupon の値を最新状態へ更新します
         coupon = (AppState.userCoupons || []).find(c => !c.is_used) || null;
     }
 
@@ -2494,12 +2938,14 @@ function updateCheckoutCalculations() {
     }
     // 利用ポイントがマイナス値になっていたら0に戻す
     if (checkoutUsedPoints < 0) {
+        // checkoutUsedPoints の値を最新状態へ更新します
         checkoutUsedPoints = 0;
     }
 
     // ポイント入力枠があり、かつ現在入力中（フォーカス中）でなければ枠内の数値を最新値に更新する
     // 今カーソルが当たっていて操作中になっている(入力中)かどうかチェック(document.activeElement != pointInput)
     if (pointInput && document.activeElement !== pointInput) {
+        // pointInput.value の値を最新状態へ更新します
         pointInput.value = checkoutUsedPoints > 0 ? checkoutUsedPoints : '';
     }
 
@@ -2552,25 +2998,34 @@ function updateCheckoutCalculations() {
         }
     }
 
+    // 条件（earnedPointsEl）を満たすか判定し、該当する場合の処理を実行します
     if (earnedPointsEl) {
         // お支払い合計が 0 円の時または獲得ポイントが 0 の時はデフォルトで「0 pt」を表示します
         earnedPointsEl.textContent = (netTotal <= 0 || earnedPoints <= 0) ? "0 pt" : `+${earnedPoints.toLocaleString()} pt`;
     }
 
+    // 条件（pointMessage）を満たすか判定し、該当する場合の処理を実行します
     if (pointMessage) {
+        // 条件（checkoutUsedPoints > 0）を満たすか判定し、該当する場合の処理を実行します
         if (checkoutUsedPoints > 0) {
+            // 組み立てたHTML文字列を対象要素の中身へ差し込んで画面表示を更新します
             pointMessage.innerHTML = `<span style="color: #059669; font-weight: 700;">✓ ${checkoutUsedPoints.toLocaleString()} pt（${checkoutUsedPoints.toLocaleString()}円引き）を商品代金に適用中</span>（残り: ${(availablePoints - checkoutUsedPoints).toLocaleString()} pt）<br><small style="color: #666;">※配送料（${shipping === 0 ? '無料' : `¥${shipping.toLocaleString()}`}）はポイント適用外のため確実に発生します</small>`;
+        // 上記のいずれの条件にも当てはまらなかった場合の分岐処理を実行します
         } else {
+            // 組み立てたHTML文字列を対象要素の中身へ差し込んで画面表示を更新します
             pointMessage.innerHTML = '1ポイント＝1円として、商品代金（割引後小計）にのみご利用いただけます。<strong>※配送料には影響せず、確実に配送料は別途発生します。</strong>';
         }
     }
 
+    // 処理結果（{）を呼び出し元へ返却します
     return {
         subtotal,
         shipping,
+        // 設定・データ項目「grossTotal」の値を定義します
         grossTotal: subtotal + shipping,
         couponDiscount,
         discountedSubtotal,
+        // 設定・データ項目「usedPoints」の値を定義します
         usedPoints: checkoutUsedPoints,
         netTotal,
         earnedPoints
@@ -2623,6 +3078,7 @@ function handleUseAllPoints() {
     if (available <= 0) {
         // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast('現在ご利用可能な保有ポイントはありません（保有ポイント: 0 pt）');
+        // これ以降の処理を行わず、ここで関数を終了します
         return;
     }
 
@@ -2733,16 +3189,27 @@ async function importOrderToCloset(idx) {
             if (!exists) {
                 // クローゼットに追加する手持ち服データを作成します
                 const newItem = {
+                    // 設定・データ項目「id」の値を定義します
                     id: 'purchased-' + itId + '-' + (order.order_no || Date.now()) + '-' + i,
+                    // 設定・データ項目「productId」の値を定義します
                     productId: itId,
+                    // 設定・データ項目「name」の値を定義します
                     name: itName,
+                    // 設定・データ項目「category」の値を定義します
                     category: itCategory,
+                    // 設定・データ項目「color」の値を定義します
                     color: itColor,
+                    // 設定・データ項目「season」の値を定義します
                     season: '通年',
+                    // 設定・データ項目「image」の値を定義します
                     image: itImg,
+                    // 設定・データ項目「isOwned」の値を定義します
                     isOwned: true,
+                    // 設定・データ項目「isPurchased」の値を定義します
                     isPurchased: true,
+                    // 設定・データ項目「price」の値を定義します
                     price: itPrice,
+                    // 設定・データ項目「purchaseDate」の値を定義します
                     purchaseDate: order.date || ''
                 };
                 // 作成した服をクローゼット配列の先頭に追加します
@@ -2903,6 +3370,7 @@ async function importOrderToCloset(idx) {
 
                         // 購入商品がお気に入りに登録されていた場合、クローゼット入りに伴いお気に入りから自動解除
                         const fIdx = AppState.favorites.indexOf(Number(itId));
+                        // 条件（fIdx > -1）を満たすか判定し、該当する場合の処理を実行します
                         if (fIdx > -1) {
                             // 現在のお気に入り商品の一覧から指定したお気に入り番地の商品を1つ削除
                             AppState.favorites.splice(fIdx, 1);
@@ -2912,9 +3380,11 @@ async function importOrderToCloset(idx) {
                             // お気に入り一覧から削除したいからハートの色を白に戻すつまり(false)
                             // 【関数呼出】syncAllFavoriteButtons()：画面内にある同じ商品のハートボタン（赤／白抜き）を一斉に揃える
                             syncAllFavoriteButtons(itId, false);
+                            // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
                             try {
                                 // データベースのfavoritesテーブルのハートの赤白切替についてのデータをくださいよってPOST送信でリクエスト
                                 fetch(`${apiBase}/api/favorites/toggle`, {
+                                    // 設定・データ項目「method」の値を定義します
                                     method: 'POST',
                                     // JSON形式でリクエスト
                                     headers: { 'Content-Type': 'application/json' },
@@ -2922,7 +3392,9 @@ async function importOrderToCloset(idx) {
                                     credentials: 'include',
                                     // 持ってきたいデータの中身は、商品のIDをitIDとして使いたい　また　user_idをUserIDとして使いたい
                                     body: JSON.stringify({ product_id: itId, user_id: userId })
+                                // 後続処理に必要なデータ整形・状態更新を実行します
                                 }).catch(() => { });
+                            // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
                             } catch (_) { }
                         }
                     }
@@ -3101,7 +3573,9 @@ async function handlePlaceOrder() {
         shipping_fee: calc.shipping,
         // クーポンコードおよびクーポン割引額
         coupon_code: currentAppliedCoupon ? String(currentAppliedCoupon.code || '') : '',
+        // 設定・データ項目「coupon_name」の値を定義します
         coupon_name: currentAppliedCoupon ? (currentAppliedCoupon.name || currentAppliedCoupon.title || '') : '',
+        // 設定・データ項目「coupon_discount」の値を定義します
         coupon_discount: calc.couponDiscount || 0,
         // 今回支払いに使うポイント数をセットします（商品小計のみ対象）
         used_points: calc.usedPoints,
@@ -3182,6 +3656,7 @@ async function handlePlaceOrder() {
             // カート内商品の完全なコピー配列
             items: JSON.parse(JSON.stringify(AppState.cart || []))
         };
+    // 上記のいずれの条件にも当てはまらなかった場合の分岐処理を実行します
     } else {
         // PC版：通信失敗や処理エラーで画面が止まらないよう try ブロックで監視開始します
         try {
@@ -3398,35 +3873,53 @@ async function handlePlaceOrder() {
         code: currentAppliedCoupon.code || '',
         // 割引額（円）
         discount: calc.couponDiscount || 0
+    // 後続処理に必要なデータ整形・状態更新を実行します
     } : null;
 
     // 使用したクーポンを消滅（1回限り有効）させます
     // 注文を確定するときにクーポンが存在していたら
     if (currentAppliedCoupon) {
+        // 定数 usedCodeUpper を用意し、算出結果や参照値をセットします
         const usedCodeUpper = String(currentAppliedCoupon.code || '').trim().toUpperCase();
         // ローカル保存モード（テストアカウント等）では使用済み履歴を内部保持して再付与を防ぎます
         if (isMobileLocalStorageMode()) {
+            // ブラウザの保存領域（localStorage）から保存済みデータを取り出します
             const storedAll = lsGetJson(`manekin_ls_coupons_${targetUserId}`, []);
+            // 配列の各要素を変換・加工した新しい配列を生成します
             const nextStored = Array.isArray(storedAll) ? storedAll.map(c => {
+                // 条件（c && String(c.code || '').trim().toUpperCase(…）を満たすか判定し、該当する場合の処理を実行します
                 if (c && String(c.code || '').trim().toUpperCase() === usedCodeUpper) {
+                    // 処理結果（{ ...c, is_used: 1 };）を呼び出し元へ返却します
                     return { ...c, is_used: 1 };
                 }
+                // 処理結果（c;）を呼び出し元へ返却します
                 return c;
+            // 後続処理に必要なデータ整形・状態更新を実行します
             }) : [];
+            // 条件（!nextStored.some(c => c && String(c.code || '…）を満たすか判定し、該当する場合の処理を実行します
             if (!nextStored.some(c => c && String(c.code || '').trim().toUpperCase() === usedCodeUpper)) {
+                // 処理関数 nextStored.push() を呼び出して画面更新またはデータ処理を実行します
                 nextStored.push({ ...currentAppliedCoupon, is_used: 1 });
             }
+            // ブラウザの保存領域（localStorage）へ最新データを書き込みます
             lsSetJson(`manekin_ls_coupons_${targetUserId}`, nextStored);
         }
         // UI保持配列からは使用済みクーポンを即座に削除して表示しないようにします
         if (Array.isArray(AppState.userCoupons)) {
+            // 配列から条件に一致する要素だけを抽出して絞り込みます
             AppState.userCoupons = AppState.userCoupons.filter(c => c && String(c.code || '').trim().toUpperCase() !== usedCodeUpper && !c.is_used);
         }
+        // currentAppliedCoupon の値を最新状態へ更新します
         currentAppliedCoupon = null;
+        // 処理関数 renderCheckoutCoupons() を呼び出して画面更新またはデータ処理を実行します
         renderCheckoutCoupons();
+        // 処理関数 renderMyPageCouponsModalList() を呼び出して画面更新またはデータ処理を実行します
         renderMyPageCouponsModalList();
+        // HTML要素 #mypage-coupon-count を取得して変数 mypageCouponCount に格納します
         const mypageCouponCount = document.getElementById('mypage-coupon-count');
+        // 条件（mypageCouponCount）を満たすか判定し、該当する場合の処理を実行します
         if (mypageCouponCount) {
+            // 組み立てたHTML文字列を対象要素の中身へ差し込んで画面表示を更新します
             mypageCouponCount.innerHTML = `${(AppState.userCoupons || []).length} <span class="stat-unit">枚</span>`;
         }
     }
@@ -3635,11 +4128,17 @@ async function syncOrdersFromBackend() {
         // 変数・配列項目 statusPill.title の値を更新・計算します
         statusPill.title = 'Python APIサーバーとMySQL(manekin_db)に正常接続されています';
     };
+    // 定数 setMobileLocalStoragePill を用意し、算出結果や参照値をセットします
     const setMobileLocalStoragePill = () => {
+        // 条件（!statusPill）を満たすか判定し、該当する場合の処理を実行します
         if (!statusPill) return;
+        // 対象要素の表示テキストを最新の文字列へ安全に書き換えます
         statusPill.textContent = '🟢 スマホ＆デモ版 (localStorage 保存モード)';
+        // 対象要素のインラインCSSスタイルを動的に更新します
         statusPill.style.background = '#dcfce7';
+        // 対象要素のインラインCSSスタイルを動的に更新します
         statusPill.style.color = '#15803d';
+        // statusPill.title の値を最新状態へ更新します
         statusPill.title = 'スマホ＆デモ版ではPythonサーバー・MySQLを使わずlocalStorageに保存しています';
     };
     // 定数 setDisconnectedPill を宣言し、値（() => {）をセットします
@@ -3941,9 +4440,13 @@ function renderMyPage() {
     const statusPill = document.getElementById('mysql-status-pill');
     // 【関数呼出】isMobileDevice()：アクセス中の端末がスマホ実機（iPhone/Android等）かどうかを判定する
     if (statusPill && !isMobileDevice() && !AppState.currentUser) {
+        // 対象要素の表示テキストを最新の文字列へ安全に書き換えます
         statusPill.textContent = '🔴 MySQL未接続 (Pythonサーバー/MySQLを確認してください)';
+        // 対象要素のインラインCSSスタイルを動的に更新します
         statusPill.style.background = '#fee2e2';
+        // 対象要素のインラインCSSスタイルを動的に更新します
         statusPill.style.color = '#b91c1c';
+        // statusPill.title の値を最新状態へ更新します
         statusPill.title = 'Pythonサーバー(app.py)とXAMPPのMySQLが起動しているか確認してください';
     }
 
@@ -3960,6 +4463,7 @@ function renderMyPage() {
     if (ordersTbody) {
         // 未ログイン時の専用メッセージ（ログイン案内）
         if (!AppState.currentUser) {
+            // 組み立てたHTML文字列を対象要素の中身へ差し込んで画面表示を更新します
             ordersTbody.innerHTML = `
                 <tr>
                     <td colspan="6" style="text-align: center; padding: 36px 20px; color: #555;">
@@ -3990,24 +4494,38 @@ function renderMyPage() {
             const resolveImg = (typeof window !== 'undefined' && typeof window.resolveManekinMediaUrl === 'function')
                 ? window.resolveManekinMediaUrl
                 : (u => u);
+            // 定数 buildOrderItemsThumbsHtml を用意し、算出結果や参照値をセットします
             const buildOrderItemsThumbsHtml = (order) => {
+                // 定数 rawItems を用意し、算出結果や参照値をセットします
                 const rawItems = Array.isArray(order.items) && order.items.length > 0
                     ? order.items
                     : (Array.isArray(order.items_detail) ? order.items_detail : []);
+                // 条件（rawItems.length === 0）を満たすか判定し、該当する場合の処理を実行します
                 if (rawItems.length === 0) {
+                    // 処理結果（`<div style="font-size:0.78rem; color:#66…）を呼び出し元へ返却します
                     return `<div style="font-size:0.78rem; color:#666;">${order.items_summary || "ご注文商品"}</div>`;
                 }
+                // 配列の各要素を変換・加工した新しい配列を生成します
                 return `<div class="order-history-items-grid">${rawItems.map(it => {
+                    // 定数 pid を用意し、算出結果や参照値をセットします
                     const pid = Number(it.id || it.product_id || 0);
+                    // 定数 matchedProd を用意し、算出結果や参照値をセットします
                     const matchedProd = (typeof SAMPLE_PRODUCTS !== 'undefined' && Array.isArray(SAMPLE_PRODUCTS))
                         ? SAMPLE_PRODUCTS.find(p => Number(p.id) === pid)
                         : null;
+                    // 定数 rawImg を用意し、算出結果や参照値をセットします
                     const rawImg = it.image || it.image_url || (matchedProd && matchedProd.image) || '';
+                    // 定数 imgSrc を用意し、算出結果や参照値をセットします
                     const imgSrc = resolveImg(rawImg);
+                    // 定数 itemName を用意し、算出結果や参照値をセットします
                     const itemName = String(it.name || it.product_name || (matchedProd && matchedProd.name) || 'ご注文商品').replace(/"/g, '&quot;');
+                    // 定数 sizeLabel を用意し、算出結果や参照値をセットします
                     const sizeLabel = it.size || 'M';
+                    // 定数 qty を用意し、算出結果や参照値をセットします
                     const qty = Number(it.quantity || 1);
+                    // 定数 clickAttr を用意し、算出結果や参照値をセットします
                     const clickAttr = pid > 0 ? `onclick="navigateToDetail(${pid})" style="cursor:pointer;"` : '';
+                    // 処理結果（`）を呼び出し元へ返却します
                     return `
                         <div class="order-history-item-thumb-card" ${clickAttr} title="${itemName}（${sizeLabel} × ${qty}）">
                             ${imgSrc
@@ -4017,9 +4535,11 @@ function renderMyPage() {
                             <div class="order-history-item-meta">${sizeLabel} × ${qty}</div>
                         </div>
                     `;
+                // 後続処理に必要なデータ整形・状態更新を実行します
                 }).join('')}</div>`;
             };
 
+            // 組み立てたHTML文字列を対象要素の中身へ差し込んで画面表示を更新します
             ordersTbody.innerHTML = AppState.orderHistory.map((order, idx) =>
                 ` <tr>
                     <td><strong>${order.order_no}</strong></td>
@@ -4064,64 +4584,117 @@ let _favoriteWriteChain = Promise.resolve();
 /**
  * メモリ上とゲスト用localStorageにある未ログイン時お気に入り（ID配列＋サイズ辞書）を重複排除して取得します
  */
+// ==========================================================================
+// 【関数】getGuestFavoritesSnapshot()
+// 【役割】未ログイン時にお気に入り登録していた商品IDとサイズ情報をまとめて取得する係
+// 【具体的な処理内容】
+//   ・メモリ上とlocalStorageのゲストお気に入り情報を重複排除して返します
+// ==========================================================================
 function getGuestFavoritesSnapshot() {
+    // 定数 idSet を用意し、算出結果や参照値をセットします
     const idSet = new Set();
+    // 定数 sizes を用意し、算出結果や参照値をセットします
     const sizes = {};
+    // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
     try {
+        // ブラウザの保存領域（localStorage）から保存済みデータを取り出します
         const storedIds = JSON.parse(localStorage.getItem('manekin_guest_favorites') || '[]');
+        // 条件（Array.isArray(storedIds)）を満たすか判定し、該当する場合の処理を実行します
         if (Array.isArray(storedIds)) {
+            // 配列内の全要素に対して1件ずつ順番に処理を実行します
             storedIds.forEach(id => {
+                // 定数 n を用意し、算出結果や参照値をセットします
                 const n = Number(id);
+                // 条件（n > 0 && !isNaN(n)) idSet.add(n）を満たすか判定し、該当する場合の処理を実行します
                 if (n > 0 && !isNaN(n)) idSet.add(n);
             });
         }
+        // ブラウザの保存領域（localStorage）から保存済みデータを取り出します
         const storedSizes = JSON.parse(localStorage.getItem('manekin_guest_favorite_sizes') || '{}');
+        // 条件（storedSizes && typeof storedSizes === 'object'）を満たすか判定し、該当する場合の処理を実行します
         if (storedSizes && typeof storedSizes === 'object') {
+            // 配列内の全要素に対して1件ずつ順番に処理を実行します
             Object.entries(storedSizes).forEach(([k, v]) => {
+                // 条件（v) sizes[String(k)] = String(v).toUpperCase(）を満たすか判定し、該当する場合の処理を実行します
                 if (v) sizes[String(k)] = String(v).toUpperCase();
             });
         }
+    // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
     } catch (_) { }
 
+    // 条件（typeof AppState !== 'undefined' && (!AppState…）を満たすか判定し、該当する場合の処理を実行します
     if (typeof AppState !== 'undefined' && (!AppState.currentUser || !isServerUserId(AppState.currentUser.id))) {
+        // 条件（Array.isArray(AppState.favorites)）を満たすか判定し、該当する場合の処理を実行します
         if (Array.isArray(AppState.favorites)) {
+            // 配列内の全要素に対して1件ずつ順番に処理を実行します
             AppState.favorites.forEach(id => {
+                // 定数 n を用意し、算出結果や参照値をセットします
                 const n = Number(id);
+                // 条件（n > 0 && !isNaN(n)) idSet.add(n）を満たすか判定し、該当する場合の処理を実行します
                 if (n > 0 && !isNaN(n)) idSet.add(n);
             });
         }
+        // 条件（AppState.favoriteSizes && typeof AppState.fav…）を満たすか判定し、該当する場合の処理を実行します
         if (AppState.favoriteSizes && typeof AppState.favoriteSizes === 'object') {
+            // 配列内の全要素に対して1件ずつ順番に処理を実行します
             Object.entries(AppState.favoriteSizes).forEach(([k, v]) => {
+                // 条件（v) sizes[String(k)] = String(v).toUpperCase(）を満たすか判定し、該当する場合の処理を実行します
                 if (v) sizes[String(k)] = String(v).toUpperCase();
             });
         }
     }
+    // 処理結果（{ ids: Array.from(idSet), sizes };）を呼び出し元へ返却します
     return { ids: Array.from(idSet), sizes };
 }
 
 /**
  * ログイン会員へ引き継ぎ済みのゲスト用お気に入り一時ストレージを削除します
  */
+// ==========================================================================
+// 【関数】clearGuestFavoritesStorage()
+// 【役割】ログイン統合後に不要になった未ログイン時のゲストお気に入りデータを消去する係
+// 【具体的な処理内容】
+//   ・localStorageに保存されていたゲスト用のお気に入りID・サイズキーを削除します
+// ==========================================================================
 function clearGuestFavoritesStorage() {
+    // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
     try {
+        // 処理関数 localStorage.removeItem() を呼び出して画面更新またはデータ処理を実行します
         localStorage.removeItem('manekin_guest_favorites');
+        // 処理関数 localStorage.removeItem() を呼び出して画面更新またはデータ処理を実行します
         localStorage.removeItem('manekin_guest_favorite_sizes');
+    // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
     } catch (_) { }
 }
 
 /**
  * お気に入り変更後に画面全体（バッジ・詳細・試着室ブランド一覧・各商品一覧・マイページ）を一括同期します
  */
+// ==========================================================================
+// 【関数】_refreshAllFavoriteViews()
+// 【役割】お気に入り状態の変化をヘッダー・一覧・詳細・試着室すべてへ一斉再描画する係
+// 【具体的な処理内容】
+//   ・お気に入りバッジ件数、商品カードハート、詳細ボタン、スタジオブランド一覧を更新します
+// ==========================================================================
 function _refreshAllFavoriteViews() {
+    // 処理関数 updateFavoriteBadges() を呼び出して画面更新またはデータ処理を実行します
     updateFavoriteBadges();
+    // 条件（AppState.currentDetailId && typeof syncAllFav…）を満たすか判定し、該当する場合の処理を実行します
     if (AppState.currentDetailId && typeof syncAllFavoriteButtons === 'function') {
+        // 処理関数 syncAllFavoriteButtons() を呼び出して画面更新またはデータ処理を実行します
         syncAllFavoriteButtons(AppState.currentDetailId, AppState.favorites.includes(Number(AppState.currentDetailId)));
     }
+    // 条件（typeof renderStudioBrandList === 'function') …）を満たすか判定し、該当する場合の処理を実行します
     if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
+    // 条件（typeof renderFavoriteProducts === 'function')…）を満たすか判定し、該当する場合の処理を実行します
     if (typeof renderFavoriteProducts === 'function') renderFavoriteProducts();
+    // 条件（typeof renderHomeProducts === 'function') ren…）を満たすか判定し、該当する場合の処理を実行します
     if (typeof renderHomeProducts === 'function') renderHomeProducts();
+    // 条件（typeof renderCatalogProducts === 'function') …）を満たすか判定し、該当する場合の処理を実行します
     if (typeof renderCatalogProducts === 'function') renderCatalogProducts();
+    // 条件（typeof renderNewItems === 'function') renderN…）を満たすか判定し、該当する場合の処理を実行します
     if (typeof renderNewItems === 'function') renderNewItems();
+    // 条件（typeof renderMyPage === 'function') renderMyP…）を満たすか判定し、該当する場合の処理を実行します
     if (typeof renderMyPage === 'function') renderMyPage();
 }
 
@@ -4142,9 +4715,11 @@ function _refreshAllFavoriteViews() {
 //     画面上のハートマークおよび MANEKIN AI ブランド商品欄に確実に反映します
 // ==========================================================================
 async function syncFavoritesFromBackend(options = {}) {
+    // 定数 mergeFavorites を用意し、算出結果や参照値をセットします
     const mergeFavorites = Array.isArray(options.mergeFavorites)
         ? options.mergeFavorites.map(id => Number(id)).filter(id => id > 0 && !isNaN(id))
         : [];
+    // 定数 mergeFavoriteSizes を用意し、算出結果や参照値をセットします
     const mergeFavoriteSizes = (options.mergeFavoriteSizes && typeof options.mergeFavoriteSizes === 'object')
         ? options.mergeFavoriteSizes
         : {};
@@ -4152,13 +4727,21 @@ async function syncFavoritesFromBackend(options = {}) {
     // 未ログイン時はゲスト用ストレージから復元します
     // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (!AppState.currentUser || !isServerUserId(AppState.currentUser.id)) {
+        // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
         try {
+            // 定数 snap を用意し、算出結果や参照値をセットします
             const snap = getGuestFavoritesSnapshot();
+            // 定数 mergedSet を用意し、算出結果や参照値をセットします
             const mergedSet = new Set([...snap.ids, ...mergeFavorites]);
+            // AppState.favorites の値を最新状態へ更新します
             AppState.favorites = Array.from(mergedSet);
+            // AppState.favoriteSizes の値を最新状態へ更新します
             AppState.favoriteSizes = { ...snap.sizes, ...mergeFavoriteSizes };
+        // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
         } catch (_) { }
+        // 処理関数 _refreshAllFavoriteViews() を呼び出して画面更新またはデータ処理を実行します
         _refreshAllFavoriteViews();
+        // これ以降の処理を行わず、ここで関数を終了します
         return;
     }
     // ログイン中の会員IDを取得します
@@ -4167,135 +4750,219 @@ async function syncFavoritesFromBackend(options = {}) {
     // スマホ版／テストアカウントの場合は localStorage からお気に入り一覧を取得・統合します
     // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (isMobileLocalStorageMode()) {
+        // ブラウザの保存領域（localStorage）から保存済みデータを取り出します
         const savedFavs = lsGetJson(`manekin_ls_favorites_${targetUserId}`, []);
+        // ブラウザの保存領域（localStorage）から保存済みデータを取り出します
         const savedFavSizes = lsGetJson(`manekin_ls_favorite_sizes_${targetUserId}`, {});
+        // ブラウザの保存領域（localStorage）から保存済みデータを取り出します
         const fbFavs = lsGetJsonDirect(`manekin_fallback_favorites_${targetUserId}`, []);
+        // ブラウザの保存領域（localStorage）から保存済みデータを取り出します
         const fbFavSizes = lsGetJsonDirect(`manekin_fallback_favorite_sizes_${targetUserId}`, {});
 
+        // 定数 mergedSet を用意し、算出結果や参照値をセットします
         const mergedSet = new Set([
             ...(Array.isArray(savedFavs) ? savedFavs.map(id => Number(id)).filter(id => id > 0 && !isNaN(id)) : []),
             ...(Array.isArray(fbFavs) ? fbFavs.map(id => Number(id)).filter(id => id > 0 && !isNaN(id)) : []),
             ...mergeFavorites
         ]);
+        // 定数 mergedSizes を用意し、算出結果や参照値をセットします
         const mergedSizes = {
             ...(savedFavSizes && typeof savedFavSizes === 'object' ? savedFavSizes : {}),
             ...(fbFavSizes && typeof fbFavSizes === 'object' ? fbFavSizes : {}),
             ...mergeFavoriteSizes
         };
 
+        // AppState.favorites の値を最新状態へ更新します
         AppState.favorites = Array.from(mergedSet);
+        // AppState.favoriteSizes の値を最新状態へ更新します
         AppState.favoriteSizes = mergedSizes;
+        // ブラウザの保存領域（localStorage）へ最新データを書き込みます
         lsSetJson(`manekin_ls_favorites_${targetUserId}`, AppState.favorites);
+        // ブラウザの保存領域（localStorage）へ最新データを書き込みます
         lsSetJson(`manekin_ls_favorite_sizes_${targetUserId}`, AppState.favoriteSizes);
+        // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
         try {
+            // 処理関数 localStorage.removeItem() を呼び出して画面更新またはデータ処理を実行します
             localStorage.removeItem(`manekin_fallback_favorites_${targetUserId}`);
+            // 処理関数 localStorage.removeItem() を呼び出して画面更新またはデータ処理を実行します
             localStorage.removeItem(`manekin_fallback_favorite_sizes_${targetUserId}`);
+        // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
         } catch (_) { }
 
+        // 条件（typeof syncWornBrandSizesFromFavorites === 'f…）を満たすか判定し、該当する場合の処理を実行します
         if (typeof syncWornBrandSizesFromFavorites === 'function') syncWornBrandSizesFromFavorites();
+        // 処理関数 _refreshAllFavoriteViews() を呼び出して画面更新またはデータ処理を実行します
         _refreshAllFavoriteViews();
+        // これ以降の処理を行わず、ここで関数を終了します
         return;
     }
 
     // 進行中の♡登録・解除POST完了を必ず待機し、登録直後の画面遷移で古いDB一覧に上書きされるのを防ぎます
     await _favoriteWriteChain.catch(() => {});
+    // 条件（!AppState.currentUser || String(AppState.curr…）を満たすか判定し、該当する場合の処理を実行します
     if (!AppState.currentUser || String(AppState.currentUser.id) !== String(targetUserId)) return;
 
     // フォールバック一時保存があれば読み込みます
     const fbFavs = lsGetJsonDirect(`manekin_fallback_favorites_${targetUserId}`, []);
+    // ブラウザの保存領域（localStorage）から保存済みデータを取り出します
     const fbFavSizes = lsGetJsonDirect(`manekin_fallback_favorite_sizes_${targetUserId}`, {});
+    // 定数 localExtraIds を用意し、算出結果や参照値をセットします
     const localExtraIds = [
         ...(Array.isArray(fbFavs) ? fbFavs.map(id => Number(id)).filter(id => id > 0 && !isNaN(id)) : []),
         ...mergeFavorites
     ];
+    // 定数 localExtraSizes を用意し、算出結果や参照値をセットします
     const localExtraSizes = {
         ...(fbFavSizes && typeof fbFavSizes === 'object' ? fbFavSizes : {}),
         ...mergeFavoriteSizes
     };
 
+    // 定数 fetchStartSeq を用意し、算出結果や参照値をセットします
     const fetchStartSeq = _favoritesMutationSeq;
+    // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
     try {
+        // バックエンドAPIサーバーへ非同期HTTPリクエストを送信して最新データをやり取りします
         const res = await fetch(`${getApiBaseUrl()}/api/favorites?user_id=${targetUserId}`, {
+            // 設定・データ項目「credentials」の値を定義します
             credentials: 'include',
+            // 設定・データ項目「cache」の値を定義します
             cache: 'no-store'
         });
+        // 条件（!res.ok）を満たすか判定し、該当する場合の処理を実行します
         if (!res.ok) {
+            // 処理続行できないエラーを発生させ、呼び出し元のcatchブロックへ通知します
             throw new Error(`HTTP ${res.status}`);
         }
+        // 定数 data を用意し、算出結果や参照値をセットします
         const data = await res.json();
+        // 条件（!AppState.currentUser || String(AppState.curr…）を満たすか判定し、該当する場合の処理を実行します
         if (!AppState.currentUser || String(AppState.currentUser.id) !== String(targetUserId)) return;
+        // 条件（fetchStartSeq !== _favoritesMutationSeq）を満たすか判定し、該当する場合の処理を実行します
         if (fetchStartSeq !== _favoritesMutationSeq) return;
 
+        // 条件（Array.isArray(data.favorites)）を満たすか判定し、該当する場合の処理を実行します
         if (Array.isArray(data.favorites)) {
+            // 配列の各要素を変換・加工した新しい配列を生成します
             const serverIds = data.favorites.map(id => Number(id)).filter(id => id > 0 && !isNaN(id));
+            // 定数 serverIdSet を用意し、算出結果や参照値をセットします
             const serverIdSet = new Set(serverIds);
+            // 定数 serverSizes を用意し、算出結果や参照値をセットします
             const serverSizes = (data.favorite_sizes && typeof data.favorite_sizes === 'object') ? data.favorite_sizes : {};
 
+            // 定数 mergedSet を用意し、算出結果や参照値をセットします
             const mergedSet = new Set([...serverIds, ...localExtraIds]);
+            // 定数 mergedIds を用意し、算出結果や参照値をセットします
             const mergedIds = Array.from(mergedSet);
+            // 定数 mergedSizes を用意し、算出結果や参照値をセットします
             const mergedSizes = { ...serverSizes };
+            // 配列内の全要素に対して1件ずつ順番に処理を実行します
             Object.entries(localExtraSizes).forEach(([k, v]) => {
+                // 条件（v && !mergedSizes[k]) mergedSizes[k] = String…）を満たすか判定し、該当する場合の処理を実行します
                 if (v && !mergedSizes[k]) mergedSizes[k] = String(v).toUpperCase();
             });
 
+            // AppState.favorites の値を最新状態へ更新します
             AppState.favorites = mergedIds;
+            // AppState.favoriteSizes の値を最新状態へ更新します
             AppState.favoriteSizes = mergedSizes;
+            // 条件（typeof syncWornBrandSizesFromFavorites === 'f…）を満たすか判定し、該当する場合の処理を実行します
             if (typeof syncWornBrandSizesFromFavorites === 'function') syncWornBrandSizesFromFavorites();
+            // 処理関数 _refreshAllFavoriteViews() を呼び出して画面更新またはデータ処理を実行します
             _refreshAllFavoriteViews();
 
             // ゲスト登録分・未送信フォールバック分でサーバー未登録のものがあればMySQLへ保存同期します
             const missingIds = mergedIds.filter(id => !serverIdSet.has(id));
+            // 条件（missingIds.length > 0）を満たすか判定し、該当する場合の処理を実行します
             if (missingIds.length > 0) {
+                // 変数 allSynced を用意し、算出結果や参照値をセットします
                 let allSynced = true;
+                // 対象データを1件ずつ順番に処理する繰り返しループを実行します
                 for (const pid of missingIds) {
+                    // 定数 sz を用意し、算出結果や参照値をセットします
                     const sz = mergedSizes[String(pid)] || 'M';
+                    // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
                     try {
+                        // バックエンドAPIサーバーへ非同期HTTPリクエストを送信して最新データをやり取りします
                         const tRes = await fetch(`${getApiBaseUrl()}/api/favorites/toggle`, {
+                            // 設定・データ項目「method」の値を定義します
                             method: 'POST',
+                            // 設定・データ項目「headers」の値を定義します
                             headers: { 'Content-Type': 'application/json' },
+                            // 設定・データ項目「credentials」の値を定義します
                             credentials: 'include',
+                            // 設定・データ項目「body」の値を定義します
                             body: JSON.stringify({ product_id: pid, user_id: targetUserId, action: 'add', size: sz })
                         });
+                        // 条件（!tRes.ok）を満たすか判定し、該当する場合の処理を実行します
                         if (!tRes.ok) allSynced = false;
+                    // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
                     } catch (_) {
+                        // allSynced の値を最新状態へ更新します
                         allSynced = false;
                     }
                 }
+                // 条件（allSynced）を満たすか判定し、該当する場合の処理を実行します
                 if (allSynced) {
+                    // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
                     try {
+                        // 処理関数 localStorage.removeItem() を呼び出して画面更新またはデータ処理を実行します
                         localStorage.removeItem(`manekin_fallback_favorites_${targetUserId}`);
+                        // 処理関数 localStorage.removeItem() を呼び出して画面更新またはデータ処理を実行します
                         localStorage.removeItem(`manekin_fallback_favorite_sizes_${targetUserId}`);
+                    // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
                     } catch (_) { }
                 }
+            // 上記のいずれの条件にも当てはまらなかった場合の分岐処理を実行します
             } else {
+                // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
                 try {
+                    // 処理関数 localStorage.removeItem() を呼び出して画面更新またはデータ処理を実行します
                     localStorage.removeItem(`manekin_fallback_favorites_${targetUserId}`);
+                    // 処理関数 localStorage.removeItem() を呼び出して画面更新またはデータ処理を実行します
                     localStorage.removeItem(`manekin_fallback_favorite_sizes_${targetUserId}`);
+                // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
                 } catch (_) { }
             }
         }
+    // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
     } catch (e) {
+        // 開発者ツールのコンソールへ診断ログを出力します
         console.warn('MySQLお気に入り取得エラー (現在値・フォールバック保持):', e);
         // 取得エラー時も現在メモリ上のお気に入りを絶対に初期化せず、フォールバック保存があれば統合して表示を保ちます
         const existingIds = Array.isArray(AppState.favorites)
             ? AppState.favorites.map(id => Number(id)).filter(id => id > 0 && !isNaN(id))
             : [];
+        // 定数 preservedSet を用意し、算出結果や参照値をセットします
         const preservedSet = new Set([...existingIds, ...localExtraIds]);
+        // AppState.favorites の値を最新状態へ更新します
         AppState.favorites = Array.from(preservedSet);
+        // AppState.favoriteSizes の値を最新状態へ更新します
         AppState.favoriteSizes = {
             ...(AppState.favoriteSizes && typeof AppState.favoriteSizes === 'object' ? AppState.favoriteSizes : {}),
             ...localExtraSizes
         };
+        // 条件（typeof syncWornBrandSizesFromFavorites === 'f…）を満たすか判定し、該当する場合の処理を実行します
         if (typeof syncWornBrandSizesFromFavorites === 'function') syncWornBrandSizesFromFavorites();
+        // 処理関数 _refreshAllFavoriteViews() を呼び出して画面更新またはデータ処理を実行します
         _refreshAllFavoriteViews();
     }
 }
 
 // 商品IDに対してお気に入り登録されているサイズ（未登録・未設定時は基準 'M'）を返します
+// ==========================================================================
+// 【関数】getFavoriteProductSize(productId)
+// 【役割】指定した商品IDに対して登録されているお気に入りサイズを返す係
+// 【具体的な処理内容】
+//   ・AppState.favoriteSizes から S/M/L を取得し、未設定や範囲外なら既定の M を返します
+// ==========================================================================
 function getFavoriteProductSize(productId) {
+    // 条件（!AppState || !AppState.favoriteSizes）を満たすか判定し、該当する場合の処理を実行します
     if (!AppState || !AppState.favoriteSizes) return 'M';
+    // 定数 raw を用意し、算出結果や参照値をセットします
     const raw = AppState.favoriteSizes[String(productId)];
+    // 定数 sz を用意し、算出結果や参照値をセットします
     const sz = raw ? String(raw).toUpperCase() : 'M';
+    // 処理結果（['S', 'M', 'L'].includes(sz) ? sz : 'M';）を呼び出し元へ返却します
     return ['S', 'M', 'L'].includes(sz) ? sz : 'M';
 }
 
@@ -4311,16 +4978,21 @@ async function handleToggleFavorite(productId, selectedSize = null, options = {}
 
     // お気に入り一覧・サイズマップが初期化されていなければ初期化します
     if (!Array.isArray(AppState.favorites)) {
+        // AppState.favorites の値を最新状態へ更新します
         AppState.favorites = [];
     }
+    // 条件（!AppState.favoriteSizes || typeof AppState.fa…）を満たすか判定し、該当する場合の処理を実行します
     if (!AppState.favoriteSizes || typeof AppState.favoriteSizes !== 'object') {
+        // AppState.favoriteSizes の値を最新状態へ更新します
         AppState.favoriteSizes = {};
     }
 
     // すでにお気に入り配列に含まれているかを検索します
     const existingIndex = AppState.favorites.findIndex(f => Number(f) === numId);
+    // 定数 forceUpdateSize を用意し、算出結果や参照値をセットします
     const forceUpdateSize = !!(options && options.forceUpdateSize);
 
+    // 定数 normalizedSize を用意し、算出結果や参照値をセットします
     const normalizedSize = selectedSize && ['S', 'M', 'L'].includes(String(selectedSize).toUpperCase())
         ? String(selectedSize).toUpperCase()
         : (['S', 'M', 'L'].includes(String(AppState.favoriteSizes[String(numId)] || '').toUpperCase())
@@ -4332,26 +5004,39 @@ async function handleToggleFavorite(productId, selectedSize = null, options = {}
 
     // 1. 即座にUIを楽観的更新（色を即座に反転、バッジ・サイズ更新）
     let isAdded = false;
+    // 変数 apiAction を用意し、算出結果や参照値をセットします
     let apiAction = 'remove';
+    // 条件（existingIndex === -1）を満たすか判定し、該当する場合の処理を実行します
     if (existingIndex === -1) {
         // 新規お気に入り追加（サイズ付き）
         AppState.favorites.push(numId);
+        // 後続処理に必要なデータ整形・状態更新を実行します
         AppState.favoriteSizes[String(numId)] = normalizedSize;
+        // isAdded の値を最新状態へ更新します
         isAdded = true;
+        // apiAction の値を最新状態へ更新します
         apiAction = 'add';
+    // 前の条件に当てはまらず、別の条件（forceUpdateSize）を満たす場合の分岐処理です
     } else if (forceUpdateSize) {
         // 既存お気に入りのサイズ変更
         AppState.favoriteSizes[String(numId)] = normalizedSize;
+        // isAdded の値を最新状態へ更新します
         isAdded = true;
+        // apiAction の値を最新状態へ更新します
         apiAction = 'update_size';
+    // 上記のいずれの条件にも当てはまらなかった場合の分岐処理を実行します
     } else {
         // お気に入り解除
         AppState.favorites.splice(existingIndex, 1);
+        // 後続処理に必要なデータ整形・状態更新を実行します
         delete AppState.favoriteSizes[String(numId)];
+        // isAdded の値を最新状態へ更新します
         isAdded = false;
+        // apiAction の値を最新状態へ更新します
         apiAction = 'remove';
     }
 
+    // 開発者ツールのコンソールへ診断ログを出力します
     console.log(`❤️ [Favorite] 実行: productId=${numId}, action=${apiAction}, size=${normalizedSize}, 一覧=`, AppState.favorites);
 
     // ボタンの見た目（赤ハート・解除・サイズ表示）とバッジを即座に同期します
@@ -4367,7 +5052,9 @@ async function handleToggleFavorite(productId, selectedSize = null, options = {}
     if (typeof renderStudioBrandList === 'function') renderStudioBrandList();
     // 商品カードのサイズバッジも最新化します
     if (typeof renderHomeProducts === 'function') renderHomeProducts();
+    // 条件（typeof renderCatalogProducts === 'function') …）を満たすか判定し、該当する場合の処理を実行します
     if (typeof renderCatalogProducts === 'function') renderCatalogProducts();
+    // 条件（typeof renderNewItems === 'function') renderN…）を満たすか判定し、該当する場合の処理を実行します
     if (typeof renderNewItems === 'function') renderNewItems();
     // お気に入り一覧画面を開いている場合は一覧を再描画します
     // 【関数呼出】renderFavoriteProducts()：お気に入り一覧画面（#favorites）にハート登録済みの服を並べて描き直す
@@ -4376,6 +5063,7 @@ async function handleToggleFavorite(productId, selectedSize = null, options = {}
     // 【関数呼出】renderMyPage()：マイページ画面（会員情報・ポイント・注文履歴・クーポン枚数等）を描き直す
     if (typeof renderMyPage === 'function') renderMyPage();
 
+    // 定数 successToastMsg を用意し、算出結果や参照値をセットします
     const successToastMsg = apiAction === 'update_size'
         ? `サイズを「${normalizedSize}」に変更しました`
         : (isAdded ? 'お気に入りに追加しました' : 'お気に入りから解除しました');
@@ -4384,13 +5072,17 @@ async function handleToggleFavorite(productId, selectedSize = null, options = {}
     // 未ログインの場合の処理
     // 【関数呼出】isServerUserId()：会員IDがデータベース発行の正しい正の数字かどうかを判定する
     if (!AppState.currentUser || !isServerUserId(AppState.currentUser.id)) {
+        // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
         try {
             // ゲスト用のlocalStorageにお気に入り配列とサイズマップをJSON文字列として保存します
             localStorage.setItem('manekin_guest_favorites', JSON.stringify(AppState.favorites));
+            // ブラウザの保存領域（localStorage）へ最新データを書き込みます
             localStorage.setItem('manekin_guest_favorite_sizes', JSON.stringify(AppState.favoriteSizes));
+        // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
         } catch (_) { }
         // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast(isAdded ? `${successToastMsg}（ログインで会員データに保存）` : 'お気に入りから解除しました');
+        // これ以降の処理を行わず、ここで関数を終了します
         return;
     }
 
@@ -4402,45 +5094,71 @@ async function handleToggleFavorite(productId, selectedSize = null, options = {}
     if (isMobileLocalStorageMode()) {
         // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
         lsSetJson(`manekin_ls_favorites_${targetUserId}`, AppState.favorites);
+        // ブラウザの保存領域（localStorage）へ最新データを書き込みます
         lsSetJson(`manekin_ls_favorite_sizes_${targetUserId}`, AppState.favoriteSizes);
         // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
         showToast(successToastMsg);
+        // これ以降の処理を行わず、ここで関数を終了します
         return;
     }
 
     // PC版 MySQL モード（Pythonサーバーへリクエスト送信：直列化チェーンで遷移時GETとの競合を防止）
     const snapshotFavs = [...AppState.favorites];
+    // 定数 snapshotSizes を用意し、算出結果や参照値をセットします
     const snapshotSizes = { ...AppState.favoriteSizes };
+    // 定数 writePromise を用意し、算出結果や参照値をセットします
     const writePromise = _favoriteWriteChain.catch(() => {}).then(async () => {
+        // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
         try {
+            // バックエンドAPIサーバーへ非同期HTTPリクエストを送信して最新データをやり取りします
             const res = await fetch(`${getApiBaseUrl()}/api/favorites/toggle`, {
+                // 設定・データ項目「method」の値を定義します
                 method: 'POST',
+                // 設定・データ項目「headers」の値を定義します
                 headers: { 'Content-Type': 'application/json' },
+                // 設定・データ項目「credentials」の値を定義します
                 credentials: 'include',
+                // 設定・データ項目「body」の値を定義します
                 body: JSON.stringify({
+                    // 設定・データ項目「product_id」の値を定義します
                     product_id: numId,
+                    // 設定・データ項目「user_id」の値を定義します
                     user_id: targetUserId,
+                    // 設定・データ項目「action」の値を定義します
                     action: apiAction,
+                    // 設定・データ項目「size」の値を定義します
                     size: normalizedSize
                 })
             });
+            // 条件（!res.ok) throw new Error('Favorite toggle API…）を満たすか判定し、該当する場合の処理を実行します
             if (!res.ok) throw new Error('Favorite toggle API response not ok');
+            // 処理関数 res.json() を呼び出して画面更新またはデータ処理を実行します
             await res.json().catch(() => ({}));
+            // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
             try {
+                // 処理関数 localStorage.removeItem() を呼び出して画面更新またはデータ処理を実行します
                 localStorage.removeItem(`manekin_fallback_favorites_${targetUserId}`);
+                // 処理関数 localStorage.removeItem() を呼び出して画面更新またはデータ処理を実行します
                 localStorage.removeItem(`manekin_fallback_favorite_sizes_${targetUserId}`);
+            // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
             } catch (_) { }
             // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
             showToast(successToastMsg);
+        // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
         } catch (e) {
+            // 開発者ツールのコンソールへ診断ログを出力します
             console.warn('MySQLお気に入り更新エラー (直接フォールバック保存):', e);
+            // ブラウザの保存領域（localStorage）へ最新データを書き込みます
             lsSetJsonDirect(`manekin_fallback_favorites_${targetUserId}`, snapshotFavs);
+            // ブラウザの保存領域（localStorage）へ最新データを書き込みます
             lsSetJsonDirect(`manekin_fallback_favorite_sizes_${targetUserId}`, snapshotSizes);
             // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
             showToast(successToastMsg);
         }
     });
+    // _favoriteWriteChain の値を最新状態へ更新します
     _favoriteWriteChain = writePromise.catch(() => {});
+    // 後続処理に必要なデータ整形・状態更新を実行します
     await writePromise;
 }
 
@@ -4512,6 +5230,7 @@ function syncAllFavoriteButtons(productId, isFavorite) {
     const detailFavBtn = document.getElementById('detail-fav-btn');
     // 詳細画面のお気に入りボタンが存在し、かつ現在開いている商品IDと一致するか判定します
     if (detailFavBtn && Number(AppState.currentDetailId) === numId) {
+        // 定数 activeFavSize を用意し、算出結果や参照値をセットします
         const activeFavSize = isFavorite ? getFavoriteProductSize(numId) : (AppState.selectedDetailSize || 'M');
         // お気に入り状態がON（追加）の場合の処理です
         if (isFavorite) {
@@ -4551,6 +5270,7 @@ function updateFavoriteBadges() {
     // HTML 要素 #icon-fav-badge を取得して変数 iconBadge に格納します
     // お気に入り件数をカウントしている赤い丸です
     const iconBadge = document.getElementById('icon-fav-badge');
+    // 対象要素の表示テキストを最新の文字列へ安全に書き換えます
     if (iconBadge) iconBadge.textContent = count;
 }
 
@@ -4653,11 +5373,13 @@ async function handleLogout(e) {
     try {
         // 端末のlocalStorageから現在のログイン中ユーザーデータを削除します
         window.localStorage.removeItem('manekin_ls_current_user');
+    // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
     } catch (e) { }
 
     // PC版の場合はバックエンド API（/api/auth/logout）へリクエストを送信します
     // 【関数呼出】isMobileLocalStorageMode()：スマホ＆デモ版（localStorage保存）かPC版（MySQL接続）かを判定する
     if (!isMobileLocalStorageMode()) {
+        // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
         try {
             // サーバーのログアウトAPIを呼び出してセッションCookieを無効化します
             // 【関数呼出】getApiBaseUrl()：通信先のPythonサーバーのURL（http://127.0.0.1:8080等）を返す
@@ -4670,6 +5392,7 @@ async function handleLogout(e) {
                 // セッションCookieを送信してどの会員か伝えます
                 credentials: 'include'
             });
+        // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
         } catch (err) {
             // ログアウト通信エラーをコンソールに警告表示します
             console.warn('ログアウトAPI通信に失敗しました:', err);
@@ -4702,42 +5425,59 @@ async function handleLogout(e) {
 async function redirectToHome(user, options = {}) {
     // MANEKIN AI からログインした場合のみ、ホームに戻らず MANEKIN AI STUDIO へ遷移させます
     const destHash = (user && options.targetHash === '#manekin-studio') ? '#manekin-studio' : '#home';
+    // 定数 destViewId を用意し、算出結果や参照値をセットします
     const destViewId = (destHash === '#manekin-studio') ? 'view-manekin-studio' : 'view-home';
+    // 定数 destNavKey を用意し、算出結果や参照値をセットします
     const destNavKey = (destHash === '#manekin-studio') ? 'manekin-studio' : 'home';
 
     // ログイン前に一時保持していたリダイレクト先（購入画面・MANEKIN AIなど）を初期化してクリアします
     AppState.pendingAuthTarget = null;
+    // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
     try {
         // セッション(MySQL)ストレージの一時リダイレクト先を削除します
         sessionStorage.removeItem('manekin_pending_auth_target');
         // ローカル(スマホ)ストレージの一時リダイレクト先を削除します
         localStorage.removeItem('manekin_pending_auth_target');
+    // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
     } catch (e) { }
 
     // 1. 画面上の全ページ要素（.page-view）から active クラスを外して非表示にします
     const allViews = document.querySelectorAll('.page-view');
+    // 要素からCSSクラスを外して元の表示状態へ戻します
     allViews.forEach(v => v.classList.remove('active'));
+    // 定数 destView を用意し、算出結果や参照値をセットします
     const destView = document.getElementById(destViewId);
+    // 要素にCSSクラスを追加して表示状態やアニメーションを適用します
     if (destView) destView.classList.add('active');
 
     // 2. メニューバーの全リンクから active クラスを外し、遷移先ナビを強調します
     if (typeof closeMobileDrawer === 'function') closeMobileDrawer();
+    // セレクタ条件に一致するHTML要素を取得して変数 allNavs に格納します
     const allNavs = document.querySelectorAll('.nav-link, .mobile-nav-link');
+    // 要素からCSSクラスを外して元の表示状態へ戻します
     allNavs.forEach(n => n.classList.remove('active'));
+    // セレクタ条件に一致するHTML要素を取得して変数 destNav に格納します
     const destNav = document.querySelector(`.nav-link[data-nav="${destNavKey}"]`);
+    // 要素にCSSクラスを追加して表示状態やアニメーションを適用します
     if (destNav) destNav.classList.add('active');
+    // セレクタ条件に一致するHTML要素を取得して変数 destMobileNav に格納します
     const destMobileNav = document.querySelector(`.mobile-nav-link[data-mobile-nav="${destNavKey}"]`);
+    // 要素にCSSクラスを追加して表示状態やアニメーションを適用します
     if (destMobileNav) destMobileNav.classList.add('active');
 
     // 3. ブラウザのアドレスバーURLを遷移先ハッシュに更新して履歴を同期します
     try {
+        // 条件（window.location.hash !== destHash）を満たすか判定し、該当する場合の処理を実行します
         if (window.location.hash !== destHash) {
+            // window.location.hash の値を最新状態へ更新します
             window.location.hash = destHash;
         }
+    // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
     } catch (e) { }
 
     // 4. HOME画面へ遷移する場合のみおすすめ商品カードを再描画します
     if (destHash === '#home' && typeof renderHomeProducts === 'function') {
+        // 後続処理に必要なデータ整形・状態更新を実行します
         try { renderHomeProducts(); } catch (err) { console.error(err); }
     }
 
@@ -4746,25 +5486,31 @@ async function redirectToHome(user, options = {}) {
 
     // 6. ログインした会員へのウェルカムトースト通知を表示します
     if (user && !options.silentToast && typeof showToast === 'function') {
+        // 画面右下に操作結果や注意メッセージのトースト通知を表示します
         showToast(`🎉 ログインしました！ようこそ、${user.name || '会員'} 様`);
     }
 
     // 7. ルーティング関数を呼び出して全体の状態を遷移先と完全に同期させます
     if (typeof handleRouting === 'function') {
+        // 後続処理に必要なデータ整形・状態更新を実行します
         try { await handleRouting(destHash); } catch (e) { }
     }
 
     // 8. 念押しで最上部スクロール＆遷移先ビューアクティブ保証を行います
     if (destView && !destView.classList.contains('active')) {
+        // 要素からCSSクラスを外して元の表示状態へ戻します
         allViews.forEach(v => v.classList.remove('active'));
+        // 要素にCSSクラスを追加して表示状態やアニメーションを適用します
         destView.classList.add('active');
     }
+    // 後続処理に必要なデータ整形・状態更新を実行します
     try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { }
 }
 
 // 互換用エイリアス
 // redirectToHomeをnavigateAfterAuthという名前でも使えるようにする
 const navigateAfterAuth = redirectToHome;
+// 関数／変数 redirectToHome をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.redirectToHome = redirectToHome;
 
 // ==========================================================================
@@ -4830,19 +5576,25 @@ async function handleDemoLogin(e) {
     // 【関数呼出】lsSetJsonDirect()：ブラウザの保存箱（localStorage）へJSONデータをそのまま保存する
     lsSetJsonDirect('manekin_ls_current_user', demoUser);
 
+    // 定数 postLoginTargetHash を用意し、算出結果や参照値をセットします
     const postLoginTargetHash = (target === 'manekin') ? '#manekin-studio' : '#home';
     // 先に会員データ・ゲストお気に入り統合を反映してから遷移します（遷移時の空配列上書きを防止）
     await applyAccountSession(demoUser, {
         preserveGuestCart,
+        // 設定・データ項目「mergeGuestFavorites」の値を定義します
         mergeGuestFavorites: guestFavSnap.ids,
+        // 設定・データ項目「mergeGuestFavoriteSizes」の値を定義します
         mergeGuestFavoriteSizes: guestFavSnap.sizes
     });
+    // 処理関数 redirectToHome() を呼び出して画面更新またはデータ処理を実行します
     await redirectToHome(demoUser, { targetHash: postLoginTargetHash });
 
     // ログイン成功アラートを表示します
     alert('ログインされました（テストアカウント）\n※データベース接続なしで全機能をご利用いただけます');
 
+    // 条件（postLoginTargetHash === '#manekin-studio' && …）を満たすか判定し、該当する場合の処理を実行します
     if (postLoginTargetHash === '#manekin-studio' && typeof renderStudioBrandList === 'function') {
+        // 処理関数 renderStudioBrandList() を呼び出して画面更新またはデータ処理を実行します
         renderStudioBrandList();
     }
 }
@@ -4952,6 +5704,7 @@ async function handleLogin(e) {
         // localStorageに現在ログイン中のユーザーとして保存します
         // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
         lsSetJson('manekin_ls_current_user', loggedInUser);
+    // 上記のいずれの条件にも当てはまらなかった場合の分岐処理を実行します
     } else {
         // PC版：通信失敗や処理エラーで画面が止まらないよう try ブロックで監視開始します
         try {
@@ -4997,6 +5750,7 @@ async function handleLogin(e) {
     if (loggedInUser) {
         // 変数・配列項目 loggedInUser.points の値を更新・計算します（初期値は0ポイント）
         loggedInUser.points = (loggedInUser.points !== undefined && loggedInUser.points !== null) ? loggedInUser.points : 0;
+        // 定数 target を用意し、算出結果や参照値をセットします
         const target = AppState.pendingAuthTarget || sessionStorage.getItem('manekin_pending_auth_target');
         // 定数 preserveGuestCart を宣言し、値（(target === 'checkout')）をセットします
         const preserveGuestCart = (target === 'checkout');
@@ -5009,20 +5763,26 @@ async function handleLogin(e) {
 
         // 未ログイン時に登録していたお気に入りをログイン前に退避します
         const guestFavSnap = getGuestFavoritesSnapshot();
+        // 定数 postLoginTargetHash を用意し、算出結果や参照値をセットします
         const postLoginTargetHash = (target === 'manekin') ? '#manekin-studio' : '#home';
 
         // 先に会員データ・ゲストお気に入り統合を反映してから遷移します
         await applyAccountSession(loggedInUser, {
             preserveGuestCart,
+            // 設定・データ項目「mergeGuestFavorites」の値を定義します
             mergeGuestFavorites: guestFavSnap.ids,
+            // 設定・データ項目「mergeGuestFavoriteSizes」の値を定義します
             mergeGuestFavoriteSizes: guestFavSnap.sizes
         });
+        // 処理関数 redirectToHome() を呼び出して画面更新またはデータ処理を実行します
         await redirectToHome(loggedInUser, { targetHash: postLoginTargetHash });
 
         // ログイン成功アラートを表示
         alert('ログインされました');
 
+        // 条件（postLoginTargetHash === '#manekin-studio' && …）を満たすか判定し、該当する場合の処理を実行します
         if (postLoginTargetHash === '#manekin-studio' && typeof renderStudioBrandList === 'function') {
+            // 処理関数 renderStudioBrandList() を呼び出して画面更新またはデータ処理を実行します
             renderStudioBrandList();
         }
     }
@@ -5167,6 +5927,7 @@ async function handleRegister(e) {
         // localStorageに現在ログイン中のユーザーとして保存します
         // 【関数呼出】lsSetJson()：スマホ版の保存箱（localStorage）へデータを安全に保存する
         lsSetJson('manekin_ls_current_user', newUser);
+    // 上記のいずれの条件にも当てはまらなかった場合の分岐処理を実行します
     } else {
         // PC版：通信失敗や処理エラーで画面が止まらないよう try ブロックで監視開始します
         try {
@@ -5210,6 +5971,7 @@ async function handleRegister(e) {
     if (newUser) {
         // 変数・配列項目 newUser.points の値を更新・計算します（初期値は0ポイント）
         newUser.points = (newUser.points !== undefined && newUser.points !== null) ? newUser.points : 0;
+        // 定数 target を用意し、算出結果や参照値をセットします
         const target = AppState.pendingAuthTarget || sessionStorage.getItem('manekin_pending_auth_target');
         // 定数 preserveGuestCart を宣言し、値（(target === 'checkout')）をセットします
         const preserveGuestCart = (target === 'checkout');
@@ -5224,20 +5986,26 @@ async function handleRegister(e) {
 
         // 未ログイン時に登録していたお気に入りを登録完了前に退避します
         const guestFavSnap = getGuestFavoritesSnapshot();
+        // 定数 postLoginTargetHash を用意し、算出結果や参照値をセットします
         const postLoginTargetHash = (target === 'manekin') ? '#manekin-studio' : '#home';
 
         // 先に会員データ・ゲストお気に入り統合を反映してから遷移します
         await applyAccountSession(newUser, {
             preserveGuestCart,
+            // 設定・データ項目「mergeGuestFavorites」の値を定義します
             mergeGuestFavorites: guestFavSnap.ids,
+            // 設定・データ項目「mergeGuestFavoriteSizes」の値を定義します
             mergeGuestFavoriteSizes: guestFavSnap.sizes
         });
+        // 処理関数 redirectToHome() を呼び出して画面更新またはデータ処理を実行します
         await redirectToHome(newUser, { targetHash: postLoginTargetHash });
 
         // 会員登録・ログイン成功アラートを表示
         alert('ログインされました');
 
+        // 条件（postLoginTargetHash === '#manekin-studio' && …）を満たすか判定し、該当する場合の処理を実行します
         if (postLoginTargetHash === '#manekin-studio' && typeof renderStudioBrandList === 'function') {
+            // 処理関数 renderStudioBrandList() を呼び出して画面更新またはデータ処理を実行します
             renderStudioBrandList();
         }
     }
@@ -5282,13 +6050,17 @@ function escapeHtml(str) {
 //   ・持っているクーポンの詳細（割引内容や有効期限）をモーダルウィンドウに一覧表示します
 // ==========================================================================
 function renderMyPageCouponsModalList() {
+    // HTML要素 #mypage-coupons-list を取得して変数 listElem に格納します
     const listElem = document.getElementById('mypage-coupons-list');
+    // 条件（!listElem）を満たすか判定し、該当する場合の処理を実行します
     if (!listElem) return;
 
     // 未使用（利用可能）のクーポンのみ表示し、使用済みクーポンは完全に非表示にします
     const coupons = (Array.isArray(AppState.userCoupons) ? AppState.userCoupons : []).filter(c => c && !c.is_used);
 
+    // 条件（coupons.length === 0）を満たすか判定し、該当する場合の処理を実行します
     if (coupons.length === 0) {
+        // 組み立てたHTML文字列を対象要素の中身へ差し込んで画面表示を更新します
         listElem.innerHTML = `
             <div style="text-align: center; padding: 36px 16px; color: #888; background: #fafafa; border-radius: 8px;">
                 <div style="font-size: 2rem; margin-bottom: 8px;">🎫</div>
@@ -5296,13 +6068,19 @@ function renderMyPageCouponsModalList() {
                 <p style="font-size: 0.8rem; margin: 0;">新規会員登録特典やキャンペーン開催時にクーポンが付与されます。</p>
             </div>
         `;
+        // これ以降の処理を行わず、ここで関数を終了します
         return;
     }
 
+    // 組み立てたHTML文字列を対象要素の中身へ差し込んで画面表示を更新します
     listElem.innerHTML = coupons.map(c => {
+        // 定数 discountLabel を用意し、算出結果や参照値をセットします
         const discountLabel = c.discount_label || (c.discount_rate ? `${Math.round(c.discount_rate * 100)}% OFF` : (c.discount_amount ? `¥${c.discount_amount} 割引` : '1割引 (10% OFF)'));
+        // 定数 code を用意し、算出結果や参照値をセットします
         const code = c.code || c.coupon_code || 'WELCOME10';
+        // 定数 name を用意し、算出結果や参照値をセットします
         const name = c.name || c.title || '【初回限定】1割引クーポン (10% OFF)';
+        // 処理結果（`）を呼び出し元へ返却します
         return `
             <div class="coupon-item-card" style="border: 2px solid #22c55e; border-radius: 10px; padding: 14px 16px; background: #f0fdf4; box-shadow: 0 3px 10px rgba(34,197,94,0.08); position: relative;">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px;">
@@ -5325,13 +6103,24 @@ function renderMyPageCouponsModalList() {
                 </div>
             </div>
         `;
+    // 後続処理に必要なデータ整形・状態更新を実行します
     }).join('');
 }
 
+// ==========================================================================
+// 【関数】openMyPageCouponsModal()
+// 【役割】マイページの保有クーポン一覧モーダルを最新データで開く係
+// 【具体的な処理内容】
+//   ・fetchUserCouponsで最新状態を取得してからモーダル内を描画し、画面に表示します
+// ==========================================================================
 async function openMyPageCouponsModal() {
+    // 処理関数 fetchUserCoupons() を呼び出して画面更新またはデータ処理を実行します
     await fetchUserCoupons();
+    // HTML要素 #modal-user-coupons を取得して変数 modal に格納します
     const modal = document.getElementById('modal-user-coupons');
+    // 条件（!modal）を満たすか判定し、該当する場合の処理を実行します
     if (!modal) return;
+    // 処理関数 renderMyPageCouponsModalList() を呼び出して画面更新またはデータ処理を実行します
     renderMyPageCouponsModalList();
 
     // モーダル要素に open クラスを追加して表示状態にします
@@ -5431,11 +6220,17 @@ function closeMobileDrawer() {
 
 // スマホ版 localStorage 判定・操作ヘルパーをグローバルに公開します
 window.isMobileDevice = isMobileDevice;
+// 関数／変数 isOfflineDemoUser をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.isOfflineDemoUser = isOfflineDemoUser;
+// 関数／変数 isMobileLocalStorageMode をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.isMobileLocalStorageMode = isMobileLocalStorageMode;
+// 関数／変数 lsGetJson をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.lsGetJson = lsGetJson;
+// 関数／変数 lsSetJson をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.lsSetJson = lsSetJson;
+// 関数／変数 getDefaultMobileClosetItems をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.getDefaultMobileClosetItems = getDefaultMobileClosetItems;
+// 関数／変数 ensureMobileUserInitialized をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.ensureMobileUserInitialized = ensureMobileUserInitialized;
 // ブラウザ旧ストレージに残っていた不要な manekin* データを消去します
 window.purgeAllManekinLocalStorage = purgeAllManekinLocalStorage;
@@ -5491,178 +6286,346 @@ window.removeCartItem = removeCartItem;
 window.handlePlaceOrder = handlePlaceOrder;
 // クーポン関連の関数をグローバルに公開します
 window.handleApplyCouponCode = handleApplyCouponCode;
+// 関数／変数 handleCancelCoupon をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.handleCancelCoupon = handleCancelCoupon;
+// 関数／変数 fetchUserCoupons をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.fetchUserCoupons = fetchUserCoupons;
+// 関数／変数 updateCheckoutStepper をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.updateCheckoutStepper = updateCheckoutStepper;
+// 関数／変数 openMyPageCouponsModal をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.openMyPageCouponsModal = openMyPageCouponsModal;
+// 関数／変数 closeMyPageCouponsModal をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.closeMyPageCouponsModal = closeMyPageCouponsModal;
+// 関数／変数 escapeHtml をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.escapeHtml = escapeHtml;
 
 // ==========================================================================
 // 管理者サイト移動時のパスワード認証モーダル
 // ==========================================================================
+// ==========================================================================
+// 【関数】openAdminGateModal()
+// 【役割】管理者サイトへ移動する前のパスワード確認モーダルを開く係
+// 【具体的な処理内容】
+//   ・入力欄とエラー文をリセットして管理者パスワード確認モーダルを表示します
+// ==========================================================================
 function openAdminGateModal() {
+    // HTML要素 #admin-gate-modal を取得して変数 modal に格納します
     const modal = document.getElementById('admin-gate-modal');
+    // HTML要素 #admin-gate-password を取得して変数 input に格納します
     const input = document.getElementById('admin-gate-password');
+    // HTML要素 #admin-gate-error を取得して変数 errEl に格納します
     const errEl = document.getElementById('admin-gate-error');
+    // 対象要素の表示テキストを最新の文字列へ安全に書き換えます
     if (errEl) errEl.textContent = '';
+    // 条件（input）を満たすか判定し、該当する場合の処理を実行します
     if (input) input.value = '';
+    // 要素にCSSクラスを追加して表示状態やアニメーションを適用します
     if (modal) modal.classList.add('active');
+    // 条件（input）を満たすか判定し、該当する場合の処理を実行します
     if (input) {
+        // 処理関数 setTimeout() を呼び出して画面更新またはデータ処理を実行します
         setTimeout(() => input.focus(), 50);
     }
 }
 
+// ==========================================================================
+// 【関数】closeAdminGateModal()
+// 【役割】管理者サイト移動用のパスワード確認モーダルを閉じる係
+// 【具体的な処理内容】
+//   ・モーダルを非表示にし、入力済みパスワードとエラー表示をクリアします
+// ==========================================================================
 function closeAdminGateModal() {
+    // HTML要素 #admin-gate-modal を取得して変数 modal に格納します
     const modal = document.getElementById('admin-gate-modal');
+    // HTML要素 #admin-gate-password を取得して変数 input に格納します
     const input = document.getElementById('admin-gate-password');
+    // HTML要素 #admin-gate-error を取得して変数 errEl に格納します
     const errEl = document.getElementById('admin-gate-error');
+    // 要素からCSSクラスを外して元の表示状態へ戻します
     if (modal) modal.classList.remove('active');
+    // 条件（input）を満たすか判定し、該当する場合の処理を実行します
     if (input) input.value = '';
+    // 対象要素の表示テキストを最新の文字列へ安全に書き換えます
     if (errEl) errEl.textContent = '';
 }
 
+// ==========================================================================
+// 【関数】submitAdminGatePassword(e)
+// 【役割】入力された管理者パスワードを照合し正しければ管理者サイトへ遷移させる係
+// 【具体的な処理内容】
+//   ・パスワード一致時は admin.html へ移動し、不一致時はエラーメッセージを表示します
+// ==========================================================================
 function submitAdminGatePassword(e) {
+    // 条件（e) e.preventDefault(）を満たすか判定し、該当する場合の処理を実行します
     if (e) e.preventDefault();
+    // HTML要素 #admin-gate-password を取得して変数 input に格納します
     const input = document.getElementById('admin-gate-password');
+    // HTML要素 #admin-gate-error を取得して変数 errEl に格納します
     const errEl = document.getElementById('admin-gate-error');
+    // 定数 val を用意し、算出結果や参照値をセットします
     const val = input ? input.value : '';
 
+    // 条件（val === 'China3'）を満たすか判定し、該当する場合の処理を実行します
     if (val === 'China3') {
+        // 処理関数 closeAdminGateModal() を呼び出して画面更新またはデータ処理を実行します
         closeAdminGateModal();
+        // window.location.href の値を最新状態へ更新します
         window.location.href = 'admin.html';
+        // これ以降の処理を行わず、ここで関数を終了します
         return;
     }
 
+    // 条件（errEl）を満たすか判定し、該当する場合の処理を実行します
     if (errEl) {
+        // 対象要素の表示テキストを最新の文字列へ安全に書き換えます
         errEl.textContent = 'パスワードが正しくありません';
     }
+    // 条件（input）を満たすか判定し、該当する場合の処理を実行します
     if (input) {
+        // 処理関数 input.focus() を呼び出して画面更新またはデータ処理を実行します
         input.focus();
+        // 処理関数 input.select() を呼び出して画面更新またはデータ処理を実行します
         input.select();
     }
 }
 
+// 関数／変数 openAdminGateModal をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.openAdminGateModal = openAdminGateModal;
+// 関数／変数 closeAdminGateModal をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.closeAdminGateModal = closeAdminGateModal;
+// 関数／変数 submitAdminGatePassword をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.submitAdminGatePassword = submitAdminGatePassword;
+// 関数／変数 syncAdminStoreConfig をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.syncAdminStoreConfig = syncAdminStoreConfig;
+// 関数／変数 startAdminLiveSyncPolling をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.startAdminLiveSyncPolling = startAdminLiveSyncPolling;
 
 // ==========================================================================
 // 商品レビュー機能（MYPAGEからの複数商品一括投稿 / 商品詳細＆スタジオ閲覧）
 // ==========================================================================
 const REVIEW_LS_KEY = 'manekin_ls_product_reviews';
+// 変数 _activeReviewOrderMeta を用意し、算出結果や参照値をセットします
 let _activeReviewOrderMeta = null;
 
+// ==========================================================================
+// 【関数】renderStarsHtml(rating, maxStars = 5)
+// 【役割】星5評価の数値を塗りつぶし星・空星アイコンのHTMLへ変換する表示係
+// 【具体的な処理内容】
+//   ・1〜5の星マークを並べたアクセシブルなHTML文字列を返します
+// ==========================================================================
 function renderStarsHtml(rating, maxStars = 5) {
+    // 定数 val を用意し、算出結果や参照値をセットします
     const val = Math.max(0, Math.min(maxStars, Number(rating) || 0));
+    // 定数 fullCount を用意し、算出結果や参照値をセットします
     const fullCount = Math.round(val);
+    // 変数 html を用意し、算出結果や参照値をセットします
     let html = '<span class="review-stars-display" aria-label="5段階中 ' + val.toFixed(1) + '">';
+    // 対象データを1件ずつ順番に処理する繰り返しループを実行します
     for (let i = 1; i <= maxStars; i++) {
+        // html の値を最新状態へ更新します
         html += `<span class="review-star ${i <= fullCount ? 'is-filled' : 'is-empty'}">★</span>`;
     }
+    // html の値を最新状態へ更新します
     html += '</span>';
+    // 処理結果（html;）を呼び出し元へ返却します
     return html;
 }
 
+// ==========================================================================
+// 【関数】getLocalStoredReviews()
+// 【役割】localStorageに保存されているオフライン・デモ用レビュー一覧を取得する係
+// 【具体的な処理内容】
+//   ・REVIEW_LS_KEY からレビュー配列を読み取り、無ければ空配列を返します
+// ==========================================================================
 function getLocalStoredReviews() {
+    // ブラウザの保存領域（localStorage）から保存済みデータを取り出します
     const raw = lsGetJsonDirect(REVIEW_LS_KEY, []);
+    // 処理結果（Array.isArray(raw) ? raw : [];）を呼び出し元へ返却します
     return Array.isArray(raw) ? raw : [];
 }
 
 function saveLocalStoredReviews(list) {
+    // ブラウザの保存領域（localStorage）へ最新データを書き込みます
     lsSetJsonDirect(REVIEW_LS_KEY, Array.isArray(list) ? list : []);
 }
 
+// ==========================================================================
+// 【関数】fetchProductReviews(productId)
+// 【役割】指定商品のレビュー一覧・星平均・評価件数をサーバーとローカルから取得する係
+// 【具体的な処理内容】
+//   ・GET /api/reviews でMySQLの共有レビューを取得し、ローカル保存分と重複排除して集計します
+// ==========================================================================
 async function fetchProductReviews(productId) {
+    // 定数 pid を用意し、算出結果や参照値をセットします
     const pid = Number(productId);
+    // 条件（!pid || isNaN(pid)）を満たすか判定し、該当する場合の処理を実行します
     if (!pid || isNaN(pid)) {
+        // 処理結果（{ product_id: 0, average_rating: 0, revie…）を呼び出し元へ返却します
         return { product_id: 0, average_rating: 0, review_count: 0, reviews: [] };
     }
+    // 変数 serverReviews を用意し、算出結果や参照値をセットします
     let serverReviews = [];
+    // 変数 fetchedFromServer を用意し、算出結果や参照値をセットします
     let fetchedFromServer = false;
+    // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
     try {
+        // 定数 apiBase を用意し、算出結果や参照値をセットします
         const apiBase = getApiBaseUrl();
+        // バックエンドAPIサーバーへ非同期HTTPリクエストを送信して最新データをやり取りします
         const res = await fetch(`${apiBase}/api/reviews?product_id=${pid}`, {
+            // 設定・データ項目「credentials」の値を定義します
             credentials: 'include',
+            // 設定・データ項目「cache」の値を定義します
             cache: 'no-store'
         });
+        // 条件（res.ok）を満たすか判定し、該当する場合の処理を実行します
         if (res.ok) {
+            // 定数 data を用意し、算出結果や参照値をセットします
             const data = await res.json().catch(() => ({}));
+            // 条件（data && data.status === 'success' && Array.is…）を満たすか判定し、該当する場合の処理を実行します
             if (data && data.status === 'success' && Array.isArray(data.reviews)) {
+                // fetchedFromServer の値を最新状態へ更新します
                 fetchedFromServer = true;
+                // serverReviews の値を最新状態へ更新します
                 serverReviews = data.reviews;
             }
         }
+    // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
     } catch (_) {
+        // fetchedFromServer の値を最新状態へ更新します
         fetchedFromServer = false;
     }
 
     // テストアカウントやオフライン保存分のローカルレビューもマージ（重複排除）
     const localReviews = getLocalStoredReviews().filter(r => Number(r.product_id) === pid);
+    // 定数 mergedMap を用意し、算出結果や参照値をセットします
     const mergedMap = new Map();
+    // 定数 makeKey を用意し、算出結果や参照値をセットします
     const makeKey = (r) => `${r.user_id || 0}_${r.order_no || ''}_${r.product_id}`;
+    // 条件（fetchedFromServer）を満たすか判定し、該当する場合の処理を実行します
     if (fetchedFromServer) {
+        // 配列内の全要素に対して1件ずつ順番に処理を実行します
         serverReviews.forEach(r => mergedMap.set(makeKey(r), r));
     }
+    // 配列内の全要素に対して1件ずつ順番に処理を実行します
     localReviews.forEach(r => {
+        // 定数 k を用意し、算出結果や参照値をセットします
         const k = makeKey(r);
+        // 条件（!mergedMap.has(k)) mergedMap.set(k, r）を満たすか判定し、該当する場合の処理を実行します
         if (!mergedMap.has(k)) mergedMap.set(k, r);
     });
 
+    // 配列内の要素を指定の並び替えルールに従って整列します
     const merged = Array.from(mergedMap.values()).sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+    // 定数 cnt を用意し、算出結果や参照値をセットします
     const cnt = merged.length;
+    // 定数 avg を用意し、算出結果や参照値をセットします
     const avg = cnt > 0
         ? Math.round((merged.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) / cnt) * 10) / 10
         : 0;
+    // 処理結果（{）を呼び出し元へ返却します
     return {
+        // 設定・データ項目「product_id」の値を定義します
         product_id: pid,
+        // 設定・データ項目「average_rating」の値を定義します
         average_rating: avg,
+        // 設定・データ項目「review_count」の値を定義します
         review_count: cnt,
+        // 設定・データ項目「reviews」の値を定義します
         reviews: merged
     };
 }
 
+// ==========================================================================
+// 【関数】fetchUserOrderReviews(userId, orderNo)
+// 【役割】指定注文で本人が投稿済みのレビューを編集プリフィル用に取得する係
+// 【具体的な処理内容】
+//   ・GET /api/reviews/order から既存レビューを取得し、商品IDをキーにしたMapで返します
+// ==========================================================================
 async function fetchUserOrderReviews(userId, orderNo) {
+    // 定数 map を用意し、算出結果や参照値をセットします
     const map = new Map();
+    // 定数 uid を用意し、算出結果や参照値をセットします
     const uid = Number(userId);
+    // 定数 oNo を用意し、算出結果や参照値をセットします
     const oNo = String(orderNo || '').trim();
+    // 条件（!uid || !oNo）を満たすか判定し、該当する場合の処理を実行します
     if (!uid || !oNo) return map;
 
+    // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
     try {
+        // 定数 apiBase を用意し、算出結果や参照値をセットします
         const apiBase = getApiBaseUrl();
+        // バックエンドAPIサーバーへ非同期HTTPリクエストを送信して最新データをやり取りします
         const res = await fetch(`${apiBase}/api/reviews/order?user_id=${uid}&order_no=${encodeURIComponent(oNo)}`, {
+            // 設定・データ項目「credentials」の値を定義します
             credentials: 'include',
+            // 設定・データ項目「cache」の値を定義します
             cache: 'no-store'
         });
+        // 条件（res.ok）を満たすか判定し、該当する場合の処理を実行します
         if (res.ok) {
+            // 定数 data を用意し、算出結果や参照値をセットします
             const data = await res.json().catch(() => ({}));
+            // 条件（data && Array.isArray(data.reviews)）を満たすか判定し、該当する場合の処理を実行します
             if (data && Array.isArray(data.reviews)) {
+                // 配列内の全要素に対して1件ずつ順番に処理を実行します
                 data.reviews.forEach(r => map.set(Number(r.product_id), r));
             }
         }
+    // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
     } catch (_) { }
 
+    // 処理関数 getLocalStoredReviews() を呼び出して画面更新またはデータ処理を実行します
     getLocalStoredReviews()
         .filter(r => Number(r.user_id) === uid && String(r.order_no || '') === oNo)
         .forEach(r => {
+            // 条件（!map.has(Number(r.product_id))) map.set(Numbe…）を満たすか判定し、該当する場合の処理を実行します
             if (!map.has(Number(r.product_id))) map.set(Number(r.product_id), r);
         });
+    // 処理結果（map;）を呼び出し元へ返却します
     return map;
 }
 
-async function renderDetailProductReviews(productId) {
+// 変数 _detailReviewsCache を用意し、算出結果や参照値をセットします
+let _detailReviewsCache = { productId: null, data: null, sizeFilter: 'ALL' };
+
+// ==========================================================================
+// 【関数】setDetailReviewSizeFilter(size)
+// 【役割】商品詳細ページレビュー欄の購入サイズ絞り込み（ALL/S/M/L）を切り替える係
+// 【具体的な処理内容】
+//   ・選択されたサイズフィルタを保持し、詳細ページレビュー一覧を再描画します
+// ==========================================================================
+function setDetailReviewSizeFilter(size) {
+    // 定数 valid を用意し、算出結果や参照値をセットします
+    const valid = ['ALL', 'S', 'M', 'L'].includes(size) ? size : 'ALL';
+    // _detailReviewsCache.sizeFilter の値を最新状態へ更新します
+    _detailReviewsCache.sizeFilter = valid;
+    // 処理関数 renderDetailReviewsSectionMarkup() を呼び出して画面更新またはデータ処理を実行します
+    renderDetailReviewsSectionMarkup();
+}
+
+// ==========================================================================
+// 【関数】renderDetailReviewsSectionMarkup()
+// 【役割】商品詳細ページの画像下にレビュー平均・件数・サイズ絞込・カード一覧を描画する係
+// 【具体的な処理内容】
+//   ・選択中のサイズフィルタでレビューを抽出し、0件時・あり時それぞれのHTMLを描画します
+// ==========================================================================
+function renderDetailReviewsSectionMarkup() {
+    // HTML要素 #detail-reviews-section を取得して変数 section に格納します
     const section = document.getElementById('detail-reviews-section');
-    if (!section) return;
-    if (Number(section.dataset.productId) !== Number(productId)) return;
-
-    const data = await fetchProductReviews(productId);
-    if (Number(section.dataset.productId) !== Number(productId)) return;
-
+    // 条件（!section || !_detailReviewsCache.data）を満たすか判定し、該当する場合の処理を実行します
+    if (!section || !_detailReviewsCache.data) return;
+    // 定数 data を用意し、算出結果や参照値をセットします
+    const data = _detailReviewsCache.data;
+    // 定数 activeSize を用意し、算出結果や参照値をセットします
+    const activeSize = _detailReviewsCache.sizeFilter || 'ALL';
+    // 定数 avgDisplay を用意し、算出結果や参照値をセットします
     const avgDisplay = data.review_count > 0 ? data.average_rating.toFixed(1) : '0.0';
 
+    // 条件（data.review_count === 0）を満たすか判定し、該当する場合の処理を実行します
     if (data.review_count === 0) {
+        // 組み立てたHTML文字列を対象要素の中身へ差し込んで画面表示を更新します
         section.innerHTML = `
             <div class="detail-reviews-header">
                 <div class="detail-reviews-title-row">
@@ -5682,9 +6645,49 @@ async function renderDetailProductReviews(productId) {
                 <p class="detail-reviews-empty-sub">商品をご購入後、MYPAGEの「ご注文履歴一覧」からレビューを投稿できます。</p>
             </div>
         `;
+        // これ以降の処理を行わず、ここで関数を終了します
         return;
     }
 
+    // 定数 filteredReviews を用意し、算出結果や参照値をセットします
+    const filteredReviews = (activeSize === 'ALL')
+        ? data.reviews
+        : data.reviews.filter(r => String(r.purchased_size || '').trim().toUpperCase() === activeSize);
+
+    // 定数 filterBarHtml を用意し、算出結果や参照値をセットします
+    const filterBarHtml = `
+        <div class="review-size-filter-bar" role="group" aria-label="購入サイズで絞り込み">
+            <span class="review-size-filter-label">サイズ絞込</span>
+            <div class="review-size-filter-chips">
+                ${['ALL', 'S', 'M', 'L'].map(sz => `
+                    <button type="button" class="review-size-filter-btn ${activeSize === sz ? 'active' : ''}"
+                        onclick="setDetailReviewSizeFilter('${sz}')">${sz}</button>
+                `).join('')}
+            </div>
+        </div>
+    `;
+
+    // 定数 listHtml を用意し、算出結果や参照値をセットします
+    const listHtml = filteredReviews.length === 0
+        ? `<div class="detail-reviews-empty"><p class="detail-reviews-empty-title">${activeSize}サイズのレビューはまだありません</p></div>`
+        : `<div class="detail-reviews-list">
+            ${filteredReviews.map(r => `
+                <article class="detail-review-card">
+                    <div class="detail-review-card-top">
+                        ${renderStarsHtml(r.rating)}
+                        <span class="detail-review-rating-num">${Number(r.rating).toFixed(1)}</span>
+                        <span class="detail-review-date">${escapeHtml(r.created_at || '')}</span>
+                    </div>
+                    <div class="detail-review-spec-row">
+                        <h4 class="detail-review-card-title">${escapeHtml(r.title)}</h4>
+                        ${r.purchased_size ? `<span class="review-purchased-size-pill">購入サイズ: ${escapeHtml(r.purchased_size)}</span>` : ''}
+                    </div>
+                    <p class="detail-review-card-comment">${escapeHtml(r.comment).replace(/\n/g, '<br>')}</p>
+                </article>
+            `).join('')}
+        </div>`;
+
+    // 組み立てたHTML文字列を対象要素の中身へ差し込んで画面表示を更新します
     section.innerHTML = `
         <div class="detail-reviews-header">
             <div class="detail-reviews-title-row">
@@ -5699,90 +6702,157 @@ async function renderDetailProductReviews(productId) {
                 </div>
             </div>
         </div>
-        <div class="detail-reviews-list">
-            ${data.reviews.map(r => `
-                <article class="detail-review-card">
-                    <div class="detail-review-card-top">
-                        ${renderStarsHtml(r.rating)}
-                        <span class="detail-review-rating-num">${Number(r.rating).toFixed(1)}</span>
-                        <span class="detail-review-date">${escapeHtml(r.created_at || '')}</span>
-                    </div>
-                    <div class="detail-review-spec-row">
-                        <h4 class="detail-review-card-title">${escapeHtml(r.title)}</h4>
-                        ${r.purchased_size ? `<span class="review-purchased-size-pill">購入サイズ: ${escapeHtml(r.purchased_size)}</span>` : ''}
-                    </div>
-                    <p class="detail-review-card-comment">${escapeHtml(r.comment).replace(/\n/g, '<br>')}</p>
-                </article>
-            `).join('')}
-        </div>
+        ${filterBarHtml}
+        ${listHtml}
     `;
 }
 
+// ==========================================================================
+// 【関数】renderDetailProductReviews(productId)
+// 【役割】商品詳細ページのレビューを非同期取得して画面へ反映する係
+// 【具体的な処理内容】
+//   ・fetchProductReviewsで最新レビューを取得し、現在表示中の商品IDと一致すれば描画します
+// ==========================================================================
+async function renderDetailProductReviews(productId) {
+    // HTML要素 #detail-reviews-section を取得して変数 section に格納します
+    const section = document.getElementById('detail-reviews-section');
+    // 条件（!section）を満たすか判定し、該当する場合の処理を実行します
+    if (!section) return;
+    // 条件（Number(section.dataset.productId) !== Number(…）を満たすか判定し、該当する場合の処理を実行します
+    if (Number(section.dataset.productId) !== Number(productId)) return;
+
+    // 定数 data を用意し、算出結果や参照値をセットします
+    const data = await fetchProductReviews(productId);
+    // 条件（Number(section.dataset.productId) !== Number(…）を満たすか判定し、該当する場合の処理を実行します
+    if (Number(section.dataset.productId) !== Number(productId)) return;
+
+    // 定数 isSameProduct を用意し、算出結果や参照値をセットします
+    const isSameProduct = Number(_detailReviewsCache.productId) === Number(productId);
+    // _detailReviewsCache の値を最新状態へ更新します
+    _detailReviewsCache = {
+        // 設定・データ項目「productId」の値を定義します
+        productId: Number(productId),
+        data,
+        // 設定・データ項目「sizeFilter」の値を定義します
+        sizeFilter: isSameProduct ? _detailReviewsCache.sizeFilter : 'ALL'
+    };
+    // 処理関数 renderDetailReviewsSectionMarkup() を呼び出して画面更新またはデータ処理を実行します
+    renderDetailReviewsSectionMarkup();
+}
+
+// ==========================================================================
+// 【関数】openOrderReviewModal(orderIdx)
+// 【役割】MYPAGEの注文履歴から購入商品のレビュー投稿モーダルを開く係
+// 【具体的な処理内容】
+//   ・注文内の全購入商品を1ページに並べ、既存レビューがあれば身長・体重・星・評価文を復元します
+// ==========================================================================
 async function openOrderReviewModal(orderIdx) {
+    // 条件（!AppState.currentUser || !isServerUserId(AppS…）を満たすか判定し、該当する場合の処理を実行します
     if (!AppState.currentUser || !isServerUserId(AppState.currentUser.id)) {
+        // 画面右下に操作結果や注意メッセージのトースト通知を表示します
         showToast('⚠️ レビューを書くにはログインが必要です');
+        // これ以降の処理を行わず、ここで関数を終了します
         return;
     }
+    // 定数 order を用意し、算出結果や参照値をセットします
     const order = Array.isArray(AppState.orderHistory) ? AppState.orderHistory[orderIdx] : null;
+    // 条件（!order）を満たすか判定し、該当する場合の処理を実行します
     if (!order) {
+        // 画面右下に操作結果や注意メッセージのトースト通知を表示します
         showToast('⚠️ 注文データが見つかりませんでした');
+        // これ以降の処理を行わず、ここで関数を終了します
         return;
     }
 
+    // 定数 rawItems を用意し、算出結果や参照値をセットします
     const rawItems = (Array.isArray(order.items) && order.items.length > 0)
         ? order.items
         : (Array.isArray(order.items_detail) ? order.items_detail : []);
 
     // 同じ注文内で同じ商品が複数サイズ・数量ある場合は商品IDごとにまとめて1ページに表示
     const uniqueItems = [];
+    // 定数 seenPid を用意し、算出結果や参照値をセットします
     const seenPid = new Set();
+    // 定数 resolveImg を用意し、算出結果や参照値をセットします
     const resolveImg = (typeof window !== 'undefined' && typeof window.resolveManekinMediaUrl === 'function')
         ? window.resolveManekinMediaUrl
         : (u => u);
 
+    // 配列内の全要素に対して1件ずつ順番に処理を実行します
     rawItems.forEach(it => {
+        // 定数 pid を用意し、算出結果や参照値をセットします
         const pid = Number(it.id || it.product_id || 0);
+        // 条件（!pid || seenPid.has(pid)）を満たすか判定し、該当する場合の処理を実行します
         if (!pid || seenPid.has(pid)) return;
+        // 処理関数 seenPid.add() を呼び出して画面更新またはデータ処理を実行します
         seenPid.add(pid);
+        // 定数 matchedProd を用意し、算出結果や参照値をセットします
         const matchedProd = (typeof SAMPLE_PRODUCTS !== 'undefined' && Array.isArray(SAMPLE_PRODUCTS))
             ? SAMPLE_PRODUCTS.find(p => Number(p.id) === pid)
             : null;
+        // 処理関数 uniqueItems.push() を呼び出して画面更新またはデータ処理を実行します
         uniqueItems.push({
+            // 設定・データ項目「product_id」の値を定義します
             product_id: pid,
+            // 設定・データ項目「name」の値を定義します
             name: it.name || it.product_name || (matchedProd && matchedProd.name) || '購入商品',
+            // 設定・データ項目「size」の値を定義します
             size: it.size || 'M',
+            // 設定・データ項目「image」の値を定義します
             image: resolveImg(it.image || it.image_url || (matchedProd && matchedProd.image) || '')
         });
     });
 
+    // 条件（uniqueItems.length === 0）を満たすか判定し、該当する場合の処理を実行します
     if (uniqueItems.length === 0) {
+        // 画面右下に操作結果や注意メッセージのトースト通知を表示します
         showToast('⚠️ レビュー対象の商品が見つかりませんでした');
+        // これ以降の処理を行わず、ここで関数を終了します
         return;
     }
 
+    // HTML要素 #modal-order-review を取得して変数 modal に格納します
     const modal = document.getElementById('modal-order-review');
+    // HTML要素 #order-review-items-container を取得して変数 container に格納します
     const container = document.getElementById('order-review-items-container');
+    // 条件（!modal || !container）を満たすか判定し、該当する場合の処理を実行します
     if (!modal || !container) return;
 
+    // _activeReviewOrderMeta の値を最新状態へ更新します
     _activeReviewOrderMeta = {
+        // 設定・データ項目「order_no」の値を定義します
         order_no: order.order_no || `ORDER-${orderIdx}`,
+        // 設定・データ項目「items」の値を定義します
         items: uniqueItems
     };
 
+    // 組み立てたHTML文字列を対象要素の中身へ差し込んで画面表示を更新します
     container.innerHTML = `<div class="detail-reviews-loading">読み込み中...</div>`;
+    // 要素にCSSクラスを追加して表示状態やアニメーションを適用します
     modal.classList.add('active');
 
+    // 定数 existingMap を用意し、算出結果や参照値をセットします
     const existingMap = await fetchUserOrderReviews(AppState.currentUser.id, _activeReviewOrderMeta.order_no);
 
+    // 組み立てたHTML文字列を対象要素の中身へ差し込んで画面表示を更新します
     container.innerHTML = uniqueItems.map((item, idx) => {
+        // 定数 ex を用意し、算出結果や参照値をセットします
         const ex = existingMap.get(item.product_id);
+        // 定数 initRating を用意し、算出結果や参照値をセットします
         const initRating = ex ? Number(ex.rating || 5) : 5;
+        // 定数 rawSpec を用意し、算出結果や参照値をセットします
         const rawSpec = ex ? String(ex.title || '') : '';
+        // 定数 specMatch を用意し、算出結果や参照値をセットします
         const specMatch = rawSpec.match(/(\d+)\s*cm\s*(\d+)\s*kg/i);
+        // 定数 initHeight を用意し、算出結果や参照値をセットします
         const initHeight = specMatch ? specMatch[1] : '';
+        // 定数 initWeight を用意し、算出結果や参照値をセットします
         const initWeight = specMatch ? specMatch[2] : '';
+        // 定数 initComment を用意し、算出結果や参照値をセットします
         const initComment = ex ? (ex.comment || '') : '';
+        // 定数 editedBadge を用意し、算出結果や参照値をセットします
         const editedBadge = ex ? `<span class="review-already-badge">投稿済み（編集可）</span>` : '';
+        // 処理結果（`）を呼び出し元へ返却します
         return `
             <div class="review-form-product-card" data-review-card-idx="${idx}" data-product-id="${item.product_id}" data-purchased-size="${escapeHtml(item.size)}">
                 <div class="review-form-product-head">
@@ -5837,160 +6907,289 @@ async function openOrderReviewModal(orderIdx) {
                 </div>
             </div>
         `;
+    // 後続処理に必要なデータ整形・状態更新を実行します
     }).join('');
 }
 
+// ==========================================================================
+// 【関数】setOrderReviewItemRating(cardIdx, stars)
+// 【役割】レビュー投稿モーダル内で各商品の星評価（1〜5）を切り替える係
+// 【具体的な処理内容】
+//   ・クリックされた星数に応じてボタンの選択状態と数値表示（○ / 5）を更新します
+// ==========================================================================
 function setOrderReviewItemRating(cardIdx, stars) {
+    // 定数 picker を用意し、算出結果や参照値をセットします
     const picker = document.getElementById(`review-star-picker-${cardIdx}`);
+    // 定数 valEl を用意し、算出結果や参照値をセットします
     const valEl = document.getElementById(`review-star-val-${cardIdx}`);
+    // 定数 n を用意し、算出結果や参照値をセットします
     const n = Math.max(1, Math.min(5, Number(stars) || 5));
+    // 条件（picker）を満たすか判定し、該当する場合の処理を実行します
     if (picker) {
+        // picker.dataset.rating の値を最新状態へ更新します
         picker.dataset.rating = String(n);
+        // 配列内の全要素に対して1件ずつ順番に処理を実行します
         picker.querySelectorAll('.review-star-btn').forEach(btn => {
+            // 定数 st を用意し、算出結果や参照値をセットします
             const st = Number(btn.dataset.star || 0);
+            // 条件に応じて要素のCSSクラスをON/OFF切り替えして見た目を更新します
             btn.classList.toggle('is-selected', st <= n);
         });
     }
+    // 対象要素の表示テキストを最新の文字列へ安全に書き換えます
     if (valEl) valEl.textContent = `${n} / 5`;
 }
 
+// ==========================================================================
+// 【関数】closeOrderReviewModal()
+// 【役割】購入商品レビュー投稿モーダルを閉じて一時状態を初期化する係
+// 【具体的な処理内容】
+//   ・モーダルのactiveクラスを外し、編集中の注文メタ情報をリセットします
+// ==========================================================================
 function closeOrderReviewModal() {
+    // HTML要素 #modal-order-review を取得して変数 modal に格納します
     const modal = document.getElementById('modal-order-review');
+    // 要素からCSSクラスを外して元の表示状態へ戻します
     if (modal) modal.classList.remove('active');
+    // _activeReviewOrderMeta の値を最新状態へ更新します
     _activeReviewOrderMeta = null;
 }
 
+// ==========================================================================
+// 【関数】submitOrderReviews(e)
+// 【役割】モーダルに入力された複数商品のレビューを検証しサーバーへ一括投稿する係
+// 【具体的な処理内容】
+//   ・身長・体重・評価文・購入サイズを検証して POST /api/reviews/submit へ送信し各画面を更新します
+// ==========================================================================
 async function submitOrderReviews(e) {
+    // 条件（e) e.preventDefault(）を満たすか判定し、該当する場合の処理を実行します
     if (e) e.preventDefault();
+    // 条件（!AppState.currentUser || !isServerUserId(AppS…）を満たすか判定し、該当する場合の処理を実行します
     if (!AppState.currentUser || !isServerUserId(AppState.currentUser.id) || !_activeReviewOrderMeta) {
+        // 画面右下に操作結果や注意メッセージのトースト通知を表示します
         showToast('⚠️ ログイン状態を確認してください');
+        // これ以降の処理を行わず、ここで関数を終了します
         return;
     }
 
+    // 定数 cards を用意し、算出結果や参照値をセットします
     const cards = Array.from(document.querySelectorAll('#order-review-items-container .review-form-product-card'));
+    // 定数 toSubmit を用意し、算出結果や参照値をセットします
     const toSubmit = [];
+    // 対象データを1件ずつ順番に処理する繰り返しループを実行します
     for (const card of cards) {
+        // 定数 idx を用意し、算出結果や参照値をセットします
         const idx = card.dataset.reviewCardIdx;
+        // 定数 pid を用意し、算出結果や参照値をセットします
         const pid = Number(card.dataset.productId || 0);
+        // 定数 purchasedSize を用意し、算出結果や参照値をセットします
         const purchasedSize = String(card.dataset.purchasedSize || '').trim().toUpperCase();
+        // 定数 picker を用意し、算出結果や参照値をセットします
         const picker = document.getElementById(`review-star-picker-${idx}`);
+        // 定数 rating を用意し、算出結果や参照値をセットします
         const rating = Number((picker && picker.dataset.rating) || 5);
+        // 定数 heightStr を用意し、算出結果や参照値をセットします
         const heightStr = ((document.getElementById(`review-height-${idx}`) || {}).value || '').trim();
+        // 定数 weightStr を用意し、算出結果や参照値をセットします
         const weightStr = ((document.getElementById(`review-weight-${idx}`) || {}).value || '').trim();
+        // 定数 comment を用意し、算出結果や参照値をセットします
         const comment = ((document.getElementById(`review-comment-${idx}`) || {}).value || '').trim();
 
+        // 条件（!heightStr && !weightStr && !comment）を満たすか判定し、該当する場合の処理を実行します
         if (!heightStr && !weightStr && !comment) {
             // 複数商品ある場合、未記入の商品はスキップ可能（ただし全部空ならエラー）
             continue;
         }
+        // 定数 hNum を用意し、算出結果や参照値をセットします
         const hNum = Math.round(Number(heightStr));
+        // 定数 wNum を用意し、算出結果や参照値をセットします
         const wNum = Math.round(Number(weightStr));
+        // 条件（!heightStr || !weightStr || !comment || isNaN…）を満たすか判定し、該当する場合の処理を実行します
         if (!heightStr || !weightStr || !comment || isNaN(hNum) || isNaN(wNum) || hNum < 100 || hNum > 250 || wNum < 25 || wNum > 200) {
+            // 画面右下に操作結果や注意メッセージのトースト通知を表示します
             showToast('⚠️ 身長（cm）・体重（kg）・評価文を正しく入力してください');
+            // これ以降の処理を行わず、ここで関数を終了します
             return;
         }
+        // 定数 title を用意し、算出結果や参照値をセットします
         const title = `${hNum}cm ${wNum}kg`;
+        // 処理関数 toSubmit.push() を呼び出して画面更新またはデータ処理を実行します
         toSubmit.push({ product_id: pid, purchased_size: purchasedSize, rating, title, comment });
     }
 
+    // 条件（toSubmit.length === 0）を満たすか判定し、該当する場合の処理を実行します
     if (toSubmit.length === 0) {
+        // 画面右下に操作結果や注意メッセージのトースト通知を表示します
         showToast('⚠️ 少なくとも1商品の身長・体重・評価文を入力してください');
+        // これ以降の処理を行わず、ここで関数を終了します
         return;
     }
 
+    // HTML要素 #btn-submit-order-reviews を取得して変数 submitBtn に格納します
     const submitBtn = document.getElementById('btn-submit-order-reviews');
+    // 条件（submitBtn）を満たすか判定し、該当する場合の処理を実行します
     if (submitBtn) {
+        // submitBtn.disabled の値を最新状態へ更新します
         submitBtn.disabled = true;
+        // 対象要素の表示テキストを最新の文字列へ安全に書き換えます
         submitBtn.textContent = '投稿中...';
     }
 
+    // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
     try {
+        // 定数 payload を用意し、算出結果や参照値をセットします
         const payload = {
+            // 設定・データ項目「user_id」の値を定義します
             user_id: Number(AppState.currentUser.id),
+            // 設定・データ項目「user_name」の値を定義します
             user_name: AppState.currentUser.name || '会員',
+            // 設定・データ項目「order_no」の値を定義します
             order_no: _activeReviewOrderMeta.order_no,
+            // 設定・データ項目「reviews」の値を定義します
             reviews: toSubmit
         };
 
+        // 変数 savedToServer を用意し、算出結果や参照値をセットします
         let savedToServer = false;
+        // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
         try {
+            // 定数 apiBase を用意し、算出結果や参照値をセットします
             const apiBase = getApiBaseUrl();
+            // バックエンドAPIサーバーへ非同期HTTPリクエストを送信して最新データをやり取りします
             const res = await fetch(`${apiBase}/api/reviews/submit`, {
+                // 設定・データ項目「method」の値を定義します
                 method: 'POST',
+                // 設定・データ項目「headers」の値を定義します
                 headers: { 'Content-Type': 'application/json' },
+                // 設定・データ項目「credentials」の値を定義します
                 credentials: 'include',
+                // 設定・データ項目「body」の値を定義します
                 body: JSON.stringify(payload)
             });
+            // 定数 data を用意し、算出結果や参照値をセットします
             const data = await res.json().catch(() => ({}));
+            // 条件（res.ok && data && data.status === 'success'）を満たすか判定し、該当する場合の処理を実行します
             if (res.ok && data && data.status === 'success') {
+                // savedToServer の値を最新状態へ更新します
                 savedToServer = true;
+            // 前の条件に当てはまらず、別の条件（!isMobileLocalStorageMode()）を満たす場合の分岐処理です
             } else if (!isMobileLocalStorageMode()) {
+                // 処理続行できないエラーを発生させ、呼び出し元のcatchブロックへ通知します
                 throw new Error(data.message || 'レビューの保存に失敗しました');
             }
+        // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
         } catch (apiErr) {
+            // 条件（!isMobileLocalStorageMode()）を満たすか判定し、該当する場合の処理を実行します
             if (!isMobileLocalStorageMode()) {
+                // 処理続行できないエラーを発生させ、呼び出し元のcatchブロックへ通知します
                 throw apiErr;
             }
         }
 
         // サーバー未接続・デモモード時でも確実に反映できるようローカルへも保存
         if (!savedToServer || isMobileLocalStorageMode()) {
+            // 定数 existing を用意し、算出結果や参照値をセットします
             const existing = getLocalStoredReviews();
+            // 定数 today を用意し、算出結果や参照値をセットします
             const today = new Date();
+            // 定数 dateStr を用意し、算出結果や参照値をセットします
             const dateStr = `${today.getFullYear()}/${String(today.getMonth() + 1).padStart(2, '0')}/${String(today.getDate()).padStart(2, '0')}`;
+            // 配列内の全要素に対して1件ずつ順番に処理を実行します
             toSubmit.forEach(item => {
+                // 定数 matchIdx を用意し、算出結果や参照値をセットします
                 const matchIdx = existing.findIndex(r =>
+                    // 処理関数 Number() を呼び出して画面更新またはデータ処理を実行します
                     Number(r.user_id) === payload.user_id &&
+                    // 処理関数 String() を呼び出して画面更新またはデータ処理を実行します
                     String(r.order_no || '') === String(payload.order_no || '') &&
+                    // 処理関数 Number() を呼び出して画面更新またはデータ処理を実行します
                     Number(r.product_id) === Number(item.product_id)
                 );
+                // 定数 record を用意し、算出結果や参照値をセットします
                 const record = {
+                    // 設定・データ項目「id」の値を定義します
                     id: Date.now() + Math.floor(Math.random() * 1000),
+                    // 設定・データ項目「product_id」の値を定義します
                     product_id: item.product_id,
+                    // 設定・データ項目「user_id」の値を定義します
                     user_id: payload.user_id,
+                    // 設定・データ項目「user_name」の値を定義します
                     user_name: payload.user_name,
+                    // 設定・データ項目「order_no」の値を定義します
                     order_no: payload.order_no,
+                    // 設定・データ項目「purchased_size」の値を定義します
                     purchased_size: item.purchased_size || '',
+                    // 設定・データ項目「rating」の値を定義します
                     rating: item.rating,
+                    // 設定・データ項目「title」の値を定義します
                     title: item.title,
+                    // 設定・データ項目「comment」の値を定義します
                     comment: item.comment,
+                    // 設定・データ項目「created_at」の値を定義します
                     created_at: dateStr
                 };
+                // 条件（matchIdx >= 0）を満たすか判定し、該当する場合の処理を実行します
                 if (matchIdx >= 0) {
+                    // existing[matchIdx] の値を最新状態へ更新します
                     existing[matchIdx] = record;
+                // 上記のいずれの条件にも当てはまらなかった場合の分岐処理を実行します
                 } else {
+                    // 処理関数 existing.unshift() を呼び出して画面更新またはデータ処理を実行します
                     existing.unshift(record);
                 }
             });
+            // 処理関数 saveLocalStoredReviews() を呼び出して画面更新またはデータ処理を実行します
             saveLocalStoredReviews(existing);
         }
 
+        // 配列の各要素を変換・加工した新しい配列を生成します
         const submittedPids = toSubmit.map(r => r.product_id);
+        // 処理関数 closeOrderReviewModal() を呼び出して画面更新またはデータ処理を実行します
         closeOrderReviewModal();
+        // 画面右下に操作結果や注意メッセージのトースト通知を表示します
         showToast(`⭐ レビューを${toSubmit.length}件投稿しました！`);
 
         // 詳細ページやスタジオのレビュー表示中であれば即時最新化
         const detailSec = document.getElementById('detail-reviews-section');
+        // 条件（detailSec && submittedPids.includes(Number(de…）を満たすか判定し、該当する場合の処理を実行します
         if (detailSec && submittedPids.includes(Number(detailSec.dataset.productId))) {
+            // 処理関数 renderDetailProductReviews() を呼び出して画面更新またはデータ処理を実行します
             renderDetailProductReviews(Number(detailSec.dataset.productId));
         }
+        // 条件（typeof refreshStudioReviewPanelIfNeeded === '…）を満たすか判定し、該当する場合の処理を実行します
         if (typeof refreshStudioReviewPanelIfNeeded === 'function') {
+            // 処理関数 refreshStudioReviewPanelIfNeeded() を呼び出して画面更新またはデータ処理を実行します
             refreshStudioReviewPanelIfNeeded(submittedPids);
         }
+    // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
     } catch (err) {
+        // 画面右下に操作結果や注意メッセージのトースト通知を表示します
         showToast(`⚠️ ${err.message || 'レビューの投稿に失敗しました'}`);
+    // 成功・失敗にかかわらず最後に必ず実行する後処理（ボタン復帰等）を行います
     } finally {
+        // 条件（submitBtn）を満たすか判定し、該当する場合の処理を実行します
         if (submitBtn) {
+            // submitBtn.disabled の値を最新状態へ更新します
             submitBtn.disabled = false;
+            // 対象要素の表示テキストを最新の文字列へ安全に書き換えます
             submitBtn.textContent = 'レビューを投稿する';
         }
     }
 }
 
+// 関数／変数 renderStarsHtml をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.renderStarsHtml = renderStarsHtml;
+// 関数／変数 fetchProductReviews をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.fetchProductReviews = fetchProductReviews;
+// 関数／変数 renderDetailProductReviews をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.renderDetailProductReviews = renderDetailProductReviews;
+// 関数／変数 setDetailReviewSizeFilter をHTMLのonclickや他ファイルから呼べるようグローバル公開します
+window.setDetailReviewSizeFilter = setDetailReviewSizeFilter;
+// 関数／変数 openOrderReviewModal をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.openOrderReviewModal = openOrderReviewModal;
+// 関数／変数 closeOrderReviewModal をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.closeOrderReviewModal = closeOrderReviewModal;
+// 関数／変数 setOrderReviewItemRating をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.setOrderReviewItemRating = setOrderReviewItemRating;
+// 関数／変数 submitOrderReviews をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.submitOrderReviews = submitOrderReviews;

@@ -21,6 +21,12 @@ DB_NAME = get_db_config(include_database=True, use_dict_cursor=False).get('datab
 
 
 # データベース作成と商品代表画像の更新を実行する関数 setup_database() を定義します
+# ==========================================================================
+# 【関数】setup_database()
+# 【役割】manekin_db の作成確認・初期画像パス更新・不足カラム追加を実行する初期化関数
+# 【具体的な処理内容】
+#   ・環境変数のMySQLへ接続し、初期データや不足カラムを整えて確定保存します
+# ==========================================================================
 def setup_database():
     # 開始メッセージ上部の区切り線を表示します
     print("=" * 60)
@@ -43,12 +49,19 @@ def setup_database():
 
         # 各商品カードに最初に表示される代表画像パス (商品ID, 画像パス) の一覧を用意します
         main_images = [
+            # 後続処理に必要なデータ整形・API補助処理を実行します
             (1, 'assets/images/men/オーバードレープダブルトレンチコート.png'),
+            # 後続処理に必要なデータ整形・API補助処理を実行します
             (2, 'assets/images/men/リラックスダブルブレストテーラードジャケット.png'),
+            # 後続処理に必要なデータ整形・API補助処理を実行します
             (3, 'assets/images/men/シングルブレストフェイクレザージャケット.png'),
+            # 後続処理に必要なデータ整形・API補助処理を実行します
             (4, 'assets/images/men/バッファローチェックボアジップジャケット.png'),
+            # 後続処理に必要なデータ整形・API補助処理を実行します
             (5, 'assets/images/men/アーバングレイジップフーディ.png'),
+            # 後続処理に必要なデータ整形・API補助処理を実行します
             (6, 'assets/images/men/チャコールブークニット.png'),
+            # 後続処理に必要なデータ整形・API補助処理を実行します
             (7, 'assets/images/men/スカイオックスフォードシャツ.png'),
         ]
         # 代表画像リストを 1 件ずつ順番に取り出しながらループ処理します
@@ -85,38 +98,52 @@ def setup_database():
         cursor.execute("SHOW COLUMNS FROM `orders` LIKE 'customer_name';")
         # まだカラムが存在しない場合に追加処理を行います
         if not cursor.fetchone():
+            # DB接続やSQL実行時の例外エラーを捕捉する監視ブロックを開始します
             try:
                 # 注文者のお名前を保存する customer_name 列を追加します
                 cursor.execute("ALTER TABLE `orders` ADD COLUMN `customer_name` varchar(255) DEFAULT NULL AFTER `user_id`;")
+            # tryブロック内で発生した例外を受け止め、安全にエラー応答またはフォールバックします
             except Exception:
+                # 例外・条件時の処理なし（安全にスルー）を指定します
                 pass
 
         # orders テーブルに coupon_code カラムが存在するか確認します
         cursor.execute("SHOW COLUMNS FROM `orders` LIKE 'coupon_code';")
         # まだカラムが存在しない場合に追加処理を行います
         if not cursor.fetchone():
+            # DB接続やSQL実行時の例外エラーを捕捉する監視ブロックを開始します
             try:
                 # 使用されたクーポンコードを保存する coupon_code 列を追加します
                 cursor.execute("ALTER TABLE `orders` ADD COLUMN `coupon_code` varchar(50) DEFAULT NULL AFTER `earned_points`;")
+            # tryブロック内で発生した例外を受け止め、安全にエラー応答またはフォールバックします
             except Exception:
+                # 例外・条件時の処理なし（安全にスルー）を指定します
                 pass
 
         # orders テーブルに coupon_discount カラムが存在するか確認します
         cursor.execute("SHOW COLUMNS FROM `orders` LIKE 'coupon_discount';")
         # まだカラムが存在しない場合に追加処理を行います
         if not cursor.fetchone():
+            # DB接続やSQL実行時の例外エラーを捕捉する監視ブロックを開始します
             try:
                 # クーポンによる割引額（円）を保存する coupon_discount 列を追加します
                 cursor.execute("ALTER TABLE `orders` ADD COLUMN `coupon_discount` int(11) NOT NULL DEFAULT 0 AFTER `coupon_code`;")
+            # tryブロック内で発生した例外を受け止め、安全にエラー応答またはフォールバックします
             except Exception:
+                # 例外・条件時の処理なし（安全にスルー）を指定します
                 pass
 
         # favorites テーブルにお気に入り登録時の選択サイズ（XS〜XL）を保存する size カラムを追加します
         cursor.execute("SHOW COLUMNS FROM `favorites` LIKE 'size';")
+        # 条件（not cursor.fetchone()）が成り立つか判定し、該当する場合の処理を実行します
         if not cursor.fetchone():
+            # DB接続やSQL実行時の例外エラーを捕捉する監視ブロックを開始します
             try:
+                # プレースホルダ(%s)を安全に使ってMySQLへSQLクエリを実行します
                 cursor.execute("ALTER TABLE `favorites` ADD COLUMN `size` varchar(10) NOT NULL DEFAULT 'M' AFTER `product_id`;")
+            # tryブロック内で発生した例外を受け止め、安全にエラー応答またはフォールバックします
             except Exception:
+                # 例外・条件時の処理なし（安全にスルー）を指定します
                 pass
 
         # UPDATE / DELETE の変更をすべてデータベースへ保存確定（commit）します

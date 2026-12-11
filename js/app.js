@@ -100,10 +100,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     setupEventListeners();
     // 管理者サイトから追加された新商品・おすすめ商品設定を反映してから商品一覧を描画します
     if (typeof syncAdminStoreConfig === 'function') {
+        // 処理関数 syncAdminStoreConfig() を呼び出して画面更新またはデータ処理を実行します
         await syncAdminStoreConfig();
     }
     // 誰かが管理者サイトで変更を加えた際に、すべてのユーザーへ数秒以内に自動反映します
     if (typeof startAdminLiveSyncPolling === 'function') {
+        // 処理関数 startAdminLiveSyncPolling() を呼び出して画面更新またはデータ処理を実行します
         startAdminLiveSyncPolling();
     }
     // トップページのおすすめ・PICK UP商品カードを描画します
@@ -199,13 +201,19 @@ async function handleRouting(forcedRoute) {
     // 認証画面（#login / #register）や MANEKIN AI 以外へ移動したときは、
     // 以前の MANEKIN AI 誘導フラグを引き継がないようクリアします
     if (routeName !== '#login' && routeName !== '#register' && routeName !== '#manekin' && routeName !== '#manekin-studio') {
+        // 条件（AppState.pendingAuthTarget === 'manekin'）を満たすか判定し、該当する場合の処理を実行します
         if (AppState.pendingAuthTarget === 'manekin') {
+            // AppState.pendingAuthTarget の値を最新状態へ更新します
             AppState.pendingAuthTarget = null;
         }
+        // 通信失敗や想定外エラーで画面が止まらないよう例外監視ブロックを開始します
         try {
+            // 条件（sessionStorage.getItem('manekin_pending_auth_…）を満たすか判定し、該当する場合の処理を実行します
             if (sessionStorage.getItem('manekin_pending_auth_target') === 'manekin') {
+                // 処理関数 sessionStorage.removeItem() を呼び出して画面更新またはデータ処理を実行します
                 sessionStorage.removeItem('manekin_pending_auth_target');
             }
+        // tryブロック内で発生したエラーを受け止めて安全にフォールバック処理を行います
         } catch (e) { }
     }
 
@@ -404,6 +412,7 @@ async function handleRouting(forcedRoute) {
             if (!AppState.currentUser) {
                 // ログイン完了後にホームではなく MANEKIN AI STUDIO へ遷移させるための誘導元を記録します
                 AppState.pendingAuthTarget = 'manekin';
+                // 後続処理に必要なデータ整形・状態更新を実行します
                 try { sessionStorage.setItem('manekin_pending_auth_target', 'manekin'); } catch (e) { }
                 // ログインが必要なことを右下のトースト通知で案内します
                 // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
@@ -436,6 +445,7 @@ async function handleRouting(forcedRoute) {
             if (typeof switchStudioTab === 'function') {
                 // 【関数呼出】switchStudioTab()：MANEKIN AIスタジオ上部のタブ（ホーム／クローゼット／試着／保存済み等）を切り替える
                 switchStudioTab('create');
+            // 上記のいずれの条件にも当てはまらなかった場合の分岐処理を実行します
             } else {
                 // 【関数呼出】renderManekinStudio()：試着スタジオ全体の会員表示・件数バッジ・各タブの描画を最新化する
                 renderManekinStudio('create');
@@ -488,21 +498,32 @@ function updateAuthNoticeBanner() {
     const regDesc = document.getElementById('reg-notice-desc');
     // 既にログイン中の場合はマイページへスムーズに自動転送
     if (AppState.currentUser) {
+        // window.location.hash の値を最新状態へ更新します
         window.location.hash = '#mypage';
+        // これ以降の処理を行わず、ここで関数を終了します
         return;
     }
 
+    // 定数 target を用意し、算出結果や参照値をセットします
     const target = AppState.pendingAuthTarget || sessionStorage.getItem('manekin_pending_auth_target');
 
     // マイページへ入ろうとして誘導された場合
     if (target === 'mypage') {
+        // 対象要素のインラインCSSスタイルを動的に更新します
         if (loginAlert) loginAlert.style.display = 'block';
+        // 対象要素のインラインCSSスタイルを動的に更新します
         if (regAlert) regAlert.style.display = 'block';
+        // 定数 titleText を用意し、算出結果や参照値をセットします
         const titleText = '⚠️ マイページのご利用には会員登録またはログインが必要です';
+        // 定数 descText を用意し、算出結果や参照値をセットします
         const descText = 'ご購入履歴の確認やクーポン利用、マイクローゼットの管理にはアカウントが必要です。<br>ログインまたは新規会員登録が完了すると、ホーム画面へ戻ります。';
+        // 対象要素の表示テキストを最新の文字列へ安全に書き換えます
         if (loginTitle) loginTitle.textContent = titleText;
+        // 組み立てたHTML文字列を対象要素の中身へ差し込んで画面表示を更新します
         if (loginDesc) loginDesc.innerHTML = descText;
+        // 対象要素の表示テキストを最新の文字列へ安全に書き換えます
         if (regTitle) regTitle.textContent = titleText;
+        // 組み立てたHTML文字列を対象要素の中身へ差し込んで画面表示を更新します
         if (regDesc) regDesc.innerHTML = descText;
         // 直前に MANEKIN AIスタジオへ入ろうとして弾かれた場合の専用文言を設定します
     } else if (target === 'manekin') {
@@ -602,20 +623,26 @@ function setupEventListeners() {
     // 2. 試着室（MANEKIN AI）ボタンのクリック処理（未ログインならログイン画面へ誘導）
     // --------------------------------------------------------------------------
     document.querySelectorAll('.nav-manekin-btn, #manekin-menu-btn, #mobile-manekin-btn, #banner-manekin-btn').forEach(btn => {
+        // 「click」イベント発生時に実行される処理リスナーを登録します
         btn.addEventListener('click', (e) => {
             // 【関数呼出】preventDefault()：ブラウザ標準のリンク移動動作を止める組み込み関数（未ログイン時はログイン画面へ誘導するため）
             e.preventDefault();
+            // 条件（!AppState.currentUser）を満たすか判定し、該当する場合の処理を実行します
             if (!AppState.currentUser) {
                 // ログイン完了後にホームではなく MANEKIN AI STUDIO へ遷移させるための誘導元を記録します
                 AppState.pendingAuthTarget = 'manekin';
+                // 後続処理に必要なデータ整形・状態更新を実行します
                 try { sessionStorage.setItem('manekin_pending_auth_target', 'manekin'); } catch (e) { }
                 // 【関数呼出】showToast()：画面右下に数秒だけフワッと通知メッセージ（トースト）を表示する
                 showToast('⚠️ MANEKIN機能のご利用にはログインまたは会員登録が必要です');
+                // window.location.hash の値を最新状態へ更新します
                 window.location.hash = '#login';
                 // 【関数呼出】handleRouting()：URLのハッシュ（#homeや#mypage等）に合わせて表示する画面を切り替える
                 handleRouting('#login');
+                // これ以降の処理を行わず、ここで関数を終了します
                 return;
             }
+            // window.location.hash の値を最新状態へ更新します
             window.location.hash = '#manekin-studio';
             // 【関数呼出】handleRouting()：URLのハッシュ（#homeや#mypage等）に合わせて表示する画面を切り替える
             handleRouting('#manekin-studio');
@@ -627,8 +654,11 @@ function setupEventListeners() {
     // --------------------------------------------------------------------------
     // 保有クーポン一覧モーダルの背景クリックで閉じる処理
     const userCouponsModal = document.getElementById('modal-user-coupons');
+    // 条件（userCouponsModal）を満たすか判定し、該当する場合の処理を実行します
     if (userCouponsModal) {
+        // 「click」イベント発生時に実行される処理リスナーを登録します
         userCouponsModal.addEventListener('click', (e) => {
+            // 条件（e.target === userCouponsModal && typeof close…）を満たすか判定し、該当する場合の処理を実行します
             if (e.target === userCouponsModal && typeof closeMyPageCouponsModal === 'function') {
                 // 【関数呼出】closeMyPageCouponsModal()：開いている保有クーポン一覧モーダルを閉じる
                 closeMyPageCouponsModal();
@@ -640,15 +670,21 @@ function setupEventListeners() {
     // 4. スマホ用スライドメニュー（ハンバーガーボタンで開閉、項目タップで閉じる）
     // --------------------------------------------------------------------------
     const hamburgerBtn = document.getElementById('hamburger-btn');
+    // HTML要素 #drawer-close-btn を取得して変数 drawerCloseBtn に格納します
     const drawerCloseBtn = document.getElementById('drawer-close-btn');
+    // HTML要素 #menu-overlay を取得して変数 menuOverlay に格納します
     const menuOverlay = document.getElementById('menu-overlay');
 
+    // 「click」イベント発生時に実行される処理リスナーを登録します
     if (hamburgerBtn) hamburgerBtn.addEventListener('click', openMobileDrawer);
+    // 「click」イベント発生時に実行される処理リスナーを登録します
     if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', closeMobileDrawer);
+    // 「click」イベント発生時に実行される処理リスナーを登録します
     if (menuOverlay) menuOverlay.addEventListener('click', closeMobileDrawer);
 
     // メニュー内のリンクをタップした時に自動でメニューを引っ込める
     document.querySelectorAll('.mobile-nav-link').forEach(link => {
+        // 「click」イベント発生時に実行される処理リスナーを登録します
         link.addEventListener('click', closeMobileDrawer);
     });
 
@@ -656,11 +692,17 @@ function setupEventListeners() {
     // 6. 商品一覧ページのカテゴリ絞り込み（ALL / TOPS / BOTTOMS など）
     // --------------------------------------------------------------------------
     const filterGroup = document.getElementById('category-filter-group');
+    // 条件（filterGroup）を満たすか判定し、該当する場合の処理を実行します
     if (filterGroup) {
+        // 配列内の全要素に対して1件ずつ順番に処理を実行します
         filterGroup.querySelectorAll('.filter-btn').forEach(btn => {
+            // 「click」イベント発生時に実行される処理リスナーを登録します
             btn.addEventListener('click', () => {
+                // 要素からCSSクラスを外して元の表示状態へ戻します
                 filterGroup.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                // 要素にCSSクラスを追加して表示状態やアニメーションを適用します
                 btn.classList.add('active');
+                // AppState.selectedCategory の値を最新状態へ更新します
                 AppState.selectedCategory = btn.getAttribute('data-category');
                 // 【関数呼出】renderCatalogProducts()：商品一覧画面（CATALOG）をカテゴリ・並び替え条件で描き直す
                 renderCatalogProducts();
@@ -672,8 +714,11 @@ function setupEventListeners() {
     // 7. 商品一覧ページの並び替え（おすすめ順 / 価格が安い順など）
     // --------------------------------------------------------------------------
     const sortSelect = document.getElementById('sort-select');
+    // 条件（sortSelect）を満たすか判定し、該当する場合の処理を実行します
     if (sortSelect) {
+        // 「change」イベント発生時に実行される処理リスナーを登録します
         sortSelect.addEventListener('change', (e) => {
+            // AppState.selectedSort の値を最新状態へ更新します
             AppState.selectedSort = e.target.value;
             // 【関数呼出】renderCatalogProducts()：商品一覧画面（CATALOG）をカテゴリ・並び替え条件で描き直す
             renderCatalogProducts();
@@ -685,25 +730,31 @@ function setupEventListeners() {
     // --------------------------------------------------------------------------
     // ワンクリックお試しデモログインボタン
     const demoBtn = document.getElementById('demo-login-btn');
+    // 「click」イベント発生時に実行される処理リスナーを登録します
     if (demoBtn) demoBtn.addEventListener('click', handleDemoLogin);
 
     // 通常ログインフォームの送信
     const loginForm = document.getElementById('login-form');
+    // 「submit」イベント発生時に実行される処理リスナーを登録します
     if (loginForm) loginForm.addEventListener('submit', handleLogin);
 
     // 新規会員登録フォームの送信
     const registerForm = document.getElementById('register-form');
+    // 「submit」イベント発生時に実行される処理リスナーを登録します
     if (registerForm) registerForm.addEventListener('submit', handleRegister);
 
     // ログアウトボタン
     const logoutBtn = document.getElementById('logout-btn');
+    // 「click」イベント発生時に実行される処理リスナーを登録します
     if (logoutBtn) logoutBtn.addEventListener('click', handleLogout);
 
     // --------------------------------------------------------------------------
     // 9. お会計画面の「注文を確定する」ボタン
     // --------------------------------------------------------------------------
     const placeOrderBtn = document.getElementById('btn-place-order');
+    // 条件（placeOrderBtn）を満たすか判定し、該当する場合の処理を実行します
     if (placeOrderBtn) {
+        // 「click」イベント発生時に実行される処理リスナーを登録します
         placeOrderBtn.addEventListener('click', handlePlaceOrder);
     }
 
@@ -711,12 +762,18 @@ function setupEventListeners() {
     // 10. 支払い方法の選択切り替え（クレジットカード選択時のみカード入力欄を表示）
     // --------------------------------------------------------------------------
     document.querySelectorAll('.payment-option-label input[type="radio"]').forEach(radio => {
+        // 「change」イベント発生時に実行される処理リスナーを登録します
         radio.addEventListener('change', () => {
+            // 要素からCSSクラスを外して元の表示状態へ戻します
             document.querySelectorAll('.payment-option-label').forEach(lbl => lbl.classList.remove('selected'));
+            // 要素にCSSクラスを追加して表示状態やアニメーションを適用します
             radio.closest('.payment-option-label').classList.add('selected');
 
+            // HTML要素 #credit-card-subform を取得して変数 cardSubform に格納します
             const cardSubform = document.getElementById('credit-card-subform');
+            // 条件（cardSubform）を満たすか判定し、該当する場合の処理を実行します
             if (cardSubform) {
+                // 対象要素のインラインCSSスタイルを動的に更新します
                 cardSubform.style.display = (radio.value === 'クレジットカード') ? 'flex' : 'none';
             }
         });
@@ -726,15 +783,24 @@ function setupEventListeners() {
     // 11. マイページのタブ切り替え（プロフィール / 注文履歴 / お気に入り）
     // --------------------------------------------------------------------------
     const mypageTabBtns = document.querySelectorAll('.mypage-tab-btn');
+    // 配列内の全要素に対して1件ずつ順番に処理を実行します
     mypageTabBtns.forEach(btn => {
+        // 「click」イベント発生時に実行される処理リスナーを登録します
         btn.addEventListener('click', () => {
+            // 要素からCSSクラスを外して元の表示状態へ戻します
             mypageTabBtns.forEach(b => b.classList.remove('active'));
+            // 要素にCSSクラスを追加して表示状態やアニメーションを適用します
             btn.classList.add('active');
+            // 定数 targetTab を用意し、算出結果や参照値をセットします
             const targetTab = btn.getAttribute('data-tab');
+            // 配列内の全要素に対して1件ずつ順番に処理を実行します
             document.querySelectorAll('.mypage-tab-content').forEach(content => {
+                // 要素からCSSクラスを外して元の表示状態へ戻します
                 content.classList.remove('active');
             });
+            // 定数 activeContent を用意し、算出結果や参照値をセットします
             const activeContent = document.getElementById(`tab-${targetTab}`);
+            // 要素にCSSクラスを追加して表示状態やアニメーションを適用します
             if (activeContent) activeContent.classList.add('active');
         });
     });
@@ -748,7 +814,9 @@ function setupEventListeners() {
 window.openAddClosetModal = openAddClosetModal;
 // モーダル無しのダイレクト手持ち服AI自動登録ハンドラを公開します
 window.handleDirectClosetFileUpload = handleDirectClosetFileUpload;
+// 関数／変数 selectDetailSize をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.selectDetailSize = selectDetailSize;
+// 関数／変数 getFavoriteProductSize をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.getFavoriteProductSize = getFavoriteProductSize;
 // クローゼットアイテム削除関数を公開します
 window.deleteClosetItem = deleteClosetItem;
@@ -764,9 +832,11 @@ window.clearMannequin = clearMannequin;
 window.handleSaveOutfit = handleSaveOutfit;
 // 試着室内のコーデ保存ポップオーバー開閉関数を公開します
 window.toggleStageSavePopover = toggleStageSavePopover;
+// 関数／変数 closeStageSavePopover をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.closeStageSavePopover = closeStageSavePopover;
 // コーデ名の入力プリセット反映関数を公開します
 window.applyPresetName = applyPresetName;
+// 関数／変数 updateTodaySeasonalStyling をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.updateTodaySeasonalStyling = updateTodaySeasonalStyling;
 // 保存済みコーデをマネキンへワンクリック復元する関数を公開します
 window.restoreOutfit = restoreOutfit;
@@ -784,7 +854,9 @@ window.handleStudioClosetFilter = handleStudioClosetFilter;
 window.handleStudioBrandFilter = handleStudioBrandFilter;
 // 試着室内ダイレクトサイズ調整・リセット関数を公開します
 window.setStageBrandSize = setStageBrandSize;
+// 関数／変数 stepStageCustomScale をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.stepStageCustomScale = stepStageCustomScale;
+// 関数／変数 resetAllStageSizes をHTMLのonclickや他ファイルから呼べるようグローバル公開します
 window.resetAllStageSizes = resetAllStageSizes;
 // 微調整値の確定保存関数を公開します
 window.applyFittingOffsets = applyFittingOffsets;

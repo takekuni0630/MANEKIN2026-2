@@ -22,7 +22,9 @@ index.html
     <title>ONLINE SHOP | 公式オンラインストア</title>
     <!-- ブラウザが古いJSやHTMLをキャッシュして画面遷移が効かなくなるのを防ぐキャッシュ禁止設定です -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <!-- 文字コード・画面幅・キャッシュ制御等のメタ設定です -->
     <meta http-equiv="Pragma" content="no-cache">
+    <!-- 文字コード・画面幅・キャッシュ制御等のメタ設定です -->
     <meta http-equiv="Expires" content="0">
     <!-- Google Fonts サーバー（https://fonts.googleapis.com）へ事前接続してフォント読込を高速化します -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,7 +35,7 @@ index.html
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap"
         rel="stylesheet">
     <!-- メインのスタイルシート「css/style.css?v=20261209_v8」を読み込み、全CSSをサイトへ適用します -->
-    <link rel="stylesheet" href="css/style.css?v=20261210_v14">
+    <link rel="stylesheet" href="css/style.css?v=20261211_v15">
     <!-- ここまで <head>（裏方設定・CSS読込エリア）の終了です -->
 </head>
 
@@ -675,40 +677,53 @@ index.html
                                         <option value="19:00〜21:00">19:00〜21:00</option>
                                     </select>
                                 </div>
+                                <!-- HTML要素 <br>です -->
                                 <br>
 
                                 <!-- クーポン利用セクション（コード入力ではなく、適用する／利用しないを選択） -->
                                 <div class="checkout-coupon-box" id="checkout-coupon-box"
                                     style="margin-bottom: 20px; padding: 16px 20px; background: #fffcf7; border: 1px solid #fed7aa; border-radius: 8px;">
+                                    <!-- レイアウトやグループ化のためのコンテナ枠です -->
                                     <div
                                         style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;">
+                                        <!-- レイアウトやグループ化のためのコンテナ枠です -->
                                         <div
                                             style="font-weight: 700; color: #c2410c; display: flex; align-items: center; gap: 6px;">
+                                            <!-- インライン表示・バッジ・動的数値差し込み用のspan要素です -->
                                             <span style="font-size: 1.1rem;">🎫</span> クーポンの利用選択
+                                            <!-- インライン表示・バッジ・動的数値差し込み用のspan要素です -->
                                             <span
                                                 style="font-size: 0.72rem; padding: 2px 8px; border-radius: 10px; background: #ffedd5; color: #ea580c; font-weight: 600;">1回限り有効（使用後消滅）</span>
                                         </div>
+                                        <!-- レイアウトやグループ化のためのコンテナ枠（id=checkout-coupon-status-badge）です -->
                                         <div id="checkout-coupon-status-badge"
                                             style="font-size: 0.78rem; color: #6b7280; font-weight: 700;">現在：利用しない</div>
                                     </div>
                                     <!-- 保有クーポン情報＆「適用する／利用しない」選択ボタン -->
                                     <div id="checkout-coupons-list"
                                         style="margin-bottom: 8px; display: flex; flex-direction: column; gap: 10px;">
+                                        <!-- レイアウトやグループ化のためのコンテナ枠です -->
                                         <div
                                             style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 14px; background: #ffffff; border: 1px solid #fed7aa; border-radius: 8px;">
+                                            <!-- レイアウトやグループ化のためのコンテナ枠です -->
                                             <div>
+                                                <!-- レイアウトやグループ化のためのコンテナ枠です -->
                                                 <div style="font-size: 0.9rem; font-weight: 700; color: #111827;">
                                                     【初回限定】1割引クーポン (10% OFF)</div>
+                                                <!-- レイアウトやグループ化のためのコンテナ枠です -->
                                                 <div style="font-size: 0.76rem; color: #c2410c; font-weight: 600;">
                                                     商品代金（小計）から 10% OFF 割引</div>
                                             </div>
+                                            <!-- レイアウトやグループ化のためのコンテナ枠です -->
                                             <div style="display: flex; gap: 8px; align-items: center;">
+                                                <!-- クリック操作で機能を実行するボタン要素（id=btn-apply-coupon-select）です -->
                                                 <button type="button" id="btn-apply-coupon-select"
                                                     class="btn btn-outline-xs"
                                                     onclick="handleApplyCouponCode('WELCOME10')"
                                                     style="padding: 8px 16px; font-size: 0.82rem; font-weight: 700; border: 2px solid #ea580c; background: #ea580c; color: #ffffff; border-radius: 6px; cursor: pointer; white-space: nowrap;">
                                                     適用する
                                                 </button>
+                                                <!-- クリック操作で機能を実行するボタン要素（id=btn-cancel-coupon-select）です -->
                                                 <button type="button" id="btn-cancel-coupon-select"
                                                     class="btn btn-outline-xs" onclick="handleCancelCoupon()"
                                                     style="padding: 8px 16px; font-size: 0.82rem; font-weight: 700; border: 2px solid #374151; background: #374151; color: #ffffff; border-radius: 6px; cursor: pointer; white-space: nowrap;">
@@ -717,6 +732,7 @@ index.html
                                             </div>
                                         </div>
                                     </div>
+                                    <!-- 説明文やステータスを表示する段落テキスト（id=checkout-coupon-message）です -->
                                     <p class="point-help-text" id="checkout-coupon-message"
                                         style="margin: 8px 0 0 0; font-size: 0.75rem; color: #7c2d12; line-height: 1.4;">
                                         <!-- (strongは文字を強調する(太くする)) -->
@@ -875,7 +891,9 @@ index.html
                                 <!-- クーポン割引行（何割引きクーポン適用時に表示） -->
                                 <div class="summary-row checkout-coupon-discount-row" id="checkout-coupon-discount-row"
                                     style="display: none; color: #ea580c; font-weight: 600;">
+                                    <!-- インライン表示・バッジ・動的数値差し込み用のspan要素（id=checkout-coupon-discount-label）です -->
                                     <span id="checkout-coupon-discount-label">クーポン割引 (10% OFF)</span>
+                                    <!-- インライン表示・バッジ・動的数値差し込み用のspan要素（id=checkout-coupon-discount）です -->
                                     <span id="checkout-coupon-discount">-¥0</span>
                                 </div>
                                 <!-- 【summary-row】「小計」や「消費税」「送料」など、金額計算の1行（項目名と金額）を表す行ブロック（<div id="checkout-point-discount-row" class="summary-row checkout-point-discount-row">）を開始します -->
@@ -1001,12 +1019,16 @@ index.html
                             </div>
                             <!-- クーポン利用情報表示行 -->
                             <div class="comp-row" id="comp-coupon-row" style="display: none;">
+                                <!-- インライン表示・バッジ・動的数値差し込み用のspan要素（.comp-label）です -->
                                 <span class="comp-label">ご利用クーポン:</span>
+                                <!-- 強調表示する太字テキスト（id=comp-coupon-info）です -->
                                 <strong class="comp-value text-success" id="comp-coupon-info">--</strong>
                             </div>
                             <!-- ポイント利用情報表示行 -->
                             <div class="comp-row" id="comp-used-points-row" style="display: none;">
+                                <!-- インライン表示・バッジ・動的数値差し込み用のspan要素（.comp-label）です -->
                                 <span class="comp-label">ご利用ポイント:</span>
+                                <!-- 強調表示する太字テキスト（id=comp-used-points）です -->
                                 <strong class="comp-value text-success" id="comp-used-points">-0 pt</strong>
                             </div>
                             <!-- 【comp-point-row】画面のレイアウトや配置を整えるブロック要素（<div id="comp-point-row" class="comp-row">）を開始します -->
@@ -1287,13 +1309,19 @@ index.html
                     </div>
                     <!-- 【mypage-header-stats】保有ポイント・保有クーポンを会員ヘッダーに溶け込むヘアライン区切りで表示します -->
                     <div class="mypage-header-stats">
+                        <!-- レイアウトやグループ化のためのコンテナ枠（.stat-card）です -->
                         <div class="stat-card">
+                            <!-- インライン表示・バッジ・動的数値差し込み用のspan要素（.stat-label）です -->
                             <span class="stat-label">保有ポイント</span>
+                            <!-- インライン表示・バッジ・動的数値差し込み用のspan要素（id=mypage-points）です -->
                             <span class="stat-value" id="mypage-points">0 <span class="stat-unit">pt</span></span>
                         </div>
+                        <!-- レイアウトやグループ化のためのコンテナ枠（id=mypage-coupon-card）です -->
                         <div class="stat-card stat-card-clickable" id="mypage-coupon-card"
                             onclick="openMyPageCouponsModal()" title="クリックして保有クーポンを確認">
+                            <!-- インライン表示・バッジ・動的数値差し込み用のspan要素（.stat-label）です -->
                             <span class="stat-label">保有クーポン <span class="stat-chevron">›</span></span>
+                            <!-- インライン表示・バッジ・動的数値差し込み用のspan要素（id=mypage-coupon-count）です -->
                             <span class="stat-value" id="mypage-coupon-count">0 <span class="stat-unit">枚</span></span>
                         </div>
                     </div>
@@ -1384,6 +1412,7 @@ index.html
             <div class="container studio-container">
                 <!-- スタジオ見出しエリア（タイトルのみ） -->
                 <div class="studio-header-card">
+                    <!-- レイアウトやグループ化のためのコンテナ枠（.studio-header-text）です -->
                     <div class="studio-header-text">
                         <!-- セクションの見出し（<h1>: MANEKIN AI STUDIO）を表示します -->
                         <h1 class="studio-title">MANEKIN AI STUDIO</h1>
@@ -1487,15 +1516,22 @@ index.html
                 <div class="studio-pane active" id="studio-pane-create">
                     <!-- 1週間先の平均気温・天候から最適な1着コーデを提案する WEEKLY AI STYLING カード -->
                     <div class="studio-recommend-banner" id="weekly-styling-banner">
+                        <!-- レイアウトやグループ化のためのコンテナ枠（.weekly-header-row）です -->
                         <div class="weekly-header-row">
+                            <!-- レイアウトやグループ化のためのコンテナ枠（.weekly-header-left）です -->
                             <div class="weekly-header-left">
+                                <!-- レイアウトやグループ化のためのコンテナ枠（id=today-styling-badge）です -->
                                 <div class="banner-badge" id="today-styling-badge">WEEKLY AI STYLING</div>
+                                <!-- インライン表示・バッジ・動的数値差し込み用のspan要素（id=weekly-avg-summary-pill）です -->
                                 <span class="weekly-avg-summary-pill" id="weekly-avg-summary-pill">週間平均気温を取得中...</span>
                             </div>
+                            <!-- レイアウトやグループ化のためのコンテナ枠（id=weekly-gender-toggle）です -->
                             <div class="weekly-gender-toggle" id="weekly-gender-toggle" role="group"
                                 aria-label="提案コーデ性別切替">
+                                <!-- クリック操作で機能を実行するボタン要素（.weekly-gender-btn）です -->
                                 <button type="button" class="weekly-gender-btn active" data-weekly-gender="MEN"
                                     onclick="setWeeklyStylingGender('MEN')">MEN</button>
+                                <!-- クリック操作で機能を実行するボタン要素（.weekly-gender-btn）です -->
                                 <button type="button" class="weekly-gender-btn" data-weekly-gender="WOMEN"
                                     onclick="setWeeklyStylingGender('WOMEN')">WOMEN</button>
                             </div>
@@ -1503,15 +1539,22 @@ index.html
 
                         <!-- 1週間の平均気温・天候に1番合うおすすめ1コーデ -->
                         <div class="weekly-selected-detail">
+                            <!-- レイアウトやグループ化のためのコンテナ枠（.banner-info）です -->
                             <div class="banner-info">
+                                <!-- サブセクションの見出し（h3）（id=today-styling-title）です -->
                                 <h3 class="banner-title" id="today-styling-title">1週間の平均気温に最適なベストコーデ</h3>
+                                <!-- 説明文やステータスを表示する段落テキスト（id=weekly-styling-reason）です -->
                                 <p class="weekly-styling-reason" id="weekly-styling-reason">
                                     向こう7日間の平均気温・天気をもとに最適な1コーデを算出します。</p>
+                                <!-- レイアウトやグループ化のためのコンテナ枠（id=weekly-recommend-items）です -->
                                 <div class="weekly-recommend-items" id="weekly-recommend-items"></div>
                             </div>
+                            <!-- レイアウトやグループ化のためのコンテナ枠（.banner-actions）です -->
                             <div class="banner-actions weekly-cta-group">
+                                <!-- クリック操作で機能を実行するボタン要素（id=btn-apply-today-styling）です -->
                                 <button type="button" class="btn btn-primary" id="btn-apply-today-styling"
                                     onclick="applyWeeklyForecastLook()">このおすすめを試着する</button>
+                                <!-- クリック操作で機能を実行するボタン要素（id=btn-cart-weekly-styling）です -->
                                 <button type="button" class="btn weekly-cart-btn" id="btn-cart-weekly-styling"
                                     onclick="addWeeklyForecastItemsToCart()">一式カートへ</button>
                             </div>
@@ -1524,10 +1567,12 @@ index.html
                         <div class="studio-col studio-col-left" id="col-studio-closet">
                             <!-- 手持ち服／ブランド商品の切替スイッチ -->
                             <div class="studio-left-switcher" id="studio-left-switcher" role="tablist" aria-label="アイテム切替">
+                                <!-- クリック操作で機能を実行するボタン要素（id=btn-switch-studio-closet）です -->
                                 <button type="button" class="studio-left-switch-btn active" id="btn-switch-studio-closet"
                                     role="tab" aria-selected="true" onclick="switchStudioLeftPanel('closet')">
                                     手持ちの服
                                 </button>
+                                <!-- クリック操作で機能を実行するボタン要素（id=btn-switch-studio-brand）です -->
                                 <button type="button" class="studio-left-switch-btn" id="btn-switch-studio-brand"
                                     role="tab" aria-selected="false" onclick="switchStudioLeftPanel('brand')">
                                     ブランド商品
@@ -1536,51 +1581,73 @@ index.html
 
                             <!-- 左カラム表示1：手持ちの服（既存表示そのまま） -->
                             <div class="studio-left-pane active" id="studio-left-pane-closet">
+                                <!-- レイアウトやグループ化のためのコンテナ枠（.col-header）です -->
                                 <div class="col-header">
+                                    <!-- レイアウトやグループ化のためのコンテナ枠（.col-title-wrap）です -->
                                     <div class="col-title-wrap">
+                                        <!-- サブセクションの見出し（h3）（.col-title）です -->
                                         <h3 class="col-title">1. 手持ちの服</h3>
+                                        <!-- インライン表示・バッジ・動的数値差し込み用のspan要素（.col-badge）です -->
                                         <span class="col-badge">MY CLOSET</span>
                                     </div>
+                                    <!-- クリック操作で機能を実行するボタン要素（.btn / 押下時: openAddClosetModal()）です -->
                                     <button class="btn btn-outline-xs" onclick="openAddClosetModal()">+ 登録</button>
                                 </div>
 
+                                <!-- レイアウトやグループ化のためのコンテナ枠（id=col-closet-filter）です -->
                                 <div class="mini-filter-bar" id="col-closet-filter">
+                                    <!-- クリック操作で機能を実行するボタン要素（.mini-chip）です -->
                                     <button class="mini-chip active" data-cat="ALL"
                                         onclick="handleStudioClosetFilter('ALL')">ALL</button>
+                                    <!-- クリック操作で機能を実行するボタン要素（.mini-chip）です -->
                                     <button class="mini-chip" data-cat="OUTER"
                                         onclick="handleStudioClosetFilter('OUTER')">OUTER</button>
+                                    <!-- クリック操作で機能を実行するボタン要素（.mini-chip）です -->
                                     <button class="mini-chip" data-cat="TOPS"
                                         onclick="handleStudioClosetFilter('TOPS')">TOPS</button>
+                                    <!-- クリック操作で機能を実行するボタン要素（.mini-chip）です -->
                                     <button class="mini-chip" data-cat="BOTTOMS"
                                         onclick="handleStudioClosetFilter('BOTTOMS')">BOTTOMS</button>
                                 </div>
 
+                                <!-- レイアウトやグループ化のためのコンテナ枠（id=studio-closet-list）です -->
                                 <div class="studio-item-list" id="studio-closet-list">
                                 </div>
                             </div>
 
                             <!-- 左カラム表示2：ブランド商品（既存表示そのまま） -->
                             <div class="studio-left-pane" id="studio-left-pane-brand" style="display:none;">
+                                <!-- レイアウトやグループ化のためのコンテナ枠（.col-header）です -->
                                 <div class="col-header">
+                                    <!-- レイアウトやグループ化のためのコンテナ枠（.col-title-wrap）です -->
                                     <div class="col-title-wrap">
+                                        <!-- サブセクションの見出し（h3）（.col-title）です -->
                                         <h3 class="col-title"><span class="desktop-brand-title">1. ブランド商品</span><span
                                                 class="mobile-fav-title">1. お気に入り商品</span></h3>
+                                        <!-- インライン表示・バッジ・動的数値差し込み用のspan要素（.col-badge）です -->
                                         <span class="col-badge col-badge-fav">お気に入り</span>
                                     </div>
+                                    <!-- 別画面やセクションへ移動するリンク要素（.btn）です -->
                                     <a href="#items" class="btn btn-outline-xs" title="商品一覧でお気に入り商品を探す">+ 探す</a>
                                 </div>
 
+                                <!-- レイアウトやグループ化のためのコンテナ枠（id=col-brand-filter）です -->
                                 <div class="mini-filter-bar" id="col-brand-filter">
+                                    <!-- クリック操作で機能を実行するボタン要素（.mini-chip）です -->
                                     <button class="mini-chip active" data-brand-cat="ALL"
                                         onclick="handleStudioBrandFilter('ALL')">ALL</button>
+                                    <!-- クリック操作で機能を実行するボタン要素（.mini-chip）です -->
                                     <button class="mini-chip" data-brand-cat="OUTER"
                                         onclick="handleStudioBrandFilter('OUTER')">OUTER</button>
+                                    <!-- クリック操作で機能を実行するボタン要素（.mini-chip）です -->
                                     <button class="mini-chip" data-brand-cat="TOPS"
                                         onclick="handleStudioBrandFilter('TOPS')">TOPS</button>
+                                    <!-- クリック操作で機能を実行するボタン要素（.mini-chip）です -->
                                     <button class="mini-chip" data-brand-cat="BOTTOMS"
                                         onclick="handleStudioBrandFilter('BOTTOMS')">BOTTOMS</button>
                                 </div>
 
+                                <!-- レイアウトやグループ化のためのコンテナ枠（id=studio-brand-list）です -->
                                 <div class="studio-item-list" id="studio-brand-list">
                                 </div>
                             </div>
@@ -1590,31 +1657,46 @@ index.html
                         <div class="studio-col studio-col-center mobile-active" id="col-studio-mannequin">
                             <!-- 【mannequin-toolbar】試着室のクリア操作ツールバー -->
                             <div class="mannequin-toolbar">
+                                <!-- レイアウトやグループ化のためのコンテナ枠（.toolbar-left）です -->
                                 <div class="toolbar-left">
+                                    <!-- インライン表示・バッジ・動的数値差し込み用のspan要素（.stage-tag）です -->
                                     <span class="stage-tag"><span class="stage-tag-num">2. </span>試着室</span>
                                 </div>
+                                <!-- レイアウトやグループ化のためのコンテナ枠（.toolbar-right）です -->
                                 <div class="toolbar-right">
+                                    <!-- クリック操作で機能を実行するボタン要素（id=btn-stage-layering-toggle）です -->
                                     <button type="button" id="btn-stage-layering-toggle" class="btn-toolbar-layering"
                                         onclick="toggleOuterTopsLayering()" disabled aria-pressed="false"
                                         title="OUTERとTOPSを両方試着すると重ね着ON/OFFが押せます">
+                                        <!-- アイコン表示用のベクター画像（SVG）です -->
                                         <svg viewBox="0 0 24 24" width="14" height="14" fill="none"
                                             stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                             stroke-linejoin="round">
+                                            <!-- SVGアイコンの多角形パス定義です -->
                                             <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                                            <!-- SVGアイコンの折れ線パス定義です -->
                                             <polyline points="2 12 12 17 22 12"></polyline>
+                                            <!-- SVGアイコンの折れ線パス定義です -->
                                             <polyline points="2 17 12 22 22 17"></polyline>
                                         </svg>
+                                        <!-- インライン表示・バッジ・動的数値差し込み用のspan要素です -->
                                         <span>重ね着</span>
+                                        <!-- インライン表示・バッジ・動的数値差し込み用のspan要素（id=layering-toggle-state）です -->
                                         <span class="layering-state-pill" id="layering-toggle-state">OFF</span>
                                     </button>
+                                    <!-- クリック操作で機能を実行するボタン要素（.btn-toolbar-clear / 押下時: clearMannequin()）です -->
                                     <button class="btn-toolbar-clear" onclick="clearMannequin()" title="着用中の服をすべて脱がせる">
+                                        <!-- アイコン表示用のベクター画像（SVG）です -->
                                         <svg viewBox="0 0 24 24" width="14" height="14" fill="none"
                                             stroke="currentColor" stroke-width="2">
+                                            <!-- SVGアイコンの線・図形パス定義です -->
                                             <path d="M3 6h18"></path>
+                                            <!-- SVGアイコンの線・図形パス定義です -->
                                             <path
                                                 d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2">
                                             </path>
                                         </svg>
+                                        <!-- インライン表示・バッジ・動的数値差し込み用のspan要素です -->
                                         <span>全身クリア</span>
                                     </button>
                                 </div>
@@ -1626,11 +1708,15 @@ index.html
                                 <button type="button" id="btn-stage-reset-size" class="btn-stage-reset-size"
                                     onclick="resetAllStageSizes()" title="すべての服の位置とサイズをデフォルトに戻す"
                                     aria-label="位置とサイズをデフォルトに戻す">
+                                    <!-- アイコン表示用のベクター画像（SVG）です -->
                                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
                                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <!-- SVGアイコンの線・図形パス定義です -->
                                         <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                                        <!-- SVGアイコンの線・図形パス定義です -->
                                         <path d="M3 3v5h5"></path>
                                     </svg>
+                                    <!-- インライン表示・バッジ・動的数値差し込み用のspan要素です -->
                                     <span>デフォルトに戻す</span>
                                 </button>
 
@@ -1638,39 +1724,57 @@ index.html
                                 <button type="button" id="btn-stage-save-outfit" class="btn-stage-save-outfit"
                                     onclick="toggleStageSavePopover()" title="現在のコーデを保存" aria-label="このコーデを保存"
                                     aria-expanded="false">
+                                    <!-- アイコン表示用のベクター画像（SVG）です -->
                                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
                                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <!-- SVGアイコンの線・図形パス定義です -->
                                         <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
                                     </svg>
                                 </button>
 
                                 <!-- コーデ保存ポップオーバー -->
                                 <div class="stage-save-popover" id="stage-save-popover" style="display: none;">
+                                    <!-- レイアウトやグループ化のためのコンテナ枠（.stage-save-popover-header）です -->
                                     <div class="stage-save-popover-header">
+                                        <!-- レイアウトやグループ化のためのコンテナ枠（.stage-save-popover-title）です -->
                                         <div class="stage-save-popover-title">
+                                            <!-- アイコン表示用のベクター画像（SVG）です -->
                                             <svg viewBox="0 0 24 24" width="14" height="14" fill="none"
                                                 stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                                 stroke-linejoin="round">
+                                                <!-- SVGアイコンの線・図形パス定義です -->
                                                 <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
                                             </svg>
+                                            <!-- インライン表示・バッジ・動的数値差し込み用のspan要素です -->
                                             <span>コーデを保存</span>
                                         </div>
+                                        <!-- クリック操作で機能を実行するボタン要素（.btn-stage-save-close）です -->
                                         <button type="button" class="btn-stage-save-close"
                                             onclick="closeStageSavePopover()" title="閉じる" aria-label="閉じる">×</button>
                                     </div>
+                                    <!-- レイアウトやグループ化のためのコンテナ枠（.preset-name-chips）です -->
                                     <div class="preset-name-chips">
+                                        <!-- インライン表示・バッジ・動的数値差し込み用のspan要素（.preset-chip / 押下時: applyPresetName(）です -->
                                         <span class="preset-chip" onclick="applyPresetName('通学・デイリーコーデ')">通学・デイリー</span>
+                                        <!-- インライン表示・バッジ・動的数値差し込み用のspan要素（.preset-chip）です -->
                                         <span class="preset-chip"
                                             onclick="applyPresetName('デート・きれいめコーデ')">デート・きれいめ</span>
+                                        <!-- インライン表示・バッジ・動的数値差し込み用のspan要素（.preset-chip / 押下時: applyPresetName(）です -->
                                         <span class="preset-chip" onclick="applyPresetName('休日カフェコーデ')">休日カフェ</span>
+                                        <!-- インライン表示・バッジ・動的数値差し込み用のspan要素（.preset-chip / 押下時: applyPresetName(）です -->
                                         <span class="preset-chip" onclick="applyPresetName('冬の防寒モードコーデ')">冬コーデ</span>
+                                        <!-- インライン表示・バッジ・動的数値差し込み用のspan要素（.preset-chip / 押下時: applyPresetName(）です -->
                                         <span class="preset-chip" onclick="applyPresetName('オフィスカジュアル')">オフィス</span>
                                     </div>
+                                    <!-- ユーザー入力をまとめて送信するフォーム領域（id=save-outfit-form）です -->
                                     <form class="save-outfit-form" id="save-outfit-form"
                                         onsubmit="handleSaveOutfit(event)">
+                                        <!-- レイアウトやグループ化のためのコンテナ枠（.stage-save-input-row）です -->
                                         <div class="stage-save-input-row">
+                                            <!-- テキスト・数値・ファイル・チェック等の入力欄（id=outfit-name-input）です -->
                                             <input type="text" id="outfit-name-input"
                                                 class="form-input outfit-name-input" placeholder="コーデ名を入力..." required>
+                                            <!-- クリック操作で機能を実行するボタン要素です -->
                                             <button type="submit"
                                                 class="btn btn-primary btn-stage-save-submit">保存</button>
                                         </div>
@@ -1684,8 +1788,11 @@ index.html
                                 <!-- 瞬時重ね着エフェクト（切り替え時に一瞬だけ表示して自然なAI合成感を演出） -->
                                 <div class="layering-gen-overlay" id="layering-gen-overlay" style="display: none;"
                                     aria-hidden="true">
+                                    <!-- レイアウトやグループ化のためのコンテナ枠（.layering-gen-badge）です -->
                                     <div class="layering-gen-badge">
+                                        <!-- インライン表示・バッジ・動的数値差し込み用のspan要素（.layering-gen-spinner）です -->
                                         <span class="layering-gen-spinner"></span>
+                                        <!-- インライン表示・バッジ・動的数値差し込み用のspan要素です -->
                                         <span>重ね着を生成中...</span>
                                     </div>
                                 </div>
@@ -1695,31 +1802,45 @@ index.html
                                     <!-- スマホ専用：試着室左側に常時表示・横スワイプ切替式「手持ち服 / ブランド商品」カード -->
                                     <aside class="mobile-stage-dock" id="mobile-stage-dock"
                                         aria-label="手持ち服・ブランド商品スワイプ切替">
+                                        <!-- レイアウトやグループ化のためのコンテナ枠（id=mobile-dock-track）です -->
                                         <div class="mobile-dock-track" id="mobile-dock-track"
                                             onscroll="handleMobileDockScroll()">
+                                            <!-- レイアウトやグループ化のためのコンテナ枠（.mobile-dock-page）です -->
                                             <div class="mobile-dock-page" data-dock-page="0">
+                                                <!-- レイアウトやグループ化のためのコンテナ枠（.mobile-dock-header）です -->
                                                 <div class="mobile-dock-header">
+                                                    <!-- インライン表示・バッジ・動的数値差し込み用のspan要素（.mobile-dock-title）です -->
                                                     <span class="mobile-dock-title">手持ち服</span>
+                                                    <!-- クリック操作で機能を実行するボタン要素（.mobile-dock-add-btn）です -->
                                                     <button type="button" class="mobile-dock-add-btn"
                                                         onclick="openAddClosetModal()" title="手持ち服を登録"
                                                         aria-label="手持ち服を登録">＋</button>
                                                 </div>
+                                                <!-- レイアウトやグループ化のためのコンテナ枠（id=mobile-dock-closet-list）です -->
                                                 <div class="mobile-dock-list" id="mobile-dock-closet-list"></div>
                                             </div>
+                                            <!-- レイアウトやグループ化のためのコンテナ枠（.mobile-dock-page）です -->
                                             <div class="mobile-dock-page" data-dock-page="1">
+                                                <!-- レイアウトやグループ化のためのコンテナ枠（.mobile-dock-header）です -->
                                                 <div class="mobile-dock-header">
+                                                    <!-- インライン表示・バッジ・動的数値差し込み用のspan要素（.mobile-dock-title）です -->
                                                     <span class="mobile-dock-title">ブランド商品</span>
+                                                    <!-- 別画面やセクションへ移動するリンク要素（.mobile-dock-add-btn）です -->
                                                     <a href="#items" class="mobile-dock-add-btn" title="ブランド商品を探す"
                                                         aria-label="ブランド商品を探す">＋</a>
                                                 </div>
+                                                <!-- レイアウトやグループ化のためのコンテナ枠（id=mobile-dock-brand-list）です -->
                                                 <div class="mobile-dock-list" id="mobile-dock-brand-list"></div>
                                             </div>
                                         </div>
+                                        <!-- レイアウトやグループ化のためのコンテナ枠（id=mobile-dock-dots）です -->
                                         <div class="mobile-dock-dots" id="mobile-dock-dots" role="tablist"
                                             aria-label="手持ち服・ブランド商品切替">
+                                            <!-- クリック操作で機能を実行するボタン要素（.mobile-dock-dot）です -->
                                             <button type="button" class="mobile-dock-dot active" data-dock-dot="0"
                                                 onclick="switchMobileDockPage(0)" aria-label="手持ち服を表示"
                                                 aria-selected="true"></button>
+                                            <!-- クリック操作で機能を実行するボタン要素（.mobile-dock-dot）です -->
                                             <button type="button" class="mobile-dock-dot" data-dock-dot="1"
                                                 onclick="switchMobileDockPage(1)" aria-label="ブランド商品を表示"
                                                 aria-selected="false"></button>
@@ -1728,24 +1849,36 @@ index.html
 
                                     <!-- 【mannequin-model-wrap】3部位の服レイヤー ＋ 重ね着合成レイヤー -->
                                     <div class="mannequin-model-wrap" id="mannequin-model-wrap">
+                                        <!-- レイアウトやグループ化のためのコンテナ枠（id=layer-bottoms）です -->
                                         <div class="layer-slot layer-bottoms" id="layer-bottoms">
+                                            <!-- レイアウトやグループ化のためのコンテナ枠（id=layer-content-bottoms）です -->
                                             <div class="layer-content" id="layer-content-bottoms"></div>
+                                            <!-- クリック操作で機能を実行するボタン要素（.layer-resize-handle）です -->
                                             <button type="button" class="layer-resize-handle" data-resize-slot="bottoms"
                                                 aria-label="ドラッグでBOTTOMSのサイズを変更" title="ドラッグでサイズ変更">⤢</button>
                                         </div>
+                                        <!-- レイアウトやグループ化のためのコンテナ枠（id=layer-tops）です -->
                                         <div class="layer-slot layer-tops" id="layer-tops">
+                                            <!-- レイアウトやグループ化のためのコンテナ枠（id=layer-content-tops）です -->
                                             <div class="layer-content" id="layer-content-tops"></div>
+                                            <!-- クリック操作で機能を実行するボタン要素（.layer-resize-handle）です -->
                                             <button type="button" class="layer-resize-handle" data-resize-slot="tops"
                                                 aria-label="ドラッグでTOPSのサイズを変更" title="ドラッグでサイズ変更">⤢</button>
                                         </div>
+                                        <!-- レイアウトやグループ化のためのコンテナ枠（id=layer-outer）です -->
                                         <div class="layer-slot layer-outer" id="layer-outer">
+                                            <!-- レイアウトやグループ化のためのコンテナ枠（id=layer-content-outer）です -->
                                             <div class="layer-content" id="layer-content-outer"></div>
+                                            <!-- クリック操作で機能を実行するボタン要素（.layer-resize-handle）です -->
                                             <button type="button" class="layer-resize-handle" data-resize-slot="outer"
                                                 aria-label="ドラッグでOUTERのサイズを変更" title="ドラッグでサイズ変更">⤢</button>
                                         </div>
+                                        <!-- レイアウトやグループ化のためのコンテナ枠（id=layer-layered-upper）です -->
                                         <div class="layer-slot layer-layered-upper" id="layer-layered-upper"
                                             style="display: none;">
+                                            <!-- レイアウトやグループ化のためのコンテナ枠（id=layer-content-layered-upper）です -->
                                             <div class="layer-content" id="layer-content-layered-upper"></div>
+                                            <!-- クリック操作で機能を実行するボタン要素（.layer-resize-handle）です -->
                                             <button type="button" class="layer-resize-handle"
                                                 data-resize-slot="layered-upper" aria-label="ドラッグで重ね着のサイズを変更"
                                                 title="ドラッグでサイズ変更">⤢</button>
@@ -1783,17 +1916,26 @@ index.html
 
                         <!-- 【col-studio-reviews】右カラム：最後にクリックしたアイテムのレビュー表示 -->
                         <div class="studio-col studio-col-right" id="col-studio-reviews">
+                            <!-- レイアウトやグループ化のためのコンテナ枠（.col-header）です -->
                             <div class="col-header">
+                                <!-- レイアウトやグループ化のためのコンテナ枠（.col-title-wrap）です -->
                                 <div class="col-title-wrap">
+                                    <!-- サブセクションの見出し（h3）（.col-title）です -->
                                     <h3 class="col-title"><span class="stage-tag-num">3. </span>商品レビュー</h3>
+                                    <!-- インライン表示・バッジ・動的数値差し込み用のspan要素（.col-badge）です -->
                                     <span class="col-badge col-badge-review">REVIEW</span>
                                 </div>
                             </div>
 
+                            <!-- レイアウトやグループ化のためのコンテナ枠（id=studio-review-panel-body）です -->
                             <div class="studio-review-panel-body" id="studio-review-panel-body">
+                                <!-- レイアウトやグループ化のためのコンテナ枠（.studio-review-empty-state）です -->
                                 <div class="studio-review-empty-state">
+                                    <!-- レイアウトやグループ化のためのコンテナ枠（.studio-review-empty-icon）です -->
                                     <div class="studio-review-empty-icon">★</div>
+                                    <!-- 説明文やステータスを表示する段落テキスト（.studio-review-empty-title）です -->
                                     <p class="studio-review-empty-title">アイテムをクリックしてレビューを見る</p>
+                                    <!-- 説明文やステータスを表示する段落テキスト（.studio-review-empty-desc）です -->
                                     <p class="studio-review-empty-desc">左側の「ブランド商品」をクリックすると、星5評価平均・件数・購入者のレビューがここに表示されます。</p>
                                 </div>
                             </div>
@@ -1851,9 +1993,12 @@ index.html
             <div class="modal-body">
                 <!-- セクションの見出し領域を表示します -->
                 <div style="text-align: center; margin-bottom: 16px;">
+                    <!-- レイアウトやグループ化のためのコンテナ枠です -->
                     <div style="font-size: 2.2rem; margin-bottom: 6px;">🎟️</div>
+                    <!-- セクションの見出し（h2）（id=modal-coupons-title）です -->
                     <h2 class="modal-title" id="modal-coupons-title"
                         style="font-size: 1.35rem; margin-bottom: 6px; font-weight: 700;">保有クーポン一覧</h2>
+                    <!-- 説明文やステータスを表示する段落テキスト（.modal-subtext）です -->
                     <p class="modal-subtext" style="color: #666; font-size: 0.85rem; margin: 0;">お買い物でご利用いただけるクーポン特典です
                     </p>
                 </div>
@@ -1878,15 +2023,23 @@ index.html
 
     <!-- AI自動解析・クローゼット即時登録中のフローティング進捗バナー -->
     <div id="closet-ai-progress-banner" class="closet-ai-progress-banner" style="display: none;" aria-live="polite">
+        <!-- レイアウトやグループ化のためのコンテナ枠（.closet-ai-progress-inner）です -->
         <div class="closet-ai-progress-inner">
+            <!-- レイアウトやグループ化のためのコンテナ枠（.ai-spinner）です -->
             <div class="ai-spinner closet-ai-spinner-sm"></div>
+            <!-- レイアウトやグループ化のためのコンテナ枠（.closet-ai-progress-text-wrap）です -->
             <div class="closet-ai-progress-text-wrap">
+                <!-- レイアウトやグループ化のためのコンテナ枠（id=closet-ai-progress-title）です -->
                 <div class="closet-ai-progress-title" id="closet-ai-progress-title">🪄 AIが服を解析・背景削除しています...</div>
+                <!-- レイアウトやグループ化のためのコンテナ枠（id=closet-ai-progress-sub）です -->
                 <div class="closet-ai-progress-sub" id="closet-ai-progress-sub">形状・カラー・サイズを自動判定してすぐ登録します</div>
+                <!-- レイアウトやグループ化のためのコンテナ枠（.closet-ai-progress-track）です -->
                 <div class="closet-ai-progress-track">
+                    <!-- レイアウトやグループ化のためのコンテナ枠（id=closet-ai-progress-fill）です -->
                     <div class="closet-ai-progress-fill" id="closet-ai-progress-fill" style="width: 10%;"></div>
                 </div>
             </div>
+            <!-- インライン表示・バッジ・動的数値差し込み用のspan要素（id=closet-ai-progress-pct）です -->
             <span class="closet-ai-progress-pct" id="closet-ai-progress-pct">10%</span>
         </div>
     </div>
@@ -1894,38 +2047,71 @@ index.html
     <!-- 手持ち服登録時のジャンル確認＆着用写真クイック切抜きモーダル -->
     <div class="modal-backdrop" id="closet-confirm-modal" role="dialog" aria-modal="true"
         aria-labelledby="closet-confirm-modal-title">
+        <!-- レイアウトやグループ化のためのコンテナ枠（.modal-dialog）です -->
         <div class="modal-dialog closet-confirm-dialog">
+            <!-- レイアウトやグループ化のためのコンテナ枠（.modal-header）です -->
             <div class="modal-header">
+                <!-- インライン表示・バッジ・動的数値差し込み用のspan要素（.modal-badge）です -->
                 <span class="modal-badge">AI CLOSET CHECK</span>
+                <!-- クリック操作で機能を実行するボタン要素（.modal-close-btn / 押下時: closeClosetConfirmModal()）です -->
                 <button type="button" class="modal-close-btn" onclick="closeClosetConfirmModal()"
                     aria-label="閉じる">&times;</button>
             </div>
+            <!-- レイアウトやグループ化のためのコンテナ枠（.modal-body）です -->
             <div class="modal-body">
+                <!-- セクションの見出し（h2）（id=closet-confirm-modal-title）です -->
                 <h2 class="modal-title" id="closet-confirm-modal-title">服のジャンル・登録内容を確認</h2>
+                <!-- レイアウトやグループ化のためのコンテナ枠（id=closet-confirm-ai-badge）です -->
                 <div class="closet-confirm-ai-badge" id="closet-confirm-ai-badge">AIがカテゴリを自動推定しました</div>
+                <!-- レイアウトやグループ化のためのコンテナ枠（.closet-confirm-layout）です -->
                 <div class="closet-confirm-layout">
+                    <!-- レイアウトやグループ化のためのコンテナ枠（.closet-confirm-preview-col）です -->
                     <div class="closet-confirm-preview-col">
+                        <!-- レイアウトやグループ化のためのコンテナ枠（.closet-confirm-preview-box）です -->
                         <div class="closet-confirm-preview-box">
+                            <!-- 商品写真やプレビューを表示する画像要素（id=closet-confirm-preview-img）です -->
                             <img id="closet-confirm-preview-img" class="closet-confirm-preview-img" alt="登録服プレビュー">
                         </div>
                     </div>
+                    <!-- レイアウトやグループ化のためのコンテナ枠（.closet-confirm-form-col）です -->
                     <div class="closet-confirm-form-col">
+                        <!-- 入力欄の見出しラベル（.closet-confirm-label）です -->
                         <label class="closet-confirm-label">ジャンル（1タップで修正可能）</label>
+                        <!-- レイアウトやグループ化のためのコンテナ枠（id=closet-confirm-cat-grid）です -->
                         <div class="closet-confirm-cat-grid" id="closet-confirm-cat-grid">
+                            <!-- クリック操作で機能を実行するボタン要素（.closet-cat-btn）です -->
                             <button type="button" class="closet-cat-btn" data-confirm-cat="OUTER"
                                 onclick="selectClosetConfirmCategory('OUTER')">OUTER</button>
+                            <!-- クリック操作で機能を実行するボタン要素（.closet-cat-btn）です -->
                             <button type="button" class="closet-cat-btn active" data-confirm-cat="TOPS"
                                 onclick="selectClosetConfirmCategory('TOPS')">TOPS</button>
+                            <!-- クリック操作で機能を実行するボタン要素（.closet-cat-btn）です -->
                             <button type="button" class="closet-cat-btn" data-confirm-cat="BOTTOMS"
                                 onclick="selectClosetConfirmCategory('BOTTOMS')">BOTTOMS</button>
                         </div>
+                        <!-- 入力欄の見出しラベル（.closet-confirm-label）です -->
                         <label class="closet-confirm-label" for="closet-confirm-name">アイテム名</label>
+                        <!-- テキスト・数値・ファイル・チェック等の入力欄（id=closet-confirm-name）です -->
                         <input type="text" id="closet-confirm-name" class="form-input closet-confirm-input"
                             placeholder="例: ジャケット">
+                        <!-- 入力欄の見出しラベル（.closet-confirm-label）です -->
+                        <label class="closet-confirm-label" style="margin-top: 12px;">性別（おすすめ提案に使用）</label>
+                        <!-- レイアウトやグループ化のためのコンテナ枠（id=closet-confirm-gender-grid）です -->
+                        <div class="closet-confirm-gender-grid" id="closet-confirm-gender-grid">
+                            <!-- クリック操作で機能を実行するボタン要素（.closet-gender-btn）です -->
+                            <button type="button" class="closet-gender-btn active" data-confirm-gender="MEN"
+                                onclick="selectClosetConfirmGender('MEN')">MEN</button>
+                            <!-- クリック操作で機能を実行するボタン要素（.closet-gender-btn）です -->
+                            <button type="button" class="closet-gender-btn" data-confirm-gender="WOMEN"
+                                onclick="selectClosetConfirmGender('WOMEN')">WOMEN</button>
+                        </div>
                     </div>
                 </div>
+                <!-- レイアウトやグループ化のためのコンテナ枠（.modal-actions）です -->
                 <div class="modal-actions closet-confirm-actions">
+                    <!-- クリック操作で機能を実行するボタン要素（.btn / 押下時: closeClosetConfirmModal()）です -->
                     <button type="button" class="btn btn-secondary" onclick="closeClosetConfirmModal()">キャンセル</button>
+                    <!-- クリック操作で機能を実行するボタン要素（id=btn-closet-confirm-save）です -->
                     <button type="button" class="btn btn-primary" id="btn-closet-confirm-save"
                         onclick="confirmSaveClosetDraft()">この内容でクローゼットに登録</button>
                 </div>
@@ -2030,26 +2216,41 @@ index.html
     <div class="modal-backdrop" id="admin-gate-modal" role="dialog" aria-modal="true"
         aria-labelledby="admin-gate-modal-title"
         onclick="if(event.target===this) closeAdminGateModal();">
+        <!-- レイアウトやグループ化のためのコンテナ枠（.modal-dialog）です -->
         <div class="modal-dialog" style="max-width: 400px;">
+            <!-- レイアウトやグループ化のためのコンテナ枠（.modal-header）です -->
             <div class="modal-header">
+                <!-- インライン表示・バッジ・動的数値差し込み用のspan要素（.modal-badge）です -->
                 <span class="modal-badge">ADMIN ACCESS</span>
+                <!-- クリック操作で機能を実行するボタン要素（.modal-close-btn / 押下時: closeAdminGateModal()）です -->
                 <button type="button" class="modal-close-btn" onclick="closeAdminGateModal()"
                     aria-label="閉じる">&times;</button>
             </div>
+            <!-- レイアウトやグループ化のためのコンテナ枠（.modal-body）です -->
             <div class="modal-body">
+                <!-- セクションの見出し（h2）（id=admin-gate-modal-title）です -->
                 <h2 class="modal-title" id="admin-gate-modal-title" style="margin-bottom: 8px;">管理者パスワードを入力</h2>
+                <!-- 説明文やステータスを表示する段落テキストです -->
                 <p style="font-size: 0.82rem; color: var(--color-gray-medium); margin-bottom: 16px;">
                     管理者サイトへ移動するにはパスワードを入力してください。
                 </p>
+                <!-- ユーザー入力をまとめて送信するフォーム領域（id=admin-gate-form）です -->
                 <form id="admin-gate-form" onsubmit="submitAdminGatePassword(event)">
+                    <!-- レイアウトやグループ化のためのコンテナ枠（.form-group）です -->
                     <div class="form-group" style="margin-bottom: 10px;">
+                        <!-- 入力欄の見出しラベル（.form-label）です -->
                         <label class="form-label" for="admin-gate-password">パスワード</label>
+                        <!-- テキスト・数値・ファイル・チェック等の入力欄（id=admin-gate-password）です -->
                         <input type="password" id="admin-gate-password" class="form-input" autocomplete="off"
                             placeholder="パスワードを入力" required style="width: 100%; border-radius: 6px;">
                     </div>
+                    <!-- 説明文やステータスを表示する段落テキスト（id=admin-gate-error）です -->
                     <p id="admin-gate-error" class="form-error" style="margin-bottom: 14px; color: #dc2626;"></p>
+                    <!-- レイアウトやグループ化のためのコンテナ枠（.modal-actions）です -->
                     <div class="modal-actions" style="display: flex; justify-content: flex-end; gap: 10px;">
+                        <!-- クリック操作で機能を実行するボタン要素（.btn / 押下時: closeAdminGateModal()）です -->
                         <button type="button" class="btn btn-secondary" onclick="closeAdminGateModal()">キャンセル</button>
+                        <!-- クリック操作で機能を実行するボタン要素（.btn）です -->
                         <button type="submit" class="btn btn-primary">移動する</button>
                     </div>
                 </form>
@@ -2061,20 +2262,31 @@ index.html
     <div class="modal-backdrop" id="modal-order-review" role="dialog" aria-modal="true"
         aria-labelledby="order-review-modal-title"
         onclick="if(event.target===this) closeOrderReviewModal();">
+        <!-- レイアウトやグループ化のためのコンテナ枠（.modal-dialog）です -->
         <div class="modal-dialog review-modal-dialog">
+            <!-- レイアウトやグループ化のためのコンテナ枠（.modal-header）です -->
             <div class="modal-header">
+                <!-- インライン表示・バッジ・動的数値差し込み用のspan要素（.modal-badge）です -->
                 <span class="modal-badge">PRODUCT REVIEW</span>
+                <!-- クリック操作で機能を実行するボタン要素（.modal-close-btn / 押下時: closeOrderReviewModal()）です -->
                 <button type="button" class="modal-close-btn" onclick="closeOrderReviewModal()"
                     aria-label="閉じる">&times;</button>
             </div>
+            <!-- レイアウトやグループ化のためのコンテナ枠（.modal-body）です -->
             <div class="modal-body review-modal-body">
+                <!-- セクションの見出し（h2）（id=order-review-modal-title）です -->
                 <h2 class="modal-title" id="order-review-modal-title" style="margin-bottom: 14px;">購入商品のレビューを書く</h2>
+                <!-- ユーザー入力をまとめて送信するフォーム領域（id=order-review-form）です -->
                 <form id="order-review-form" onsubmit="submitOrderReviews(event)">
+                    <!-- レイアウトやグループ化のためのコンテナ枠（id=order-review-items-container）です -->
                     <div id="order-review-items-container" class="review-modal-items-list">
                         <!-- JSで購入商品ごとの入力カードを動的描画 -->
                     </div>
+                    <!-- レイアウトやグループ化のためのコンテナ枠（.review-modal-footer）です -->
                     <div class="review-modal-footer">
+                        <!-- クリック操作で機能を実行するボタン要素（.btn / 押下時: closeOrderReviewModal()）です -->
                         <button type="button" class="btn btn-secondary" onclick="closeOrderReviewModal()">キャンセル</button>
+                        <!-- クリック操作で機能を実行するボタン要素（id=btn-submit-order-reviews）です -->
                         <button type="submit" class="btn btn-primary" id="btn-submit-order-reviews">レビューを投稿する</button>
                     </div>
                 </form>
@@ -2118,9 +2330,9 @@ index.html
     <!-- 最初に全24着の商品マスター配列（SAMPLE_PRODUCTS）を読み込みます -->
     <script src="js/products-data.js?v=20261209_v1"></script>
     <!-- 2番目にEC機能・会員認証・MySQL同期ロジック（shop.js）を読み込みます -->
-    <script src="js/shop.js?v=20261210_v18"></script>
+    <script src="js/shop.js?v=20261211_v19"></script>
     <!-- 3番目にAI試着マネキンスタジオ機能（studio.js）を読み込みます -->
-    <script src="js/studio.js?v=20261210_v18"></script>
+    <script src="js/studio.js?v=20261211_v20"></script>
     <!-- 最後にアプリ起動初期化と画面ルーター（app.js）を読み込みます -->
     <script src="js/app.js?v=20261209_v4"></script>
     <!-- ここまで画面表示本体 </body> の終了です -->

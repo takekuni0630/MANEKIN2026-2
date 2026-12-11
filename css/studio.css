@@ -1,4 +1,5 @@
 @charset "UTF-8";
+/* CSSファイルの文字コードをUTF-8に指定します */
 /* ========================================================================== */
 /*  MANEKIN FASHION - MANEKIN AI試着スタジオ専用スタイル (css/studio.css) */
 /*  3列スタジオ、マネキン試着ステージ、アイテム棚、AI背景透過・診断、微調整パネルを定義します。 */
@@ -234,64 +235,111 @@
 /* 2. コーデ作成上部 TODAY'S AI STYLING コンパクトバー */
 /* -------------------------------------------------------------------------- */
 .studio-recommend-banner {
+    /* 背景色またはグラデーション（linear-gradient(135deg, #111111 0…）を設定します */
     background: linear-gradient(135deg, #111111 0%, #232323 100%);
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
+    /* 角丸の半径（12px）を設定します */
     border-radius: 12px;
+    /* 要素の内側余白（14px 18px）を設定します */
     padding: 14px 18px;
+    /* 要素の下側の外側余白（16px）を設定します */
     margin-bottom: 16px;
+    /* 立体感を出すドロップシャドウ（var(--shadow-subtle)）を付けます */
     box-shadow: var(--shadow-subtle);
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 子要素どうしの間隔（12px）を設定します */
     gap: 12px;
 }
 
+/* セレクタ「.banner-info」に対するスタイル定義を開始します */
 .banner-info {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 子要素どうしの間隔（4px）を設定します */
     gap: 4px;
+    /* 要素の最小横幅（0）を設定します */
     min-width: 0;
 }
 
+/* セレクタ「.banner-badge」に対するスタイル定義を開始します */
 .banner-badge {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（6px）を設定します */
     gap: 6px;
+    /* この要素単体の交差軸揃え位置（flex-start）を指定します */
     align-self: flex-start;
+    /* 文字サイズ（0.68rem）を設定します */
     font-size: 0.68rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字と文字の横間隔（0.06em）を調整します */
     letter-spacing: 0.06em;
+    /* 背景色またはグラデーション（rgba(255, 255, 255, 0.14)）を設定します */
     background: rgba(255, 255, 255, 0.14);
+    /* 枠線の太さ・種類・色（1px solid rgba(255, 255, 255, 0.24)）を設定します */
     border: 1px solid rgba(255, 255, 255, 0.24);
+    /* 要素の内側余白（2px 10px）を設定します */
     padding: 2px 10px;
+    /* 角丸の半径（20px）を設定します */
     border-radius: 20px;
+    /* 文字色（#f3f4f6）を設定します */
     color: #f3f4f6;
 }
 
+/* セレクタ「.banner-title」に対するスタイル定義を開始します */
 .banner-title {
+    /* 文字サイズ（0.92rem）を設定します */
     font-size: 0.92rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 1行あたりの行間（1.4）を設定します */
     line-height: 1.4;
+    /* 要素の外側余白（0）を設定します */
     margin: 0;
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
 }
 
+/* セレクタ「.banner-actions」に対するスタイル定義を開始します */
 .banner-actions {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* スペース不足時の縮みやすさ（0）を設定します */
     flex-shrink: 0;
 }
 
+/* セレクタ「.banner-actions .btn-primary」に対するスタイル定義を開始します */
 .banner-actions .btn-primary {
+    /* 背景色またはグラデーション（#ffffff）を設定します */
     background: #ffffff;
+    /* 文字色（#111111）を設定します */
     color: #111111;
+    /* 要素の内側余白（8px 16px）を設定します */
     padding: 8px 16px;
+    /* 文字サイズ（0.8rem）を設定します */
     font-size: 0.8rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 角丸の半径（6px）を設定します */
     border-radius: 6px;
+    /* 空白とテキスト折り返し制御（nowrap）を指定します */
     white-space: nowrap;
 }
 
+/* セレクタ「.banner-actions .btn-primary:hover」に対するスタイル定義を開始します */
 .banner-actions .btn-primary:hover {
+    /* 背景色またはグラデーション（#eeeeee）を設定します */
     background: #eeeeee;
 }
 
@@ -631,7 +679,9 @@
     border-color: var(--color-accent);
 }
 
+/* セレクタ「.studio-item-card」に対するスタイル定義を開始します */
 .studio-item-card {
+    /* 要素の配置基準モード（relative）を指定します */
     position: relative;
 }
 
@@ -753,10 +803,13 @@
 
 /* PC画面・メディアクエリ画面でのタイトル表示切り替え */
 .desktop-brand-title {
+    /* 要素のレイアウト方式（inline）を指定します */
     display: inline;
 }
 
+/* セレクタ「.mobile-fav-title」に対するスタイル定義を開始します */
 .mobile-fav-title {
+    /* 要素のレイアウト方式（none）を指定します */
     display: none;
 }
 
@@ -990,30 +1043,53 @@
 
 /* ブランド商品カードに表示する登録サイズバッジ（表示専用） */
 .studio-card-size-badge {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（center）を指定します */
     justify-content: center;
+    /* 要素の内側余白（1px 7px）を設定します */
     padding: 1px 7px;
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
+    /* 背景色またはグラデーション（#eff6ff）を設定します */
     background: #eff6ff;
+    /* 文字色（#1d4ed8）を設定します */
     color: #1d4ed8;
+    /* 枠線の太さ・種類・色（1px solid #bfdbfe）を設定します */
     border: 1px solid #bfdbfe;
+    /* 文字サイズ（0.64rem）を設定します */
     font-size: 0.64rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 1行あたりの行間（1.3）を設定します */
     line-height: 1.3;
+    /* 文字と文字の横間隔（0.02em）を調整します */
     letter-spacing: 0.02em;
 }
 
+/* セレクタ「.mobile-dock-size-badge」に対するスタイル定義を開始します */
 .mobile-dock-size-badge {
+    /* 要素の配置基準モード（absolute）を指定します */
     position: absolute;
+    /* 基準位置の左端からの距離（4px）を指定します */
     left: 4px;
+    /* 基準位置の上端からの距離（4px）を指定します */
     top: 4px;
+    /* 要素の内側余白（1px 5px）を設定します */
     padding: 1px 5px;
+    /* 角丸の半径（4px）を設定します */
     border-radius: 4px;
+    /* 背景色またはグラデーション（rgba(17, 17, 17, 0.78)）を設定します */
     background: rgba(17, 17, 17, 0.78);
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
+    /* 文字サイズ（0.58rem）を設定します */
     font-size: 0.58rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 1行あたりの行間（1.2）を設定します */
     line-height: 1.2;
 }
 
@@ -1073,20 +1149,31 @@
 /* -------------------------------------------------------------------------- */
 /* マネキン試着ステージに対するスタイル定義を開始します（対象: .mannequin-toolbar） */
 .mannequin-toolbar {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（row）を指定します */
     flex-direction: row;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（space-between）を指定します */
     justify-content: space-between;
+    /* 要素の下側の外側余白（12px）を設定します */
     margin-bottom: 12px;
+    /* 要素の下側の内側余白（10px）を設定します */
     padding-bottom: 10px;
+    /* 下辺の境界線（1px solid var(--color-gray-light)）を設定します */
     border-bottom: 1px solid var(--color-gray-light);
+    /* 子要素どうしの間隔（8px）を設定します */
     gap: 8px;
 }
 
 /* セレクタ「.toolbar-left」に対するスタイル定義を開始します（対象: .toolbar-left） */
 .toolbar-left {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 要素の最小横幅（0）を設定します */
     min-width: 0;
 }
 
@@ -1106,10 +1193,15 @@
 
 /* セレクタ「.toolbar-right」に対するスタイル定義を開始します（対象: .toolbar-right） */
 .toolbar-right {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（flex-end）を指定します */
     justify-content: flex-end;
+    /* 子要素どうしの間隔（6px）を設定します */
     gap: 6px;
+    /* スペース不足時の縮みやすさ（0）を設定します */
     flex-shrink: 0;
 }
 
@@ -1189,6 +1281,7 @@
     position: relative;
     /* 横幅を親いっぱいに広げ、トップスとアウターの左右並置時も窮屈にならないよう最大 440px に設定します */
     width: 100%;
+    /* 要素の最大横幅（440px）を制限します */
     max-width: 440px;
     /* 高さを 480px に設定します */
     height: 480px;
@@ -1230,17 +1323,25 @@
 
 /* トップスとアウターを同時に試着室へ表示するとき：トップスを左側・アウターを右側へ並べて見やすく配置します */
 .mannequin-model-wrap.has-tops-and-outer .layer-tops {
+    /* 基準位置の左端からの距離（26%）を指定します */
     left: 26%;
+    /* CSSカスタム変数 --pair-scale に値（0.9）を設定します */
     --pair-scale: 0.9;
 }
 
+/* セレクタ「.mannequin-model-wrap.has-tops-and-outer .layer-o…」に対するスタイル定義を開始します */
 .mannequin-model-wrap.has-tops-and-outer .layer-outer {
+    /* 基準位置の左端からの距離（74%）を指定します */
     left: 74%;
+    /* CSSカスタム変数 --pair-scale に値（0.9）を設定します */
     --pair-scale: 0.9;
 }
 
+/* セレクタ「.mannequin-model-wrap.has-tops-and-outer .layer-b…」に対するスタイル定義を開始します */
 .mannequin-model-wrap.has-tops-and-outer .layer-bottoms {
+    /* CSSカスタム変数 --layout-y に値（0px）を設定します */
     --layout-y: 0px;
+    /* CSSカスタム変数 --pair-scale に値（0.9）を設定します */
     --pair-scale: 0.9;
 }
 
@@ -1252,17 +1353,26 @@
     pointer-events: auto;
     /* スマホで服をドラッグ中にページスクロールや長押しメニューが誤作動しないよう防止します */
     touch-action: none;
+    /* CSSプロパティ -webkit-user-select に値（none）を設定します */
     -webkit-user-select: none;
+    /* テキスト選択の可否（none）を設定します */
     user-select: none;
+    /* CSSプロパティ -webkit-touch-callout に値（none）を設定します */
     -webkit-touch-callout: none;
 }
 
+/* セレクタ「.layer-slot.has-item .layer-content」に対するスタイル定義を開始します */
 .layer-slot.has-item .layer-content,
 .layer-slot.has-item .layer-img {
+    /* CSSプロパティ touch-action に値（none）を設定します */
     touch-action: none;
+    /* CSSプロパティ -webkit-user-select に値（none）を設定します */
     -webkit-user-select: none;
+    /* テキスト選択の可否（none）を設定します */
     user-select: none;
+    /* CSSプロパティ -webkit-touch-callout に値（none）を設定します */
     -webkit-touch-callout: none;
+    /* CSSプロパティ -webkit-user-drag に値（none）を設定します */
     -webkit-user-drag: none;
 }
 
@@ -1274,12 +1384,17 @@
 
 /* ドラッグ中の服レイヤーは追従ラグをなくし、つかんでいることが分かる視覚フィードバックを付けます */
 .layer-slot.has-item.is-dragging {
+    /* マウスホバー時のカーソル形状（grabbing）を指定します */
     cursor: grabbing;
+    /* 状態変化時のなめらかなアニメーション設定（none !important）です */
     transition: none !important;
+    /* 要素どうしの重なり順（手前・奥: 15）を指定します */
     z-index: 15;
 }
 
+/* セレクタ「.layer-slot.has-item.is-dragging .layer-img」に対するスタイル定義を開始します */
 .layer-slot.has-item.is-dragging .layer-img {
+    /* ぼかしや明るさ・影などのビジュアル効果（drop-shadow(0 12px 24px rgba(0, 0…）を適用します */
     filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.24));
 }
 
@@ -1287,9 +1402,13 @@
 .layer-bottoms {
     /* 試着室の全スロットを同じ 3:4 比率（156x208px）に統一します */
     top: 242px;
+    /* 要素の横幅（156px）を設定します */
     width: 156px;
+    /* 要素の高さ（208px）を設定します */
     height: 208px;
+    /* CSSプロパティ transform-origin に値（center top）を設定します */
     transform-origin: center top;
+    /* 要素どうしの重なり順（手前・奥: 4）を指定します */
     z-index: 4;
 }
 
@@ -1297,9 +1416,13 @@
 .layer-tops {
     /* 試着室の全スロットを同じ 3:4 比率（156x208px）に統一します */
     top: 28px;
+    /* 要素の横幅（156px）を設定します */
     width: 156px;
+    /* 要素の高さ（208px）を設定します */
     height: 208px;
+    /* CSSプロパティ transform-origin に値（center bottom）を設定します */
     transform-origin: center bottom;
+    /* 要素どうしの重なり順（手前・奥: 5）を指定します */
     z-index: 5;
 }
 
@@ -1307,9 +1430,13 @@
 .layer-outer {
     /* 試着室の全スロットを同じ 3:4 比率（156x208px）に統一します */
     top: 28px;
+    /* 要素の横幅（156px）を設定します */
     width: 156px;
+    /* 要素の高さ（208px）を設定します */
     height: 208px;
+    /* CSSプロパティ transform-origin に値（center bottom）を設定します */
     transform-origin: center bottom;
+    /* 要素どうしの重なり順（手前・奥: 6）を指定します */
     z-index: 6;
 }
 
@@ -1333,6 +1460,7 @@
 .layer-outer .layer-content,
 .layer-tops .layer-content,
 .layer-bottoms .layer-content {
+    /* 交差軸方向の子要素の揃え位置（flex-start）を指定します */
     align-items: flex-start;
 }
 
@@ -1340,14 +1468,23 @@
 .layer-img {
     /* 試着室の全画像を同じ 3:4 比率の統一フレームへ収めます */
     width: 100%;
+    /* 要素の高さ（100%）を設定します */
     height: 100%;
+    /* 要素の縦横比率（3 / 4）を固定します */
     aspect-ratio: 3 / 4;
+    /* 要素の最大横幅（100%）を制限します */
     max-width: 100%;
+    /* 要素の最大高さ（100%）を制限します */
     max-height: 100%;
+    /* 画像の枠内収め方（contain）を指定します */
     object-fit: contain;
+    /* 要素のレイアウト方式（block）を指定します */
     display: block;
+    /* ぼかしや明るさ・影などのビジュアル効果（drop-shadow(0 8px 18px rgba(0, 0,…）を適用します */
     filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.16));
+    /* 角丸の半径（6px）を設定します */
     border-radius: 6px;
+    /* キーフレームアニメーション設定（wearPop 0.35s cubic-bezier(0.175,…）を適用します */
     animation: wearPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
@@ -1376,133 +1513,237 @@
 /* 6. 試着室内ダイレクト選択・ドラッグリサイズハンドル・コンパクトサイズバー */
 /* -------------------------------------------------------------------------- */
 .layer-slot.has-item.is-selected {
+    /* フォーカス枠線の表示設定（1.5px dashed rgba(17, 17, 17, 0.45)）を指定します */
     outline: 1.5px dashed rgba(17, 17, 17, 0.45);
+    /* CSSプロパティ outline-offset に値（4px）を設定します */
     outline-offset: 4px;
+    /* 要素どうしの重なり順（手前・奥: 12）を指定します */
     z-index: 12;
 }
 
+/* セレクタ「.layer-resize-handle」に対するスタイル定義を開始します */
 .layer-resize-handle {
+    /* 要素のレイアウト方式（none）を指定します */
     display: none;
+    /* 要素の配置基準モード（absolute）を指定します */
     position: absolute;
+    /* 基準位置の右端からの距離（-12px）を指定します */
     right: -12px;
+    /* 基準位置の下端からの距離（-12px）を指定します */
     bottom: -12px;
+    /* 要素の横幅（28px）を設定します */
     width: 28px;
+    /* 要素の高さ（28px）を設定します */
     height: 28px;
+    /* 角丸の半径（50%）を設定します */
     border-radius: 50%;
+    /* 枠線の太さ・種類・色（1.5px solid #ffffff）を設定します */
     border: 1.5px solid #ffffff;
+    /* 背景色またはグラデーション（var(--color-black)）を設定します */
     background: var(--color-black);
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
+    /* 文字サイズ（0.78rem）を設定します */
     font-size: 0.78rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 1行あたりの行間（1）を設定します */
     line-height: 1;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（center）を指定します */
     justify-content: center;
+    /* マウスホバー時のカーソル形状（nwse-resize）を指定します */
     cursor: nwse-resize;
+    /* 立体感を出すドロップシャドウ（0 2px 8px rgba(0, 0, 0, 0.25)）を付けます */
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    /* 要素どうしの重なり順（手前・奥: 20）を指定します */
     z-index: 20;
+    /* CSSプロパティ touch-action に値（none）を設定します */
     touch-action: none;
+    /* CSSプロパティ -webkit-user-select に値（none）を設定します */
     -webkit-user-select: none;
+    /* テキスト選択の可否（none）を設定します */
     user-select: none;
+    /* 状態変化時のなめらかなアニメーション設定（transform var(--transition-fast)）です */
     transition: transform var(--transition-fast);
 }
 
+/* セレクタ「.layer-slot.has-item.is-selected .layer-resize-ha…」に対するスタイル定義を開始します */
 .layer-slot.has-item.is-selected .layer-resize-handle {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
 }
 
+/* セレクタ「.layer-resize-handle:hover」に対するスタイル定義を開始します */
 .layer-resize-handle:hover,
+/* セレクタ「.layer-resize-handle:active」に対するスタイル定義を開始します */
 .layer-resize-handle:active {
+    /* 移動・拡大縮小・回転などの変形（scale(1.12)）を適用します */
     transform: scale(1.12);
 }
 
+/* セレクタ「.stage-size-bar」に対するスタイル定義を開始します */
 .stage-size-bar {
+    /* 要素の配置基準モード（relative）を指定します */
     position: relative;
+    /* 要素どうしの重なり順（手前・奥: 20）を指定します */
     z-index: 20;
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（center）を指定します */
     justify-content: center;
+    /* フレックス子要素の折り返し有無（wrap）を指定します */
     flex-wrap: wrap;
+    /* 子要素どうしの間隔（6px）を設定します */
     gap: 6px;
+    /* 要素の上側の外側余白（8px）を設定します */
     margin-top: 8px;
+    /* 要素の内側余白（6px 10px）を設定します */
     padding: 6px 10px;
+    /* 背景色またはグラデーション（rgba(255, 255, 255, 0.96)）を設定します */
     background: rgba(255, 255, 255, 0.96);
+    /* 背景のすりガラス効果等（blur(6px)）を適用します */
     backdrop-filter: blur(6px);
+    /* 枠線の太さ・種類・色（1px solid var(--color-gray-light)）を設定します */
     border: 1px solid var(--color-gray-light);
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
+    /* 立体感を出すドロップシャドウ（0 4px 14px rgba(0, 0, 0, 0.08)）を付けます */
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    /* 要素の最大横幅（100%）を制限します */
     max-width: 100%;
+    /* キーフレームアニメーション設定（fadeIn 0.16s ease-out）を適用します */
     animation: fadeIn 0.16s ease-out;
 }
 
+/* セレクタ「.stage-size-slot-label」に対するスタイル定義を開始します */
 .stage-size-slot-label {
+    /* 文字サイズ（0.7rem）を設定します */
     font-size: 0.7rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（var(--color-black)）を設定します */
     color: var(--color-black);
+    /* 要素の内側余白（2px 8px）を設定します */
     padding: 2px 8px;
+    /* 背景色またはグラデーション（var(--color-gray-bg)）を設定します */
     background: var(--color-gray-bg);
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
+    /* 空白とテキスト折り返し制御（nowrap）を指定します */
     white-space: nowrap;
 }
 
+/* セレクタ「.stage-size-pills」に対するスタイル定義を開始します */
 .stage-size-pills {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（3px）を設定します */
     gap: 3px;
 }
 
+/* セレクタ「.stage-size-pill」に対するスタイル定義を開始します */
 .stage-size-pill {
+    /* 枠線の太さ・種類・色（1px solid var(--color-gray-light)）を設定します */
     border: 1px solid var(--color-gray-light);
+    /* 背景色またはグラデーション（#ffffff）を設定します */
     background: #ffffff;
+    /* 文字色（var(--color-dark)）を設定します */
     color: var(--color-dark);
+    /* 文字サイズ（0.72rem）を設定します */
     font-size: 0.72rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 要素の最小横幅（28px）を設定します */
     min-width: 28px;
+    /* 要素の高さ（26px）を設定します */
     height: 26px;
+    /* 要素の内側余白（0 7px）を設定します */
     padding: 0 7px;
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
+    /* 状態変化時のなめらかなアニメーション設定（all var(--transition-fast)）です */
     transition: all var(--transition-fast);
 }
 
+/* セレクタ「.stage-size-pill:hover」に対するスタイル定義を開始します */
 .stage-size-pill:hover {
+    /* 枠線の色（var(--color-black)）を変更します */
     border-color: var(--color-black);
+    /* 文字色（var(--color-black)）を設定します */
     color: var(--color-black);
 }
 
+/* セレクタ「.stage-size-pill.active」に対するスタイル定義を開始します */
 .stage-size-pill.active {
+    /* 背景色またはグラデーション（var(--color-black)）を設定します */
     background: var(--color-black);
+    /* 枠線の色（var(--color-black)）を変更します */
     border-color: var(--color-black);
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
 }
 
+/* セレクタ「.stage-scale-btn」に対するスタイル定義を開始します */
 .stage-scale-btn {
+    /* 要素の横幅（28px）を設定します */
     width: 28px;
+    /* 要素の高さ（26px）を設定します */
     height: 26px;
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
+    /* 枠線の太さ・種類・色（1px solid var(--color-gray-light)）を設定します */
     border: 1px solid var(--color-gray-light);
+    /* 背景色またはグラデーション（#ffffff）を設定します */
     background: #ffffff;
+    /* 文字色（var(--color-black)）を設定します */
     color: var(--color-black);
+    /* 文字サイズ（0.85rem）を設定します */
     font-size: 0.85rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 1行あたりの行間（1）を設定します */
     line-height: 1;
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（center）を指定します */
     justify-content: center;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
+    /* 状態変化時のなめらかなアニメーション設定（all var(--transition-fast)）です */
     transition: all var(--transition-fast);
 }
 
+/* セレクタ「.stage-scale-btn:hover」に対するスタイル定義を開始します */
 .stage-scale-btn:hover {
+    /* 背景色またはグラデーション（var(--color-black)）を設定します */
     background: var(--color-black);
+    /* 枠線の色（var(--color-black)）を変更します */
     border-color: var(--color-black);
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
 }
 
+/* セレクタ「.stage-scale-val」に対するスタイル定義を開始します */
 .stage-scale-val {
+    /* 文字サイズ（0.74rem）を設定します */
     font-size: 0.74rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（var(--color-black)）を設定します */
     color: var(--color-black);
+    /* 要素の最小横幅（40px）を設定します */
     min-width: 40px;
+    /* テキストの水平揃え位置（center）を指定します */
     text-align: center;
 }
 
@@ -1635,127 +1876,229 @@
 /* 7. 試着室内 コーデ保存ブックマークボタン & デフォルトサイズ戻しボタン & ポップオーバー */
 /* -------------------------------------------------------------------------- */
 .btn-stage-reset-size {
+    /* 要素の配置基準モード（absolute）を指定します */
     position: absolute;
+    /* 基準位置の上端からの距離（14px）を指定します */
     top: 14px;
+    /* 基準位置の左端からの距離（14px）を指定します */
     left: 14px;
+    /* 要素どうしの重なり順（手前・奥: 25）を指定します */
     z-index: 25;
+    /* 要素の高さ（36px）を設定します */
     height: 36px;
+    /* 要素の内側余白（0 12px）を設定します */
     padding: 0 12px;
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
+    /* 枠線の太さ・種類・色（1px solid var(--color-gray-light)）を設定します */
     border: 1px solid var(--color-gray-light);
+    /* 背景色またはグラデーション（rgba(255, 255, 255, 0.94)）を設定します */
     background: rgba(255, 255, 255, 0.94);
+    /* 背景のすりガラス効果等（blur(6px)）を適用します */
     backdrop-filter: blur(6px);
+    /* 文字色（var(--color-black)）を設定します */
     color: var(--color-black);
+    /* 文字サイズ（0.72rem）を設定します */
     font-size: 0.72rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（center）を指定します */
     justify-content: center;
+    /* 子要素どうしの間隔（5px）を設定します */
     gap: 5px;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
+    /* 立体感を出すドロップシャドウ（0 2px 8px rgba(0, 0, 0, 0.08)）を付けます */
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    /* 状態変化時のなめらかなアニメーション設定（all var(--transition-fast)）です */
     transition: all var(--transition-fast);
+    /* 空白とテキスト折り返し制御（nowrap）を指定します */
     white-space: nowrap;
 }
 
+/* セレクタ「.btn-stage-reset-size:hover」に対するスタイル定義を開始します */
 .btn-stage-reset-size:hover {
+    /* 背景色またはグラデーション（var(--color-black)）を設定します */
     background: var(--color-black);
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
+    /* 枠線の色（var(--color-black)）を変更します */
     border-color: var(--color-black);
+    /* 移動・拡大縮小・回転などの変形（translateY(-1px)）を適用します */
     transform: translateY(-1px);
+    /* 立体感を出すドロップシャドウ（0 4px 12px rgba(0, 0, 0, 0.16)）を付けます */
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
 }
 
+/* セレクタ「.btn-stage-save-outfit」に対するスタイル定義を開始します */
 .btn-stage-save-outfit {
+    /* 要素の配置基準モード（absolute）を指定します */
     position: absolute;
+    /* 基準位置の上端からの距離（14px）を指定します */
     top: 14px;
+    /* 基準位置の右端からの距離（14px）を指定します */
     right: 14px;
+    /* 要素どうしの重なり順（手前・奥: 25）を指定します */
     z-index: 25;
+    /* 要素の横幅（40px）を設定します */
     width: 40px;
+    /* 要素の高さ（40px）を設定します */
     height: 40px;
+    /* 角丸の半径（50%）を設定します */
     border-radius: 50%;
+    /* 枠線の太さ・種類・色（1px solid var(--color-gray-light)）を設定します */
     border: 1px solid var(--color-gray-light);
+    /* 背景色またはグラデーション（rgba(255, 255, 255, 0.94)）を設定します */
     background: rgba(255, 255, 255, 0.94);
+    /* 背景のすりガラス効果等（blur(6px)）を適用します */
     backdrop-filter: blur(6px);
+    /* 文字色（var(--color-black)）を設定します */
     color: var(--color-black);
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（center）を指定します */
     justify-content: center;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
+    /* 立体感を出すドロップシャドウ（0 2px 8px rgba(0, 0, 0, 0.08)）を付けます */
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    /* 状態変化時のなめらかなアニメーション設定（all var(--transition-fast)）です */
     transition: all var(--transition-fast);
 }
 
+/* セレクタ「.btn-stage-save-outfit:hover」に対するスタイル定義を開始します */
 .btn-stage-save-outfit:hover {
+    /* 背景色またはグラデーション（var(--color-black)）を設定します */
     background: var(--color-black);
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
+    /* 枠線の色（var(--color-black)）を変更します */
     border-color: var(--color-black);
+    /* 移動・拡大縮小・回転などの変形（translateY(-1px)）を適用します */
     transform: translateY(-1px);
+    /* 立体感を出すドロップシャドウ（0 4px 12px rgba(0, 0, 0, 0.16)）を付けます */
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
 }
 
+/* セレクタ「.btn-stage-save-outfit.active」に対するスタイル定義を開始します */
 .btn-stage-save-outfit.active {
+    /* 背景色またはグラデーション（var(--color-black)）を設定します */
     background: var(--color-black);
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
+    /* 枠線の色（var(--color-black)）を変更します */
     border-color: var(--color-black);
+    /* 立体感を出すドロップシャドウ（0 4px 12px rgba(0, 0, 0, 0.18)）を付けます */
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
 }
 
+/* セレクタ「.btn-stage-save-outfit.active svg path」に対するスタイル定義を開始します */
 .btn-stage-save-outfit.active svg path {
+    /* CSSプロパティ fill に値（currentColor）を設定します */
     fill: currentColor;
 }
 
+/* セレクタ「.stage-save-popover」に対するスタイル定義を開始します */
 .stage-save-popover {
+    /* 要素の配置基準モード（absolute）を指定します */
     position: absolute;
+    /* 基準位置の上端からの距離（62px）を指定します */
     top: 62px;
+    /* 基準位置の右端からの距離（14px）を指定します */
     right: 14px;
+    /* 要素どうしの重なり順（手前・奥: 30）を指定します */
     z-index: 30;
+    /* 要素の横幅（min(276px, calc(100% - 28px))）を設定します */
     width: min(276px, calc(100% - 28px));
+    /* 背景色またはグラデーション（rgba(255, 255, 255, 0.98)）を設定します */
     background: rgba(255, 255, 255, 0.98);
+    /* 背景のすりガラス効果等（blur(8px)）を適用します */
     backdrop-filter: blur(8px);
+    /* 枠線の太さ・種類・色（1px solid var(--color-gray-light)）を設定します */
     border: 1px solid var(--color-gray-light);
+    /* 角丸の半径（10px）を設定します */
     border-radius: 10px;
+    /* 要素の内側余白（12px 14px）を設定します */
     padding: 12px 14px;
+    /* 立体感を出すドロップシャドウ（0 8px 24px rgba(0, 0, 0, 0.12)）を付けます */
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    /* キーフレームアニメーション設定（fadeIn 0.18s ease-out）を適用します */
     animation: fadeIn 0.18s ease-out;
 }
 
+/* セレクタ「.stage-save-popover-header」に対するスタイル定義を開始します */
 .stage-save-popover-header {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（space-between）を指定します */
     justify-content: space-between;
+    /* 要素の下側の外側余白（10px）を設定します */
     margin-bottom: 10px;
+    /* 要素の下側の内側余白（6px）を設定します */
     padding-bottom: 6px;
+    /* 下辺の境界線（1px solid #f0f0f0）を設定します */
     border-bottom: 1px solid #f0f0f0;
 }
 
+/* セレクタ「.stage-save-popover-title」に対するスタイル定義を開始します */
 .stage-save-popover-title {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（6px）を設定します */
     gap: 6px;
+    /* 文字サイズ（0.82rem）を設定します */
     font-size: 0.82rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（var(--color-black)）を設定します */
     color: var(--color-black);
 }
 
+/* セレクタ「.btn-stage-save-close」に対するスタイル定義を開始します */
 .btn-stage-save-close {
+    /* 要素の横幅（24px）を設定します */
     width: 24px;
+    /* 要素の高さ（24px）を設定します */
     height: 24px;
+    /* 角丸の半径（50%）を設定します */
     border-radius: 50%;
+    /* 枠線の太さ・種類・色（none）を設定します */
     border: none;
+    /* 背景色またはグラデーション（transparent）を設定します */
     background: transparent;
+    /* 文字色（var(--color-gray-medium)）を設定します */
     color: var(--color-gray-medium);
+    /* 文字サイズ（1rem）を設定します */
     font-size: 1rem;
+    /* 1行あたりの行間（1）を設定します */
     line-height: 1;
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（center）を指定します */
     justify-content: center;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
+    /* 状態変化時のなめらかなアニメーション設定（all var(--transition-fast)）です */
     transition: all var(--transition-fast);
 }
 
+/* セレクタ「.btn-stage-save-close:hover」に対するスタイル定義を開始します */
 .btn-stage-save-close:hover {
+    /* 背景色またはグラデーション（var(--color-gray-bg)）を設定します */
     background: var(--color-gray-bg);
+    /* 文字色（var(--color-black)）を設定します */
     color: var(--color-black);
 }
 
@@ -1797,24 +2140,37 @@
     color: var(--color-black);
 }
 
+/* セレクタ「.stage-save-input-row」に対するスタイル定義を開始します */
 .stage-save-input-row {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（stretch）を指定します */
     align-items: stretch;
+    /* 子要素どうしの間隔（6px）を設定します */
     gap: 6px;
 }
 
 /* コーデ保存・Lookbookに対するスタイル定義を開始します（対象: .outfit-name-input） */
 .outfit-name-input {
+    /* フレックスアイテムの伸縮比率・基準サイズ（1）を設定します */
     flex: 1;
+    /* 要素の最小横幅（0）を設定します */
     min-width: 0;
+    /* 要素の内側余白（7px 10px）を設定します */
     padding: 7px 10px;
+    /* 文字サイズ（0.8rem）を設定します */
     font-size: 0.8rem;
 }
 
+/* セレクタ「.btn-stage-save-submit」に対するスタイル定義を開始します */
 .btn-stage-save-submit {
+    /* スペース不足時の縮みやすさ（0）を設定します */
     flex-shrink: 0;
+    /* 要素の内側余白（7px 14px）を設定します */
     padding: 7px 14px;
+    /* 文字サイズ（0.78rem）を設定します */
     font-size: 0.78rem;
+    /* 空白とテキスト折り返し制御（nowrap）を指定します */
     white-space: nowrap;
 }
 
@@ -2066,129 +2422,219 @@
 
 /* ダイレクトAI登録フローティング進捗バナー */
 .closet-ai-progress-banner {
+    /* 要素の配置基準モード（fixed）を指定します */
     position: fixed;
+    /* 基準位置の左端からの距離（50%）を指定します */
     left: 50%;
+    /* 基準位置の下端からの距離（24px）を指定します */
     bottom: 24px;
+    /* 移動・拡大縮小・回転などの変形（translateX(-50%)）を適用します */
     transform: translateX(-50%);
+    /* 要素どうしの重なり順（手前・奥: 9999）を指定します */
     z-index: 9999;
+    /* 要素の横幅（min(92vw, 440px)）を設定します */
     width: min(92vw, 440px);
+    /* 背景色またはグラデーション（rgba(15, 23, 42, 0.96)）を設定します */
     background: rgba(15, 23, 42, 0.96);
+    /* 文字色（#f8fafc）を設定します */
     color: #f8fafc;
+    /* 枠線の太さ・種類・色（1px solid rgba(148, 163, 184, 0.35)）を設定します */
     border: 1px solid rgba(148, 163, 184, 0.35);
+    /* 角丸の半径（14px）を設定します */
     border-radius: 14px;
+    /* 立体感を出すドロップシャドウ（0 14px 36px rgba(0, 0, 0, 0.35)）を付けます */
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    /* 要素の内側余白（14px 16px）を設定します */
     padding: 14px 16px;
+    /* 背景のすりガラス効果等（blur(8px)）を適用します */
     backdrop-filter: blur(8px);
 }
 
+/* セレクタ「.closet-ai-progress-inner」に対するスタイル定義を開始します */
 .closet-ai-progress-inner {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（12px）を設定します */
     gap: 12px;
 }
 
+/* セレクタ「.closet-ai-spinner-sm」に対するスタイル定義を開始します */
 .closet-ai-spinner-sm {
+    /* 要素の横幅（28px !important）を設定します */
     width: 28px !important;
+    /* 要素の高さ（28px !important）を設定します */
     height: 28px !important;
+    /* スペース不足時の縮みやすさ（0）を設定します */
     flex-shrink: 0;
 }
 
+/* セレクタ「.closet-ai-progress-text-wrap」に対するスタイル定義を開始します */
 .closet-ai-progress-text-wrap {
+    /* フレックスアイテムの伸縮比率・基準サイズ（1）を設定します */
     flex: 1;
+    /* 要素の最小横幅（0）を設定します */
     min-width: 0;
 }
 
+/* セレクタ「.closet-ai-progress-title」に対するスタイル定義を開始します */
 .closet-ai-progress-title {
+    /* 文字サイズ（0.85rem）を設定します */
     font-size: 0.85rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
+    /* 要素の下側の外側余白（2px）を設定します */
     margin-bottom: 2px;
 }
 
+/* セレクタ「.closet-ai-progress-sub」に対するスタイル定義を開始します */
 .closet-ai-progress-sub {
+    /* 文字サイズ（0.72rem）を設定します */
     font-size: 0.72rem;
+    /* 文字色（#cbd5e1）を設定します */
     color: #cbd5e1;
+    /* 要素の下側の外側余白（6px）を設定します */
     margin-bottom: 6px;
 }
 
+/* セレクタ「.closet-ai-progress-track」に対するスタイル定義を開始します */
 .closet-ai-progress-track {
+    /* 要素の横幅（100%）を設定します */
     width: 100%;
+    /* 要素の高さ（6px）を設定します */
     height: 6px;
+    /* 背景色またはグラデーション（rgba(255, 255, 255, 0.16)）を設定します */
     background: rgba(255, 255, 255, 0.16);
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
+    /* 領域外へのはみ出し表示制御（hidden）を設定します */
     overflow: hidden;
 }
 
+/* セレクタ「.closet-ai-progress-fill」に対するスタイル定義を開始します */
 .closet-ai-progress-fill {
+    /* 要素の高さ（100%）を設定します */
     height: 100%;
+    /* 背景色またはグラデーション（linear-gradient(90deg, #38bdf8, #…）を設定します */
     background: linear-gradient(90deg, #38bdf8, #818cf8);
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
+    /* 状態変化時のなめらかなアニメーション設定（width 0.25s ease）です */
     transition: width 0.25s ease;
 }
 
+/* セレクタ「.closet-ai-progress-pct」に対するスタイル定義を開始します */
 .closet-ai-progress-pct {
+    /* 文字サイズ（0.78rem）を設定します */
     font-size: 0.78rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（#38bdf8）を設定します */
     color: #38bdf8;
+    /* 要素の最小横幅（36px）を設定します */
     min-width: 36px;
+    /* テキストの水平揃え位置（right）を指定します */
     text-align: right;
 }
 
 /* 商品詳細ページのサイズ選択ブロック */
 .detail-size-selector {
+    /* 要素の外側余白（16px 0 18px）を設定します */
     margin: 16px 0 18px;
+    /* 要素の内側余白（12px 14px）を設定します */
     padding: 12px 14px;
+    /* 背景色またはグラデーション（#f8fafc）を設定します */
     background: #f8fafc;
+    /* 枠線の太さ・種類・色（1px solid #e2e8f0）を設定します */
     border: 1px solid #e2e8f0;
+    /* 角丸の半径（10px）を設定します */
     border-radius: 10px;
 }
 
+/* セレクタ「.detail-size-header」に対するスタイル定義を開始します */
 .detail-size-header {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（baseline）を指定します */
     align-items: baseline;
+    /* 主軸方向の子要素の配置・間隔揃え（space-between）を指定します */
     justify-content: space-between;
+    /* フレックス子要素の折り返し有無（wrap）を指定します */
     flex-wrap: wrap;
+    /* 子要素どうしの間隔（6px）を設定します */
     gap: 6px;
+    /* 要素の下側の外側余白（10px）を設定します */
     margin-bottom: 10px;
 }
 
+/* セレクタ「.detail-size-label」に対するスタイル定義を開始します */
 .detail-size-label {
+    /* 文字サイズ（0.84rem）を設定します */
     font-size: 0.84rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（#0f172a）を設定します */
     color: #0f172a;
 }
 
+/* セレクタ「.detail-size-note」に対するスタイル定義を開始します */
 .detail-size-note {
+    /* 文字サイズ（0.7rem）を設定します */
     font-size: 0.7rem;
+    /* 文字色（#64748b）を設定します */
     color: #64748b;
 }
 
+/* セレクタ「.detail-size-chips」に対するスタイル定義を開始します */
 .detail-size-chips {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 子要素どうしの間隔（8px）を設定します */
     gap: 8px;
+    /* フレックス子要素の折り返し有無（wrap）を指定します */
     flex-wrap: wrap;
 }
 
+/* セレクタ「.detail-size-chip」に対するスタイル定義を開始します */
 .detail-size-chip {
+    /* 要素の最小横幅（48px）を設定します */
     min-width: 48px;
+    /* 要素の内側余白（8px 12px）を設定します */
     padding: 8px 12px;
+    /* 枠線の太さ・種類・色（1.5px solid #cbd5e1）を設定します */
     border: 1.5px solid #cbd5e1;
+    /* 角丸の半径（8px）を設定します */
     border-radius: 8px;
+    /* 背景色またはグラデーション（#ffffff）を設定します */
     background: #ffffff;
+    /* 文字サイズ（0.82rem）を設定します */
     font-size: 0.82rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（#0f172a）を設定します */
     color: #0f172a;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
+    /* 状態変化時のなめらかなアニメーション設定（all 0.15s ease）です */
     transition: all 0.15s ease;
 }
 
+/* セレクタ「.detail-size-chip:hover」に対するスタイル定義を開始します */
 .detail-size-chip:hover {
+    /* 枠線の色（#0f172a）を変更します */
     border-color: #0f172a;
 }
 
+/* セレクタ「.detail-size-chip.active」に対するスタイル定義を開始します */
 .detail-size-chip.active {
+    /* 背景色またはグラデーション（#0f172a）を設定します */
     background: #0f172a;
+    /* 枠線の色（#0f172a）を変更します */
     border-color: #0f172a;
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
 }
 
@@ -2196,92 +2642,155 @@
    サイズ目安リスト（ZOZO風：男女相当サイズアイコン＋実寸cm表示）
    ========================================================================== */
 .size-guide-list {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 子要素どうしの間隔（14px）を設定します */
     gap: 14px;
+    /* 要素の外側余白（10px 0 24px）を設定します */
     margin: 10px 0 24px;
+    /* 要素の内側余白（14px 16px）を設定します */
     padding: 14px 16px;
+    /* 背景色またはグラデーション（#fafafa）を設定します */
     background: #fafafa;
+    /* 枠線の太さ・種類・色（1px solid #edf0f3）を設定します */
     border: 1px solid #edf0f3;
+    /* 角丸の半径（10px）を設定します */
     border-radius: 10px;
 }
 
+/* セレクタ「.size-guide-item」に対するスタイル定義を開始します */
 .size-guide-item {
+    /* 要素の内側余白（8px 10px）を設定します */
     padding: 8px 10px;
+    /* 角丸の半径（8px）を設定します */
     border-radius: 8px;
+    /* 左辺の境界線（3px solid transparent）を設定します */
     border-left: 3px solid transparent;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
+    /* 状態変化時のなめらかなアニメーション設定（background 0.15s ease, border-col…）です */
     transition: background 0.15s ease, border-color 0.15s ease;
 }
 
+/* セレクタ「.size-guide-item:hover」に対するスタイル定義を開始します */
 .size-guide-item:hover {
+    /* 背景色またはグラデーション（#f1f5f9）を設定します */
     background: #f1f5f9;
 }
 
+/* セレクタ「.size-guide-item.is-selected」に対するスタイル定義を開始します */
 .size-guide-item.is-selected {
+    /* 背景色またはグラデーション（#ffffff）を設定します */
     background: #ffffff;
+    /* CSSプロパティ border-left-color に値（#111827）を設定します */
     border-left-color: #111827;
+    /* 立体感を出すドロップシャドウ（0 1px 4px rgba(15, 23, 42, 0.06)）を付けます */
     box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
 }
 
+/* セレクタ「.size-guide-head」に対するスタイル定義を開始します */
 .size-guide-head {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（8px）を設定します */
     gap: 8px;
+    /* フレックス子要素の折り返し有無（wrap）を指定します */
     flex-wrap: wrap;
+    /* 要素の下側の外側余白（5px）を設定します */
     margin-bottom: 5px;
 }
 
+/* セレクタ「.size-guide-code」に対するスタイル定義を開始します */
 .size-guide-code {
+    /* 文字サイズ（1.02rem）を設定します */
     font-size: 1.02rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（#1e293b）を設定します */
     color: #1e293b;
+    /* 文字と文字の横間隔（0.02em）を調整します */
     letter-spacing: 0.02em;
+    /* 要素の最小横幅（20px）を設定します */
     min-width: 20px;
 }
 
+/* セレクタ「.size-guide-equiv」に対するスタイル定義を開始します */
 .size-guide-equiv {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（4px）を設定します */
     gap: 4px;
+    /* 文字サイズ（0.84rem）を設定します */
     font-size: 0.84rem;
+    /* 文字色（#94a3b8）を設定します */
     color: #94a3b8;
+    /* 文字の太さ（400）を設定します */
     font-weight: 400;
 }
 
+/* セレクタ「.size-guide-equiv-gap」に対するスタイル定義を開始します */
 .size-guide-equiv-gap {
+    /* 要素のレイアウト方式（inline-block）を指定します */
     display: inline-block;
+    /* 要素の横幅（6px）を設定します */
     width: 6px;
 }
 
+/* セレクタ「.size-guide-gender-icon」に対するスタイル定義を開始します */
 .size-guide-gender-icon {
+    /* 要素のレイアウト方式（inline-block）を指定します */
     display: inline-block;
+    /* 表セル・インライン要素の縦方向揃え（-3px）を指定します */
     vertical-align: -3px;
+    /* スペース不足時の縮みやすさ（0）を設定します */
     flex-shrink: 0;
 }
 
+/* セレクタ「.size-guide-gender-icon.is-men」に対するスタイル定義を開始します */
 .size-guide-gender-icon.is-men {
+    /* CSSプロパティ fill に値（#0070c9）を設定します */
     fill: #0070c9;
 }
 
+/* セレクタ「.size-guide-gender-icon.is-women」に対するスタイル定義を開始します */
 .size-guide-gender-icon.is-women {
+    /* CSSプロパティ fill に値（#ef5b6c）を設定します */
     fill: #ef5b6c;
 }
 
+/* セレクタ「.size-guide-metrics」に対するスタイル定義を開始します */
 .size-guide-metrics {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の折り返し有無（wrap）を指定します */
     flex-wrap: wrap;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（4px 6px）を設定します */
     gap: 4px 6px;
+    /* 文字サイズ（0.9rem）を設定します */
     font-size: 0.9rem;
+    /* 文字色（#1e293b）を設定します */
     color: #1e293b;
+    /* 1行あたりの行間（1.55）を設定します */
     line-height: 1.55;
+    /* 文字と文字の横間隔（0.01em）を調整します */
     letter-spacing: 0.01em;
 }
 
+/* セレクタ「.size-guide-sep」に対するスタイル定義を開始します */
 .size-guide-sep {
+    /* 文字色（#cbd5e1）を設定します */
     color: #cbd5e1;
+    /* 要素の外側余白（0 2px）を設定します */
     margin: 0 2px;
+    /* テキスト選択の可否（none）を設定します */
     user-select: none;
 }
 
@@ -2289,143 +2798,247 @@
 /* 10. WEEKLY AI STYLING（1週間天気予報＆購入連動おすすめコーデ） */
 /* -------------------------------------------------------------------------- */
 .weekly-header-row {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（space-between）を指定します */
     justify-content: space-between;
+    /* 子要素どうしの間隔（10px）を設定します */
     gap: 10px;
+    /* フレックス子要素の折り返し有無（wrap）を指定します */
     flex-wrap: wrap;
 }
 
+/* セレクタ「.weekly-header-left」に対するスタイル定義を開始します */
 .weekly-header-left {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（8px）を設定します */
     gap: 8px;
+    /* フレックス子要素の折り返し有無（wrap）を指定します */
     flex-wrap: wrap;
+    /* 要素の最小横幅（0）を設定します */
     min-width: 0;
 }
 
+/* セレクタ「.weekly-gender-toggle」に対するスタイル定義を開始します */
 .weekly-gender-toggle {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 背景色またはグラデーション（rgba(255, 255, 255, 0.10)）を設定します */
     background: rgba(255, 255, 255, 0.10);
+    /* 枠線の太さ・種類・色（1px solid rgba(255, 255, 255, 0.22)）を設定します */
     border: 1px solid rgba(255, 255, 255, 0.22);
+    /* 角丸の半径（6px）を設定します */
     border-radius: 6px;
+    /* 要素の内側余白（2px）を設定します */
     padding: 2px;
+    /* 子要素どうしの間隔（2px）を設定します */
     gap: 2px;
 }
 
+/* セレクタ「.weekly-gender-btn」に対するスタイル定義を開始します */
 .weekly-gender-btn {
+    /* 背景色またはグラデーション（transparent）を設定します */
     background: transparent;
+    /* 文字色（#cbd5e1）を設定します */
     color: #cbd5e1;
+    /* 枠線の太さ・種類・色（none）を設定します */
     border: none;
+    /* 要素の内側余白（4px 10px）を設定します */
     padding: 4px 10px;
+    /* 文字サイズ（0.72rem）を設定します */
     font-size: 0.72rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 角丸の半径（4px）を設定します */
     border-radius: 4px;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
+    /* 状態変化時のなめらかなアニメーション設定（all var(--transition-fast)）です */
     transition: all var(--transition-fast);
 }
 
+/* セレクタ「.weekly-gender-btn.active」に対するスタイル定義を開始します */
 .weekly-gender-btn.active {
+    /* 背景色またはグラデーション（#ffffff）を設定します */
     background: #ffffff;
+    /* 文字色（#111111）を設定します */
     color: #111111;
 }
 
+/* セレクタ「.weekly-selected-detail」に対するスタイル定義を開始します */
 .weekly-selected-detail {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（space-between）を指定します */
     justify-content: space-between;
+    /* 子要素どうしの間隔（14px）を設定します */
     gap: 14px;
+    /* 要素の上側の内側余白（8px）を設定します */
     padding-top: 8px;
+    /* 上辺の境界線（1px solid rgba(255, 255, 255, 0.12)）を設定します */
     border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 
+/* セレクタ「.weekly-styling-reason」に対するスタイル定義を開始します */
 .weekly-styling-reason {
+    /* 文字サイズ（0.78rem）を設定します */
     font-size: 0.78rem;
+    /* 文字色（#d1d5db）を設定します */
     color: #d1d5db;
+    /* 要素の外側余白（2px 0 6px）を設定します */
     margin: 2px 0 6px;
+    /* 1行あたりの行間（1.45）を設定します */
     line-height: 1.45;
 }
 
+/* セレクタ「.weekly-recommend-items」に対するスタイル定義を開始します */
 .weekly-recommend-items {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の折り返し有無（wrap）を指定します */
     flex-wrap: wrap;
+    /* 子要素どうしの間隔（8px）を設定します */
     gap: 8px;
 }
 
+/* セレクタ「.weekly-prod-chip」に対するスタイル定義を開始します */
 .weekly-prod-chip {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（8px）を設定します */
     gap: 8px;
+    /* 背景色またはグラデーション（rgba(255, 255, 255, 0.10)）を設定します */
     background: rgba(255, 255, 255, 0.10);
+    /* 枠線の太さ・種類・色（1px solid rgba(255, 255, 255, 0.20)）を設定します */
     border: 1px solid rgba(255, 255, 255, 0.20);
+    /* 角丸の半径（8px）を設定します */
     border-radius: 8px;
+    /* 要素の内側余白（5px 10px 5px 6px）を設定します */
     padding: 5px 10px 5px 6px;
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
+    /* 下線などのテキスト装飾（none）を設定します */
     text-decoration: none;
+    /* 要素の最大横幅（240px）を制限します */
     max-width: 240px;
+    /* 状態変化時のなめらかなアニメーション設定（background var(--transition-fast)）です */
     transition: background var(--transition-fast);
 }
 
+/* セレクタ「.weekly-prod-chip:hover」に対するスタイル定義を開始します */
 .weekly-prod-chip:hover {
+    /* 背景色またはグラデーション（rgba(255, 255, 255, 0.20)）を設定します */
     background: rgba(255, 255, 255, 0.20);
 }
 
+/* セレクタ「.weekly-prod-thumb」に対するスタイル定義を開始します */
 .weekly-prod-thumb {
+    /* 要素の横幅（34px）を設定します */
     width: 34px;
+    /* 要素の高さ（40px）を設定します */
     height: 40px;
+    /* 画像の枠内収め方（contain）を指定します */
     object-fit: contain;
+    /* 背景色またはグラデーション（#ffffff）を設定します */
     background: #ffffff;
+    /* 角丸の半径（4px）を設定します */
     border-radius: 4px;
+    /* スペース不足時の縮みやすさ（0）を設定します */
     flex-shrink: 0;
 }
 
+/* セレクタ「.weekly-prod-meta」に対するスタイル定義を開始します */
 .weekly-prod-meta {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 要素の最小横幅（0）を設定します */
     min-width: 0;
 }
 
+/* セレクタ「.weekly-prod-cat」に対するスタイル定義を開始します */
 .weekly-prod-cat {
+    /* 文字サイズ（0.60rem）を設定します */
     font-size: 0.60rem;
+    /* 文字色（#9ca3af）を設定します */
     color: #9ca3af;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
 }
 
+/* セレクタ「.weekly-prod-name」に対するスタイル定義を開始します */
 .weekly-prod-name {
+    /* 文字サイズ（0.72rem）を設定します */
     font-size: 0.72rem;
+    /* 文字の太さ（600）を設定します */
     font-weight: 600;
+    /* 空白とテキスト折り返し制御（nowrap）を指定します */
     white-space: nowrap;
+    /* 領域外へのはみ出し表示制御（hidden）を設定します */
     overflow: hidden;
+    /* はみ出し文字の省略表示方式（ellipsis）を指定します */
     text-overflow: ellipsis;
 }
 
+/* セレクタ「.weekly-prod-price」に対するスタイル定義を開始します */
 .weekly-prod-price {
+    /* 文字サイズ（0.70rem）を設定します */
     font-size: 0.70rem;
+    /* 文字色（#fde68a）を設定します */
     color: #fde68a;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
 }
 
+/* セレクタ「.weekly-cta-group」に対するスタイル定義を開始します */
 .weekly-cta-group {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 子要素どうしの間隔（6px）を設定します */
     gap: 6px;
+    /* スペース不足時の縮みやすさ（0）を設定します */
     flex-shrink: 0;
 }
 
+/* セレクタ「.weekly-cart-btn」に対するスタイル定義を開始します */
 .weekly-cart-btn {
+    /* 背景色またはグラデーション（rgba(255, 255, 255, 0.14)）を設定します */
     background: rgba(255, 255, 255, 0.14);
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
+    /* 枠線の太さ・種類・色（1px solid rgba(255, 255, 255, 0.35)）を設定します */
     border: 1px solid rgba(255, 255, 255, 0.35);
+    /* 要素の内側余白（7px 14px）を設定します */
     padding: 7px 14px;
+    /* 文字サイズ（0.76rem）を設定します */
     font-size: 0.76rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 角丸の半径（6px）を設定します */
     border-radius: 6px;
+    /* 空白とテキスト折り返し制御（nowrap）を指定します */
     white-space: nowrap;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
+    /* 状態変化時のなめらかなアニメーション設定（all var(--transition-fast)）です */
     transition: all var(--transition-fast);
 }
 
+/* セレクタ「.weekly-cart-btn:hover」に対するスタイル定義を開始します */
 .weekly-cart-btn:hover {
+    /* 背景色またはグラデーション（rgba(255, 255, 255, 0.26)）を設定します */
     background: rgba(255, 255, 255, 0.26);
 }
 
@@ -2433,99 +3046,171 @@
 /* 11. 着用写真ジャンル確認＆切抜きモーダル / カテゴリプルダウン */
 /* -------------------------------------------------------------------------- */
 .closet-cat-select {
+    /* 文字サイズ（0.72rem）を設定します */
     font-size: 0.72rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（var(--color-dark)）を設定します */
     color: var(--color-dark);
+    /* 背景色またはグラデーション（#f8fafc）を設定します */
     background: #f8fafc;
+    /* 枠線の太さ・種類・色（1px solid #cbd5e1）を設定します */
     border: 1px solid #cbd5e1;
+    /* 角丸の半径（4px）を設定します */
     border-radius: 4px;
+    /* 要素の内側余白（2px 6px）を設定します */
     padding: 2px 6px;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
 }
 
+/* セレクタ「.closet-confirm-dialog」に対するスタイル定義を開始します */
 .closet-confirm-dialog {
+    /* 要素の最大横幅（680px !important）を制限します */
     max-width: 680px !important;
 }
 
+/* セレクタ「.closet-confirm-ai-badge」に対するスタイル定義を開始します */
 .closet-confirm-ai-badge {
+    /* 文字サイズ（0.78rem）を設定します */
     font-size: 0.78rem;
+    /* 文字の太さ（600）を設定します */
     font-weight: 600;
+    /* 文字色（#1e293b）を設定します */
     color: #1e293b;
+    /* 背景色またはグラデーション（#f1f5f9）を設定します */
     background: #f1f5f9;
+    /* 枠線の太さ・種類・色（1px solid #e2e8f0）を設定します */
     border: 1px solid #e2e8f0;
+    /* 要素の内側余白（7px 12px）を設定します */
     padding: 7px 12px;
+    /* 角丸の半径（6px）を設定します */
     border-radius: 6px;
+    /* 要素の下側の外側余白（14px）を設定します */
     margin-bottom: 14px;
 }
 
+/* セレクタ「.closet-confirm-layout」に対するスタイル定義を開始します */
 .closet-confirm-layout {
+    /* 要素のレイアウト方式（grid）を指定します */
     display: grid;
+    /* グリッドの横列（カラム）構成（220px 1fr）を定義します */
     grid-template-columns: 220px 1fr;
+    /* 子要素どうしの間隔（18px）を設定します */
     gap: 18px;
+    /* 交差軸方向の子要素の揃え位置（start）を指定します */
     align-items: start;
 }
 
+/* セレクタ「.closet-confirm-preview-box」に対するスタイル定義を開始します */
 .closet-confirm-preview-box {
+    /* 要素の横幅（100%）を設定します */
     width: 100%;
+    /* 要素の高さ（230px）を設定します */
     height: 230px;
+    /* 背景色またはグラデーション（repeating-conic-gradient(#f3f4f6 …）を設定します */
     background: repeating-conic-gradient(#f3f4f6 0% 25%, #ffffff 0% 50%) 50% / 16px 16px;
+    /* 枠線の太さ・種類・色（1px solid var(--color-gray-light)）を設定します */
     border: 1px solid var(--color-gray-light);
+    /* 角丸の半径（8px）を設定します */
     border-radius: 8px;
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（center）を指定します */
     justify-content: center;
+    /* 領域外へのはみ出し表示制御（hidden）を設定します */
     overflow: hidden;
+    /* 要素の内側余白（8px）を設定します */
     padding: 8px;
 }
 
+/* セレクタ「.closet-confirm-preview-img」に対するスタイル定義を開始します */
 .closet-confirm-preview-img {
+    /* 要素の最大横幅（100%）を制限します */
     max-width: 100%;
+    /* 要素の最大高さ（100%）を制限します */
     max-height: 100%;
+    /* 画像の枠内収め方（contain）を指定します */
     object-fit: contain;
 }
 
+/* セレクタ「.closet-confirm-label」に対するスタイル定義を開始します */
 .closet-confirm-label {
+    /* 要素のレイアウト方式（block）を指定します */
     display: block;
+    /* 文字サイズ（0.76rem）を設定します */
     font-size: 0.76rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（var(--color-dark)）を設定します */
     color: var(--color-dark);
+    /* 要素の下側の外側余白（6px）を設定します */
     margin-bottom: 6px;
 }
 
+/* セレクタ「.closet-confirm-cat-grid」に対するスタイル定義を開始します */
 .closet-confirm-cat-grid {
+    /* 要素のレイアウト方式（grid）を指定します */
     display: grid;
+    /* グリッドの横列（カラム）構成（repeat(3, 1fr)）を定義します */
     grid-template-columns: repeat(3, 1fr);
+    /* 子要素どうしの間隔（6px）を設定します */
     gap: 6px;
+    /* 要素の下側の外側余白（14px）を設定します */
     margin-bottom: 14px;
 }
 
+/* セレクタ「.closet-cat-btn」に対するスタイル定義を開始します */
 .closet-cat-btn {
+    /* 要素の内側余白（9px 6px）を設定します */
     padding: 9px 6px;
+    /* 文字サイズ（0.80rem）を設定します */
     font-size: 0.80rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 角丸の半径（6px）を設定します */
     border-radius: 6px;
+    /* 枠線の太さ・種類・色（1.5px solid #cbd5e1）を設定します */
     border: 1.5px solid #cbd5e1;
+    /* 背景色またはグラデーション（#ffffff）を設定します */
     background: #ffffff;
+    /* 文字色（#334155）を設定します */
     color: #334155;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
+    /* 状態変化時のなめらかなアニメーション設定（all var(--transition-fast)）です */
     transition: all var(--transition-fast);
 }
 
+/* セレクタ「.closet-cat-btn.active」に対するスタイル定義を開始します */
 .closet-cat-btn.active {
+    /* 背景色またはグラデーション（#111111）を設定します */
     background: #111111;
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
+    /* 枠線の色（#111111）を変更します */
     border-color: #111111;
 }
 
+/* セレクタ「.closet-confirm-input」に対するスタイル定義を開始します */
 .closet-confirm-input {
+    /* 要素の横幅（100%）を設定します */
     width: 100%;
+    /* 要素の下側の外側余白（12px）を設定します */
     margin-bottom: 12px;
 }
 
+/* セレクタ「.closet-confirm-actions」に対するスタイル定義を開始します */
 .closet-confirm-actions {
+    /* 要素の上側の外側余白（18px）を設定します */
     margin-top: 18px;
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 主軸方向の子要素の配置・間隔揃え（flex-end）を指定します */
     justify-content: flex-end;
+    /* 子要素どうしの間隔（10px）を設定します */
     gap: 10px;
 }
 
@@ -2533,15 +3218,25 @@
 /* 12. 1週間平均サマリーピル装飾 */
 /* -------------------------------------------------------------------------- */
 .weekly-avg-summary-pill {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（5px）を設定します */
     gap: 5px;
+    /* 文字サイズ（0.75rem）を設定します */
     font-size: 0.75rem;
+    /* 文字の太さ（600）を設定します */
     font-weight: 600;
+    /* 文字色（#f8fafc）を設定します */
     color: #f8fafc;
+    /* 背景色またはグラデーション（rgba(255, 255, 255, 0.13)）を設定します */
     background: rgba(255, 255, 255, 0.13);
+    /* 枠線の太さ・種類・色（1px solid rgba(255, 255, 255, 0.25)）を設定します */
     border: 1px solid rgba(255, 255, 255, 0.25);
+    /* 要素の内側余白（3px 11px）を設定します */
     padding: 3px 11px;
+    /* 角丸の半径（20px）を設定します */
     border-radius: 20px;
 }
 
@@ -2549,186 +3244,315 @@
 /* 13. 試着室「重ね着 ON/OFF」ボタン・重ね着レイヤー・瞬時生成演出・非対応バナー */
 /* -------------------------------------------------------------------------- */
 .btn-toolbar-layering {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（5px）を設定します */
     gap: 5px;
+    /* 要素の内側余白（5px 10px）を設定します */
     padding: 5px 10px;
+    /* 角丸の半径（6px）を設定します */
     border-radius: 6px;
+    /* 枠線の太さ・種類・色（1px solid var(--color-gray-light)）を設定します */
     border: 1px solid var(--color-gray-light);
+    /* 背景色またはグラデーション（#ffffff）を設定します */
     background: #ffffff;
+    /* 文字色（var(--color-black)）を設定します */
     color: var(--color-black);
+    /* 文字サイズ（0.76rem）を設定します */
     font-size: 0.76rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
+    /* 空白とテキスト折り返し制御（nowrap）を指定します */
     white-space: nowrap;
+    /* 状態変化時のなめらかなアニメーション設定（all var(--transition-fast)）です */
     transition: all var(--transition-fast);
 }
 
+/* セレクタ「.btn-toolbar-layering:hover:not(:disabled)」に対するスタイル定義を開始します */
 .btn-toolbar-layering:hover:not(:disabled) {
+    /* 枠線の色（var(--color-black)）を変更します */
     border-color: var(--color-black);
+    /* 背景色またはグラデーション（#f8fafc）を設定します */
     background: #f8fafc;
 }
 
+/* セレクタ「.btn-toolbar-layering:disabled」に対するスタイル定義を開始します */
 .btn-toolbar-layering:disabled {
+    /* 要素の不透明度（0.42）を設定します */
     opacity: 0.42;
+    /* マウスホバー時のカーソル形状（not-allowed）を指定します */
     cursor: not-allowed;
+    /* 背景色またはグラデーション（#f4f4f5）を設定します */
     background: #f4f4f5;
+    /* 文字色（#71717a）を設定します */
     color: #71717a;
+    /* 枠線の色（#e4e4e7）を変更します */
     border-color: #e4e4e7;
 }
 
+/* セレクタ「.btn-toolbar-layering.is-active」に対するスタイル定義を開始します */
 .btn-toolbar-layering.is-active {
+    /* 背景色またはグラデーション（#111111）を設定します */
     background: #111111;
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
+    /* 枠線の色（#111111）を変更します */
     border-color: #111111;
+    /* 立体感を出すドロップシャドウ（0 2px 8px rgba(17, 17, 17, 0.2)）を付けます */
     box-shadow: 0 2px 8px rgba(17, 17, 17, 0.2);
 }
 
+/* セレクタ「.btn-toolbar-layering.is-active:hover:not(:disabled)」に対するスタイル定義を開始します */
 .btn-toolbar-layering.is-active:hover:not(:disabled) {
+    /* 背景色またはグラデーション（#27272a）を設定します */
     background: #27272a;
+    /* 枠線の色（#27272a）を変更します */
     border-color: #27272a;
 }
 
+/* セレクタ「.btn-toolbar-layering.is-unsupported:not(:disabled)」に対するスタイル定義を開始します */
 .btn-toolbar-layering.is-unsupported:not(:disabled) {
+    /* 枠線の色（#f59e0b）を変更します */
     border-color: #f59e0b;
+    /* 文字色（#92400e）を設定します */
     color: #92400e;
+    /* 背景色またはグラデーション（#fffbeb）を設定します */
     background: #fffbeb;
 }
 
+/* セレクタ「.layering-state-pill」に対するスタイル定義を開始します */
 .layering-state-pill {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（center）を指定します */
     justify-content: center;
+    /* 要素の最小横幅（28px）を設定します */
     min-width: 28px;
+    /* 要素の内側余白（1px 6px）を設定します */
     padding: 1px 6px;
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
+    /* 文字サイズ（0.65rem）を設定します */
     font-size: 0.65rem;
+    /* 文字の太さ（800）を設定します */
     font-weight: 800;
+    /* 文字と文字の横間隔（0.03em）を調整します */
     letter-spacing: 0.03em;
+    /* 背景色またはグラデーション（#e4e4e7）を設定します */
     background: #e4e4e7;
+    /* 文字色（#52525b）を設定します */
     color: #52525b;
+    /* 状態変化時のなめらかなアニメーション設定（all var(--transition-fast)）です */
     transition: all var(--transition-fast);
 }
 
+/* セレクタ「.btn-toolbar-layering.is-active .layering-state-pill」に対するスタイル定義を開始します */
 .btn-toolbar-layering.is-active .layering-state-pill {
+    /* 背景色またはグラデーション（#22c55e）を設定します */
     background: #22c55e;
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
 }
 
 /* 重ね着合成レイヤー（アウター＋トップスを統合した上半身3:4スロット・ドラッグ移動＆リサイズ対応） */
 .layer-layered-upper {
+    /* 基準位置の上端からの距離（28px）を指定します */
     top: 28px;
+    /* 要素の横幅（156px）を設定します */
     width: 156px;
+    /* 要素の高さ（208px）を設定します */
     height: 208px;
+    /* CSSプロパティ transform-origin に値（center bottom）を設定します */
     transform-origin: center bottom;
+    /* 要素どうしの重なり順（手前・奥: 7）を指定します */
     z-index: 7;
 }
 
+/* セレクタ「.layer-layered-upper .layer-content」に対するスタイル定義を開始します */
 .layer-layered-upper .layer-content {
+    /* 交差軸方向の子要素の揃え位置（flex-start）を指定します */
     align-items: flex-start;
 }
 
 /* 重ね着ON中：個別のトップス・アウターを隠して重ね着OFF時と全く同じ大きさ(--pair-scale: 0.9)で中央揃え表示 */
 .mannequin-model-wrap.is-layered-mode .layer-tops,
 .mannequin-model-wrap.is-layered-mode .layer-outer {
+    /* 要素の不透明度（0）を設定します */
     opacity: 0;
+    /* CSSプロパティ visibility に値（hidden）を設定します */
     visibility: hidden;
+    /* クリック・タッチイベントの受け付け可否（none）を設定します */
     pointer-events: none;
 }
 
+/* セレクタ「.mannequin-model-wrap.is-layered-mode .layer-laye…」に対するスタイル定義を開始します */
 .mannequin-model-wrap.is-layered-mode .layer-layered-upper {
+    /* 基準位置の左端からの距離（50%）を指定します */
     left: 50%;
+    /* CSSカスタム変数 --pair-scale に値（0.9）を設定します */
     --pair-scale: 0.9;
 }
 
+/* セレクタ「.mannequin-model-wrap.is-layered-mode .layer-bottoms」に対するスタイル定義を開始します */
 .mannequin-model-wrap.is-layered-mode .layer-bottoms {
+    /* 基準位置の左端からの距離（50%）を指定します */
     left: 50%;
+    /* CSSカスタム変数 --layout-y に値（0px）を設定します */
     --layout-y: 0px;
+    /* CSSカスタム変数 --pair-scale に値（0.9）を設定します */
     --pair-scale: 0.9;
 }
 
+/* セレクタ「.layered-reveal-in」に対するスタイル定義を開始します */
 .layered-reveal-in {
+    /* キーフレームアニメーション設定（layeredRevealIn 0.28s cubic-bezie…）を適用します */
     animation: layeredRevealIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* アニメーション「layeredRevealIn」の動きのステップを定義します */
 @keyframes layeredRevealIn {
+    /* セレクタ「0%」に対するスタイル定義を開始します */
     0% {
+        /* 要素の不透明度（0）を設定します */
         opacity: 0;
+        /* 移動・拡大縮小・回転などの変形（scale(0.96)）を適用します */
         transform: scale(0.96);
+        /* ぼかしや明るさ・影などのビジュアル効果（blur(3px)）を適用します */
         filter: blur(3px);
     }
+    /* セレクタ「100%」に対するスタイル定義を開始します */
     100% {
+        /* 要素の不透明度（1）を設定します */
         opacity: 1;
+        /* 移動・拡大縮小・回転などの変形（scale(1)）を適用します */
         transform: scale(1);
+        /* ぼかしや明るさ・影などのビジュアル効果（blur(0)）を適用します */
         filter: blur(0);
     }
 }
 
 /* 瞬時重ね着エフェクトオーバーレイ */
 .layering-gen-overlay {
+    /* 要素の配置基準モード（absolute）を指定します */
     position: absolute;
+    /* 上下左右の配置オフセット（0）をまとめて指定します */
     inset: 0;
+    /* 要素どうしの重なり順（手前・奥: 22）を指定します */
     z-index: 22;
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（center）を指定します */
     justify-content: center;
+    /* 背景色またはグラデーション（rgba(255, 255, 255, 0.56)）を設定します */
     background: rgba(255, 255, 255, 0.56);
+    /* 背景のすりガラス効果等（blur(3px)）を適用します */
     backdrop-filter: blur(3px);
+    /* クリック・タッチイベントの受け付け可否（none）を設定します */
     pointer-events: none;
+    /* 角丸の半径（inherit）を設定します */
     border-radius: inherit;
 }
 
+/* セレクタ「.layering-gen-badge」に対するスタイル定義を開始します */
 .layering-gen-badge {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（8px）を設定します */
     gap: 8px;
+    /* 要素の内側余白（8px 16px）を設定します */
     padding: 8px 16px;
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
+    /* 背景色またはグラデーション（rgba(17, 17, 17, 0.9)）を設定します */
     background: rgba(17, 17, 17, 0.9);
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
+    /* 文字サイズ（0.78rem）を設定します */
     font-size: 0.78rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 立体感を出すドロップシャドウ（0 8px 20px rgba(0, 0, 0, 0.16)）を付けます */
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
 }
 
+/* セレクタ「.layering-gen-spinner」に対するスタイル定義を開始します */
 .layering-gen-spinner {
+    /* 要素の横幅（14px）を設定します */
     width: 14px;
+    /* 要素の高さ（14px）を設定します */
     height: 14px;
+    /* 角丸の半径（50%）を設定します */
     border-radius: 50%;
+    /* 枠線の太さ・種類・色（2px solid rgba(255, 255, 255, 0.28)）を設定します */
     border: 2px solid rgba(255, 255, 255, 0.28);
+    /* CSSプロパティ border-top-color に値（#ffffff）を設定します */
     border-top-color: #ffffff;
+    /* キーフレームアニメーション設定（layeringSpin 0.65s linear infinite）を適用します */
     animation: layeringSpin 0.65s linear infinite;
 }
 
+/* アニメーション「layeringSpin」の動きのステップを定義します */
 @keyframes layeringSpin {
+    /* セレクタ「to」に対するスタイル定義を開始します */
     to {
+        /* 移動・拡大縮小・回転などの変形（rotate(360deg)）を適用します */
         transform: rotate(360deg);
     }
 }
 
 /* 性別不一致などの非対応メッセージバナー */
 .layering-status-banner {
+    /* 要素の配置基準モード（absolute）を指定します */
     position: absolute;
+    /* 基準位置の上端からの距離（58px）を指定します */
     top: 58px;
+    /* 基準位置の左端からの距離（50%）を指定します */
     left: 50%;
+    /* 移動・拡大縮小・回転などの変形（translateX(-50%)）を適用します */
     transform: translateX(-50%);
+    /* 要素どうしの重なり順（手前・奥: 26）を指定します */
     z-index: 26;
+    /* 要素の最大横幅（calc(100% - 28px)）を制限します */
     max-width: calc(100% - 28px);
+    /* 要素の内側余白（7px 13px）を設定します */
     padding: 7px 13px;
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
+    /* 文字サイズ（0.74rem）を設定します */
     font-size: 0.74rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 1行あたりの行間（1.35）を設定します */
     line-height: 1.35;
+    /* テキストの水平揃え位置（center）を指定します */
     text-align: center;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（center）を指定します */
     justify-content: center;
+    /* 立体感を出すドロップシャドウ（0 4px 14px rgba(0, 0, 0, 0.1)）を付けます */
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+    /* キーフレームアニメーション設定（fadeIn 0.18s ease-out）を適用します */
     animation: fadeIn 0.18s ease-out;
 }
 
+/* セレクタ「.layering-status-banner.is-error」に対するスタイル定義を開始します */
 .layering-status-banner.is-error {
+    /* 背景色またはグラデーション（rgba(254, 242, 242, 0.96)）を設定します */
     background: rgba(254, 242, 242, 0.96);
+    /* 文字色（#991b1b）を設定します */
     color: #991b1b;
+    /* 枠線の太さ・種類・色（1px solid #fecaca）を設定します */
     border: 1px solid #fecaca;
 }
 
@@ -2736,10 +3560,13 @@
 /* 14. スマホ専用スワイプドックのベース設定（PC時は非表示・従来3列を維持） */
 /* -------------------------------------------------------------------------- */
 .stage-canvas-row {
+    /* 要素のレイアウト方式（contents）を指定します */
     display: contents;
 }
 
+/* セレクタ「.mobile-stage-dock」に対するスタイル定義を開始します */
 .mobile-stage-dock {
+    /* 要素のレイアウト方式（none）を指定します */
     display: none;
 }
 
@@ -2747,43 +3574,73 @@
 /* 15. MANEKIN AI STUDIO 左カラム切替スイッチ（手持ち服 ⇄ ブランド商品） */
 /* -------------------------------------------------------------------------- */
 .studio-left-switcher {
+    /* 要素のレイアウト方式（grid）を指定します */
     display: grid;
+    /* グリッドの横列（カラム）構成（1fr 1fr）を定義します */
     grid-template-columns: 1fr 1fr;
+    /* 子要素どうしの間隔（4px）を設定します */
     gap: 4px;
+    /* 要素の内側余白（4px）を設定します */
     padding: 4px;
+    /* 背景色またはグラデーション（#f1f5f9）を設定します */
     background: #f1f5f9;
+    /* 枠線の太さ・種類・色（1px solid #e2e8f0）を設定します */
     border: 1px solid #e2e8f0;
+    /* 角丸の半径（8px）を設定します */
     border-radius: 8px;
+    /* 要素の下側の外側余白（12px）を設定します */
     margin-bottom: 12px;
 }
 
+/* セレクタ「.studio-left-switch-btn」に対するスタイル定義を開始します */
 .studio-left-switch-btn {
+    /* 枠線の太さ・種類・色（none）を設定します */
     border: none;
+    /* 背景色またはグラデーション（transparent）を設定します */
     background: transparent;
+    /* 文字色（#475569）を設定します */
     color: #475569;
+    /* 文字サイズ（0.78rem）を設定します */
     font-size: 0.78rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 要素の内側余白（8px 6px）を設定します */
     padding: 8px 6px;
+    /* 角丸の半径（6px）を設定します */
     border-radius: 6px;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
+    /* 状態変化時のなめらかなアニメーション設定（all 0.16s ease）です */
     transition: all 0.16s ease;
+    /* 空白とテキスト折り返し制御（nowrap）を指定します */
     white-space: nowrap;
 }
 
+/* セレクタ「.studio-left-switch-btn:hover」に対するスタイル定義を開始します */
 .studio-left-switch-btn:hover {
+    /* 文字色（#111111）を設定します */
     color: #111111;
 }
 
+/* セレクタ「.studio-left-switch-btn.active」に対するスタイル定義を開始します */
 .studio-left-switch-btn.active {
+    /* 背景色またはグラデーション（#111111）を設定します */
     background: #111111;
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
+    /* 立体感を出すドロップシャドウ（0 2px 6px rgba(17, 17, 17, 0.16)）を付けます */
     box-shadow: 0 2px 6px rgba(17, 17, 17, 0.16);
 }
 
+/* セレクタ「.studio-left-pane」に対するスタイル定義を開始します */
 .studio-left-pane {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 要素の最小高さ（0）を確保します */
     min-height: 0;
+    /* フレックスアイテムの伸縮比率・基準サイズ（1）を設定します */
     flex: 1;
 }
 
@@ -2791,247 +3648,423 @@
 /* 16. MANEKIN AI STUDIO 右カラム：選択アイテムのレビュー表示パネル */
 /* -------------------------------------------------------------------------- */
 .col-badge-review {
+    /* 背景色またはグラデーション（#fef3c7）を設定します */
     background: #fef3c7;
+    /* 文字色（#b45309）を設定します */
     color: #b45309;
 }
 
+/* セレクタ「.studio-review-panel-body」に対するスタイル定義を開始します */
 .studio-review-panel-body {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 子要素どうしの間隔（12px）を設定します */
     gap: 12px;
+    /* 要素の最小高さ（0）を確保します */
     min-height: 0;
+    /* フレックスアイテムの伸縮比率・基準サイズ（1）を設定します */
     flex: 1;
 }
 
+/* セレクタ「.studio-review-target-card」に対するスタイル定義を開始します */
 .studio-review-target-card {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（10px）を設定します */
     gap: 10px;
+    /* 要素の内側余白（10px）を設定します */
     padding: 10px;
+    /* 角丸の半径（8px）を設定します */
     border-radius: 8px;
+    /* 背景色またはグラデーション（#fafafa）を設定します */
     background: #fafafa;
+    /* 枠線の太さ・種類・色（1px solid #e5e7eb）を設定します */
     border: 1px solid #e5e7eb;
 }
 
+/* セレクタ「.studio-review-target-thumb-wrap」に対するスタイル定義を開始します */
 .studio-review-target-thumb-wrap {
+    /* 要素の横幅（48px）を設定します */
     width: 48px;
+    /* 要素の高さ（54px）を設定します */
     height: 54px;
+    /* 角丸の半径（6px）を設定します */
     border-radius: 6px;
+    /* 背景色またはグラデーション（#ffffff）を設定します */
     background: #ffffff;
+    /* 枠線の太さ・種類・色（1px solid #e5e7eb）を設定します */
     border: 1px solid #e5e7eb;
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（center）を指定します */
     justify-content: center;
+    /* スペース不足時の縮みやすさ（0）を設定します */
     flex-shrink: 0;
+    /* 領域外へのはみ出し表示制御（hidden）を設定します */
     overflow: hidden;
 }
 
+/* セレクタ「.studio-review-target-thumb」に対するスタイル定義を開始します */
 .studio-review-target-thumb {
+    /* 要素の横幅（100%）を設定します */
     width: 100%;
+    /* 要素の高さ（100%）を設定します */
     height: 100%;
+    /* 画像の枠内収め方（contain）を指定します */
     object-fit: contain;
+    /* 要素の内側余白（3px）を設定します */
     padding: 3px;
 }
 
+/* セレクタ「.studio-review-target-info」に対するスタイル定義を開始します */
 .studio-review-target-info {
+    /* 要素の最小横幅（0）を設定します */
     min-width: 0;
+    /* フレックスアイテムの伸縮比率・基準サイズ（1）を設定します */
     flex: 1;
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 子要素どうしの間隔（3px）を設定します */
     gap: 3px;
 }
 
+/* セレクタ「.studio-review-target-badge」に対するスタイル定義を開始します */
 .studio-review-target-badge {
+    /* 要素のレイアウト方式（inline-block）を指定します */
     display: inline-block;
+    /* この要素単体の交差軸揃え位置（flex-start）を指定します */
     align-self: flex-start;
+    /* 文字サイズ（0.62rem）を設定します */
     font-size: 0.62rem;
+    /* 文字の太さ（800）を設定します */
     font-weight: 800;
+    /* 文字と文字の横間隔（0.04em）を調整します */
     letter-spacing: 0.04em;
+    /* 要素の内側余白（2px 7px）を設定します */
     padding: 2px 7px;
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
 }
 
+/* セレクタ「.studio-review-target-badge.is-brand」に対するスタイル定義を開始します */
 .studio-review-target-badge.is-brand {
+    /* 背景色またはグラデーション（#111111）を設定します */
     background: #111111;
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
 }
 
+/* セレクタ「.studio-review-target-badge.is-owned」に対するスタイル定義を開始します */
 .studio-review-target-badge.is-owned {
+    /* 背景色またはグラデーション（#dbeafe）を設定します */
     background: #dbeafe;
+    /* 文字色（#1d4ed8）を設定します */
     color: #1d4ed8;
 }
 
+/* セレクタ「.studio-review-target-name」に対するスタイル定義を開始します */
 .studio-review-target-name {
+    /* 文字サイズ（0.82rem）を設定します */
     font-size: 0.82rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（#111111）を設定します */
     color: #111111;
+    /* 1行あたりの行間（1.3）を設定します */
     line-height: 1.3;
+    /* 領域外へのはみ出し表示制御（hidden）を設定します */
     overflow: hidden;
+    /* はみ出し文字の省略表示方式（ellipsis）を指定します */
     text-overflow: ellipsis;
+    /* 要素のレイアウト方式（-webkit-box）を指定します */
     display: -webkit-box;
+    /* 複数行テキストの最大表示行数（2行）を制限します */
     -webkit-line-clamp: 2;
+    /* 行数制限ボックスの並び方向（vertical）を指定します */
     -webkit-box-orient: vertical;
 }
 
+/* セレクタ「.studio-review-detail-link」に対するスタイル定義を開始します */
 .studio-review-detail-link {
+    /* 文字サイズ（0.7rem）を設定します */
     font-size: 0.7rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（#52525b）を設定します */
     color: #52525b;
+    /* 下線などのテキスト装飾（underline）を設定します */
     text-decoration: underline;
+    /* この要素単体の交差軸揃え位置（flex-start）を指定します */
     align-self: flex-start;
 }
 
+/* セレクタ「.studio-review-detail-link:hover」に対するスタイル定義を開始します */
 .studio-review-detail-link:hover {
+    /* 文字色（#111111）を設定します */
     color: #111111;
 }
 
+/* セレクタ「.studio-review-summary-card」に対するスタイル定義を開始します */
 .studio-review-summary-card {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（space-between）を指定します */
     justify-content: space-between;
+    /* 子要素どうしの間隔（10px）を設定します */
     gap: 10px;
+    /* 要素の内側余白（12px 14px）を設定します */
     padding: 12px 14px;
+    /* 角丸の半径（10px）を設定します */
     border-radius: 10px;
+    /* 背景色またはグラデーション（linear-gradient(135deg, #18181b 0…）を設定します */
     background: linear-gradient(135deg, #18181b 0%, #27272a 100%);
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
 }
 
+/* セレクタ「.studio-review-summary-score」に対するスタイル定義を開始します */
 .studio-review-summary-score {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（baseline）を指定します */
     align-items: baseline;
+    /* 子要素どうしの間隔（3px）を設定します */
     gap: 3px;
 }
 
+/* セレクタ「.studio-review-score-num」に対するスタイル定義を開始します */
 .studio-review-score-num {
+    /* 文字サイズ（1.75rem）を設定します */
     font-size: 1.75rem;
+    /* 文字の太さ（800）を設定します */
     font-weight: 800;
+    /* 1行あたりの行間（1）を設定します */
     line-height: 1;
+    /* 数字の幅揃え表示設定（tabular-nums）を指定します */
     font-variant-numeric: tabular-nums;
 }
 
+/* セレクタ「.studio-review-score-denom」に対するスタイル定義を開始します */
 .studio-review-score-denom {
+    /* 文字サイズ（0.72rem）を設定します */
     font-size: 0.72rem;
+    /* 文字色（#a1a1aa）を設定します */
     color: #a1a1aa;
 }
 
+/* セレクタ「.studio-review-summary-right」に対するスタイル定義を開始します */
 .studio-review-summary-right {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 交差軸方向の子要素の揃え位置（flex-end）を指定します */
     align-items: flex-end;
+    /* 子要素どうしの間隔（4px）を設定します */
     gap: 4px;
 }
 
+/* セレクタ「.studio-review-summary-right .review-star」に対するスタイル定義を開始します */
 .studio-review-summary-right .review-star {
+    /* 文字サイズ（1rem）を設定します */
     font-size: 1rem;
 }
 
+/* セレクタ「.studio-review-count-label」に対するスタイル定義を開始します */
 .studio-review-count-label {
+    /* 文字サイズ（0.72rem）を設定します */
     font-size: 0.72rem;
+    /* 文字色（#e4e4e7）を設定します */
     color: #e4e4e7;
 }
 
+/* セレクタ「.studio-review-cards-list」に対するスタイル定義を開始します */
 .studio-review-cards-list {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 子要素どうしの間隔（10px）を設定します */
     gap: 10px;
+    /* 要素の最大高さ（460px）を制限します */
     max-height: 460px;
+    /* 縦方向のはみ出し・スクロール制御（auto）を設定します */
     overflow-y: auto;
+    /* 要素の右側の内側余白（2px）を設定します */
     padding-right: 2px;
 }
 
+/* セレクタ「.studio-review-card」に対するスタイル定義を開始します */
 .studio-review-card {
+    /* 要素の内側余白（12px）を設定します */
     padding: 12px;
+    /* 角丸の半径（8px）を設定します */
     border-radius: 8px;
+    /* 枠線の太さ・種類・色（1px solid #e4e4e7）を設定します */
     border: 1px solid #e4e4e7;
+    /* 背景色またはグラデーション（#ffffff）を設定します */
     background: #ffffff;
+    /* 立体感を出すドロップシャドウ（0 1px 3px rgba(0, 0, 0, 0.03)）を付けます */
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
 }
 
+/* セレクタ「.studio-review-card-head」に対するスタイル定義を開始します */
 .studio-review-card-head {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（5px）を設定します */
     gap: 5px;
+    /* 要素の下側の外側余白（5px）を設定します */
     margin-bottom: 5px;
 }
 
+/* セレクタ「.studio-review-card-head .review-star」に対するスタイル定義を開始します */
 .studio-review-card-head .review-star {
+    /* 文字サイズ（0.88rem）を設定します */
     font-size: 0.88rem;
 }
 
+/* セレクタ「.studio-review-card-rating」に対するスタイル定義を開始します */
 .studio-review-card-rating {
+    /* 文字サイズ（0.74rem）を設定します */
     font-size: 0.74rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（#111111）を設定します */
     color: #111111;
 }
 
+/* セレクタ「.studio-review-card-date」に対するスタイル定義を開始します */
 .studio-review-card-date {
+    /* 要素の左側の外側余白（auto）を設定します */
     margin-left: auto;
+    /* 文字サイズ（0.68rem）を設定します */
     font-size: 0.68rem;
+    /* 文字色（#9ca3af）を設定します */
     color: #9ca3af;
 }
 
+/* セレクタ「.studio-review-card-title」に対するスタイル定義を開始します */
 .studio-review-card-title {
+    /* 文字サイズ（0.84rem）を設定します */
     font-size: 0.84rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（#111111）を設定します */
     color: #111111;
+    /* 要素の外側余白（0 0 4px）を設定します */
     margin: 0 0 4px;
+    /* 1行あたりの行間（1.38）を設定します */
     line-height: 1.38;
 }
 
+/* セレクタ「.studio-review-card-comment」に対するスタイル定義を開始します */
 .studio-review-card-comment {
+    /* 文字サイズ（0.78rem）を設定します */
     font-size: 0.78rem;
+    /* 文字色（#3f3f46）を設定します */
     color: #3f3f46;
+    /* 要素の外側余白（0）を設定します */
     margin: 0;
+    /* 1行あたりの行間（1.55）を設定します */
     line-height: 1.55;
+    /* 長い単語・URLの折り返しルール（break-word）を指定します */
     word-break: break-word;
 }
 
+/* セレクタ「.studio-review-empty-state」に対するスタイル定義を開始します */
 .studio-review-empty-state {
+    /* テキストの水平揃え位置（center）を指定します */
     text-align: center;
+    /* 要素の内側余白（28px 16px）を設定します */
     padding: 28px 16px;
+    /* 角丸の半径（10px）を設定します */
     border-radius: 10px;
+    /* 枠線の太さ・種類・色（1px dashed #d4d4d8）を設定します */
     border: 1px dashed #d4d4d8;
+    /* 背景色またはグラデーション（#fafafa）を設定します */
     background: #fafafa;
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（6px）を設定します */
     gap: 6px;
 }
 
+/* セレクタ「.studio-review-empty-state.is-owned-state」に対するスタイル定義を開始します */
 .studio-review-empty-state.is-owned-state {
+    /* 背景色またはグラデーション（#f8fafc）を設定します */
     background: #f8fafc;
+    /* 枠線の色（#bfdbfe）を変更します */
     border-color: #bfdbfe;
 }
 
+/* セレクタ「.studio-review-empty-state.is-zero-reviews」に対するスタイル定義を開始します */
 .studio-review-empty-state.is-zero-reviews {
+    /* 背景色またはグラデーション（#fffbeb）を設定します */
     background: #fffbeb;
+    /* 枠線の色（#fde68a）を変更します */
     border-color: #fde68a;
 }
 
+/* セレクタ「.studio-review-empty-icon」に対するスタイル定義を開始します */
 .studio-review-empty-icon {
+    /* 文字サイズ（1.8rem）を設定します */
     font-size: 1.8rem;
+    /* 1行あたりの行間（1）を設定します */
     line-height: 1;
+    /* 文字色（#f59e0b）を設定します */
     color: #f59e0b;
 }
 
+/* セレクタ「.studio-review-empty-title」に対するスタイル定義を開始します */
 .studio-review-empty-title {
+    /* 文字サイズ（0.84rem）を設定します */
     font-size: 0.84rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（#18181b）を設定します */
     color: #18181b;
+    /* 要素の外側余白（0）を設定します */
     margin: 0;
 }
 
+/* セレクタ「.studio-review-empty-desc」に対するスタイル定義を開始します */
 .studio-review-empty-desc {
+    /* 文字サイズ（0.74rem）を設定します */
     font-size: 0.74rem;
+    /* 文字色（#6b7280）を設定します */
     color: #6b7280;
+    /* 要素の外側余白（0）を設定します */
     margin: 0;
+    /* 1行あたりの行間（1.55）を設定します */
     line-height: 1.55;
 }
 
+/* セレクタ「.studio-review-loading」に対するスタイル定義を開始します */
 .studio-review-loading {
+    /* テキストの水平揃え位置（center）を指定します */
     text-align: center;
+    /* 要素の内側余白（24px 10px）を設定します */
     padding: 24px 10px;
+    /* 文字サイズ（0.78rem）を設定します */
     font-size: 0.78rem;
+    /* 文字色（#71717a）を設定します */
     color: #71717a;
 }
 
@@ -3040,117 +4073,609 @@
 /* -------------------------------------------------------------------------- */
 /* マイクローゼットタブのカード差別化 */
 .closet-card.is-origin-purchased {
+    /* 枠線の色（#d4af37）を変更します */
     border-color: #d4af37;
+    /* 背景色またはグラデーション（linear-gradient(180deg, #fffdf7 0…）を設定します */
     background: linear-gradient(180deg, #fffdf7 0%, #ffffff 42%);
+    /* 立体感を出すドロップシャドウ（0 3px 10px rgba(180, 140, 20, 0.08)）を付けます */
     box-shadow: 0 3px 10px rgba(180, 140, 20, 0.08);
 }
 
+/* セレクタ「.closet-card.is-origin-registered」に対するスタイル定義を開始します */
 .closet-card.is-origin-registered {
+    /* 枠線の色（#bfdbfe）を変更します */
     border-color: #bfdbfe;
+    /* 背景色またはグラデーション（linear-gradient(180deg, #f8fbff 0…）を設定します */
     background: linear-gradient(180deg, #f8fbff 0%, #ffffff 42%);
 }
 
+/* セレクタ「.closet-badge-origin」に対するスタイル定義を開始します */
 .closet-badge-origin {
+    /* 要素の配置基準モード（absolute）を指定します */
     position: absolute;
+    /* 基準位置の上端からの距離（10px）を指定します */
     top: 10px;
+    /* 基準位置の左端からの距離（10px）を指定します */
     left: 10px;
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（4px）を設定します */
     gap: 4px;
+    /* 要素の内側余白（4px 9px）を設定します */
     padding: 4px 9px;
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
+    /* 文字サイズ（0.68rem）を設定します */
     font-size: 0.68rem;
+    /* 文字の太さ（800）を設定します */
     font-weight: 800;
+    /* 文字と文字の横間隔（0.02em）を調整します */
     letter-spacing: 0.02em;
+    /* 立体感を出すドロップシャドウ（0 2px 6px rgba(0, 0, 0, 0.14)）を付けます */
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
 }
 
+/* セレクタ「.closet-badge-origin.is-purchased」に対するスタイル定義を開始します */
 .closet-badge-origin.is-purchased {
+    /* 背景色またはグラデーション（#111111）を設定します */
     background: #111111;
+    /* 文字色（#fde68a）を設定します */
     color: #fde68a;
+    /* 枠線の太さ・種類・色（1px solid #d4af37）を設定します */
     border: 1px solid #d4af37;
 }
 
+/* セレクタ「.closet-badge-origin.is-registered」に対するスタイル定義を開始します */
 .closet-badge-origin.is-registered {
+    /* 背景色またはグラデーション（#eff6ff）を設定します */
     background: #eff6ff;
+    /* 文字色（#1d4ed8）を設定します */
     color: #1d4ed8;
+    /* 枠線の太さ・種類・色（1px solid #93c5fd）を設定します */
     border: 1px solid #93c5fd;
 }
 
 /* コーデ作成左カラムの手持ち服カード差別化 */
 .studio-item-card.is-origin-purchased {
+    /* 左辺の境界線（4px solid #d4af37）を設定します */
     border-left: 4px solid #d4af37;
+    /* 背景色またはグラデーション（#fffdf7）を設定します */
     background: #fffdf7;
 }
 
+/* セレクタ「.studio-item-card.is-origin-registered」に対するスタイル定義を開始します */
 .studio-item-card.is-origin-registered {
+    /* 左辺の境界線（4px solid #3b82f6）を設定します */
     border-left: 4px solid #3b82f6;
+    /* 背景色またはグラデーション（#f8fbff）を設定します */
     background: #f8fbff;
 }
 
+/* セレクタ「.studio-origin-pill」に対するスタイル定義を開始します */
 .studio-origin-pill {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（3px）を設定します */
     gap: 3px;
+    /* 要素の内側余白（1px 7px）を設定します */
     padding: 1px 7px;
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
+    /* 文字サイズ（0.62rem）を設定します */
     font-size: 0.62rem;
+    /* 文字の太さ（800）を設定します */
     font-weight: 800;
+    /* 1行あたりの行間（1.35）を設定します */
     line-height: 1.35;
+    /* 空白とテキスト折り返し制御（nowrap）を指定します */
     white-space: nowrap;
 }
 
+/* セレクタ「.studio-origin-pill.is-purchased」に対するスタイル定義を開始します */
 .studio-origin-pill.is-purchased {
+    /* 背景色またはグラデーション（#111111）を設定します */
     background: #111111;
+    /* 文字色（#fde68a）を設定します */
     color: #fde68a;
 }
 
+/* セレクタ「.studio-origin-pill.is-registered」に対するスタイル定義を開始します */
 .studio-origin-pill.is-registered {
+    /* 背景色またはグラデーション（#dbeafe）を設定します */
     background: #dbeafe;
+    /* 文字色（#1d4ed8）を設定します */
     color: #1d4ed8;
 }
 
 /* 試着室下部の着用中チップ差別化 */
 .wearing-chip.is-chip-purchased {
+    /* 枠線の色（#d4af37）を変更します */
     border-color: #d4af37;
+    /* 背景色またはグラデーション（#fffbeb）を設定します */
     background: #fffbeb;
+    /* 文字色（#78350f）を設定します */
     color: #78350f;
 }
 
+/* セレクタ「.wearing-chip.is-chip-registered」に対するスタイル定義を開始します */
 .wearing-chip.is-chip-registered {
+    /* 枠線の色（#93c5fd）を変更します */
     border-color: #93c5fd;
+    /* 背景色またはグラデーション（#eff6ff）を設定します */
     background: #eff6ff;
+    /* 文字色（#1e40af）を設定します */
     color: #1e40af;
 }
 
 /* スマホ用スワイプドックのミニバッジ差別化 */
 .mobile-dock-item.is-origin-purchased {
+    /* 枠線の色（#d4af37）を変更します */
     border-color: #d4af37;
+    /* 背景色またはグラデーション（#fffdf7）を設定します */
     background: #fffdf7;
 }
 
+/* セレクタ「.mobile-dock-item.is-origin-registered」に対するスタイル定義を開始します */
 .mobile-dock-item.is-origin-registered {
+    /* 枠線の色（#93c5fd）を変更します */
     border-color: #93c5fd;
+    /* 背景色またはグラデーション（#f8fbff）を設定します */
     background: #f8fbff;
 }
 
+/* セレクタ「.mobile-dock-origin-badge」に対するスタイル定義を開始します */
 .mobile-dock-origin-badge {
+    /* 要素の配置基準モード（absolute）を指定します */
     position: absolute;
+    /* 基準位置の左端からの距離（4px）を指定します */
     left: 4px;
+    /* 基準位置の上端からの距離（4px）を指定します */
     top: 4px;
+    /* 要素の内側余白（1px 5px）を設定します */
     padding: 1px 5px;
+    /* 角丸の半径（4px）を設定します */
     border-radius: 4px;
+    /* 文字サイズ（0.56rem）を設定します */
     font-size: 0.56rem;
+    /* 文字の太さ（800）を設定します */
     font-weight: 800;
+    /* 1行あたりの行間（1.25）を設定します */
     line-height: 1.25;
 }
 
+/* セレクタ「.mobile-dock-origin-badge.is-purchased」に対するスタイル定義を開始します */
 .mobile-dock-origin-badge.is-purchased {
+    /* 背景色またはグラデーション（#111111）を設定します */
     background: #111111;
+    /* 文字色（#fde68a）を設定します */
     color: #fde68a;
 }
 
+/* セレクタ「.mobile-dock-origin-badge.is-registered」に対するスタイル定義を開始します */
 .mobile-dock-origin-badge.is-registered {
+    /* 背景色またはグラデーション（#2563eb）を設定します */
     background: #2563eb;
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 18. AI CLOSET CHECK 性別選択 & 右カラム「手持ち服おすすめ提案」UI */
+/* -------------------------------------------------------------------------- */
+.closet-confirm-gender-grid {
+    /* 要素のレイアウト方式（grid）を指定します */
+    display: grid;
+    /* グリッドの横列（カラム）構成（1fr 1fr）を定義します */
+    grid-template-columns: 1fr 1fr;
+    /* 子要素どうしの間隔（8px）を設定します */
+    gap: 8px;
+}
+
+/* セレクタ「.closet-gender-btn」に対するスタイル定義を開始します */
+.closet-gender-btn {
+    /* 要素の内側余白（9px 10px）を設定します */
+    padding: 9px 10px;
+    /* 枠線の太さ・種類・色（1.5px solid #d4d4d8）を設定します */
+    border: 1.5px solid #d4d4d8;
+    /* 角丸の半径（6px）を設定します */
+    border-radius: 6px;
+    /* 背景色またはグラデーション（#ffffff）を設定します */
+    background: #ffffff;
+    /* 文字色（#3f3f46）を設定します */
+    color: #3f3f46;
+    /* 文字サイズ（0.82rem）を設定します */
+    font-size: 0.82rem;
+    /* 文字の太さ（700）を設定します */
+    font-weight: 700;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
+    cursor: pointer;
+    /* 状態変化時のなめらかなアニメーション設定（all 0.15s ease）です */
+    transition: all 0.15s ease;
+}
+
+/* セレクタ「.closet-gender-btn:hover」に対するスタイル定義を開始します */
+.closet-gender-btn:hover {
+    /* 枠線の色（#111111）を変更します */
+    border-color: #111111;
+    /* 文字色（#111111）を設定します */
+    color: #111111;
+}
+
+/* セレクタ「.closet-gender-btn.active」に対するスタイル定義を開始します */
+.closet-gender-btn.active {
+    /* 背景色またはグラデーション（#111111）を設定します */
+    background: #111111;
+    /* 枠線の色（#111111）を変更します */
+    border-color: #111111;
+    /* 文字色（#ffffff）を設定します */
+    color: #ffffff;
+}
+
+/* セレクタ「.studio-rec-badge-row」に対するスタイル定義を開始します */
+.studio-rec-badge-row {
+    /* 要素のレイアウト方式（flex）を指定します */
+    display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
+    align-items: center;
+    /* 子要素どうしの間隔（5px）を設定します */
+    gap: 5px;
+    /* フレックス子要素の折り返し有無（wrap）を指定します */
+    flex-wrap: wrap;
+}
+
+/* セレクタ「.studio-rec-gender-pill」に対するスタイル定義を開始します */
+.studio-rec-gender-pill {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
+    display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
+    align-items: center;
+    /* 要素の内側余白（1px 7px）を設定します */
+    padding: 1px 7px;
+    /* 角丸の半径（999px）を設定します */
+    border-radius: 999px;
+    /* 背景色またはグラデーション（#111111）を設定します */
+    background: #111111;
+    /* 文字色（#ffffff）を設定します */
+    color: #ffffff;
+    /* 文字サイズ（0.62rem）を設定します */
+    font-size: 0.62rem;
+    /* 文字の太さ（800）を設定します */
+    font-weight: 800;
+    /* 文字と文字の横間隔（0.03em）を調整します */
+    letter-spacing: 0.03em;
+}
+
+/* セレクタ「.studio-rec-cat-pill」に対するスタイル定義を開始します */
+.studio-rec-cat-pill {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
+    display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
+    align-items: center;
+    /* 要素の内側余白（1px 7px）を設定します */
+    padding: 1px 7px;
+    /* 角丸の半径（999px）を設定します */
+    border-radius: 999px;
+    /* 背景色またはグラデーション（#f4f4f5）を設定します */
+    background: #f4f4f5;
+    /* 文字色（#3f3f46）を設定します */
+    color: #3f3f46;
+    /* 文字サイズ（0.62rem）を設定します */
+    font-size: 0.62rem;
+    /* 文字の太さ（700）を設定します */
+    font-weight: 700;
+}
+
+/* セレクタ「.studio-rec-analysis-banner」に対するスタイル定義を開始します */
+.studio-rec-analysis-banner {
+    /* 要素の内側余白（10px 12px）を設定します */
+    padding: 10px 12px;
+    /* 角丸の半径（8px）を設定します */
+    border-radius: 8px;
+    /* 背景色またはグラデーション（linear-gradient(135deg, #18181b 0…）を設定します */
+    background: linear-gradient(135deg, #18181b 0%, #27272a 100%);
+    /* 文字色（#ffffff）を設定します */
+    color: #ffffff;
+    /* 要素のレイアウト方式（flex）を指定します */
+    display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
+    flex-direction: column;
+    /* 子要素どうしの間隔（4px）を設定します */
+    gap: 4px;
+}
+
+/* セレクタ「.studio-rec-analysis-head」に対するスタイル定義を開始します */
+.studio-rec-analysis-head {
+    /* 文字サイズ（0.76rem）を設定します */
+    font-size: 0.76rem;
+    /* 文字の太さ（800）を設定します */
+    font-weight: 800;
+    /* 文字と文字の横間隔（0.02em）を調整します */
+    letter-spacing: 0.02em;
+    /* 文字色（#fde68a）を設定します */
+    color: #fde68a;
+}
+
+/* セレクタ「.studio-rec-analysis-sub」に対するスタイル定義を開始します */
+.studio-rec-analysis-sub {
+    /* 文字サイズ（0.72rem）を設定します */
+    font-size: 0.72rem;
+    /* 文字色（#e4e4e7）を設定します */
+    color: #e4e4e7;
+    /* 1行あたりの行間（1.45）を設定します */
+    line-height: 1.45;
+}
+
+/* セレクタ「.studio-rec-list」に対するスタイル定義を開始します */
+.studio-rec-list {
+    /* 要素のレイアウト方式（flex）を指定します */
+    display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
+    flex-direction: column;
+    /* 子要素どうしの間隔（10px）を設定します */
+    gap: 10px;
+}
+
+/* セレクタ「.studio-rec-card」に対するスタイル定義を開始します */
+.studio-rec-card {
+    /* 要素の内側余白（11px）を設定します */
+    padding: 11px;
+    /* 角丸の半径（9px）を設定します */
+    border-radius: 9px;
+    /* 枠線の太さ・種類・色（1px solid #e4e4e7）を設定します */
+    border: 1px solid #e4e4e7;
+    /* 背景色またはグラデーション（#ffffff）を設定します */
+    background: #ffffff;
+    /* 立体感を出すドロップシャドウ（0 2px 6px rgba(0, 0, 0, 0.04)）を付けます */
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    /* 要素のレイアウト方式（flex）を指定します */
+    display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
+    flex-direction: column;
+    /* 子要素どうしの間隔（8px）を設定します */
+    gap: 8px;
+}
+
+/* セレクタ「.studio-rec-card-cat-row」に対するスタイル定義を開始します */
+.studio-rec-card-cat-row {
+    /* 要素のレイアウト方式（flex）を指定します */
+    display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
+    align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（space-between）を指定します */
+    justify-content: space-between;
+    /* 子要素どうしの間隔（6px）を設定します */
+    gap: 6px;
+}
+
+/* セレクタ「.studio-rec-cat-tag」に対するスタイル定義を開始します */
+.studio-rec-cat-tag {
+    /* 文字サイズ（0.68rem）を設定します */
+    font-size: 0.68rem;
+    /* 文字の太さ（800）を設定します */
+    font-weight: 800;
+    /* 文字色（#111111）を設定します */
+    color: #111111;
+    /* 文字と文字の横間隔（0.03em）を調整します */
+    letter-spacing: 0.03em;
+}
+
+/* セレクタ「.studio-rec-new-pill」に対するスタイル定義を開始します */
+.studio-rec-new-pill {
+    /* 文字サイズ（0.6rem）を設定します */
+    font-size: 0.6rem;
+    /* 文字の太さ（800）を設定します */
+    font-weight: 800;
+    /* 要素の内側余白（1px 6px）を設定します */
+    padding: 1px 6px;
+    /* 角丸の半径（3px）を設定します */
+    border-radius: 3px;
+    /* 背景色またはグラデーション（#111111）を設定します */
+    background: #111111;
+    /* 文字色（#ffffff）を設定します */
+    color: #ffffff;
+}
+
+/* セレクタ「.studio-rec-card-main」に対するスタイル定義を開始します */
+.studio-rec-card-main {
+    /* 要素のレイアウト方式（flex）を指定します */
+    display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
+    align-items: center;
+    /* 子要素どうしの間隔（10px）を設定します */
+    gap: 10px;
+}
+
+/* セレクタ「.studio-rec-card-thumb」に対するスタイル定義を開始します */
+.studio-rec-card-thumb {
+    /* 要素の横幅（54px）を設定します */
+    width: 54px;
+    /* 要素の高さ（62px）を設定します */
+    height: 62px;
+    /* 画像の枠内収め方（contain）を指定します */
+    object-fit: contain;
+    /* 角丸の半径（6px）を設定します */
+    border-radius: 6px;
+    /* 背景色またはグラデーション（#fafafa）を設定します */
+    background: #fafafa;
+    /* 枠線の太さ・種類・色（1px solid #ececec）を設定します */
+    border: 1px solid #ececec;
+    /* 要素の内側余白（3px）を設定します */
+    padding: 3px;
+    /* スペース不足時の縮みやすさ（0）を設定します */
+    flex-shrink: 0;
+}
+
+/* セレクタ「.studio-rec-card-info」に対するスタイル定義を開始します */
+.studio-rec-card-info {
+    /* 要素の最小横幅（0）を設定します */
+    min-width: 0;
+    /* フレックスアイテムの伸縮比率・基準サイズ（1）を設定します */
+    flex: 1;
+    /* 要素のレイアウト方式（flex）を指定します */
+    display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
+    flex-direction: column;
+    /* 子要素どうしの間隔（2px）を設定します */
+    gap: 2px;
+}
+
+/* セレクタ「.studio-rec-card-name」に対するスタイル定義を開始します */
+.studio-rec-card-name {
+    /* 文字サイズ（0.78rem）を設定します */
+    font-size: 0.78rem;
+    /* 文字の太さ（700）を設定します */
+    font-weight: 700;
+    /* 文字色（#111111）を設定します */
+    color: #111111;
+    /* 1行あたりの行間（1.3）を設定します */
+    line-height: 1.3;
+    /* 領域外へのはみ出し表示制御（hidden）を設定します */
+    overflow: hidden;
+    /* はみ出し文字の省略表示方式（ellipsis）を指定します */
+    text-overflow: ellipsis;
+    /* 要素のレイアウト方式（-webkit-box）を指定します */
+    display: -webkit-box;
+    /* 複数行テキストの最大表示行数（2行）を制限します */
+    -webkit-line-clamp: 2;
+    /* 行数制限ボックスの並び方向（vertical）を指定します */
+    -webkit-box-orient: vertical;
+}
+
+/* セレクタ「.studio-rec-card-price」に対するスタイル定義を開始します */
+.studio-rec-card-price {
+    /* 文字サイズ（0.78rem）を設定します */
+    font-size: 0.78rem;
+    /* 文字の太さ（800）を設定します */
+    font-weight: 800;
+    /* 文字色（#18181b）を設定します */
+    color: #18181b;
+}
+
+/* セレクタ「.studio-rec-card-reason」に対するスタイル定義を開始します */
+.studio-rec-card-reason {
+    /* 文字サイズ（0.68rem）を設定します */
+    font-size: 0.68rem;
+    /* 文字色（#52525b）を設定します */
+    color: #52525b;
+    /* 1行あたりの行間（1.35）を設定します */
+    line-height: 1.35;
+}
+
+/* セレクタ「.studio-rec-card-actions」に対するスタイル定義を開始します */
+.studio-rec-card-actions {
+    /* 要素のレイアウト方式（grid）を指定します */
+    display: grid;
+    /* グリッドの横列（カラム）構成（1fr auto auto）を定義します */
+    grid-template-columns: 1fr auto auto;
+    /* 子要素どうしの間隔（6px）を設定します */
+    gap: 6px;
+}
+
+/* セレクタ「.studio-rec-try-btn」に対するスタイル定義を開始します */
+.studio-rec-try-btn {
+    /* 枠線の太さ・種類・色（none）を設定します */
+    border: none;
+    /* 角丸の半径（6px）を設定します */
+    border-radius: 6px;
+    /* 背景色またはグラデーション（#111111）を設定します */
+    background: #111111;
+    /* 文字色（#ffffff）を設定します */
+    color: #ffffff;
+    /* 文字サイズ（0.74rem）を設定します */
+    font-size: 0.74rem;
+    /* 文字の太さ（700）を設定します */
+    font-weight: 700;
+    /* 要素の内側余白（6px 10px）を設定します */
+    padding: 6px 10px;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
+    cursor: pointer;
+    /* 状態変化時のなめらかなアニメーション設定（opacity 0.14s ease）です */
+    transition: opacity 0.14s ease;
+}
+
+/* セレクタ「.studio-rec-try-btn:hover」に対するスタイル定義を開始します */
+.studio-rec-try-btn:hover {
+    /* 要素の不透明度（0.88）を設定します */
+    opacity: 0.88;
+}
+
+/* セレクタ「.studio-rec-review-btn」に対するスタイル定義を開始します */
+.studio-rec-review-btn,
+.studio-rec-detail-btn {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
+    display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
+    align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（center）を指定します */
+    justify-content: center;
+    /* 枠線の太さ・種類・色（1px solid #d4d4d8）を設定します */
+    border: 1px solid #d4d4d8;
+    /* 角丸の半径（6px）を設定します */
+    border-radius: 6px;
+    /* 背景色またはグラデーション（#ffffff）を設定します */
+    background: #ffffff;
+    /* 文字色（#27272a）を設定します */
+    color: #27272a;
+    /* 文字サイズ（0.7rem）を設定します */
+    font-size: 0.7rem;
+    /* 文字の太さ（700）を設定します */
+    font-weight: 700;
+    /* 要素の内側余白（6px 9px）を設定します */
+    padding: 6px 9px;
+    /* 下線などのテキスト装飾（none）を設定します */
+    text-decoration: none;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
+    cursor: pointer;
+    /* 空白とテキスト折り返し制御（nowrap）を指定します */
+    white-space: nowrap;
+}
+
+/* セレクタ「.studio-rec-review-btn:hover」に対するスタイル定義を開始します */
+.studio-rec-review-btn:hover,
+/* セレクタ「.studio-rec-detail-btn:hover」に対するスタイル定義を開始します */
+.studio-rec-detail-btn:hover {
+    /* 枠線の色（#111111）を変更します */
+    border-color: #111111;
+    /* 文字色（#111111）を設定します */
+    color: #111111;
+}
+
+/* セレクタ「.studio-rec-try-all-btn」に対するスタイル定義を開始します */
+.studio-rec-try-all-btn {
+    /* 要素の横幅（100%）を設定します */
+    width: 100%;
+    /* 枠線の太さ・種類・色（none）を設定します */
+    border: none;
+    /* 角丸の半径（8px）を設定します */
+    border-radius: 8px;
+    /* 背景色またはグラデーション（#111111）を設定します */
+    background: #111111;
+    /* 文字色（#fde68a）を設定します */
+    color: #fde68a;
+    /* 文字サイズ（0.8rem）を設定します */
+    font-size: 0.8rem;
+    /* 文字の太さ（800）を設定します */
+    font-weight: 800;
+    /* 要素の内側余白（10px 12px）を設定します */
+    padding: 10px 12px;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
+    cursor: pointer;
+    /* 状態変化時のなめらかなアニメーション設定（opacity 0.15s ease）です */
+    transition: opacity 0.15s ease;
+}
+
+/* セレクタ「.studio-rec-try-all-btn:hover」に対するスタイル定義を開始します */
+.studio-rec-try-all-btn:hover {
+    /* 要素の不透明度（0.9）を設定します */
+    opacity: 0.9;
+}
+
+/* セレクタ「.studio-review-size-filter-bar」に対するスタイル定義を開始します */
+.studio-review-size-filter-bar {
+    /* 要素の下側の外側余白（2px）を設定します */
+    margin-bottom: 2px;
 }

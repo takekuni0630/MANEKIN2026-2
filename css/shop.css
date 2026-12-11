@@ -1,4 +1,5 @@
 @charset "UTF-8";
+/* CSSファイルの文字コードをUTF-8に指定します */
 /* ========================================================================== */
 /*  MANEKIN FASHION - ECショップ画面専用スタイル (css/shop.css) */
 /*  ヒーロー、商品カード、商品詳細、カート・注文、認証、マイページ、モーダル、フッターを定義します。 */
@@ -590,11 +591,15 @@
 .fav-btn.is-favorite svg {
     /* SVG アイコン図形の塗りつぶし色を var(--color-accent) に設定します */
     fill: var(--color-accent) !important;
+    /* CSSプロパティ stroke に値（var(--color-accent) !important）を設定します */
     stroke: var(--color-accent) !important;
 }
 
+/* セレクタ「.fav-btn.is-favorite svg path」に対するスタイル定義を開始します */
 .fav-btn.is-favorite svg path {
+    /* CSSプロパティ fill に値（var(--color-accent) !important）を設定します */
     fill: var(--color-accent) !important;
+    /* CSSプロパティ stroke に値（var(--color-accent) !important）を設定します */
     stroke: var(--color-accent) !important;
 }
 
@@ -1133,11 +1138,15 @@
 .btn-detail-fav.is-favorite svg {
     /* SVG アイコン図形の塗りつぶし色を var(--color-accent) に設定します */
     fill: var(--color-accent) !important;
+    /* CSSプロパティ stroke に値（var(--color-accent) !important）を設定します */
     stroke: var(--color-accent) !important;
 }
 
+/* セレクタ「.btn-detail-fav.is-favorite svg path」に対するスタイル定義を開始します */
 .btn-detail-fav.is-favorite svg path {
+    /* CSSプロパティ fill に値（var(--color-accent) !important）を設定します */
     fill: var(--color-accent) !important;
+    /* CSSプロパティ stroke に値（var(--color-accent) !important）を設定します */
     stroke: var(--color-accent) !important;
 }
 
@@ -2189,68 +2198,111 @@
 
 /* マイページ会員ヘッダー内の保有ポイント・保有クーポン（枠線なし・縦ヘアライン区切りで自然に統合） */
 .mypage-header-stats {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（0）を設定します */
     gap: 0;
+    /* 要素の左側の外側余白（auto）を設定します */
     margin-left: auto;
+    /* 要素の右側の外側余白（12px）を設定します */
     margin-right: 12px;
 }
 
 /* セレクタ「.stat-card」に対するスタイル定義を開始します（対象: .stat-card） */
 .stat-card {
+    /* 要素の内側余白（4px 24px）を設定します */
     padding: 4px 24px;
+    /* 背景の塗りつぶし色（transparent）を設定します */
     background-color: transparent;
+    /* 枠線の太さ・種類・色（none）を設定します */
     border: none;
+    /* 左辺の境界線（1px solid var(--color-gray-light)）を設定します */
     border-left: 1px solid var(--color-gray-light);
+    /* 角丸の半径（0）を設定します */
     border-radius: 0;
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 主軸方向の子要素の配置・間隔揃え（center）を指定します */
     justify-content: center;
+    /* 子要素どうしの間隔（2px）を設定します */
     gap: 2px;
 }
 
+/* セレクタ「.stat-card .stat-label」に対するスタイル定義を開始します */
 .stat-card .stat-label {
+    /* 文字サイズ（0.72rem）を設定します */
     font-size: 0.72rem;
+    /* 文字色（var(--color-gray-medium)）を設定します */
     color: var(--color-gray-medium);
+    /* 文字と文字の横間隔（0.03em）を調整します */
     letter-spacing: 0.03em;
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（4px）を設定します */
     gap: 4px;
+    /* 空白とテキスト折り返し制御（nowrap）を指定します */
     white-space: nowrap;
 }
 
+/* セレクタ「.stat-card .stat-value」に対するスタイル定義を開始します */
 .stat-card .stat-value {
+    /* 文字サイズ（1.35rem）を設定します */
     font-size: 1.35rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 1行あたりの行間（1.25）を設定します */
     line-height: 1.25;
+    /* 文字色（var(--color-black)）を設定します */
     color: var(--color-black);
+    /* 空白とテキスト折り返し制御（nowrap）を指定します */
     white-space: nowrap;
 }
 
+/* セレクタ「.stat-chevron」に対するスタイル定義を開始します */
 .stat-chevron {
+    /* 文字サイズ（0.9rem）を設定します */
     font-size: 0.9rem;
+    /* 1行あたりの行間（1）を設定します */
     line-height: 1;
+    /* 文字色（var(--color-gray-medium)）を設定します */
     color: var(--color-gray-medium);
+    /* 状態変化時のなめらかなアニメーション設定（transform 0.18s ease, color 0.18s…）です */
     transition: transform 0.18s ease, color 0.18s ease;
 }
 
 /* クリック可能な統計項目（保有クーポン） */
 .stat-card-clickable {
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
+    /* 角丸の半径（6px）を設定します */
     border-radius: 6px;
+    /* 状態変化時のなめらかなアニメーション設定（background-color 0.18s ease）です */
     transition: background-color 0.18s ease;
 }
 
+/* セレクタ「.stat-card-clickable:hover」に対するスタイル定義を開始します */
 .stat-card-clickable:hover {
+    /* 背景の塗りつぶし色（rgba(0, 0, 0, 0.04)）を設定します */
     background-color: rgba(0, 0, 0, 0.04);
 }
 
+/* セレクタ「.stat-card-clickable:hover .stat-label」に対するスタイル定義を開始します */
 .stat-card-clickable:hover .stat-label,
+/* セレクタ「.stat-card-clickable:hover .stat-chevron」に対するスタイル定義を開始します */
 .stat-card-clickable:hover .stat-chevron {
+    /* 文字色（var(--color-black)）を設定します */
     color: var(--color-black);
 }
 
+/* セレクタ「.stat-card-clickable:hover .stat-chevron」に対するスタイル定義を開始します */
 .stat-card-clickable:hover .stat-chevron {
+    /* 移動・拡大縮小・回転などの変形（translateX(2px)）を適用します */
     transform: translateX(2px);
 }
 
@@ -2404,515 +2456,956 @@
     padding: 16px 18px;
     /* 下辺だけの境界線を 1px solid var(--color-gray-light) に設定します */
     border-bottom: 1px solid var(--color-gray-light);
+    /* 表セル・インライン要素の縦方向揃え（middle）を指定します */
     vertical-align: middle;
 }
 
 /* マイページ注文履歴の注文明細サムネイル一覧 */
 .order-history-items-grid {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の折り返し有無（wrap）を指定します */
     flex-wrap: wrap;
+    /* 子要素どうしの間隔（8px）を設定します */
     gap: 8px;
+    /* 交差軸方向の子要素の揃え位置（flex-start）を指定します */
     align-items: flex-start;
 }
 
+/* セレクタ「.order-history-item-thumb-card」に対するスタイル定義を開始します */
 .order-history-item-thumb-card {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（4px）を設定します */
     gap: 4px;
+    /* 要素の内側余白（4px）を設定します */
     padding: 4px;
+    /* 枠線の太さ・種類・色（1px solid #e5e7eb）を設定します */
     border: 1px solid #e5e7eb;
+    /* 角丸の半径（6px）を設定します */
     border-radius: 6px;
+    /* 背景色またはグラデーション（#fafafa）を設定します */
     background: #fafafa;
+    /* 状態変化時のなめらかなアニメーション設定（border-color 0.15s ease, transfor…）です */
     transition: border-color 0.15s ease, transform 0.15s ease;
 }
 
+/* セレクタ「.order-history-item-thumb-card:hover」に対するスタイル定義を開始します */
 .order-history-item-thumb-card:hover {
+    /* 枠線の色（#111111）を変更します */
     border-color: #111111;
+    /* 移動・拡大縮小・回転などの変形（translateY(-1px)）を適用します */
     transform: translateY(-1px);
 }
 
+/* セレクタ「.order-history-item-img」に対するスタイル定義を開始します */
 .order-history-item-img {
+    /* 要素の横幅（56px）を設定します */
     width: 56px;
+    /* 要素の高さ（64px）を設定します */
     height: 64px;
+    /* 画像の枠内収め方（contain）を指定します */
     object-fit: contain;
+    /* 要素のレイアウト方式（block）を指定します */
     display: block;
+    /* 角丸の半径（4px）を設定します */
     border-radius: 4px;
+    /* 背景色またはグラデーション（#ffffff）を設定します */
     background: #ffffff;
+    /* 要素の内側余白（2px）を設定します */
     padding: 2px;
 }
 
+/* セレクタ「.order-history-item-img--empty」に対するスタイル定義を開始します */
 .order-history-item-img--empty {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（center）を指定します */
     justify-content: center;
+    /* 文字サイズ（0.6rem）を設定します */
     font-size: 0.6rem;
+    /* 文字色（#9ca3af）を設定します */
     color: #9ca3af;
 }
 
+/* セレクタ「.order-history-item-meta」に対するスタイル定義を開始します */
 .order-history-item-meta {
+    /* 文字サイズ（0.68rem）を設定します */
     font-size: 0.68rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（#374151）を設定します */
     color: #374151;
+    /* 1行あたりの行間（1.2）を設定します */
     line-height: 1.2;
+    /* 空白とテキスト折り返し制御（nowrap）を指定します */
     white-space: nowrap;
 }
 
 /* 注文明細セル：左にサムネイル群・右にレビューボタン配置 */
 .order-detail-cell-flex {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（space-between）を指定します */
     justify-content: space-between;
+    /* 子要素どうしの間隔（12px）を設定します */
     gap: 12px;
 }
 
+/* セレクタ「.order-detail-cell-main」に対するスタイル定義を開始します */
 .order-detail-cell-main {
+    /* 要素の最小横幅（0）を設定します */
     min-width: 0;
+    /* フレックスアイテムの伸縮比率・基準サイズ（1）を設定します */
     flex: 1;
 }
 
+/* セレクタ「.order-detail-cell-review-action」に対するスタイル定義を開始します */
 .order-detail-cell-review-action {
+    /* スペース不足時の縮みやすさ（0）を設定します */
     flex-shrink: 0;
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
 }
 
+/* セレクタ「.btn-order-review-open」に対するスタイル定義を開始します */
 .btn-order-review-open {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（5px）を設定します */
     gap: 5px;
+    /* 要素の内側余白（7px 12px）を設定します */
     padding: 7px 12px;
+    /* 文字サイズ（0.76rem）を設定します */
     font-size: 0.76rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（#111111）を設定します */
     color: #111111;
+    /* 背景色またはグラデーション（#ffffff）を設定します */
     background: #ffffff;
+    /* 枠線の太さ・種類・色（1.5px solid #111111）を設定します */
     border: 1.5px solid #111111;
+    /* 角丸の半径（6px）を設定します */
     border-radius: 6px;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
+    /* 空白とテキスト折り返し制御（nowrap）を指定します */
     white-space: nowrap;
+    /* 状態変化時のなめらかなアニメーション設定（all 0.16s ease）です */
     transition: all 0.16s ease;
 }
 
+/* セレクタ「.btn-order-review-open:hover」に対するスタイル定義を開始します */
 .btn-order-review-open:hover {
+    /* 背景色またはグラデーション（#111111）を設定します */
     background: #111111;
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
 }
 
+/* セレクタ「.btn-order-review-open .btn-review-star」に対するスタイル定義を開始します */
 .btn-order-review-open .btn-review-star {
+    /* 文字色（#f59e0b）を設定します */
     color: #f59e0b;
+    /* 文字サイズ（0.88rem）を設定します */
     font-size: 0.88rem;
+    /* 1行あたりの行間（1）を設定します */
     line-height: 1;
 }
 
 /* 共通：星5評価ディスプレイ */
 .review-stars-display {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（2px）を設定します */
     gap: 2px;
+    /* 1行あたりの行間（1）を設定します */
     line-height: 1;
 }
 
+/* セレクタ「.review-star」に対するスタイル定義を開始します */
 .review-star {
+    /* 文字サイズ（1rem）を設定します */
     font-size: 1rem;
+    /* 1行あたりの行間（1）を設定します */
     line-height: 1;
 }
 
+/* セレクタ「.review-star.is-filled」に対するスタイル定義を開始します */
 .review-star.is-filled {
+    /* 文字色（#f59e0b）を設定します */
     color: #f59e0b;
 }
 
+/* セレクタ「.review-star.is-empty」に対するスタイル定義を開始します */
 .review-star.is-empty {
+    /* 文字色（#d4d4d8）を設定します */
     color: #d4d4d8;
 }
 
 /* 購入商品レビュー投稿モーダル（複数商品を1ページでまとめて記入） */
 .review-modal-dialog {
+    /* 要素の最大横幅（620px）を制限します */
     max-width: 620px;
+    /* 要素の横幅（94%）を設定します */
     width: 94%;
+    /* 要素の最大高さ（88vh）を制限します */
     max-height: 88vh;
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 領域外へのはみ出し表示制御（hidden）を設定します */
     overflow: hidden;
 }
 
+/* セレクタ「.review-modal-body」に対するスタイル定義を開始します */
 .review-modal-body {
+    /* 縦方向のはみ出し・スクロール制御（auto）を設定します */
     overflow-y: auto;
+    /* 要素の下側の内側余白（20px）を設定します */
     padding-bottom: 20px;
 }
 
+/* セレクタ「.review-modal-sub」に対するスタイル定義を開始します */
 .review-modal-sub {
+    /* 文字サイズ（0.8rem）を設定します */
     font-size: 0.8rem;
+    /* 文字色（#6b7280）を設定します */
     color: #6b7280;
+    /* 要素の外側余白（4px 0 16px）を設定します */
     margin: 4px 0 16px;
 }
 
+/* セレクタ「.review-modal-items-list」に対するスタイル定義を開始します */
 .review-modal-items-list {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 子要素どうしの間隔（16px）を設定します */
     gap: 16px;
 }
 
+/* セレクタ「.review-form-product-card」に対するスタイル定義を開始します */
 .review-form-product-card {
+    /* 枠線の太さ・種類・色（1px solid #e4e4e7）を設定します */
     border: 1px solid #e4e4e7;
+    /* 角丸の半径（10px）を設定します */
     border-radius: 10px;
+    /* 要素の内側余白（16px）を設定します */
     padding: 16px;
+    /* 背景色またはグラデーション（#fafafa）を設定します */
     background: #fafafa;
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 子要素どうしの間隔（12px）を設定します */
     gap: 12px;
 }
 
+/* セレクタ「.review-form-product-head」に対するスタイル定義を開始します */
 .review-form-product-head {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（12px）を設定します */
     gap: 12px;
+    /* 要素の下側の内側余白（10px）を設定します */
     padding-bottom: 10px;
+    /* 下辺の境界線（1px solid #e4e4e7）を設定します */
     border-bottom: 1px solid #e4e4e7;
 }
 
+/* セレクタ「.review-form-product-thumb-wrap」に対するスタイル定義を開始します */
 .review-form-product-thumb-wrap {
+    /* 要素の横幅（52px）を設定します */
     width: 52px;
+    /* 要素の高さ（60px）を設定します */
     height: 60px;
+    /* 角丸の半径（6px）を設定します */
     border-radius: 6px;
+    /* 背景色またはグラデーション（#ffffff）を設定します */
     background: #ffffff;
+    /* 枠線の太さ・種類・色（1px solid #e4e4e7）を設定します */
     border: 1px solid #e4e4e7;
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（center）を指定します */
     justify-content: center;
+    /* スペース不足時の縮みやすさ（0）を設定します */
     flex-shrink: 0;
+    /* 領域外へのはみ出し表示制御（hidden）を設定します */
     overflow: hidden;
 }
 
+/* セレクタ「.review-form-product-thumb」に対するスタイル定義を開始します */
 .review-form-product-thumb {
+    /* 要素の横幅（100%）を設定します */
     width: 100%;
+    /* 要素の高さ（100%）を設定します */
     height: 100%;
+    /* 画像の枠内収め方（contain）を指定します */
     object-fit: contain;
+    /* 要素の内側余白（3px）を設定します */
     padding: 3px;
 }
 
+/* セレクタ「.review-form-product-info」に対するスタイル定義を開始します */
 .review-form-product-info {
+    /* 要素の最小横幅（0）を設定します */
     min-width: 0;
+    /* フレックスアイテムの伸縮比率・基準サイズ（1）を設定します */
     flex: 1;
 }
 
+/* セレクタ「.review-form-product-name」に対するスタイル定義を開始します */
 .review-form-product-name {
+    /* 文字サイズ（0.9rem）を設定します */
     font-size: 0.9rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（#111111）を設定します */
     color: #111111;
+    /* 1行あたりの行間（1.35）を設定します */
     line-height: 1.35;
 }
 
+/* セレクタ「.review-form-product-sub」に対するスタイル定義を開始します */
 .review-form-product-sub {
+    /* 文字サイズ（0.74rem）を設定します */
     font-size: 0.74rem;
+    /* 文字色（#6b7280）を設定します */
     color: #6b7280;
+    /* 要素の上側の外側余白（3px）を設定します */
     margin-top: 3px;
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（8px）を設定します */
     gap: 8px;
+    /* フレックス子要素の折り返し有無（wrap）を指定します */
     flex-wrap: wrap;
 }
 
+/* セレクタ「.review-already-badge」に対するスタイル定義を開始します */
 .review-already-badge {
+    /* 要素のレイアウト方式（inline-block）を指定します */
     display: inline-block;
+    /* 文字サイズ（0.68rem）を設定します */
     font-size: 0.68rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 要素の内側余白（1px 7px）を設定します */
     padding: 1px 7px;
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
+    /* 背景色またはグラデーション（#dcfce7）を設定します */
     background: #dcfce7;
+    /* 文字色（#166534）を設定します */
     color: #166534;
 }
 
+/* セレクタ「.review-form-field」に対するスタイル定義を開始します */
 .review-form-field {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 子要素どうしの間隔（5px）を設定します */
     gap: 5px;
 }
 
+/* セレクタ「.review-form-label」に対するスタイル定義を開始します */
 .review-form-label {
+    /* 文字サイズ（0.78rem）を設定します */
     font-size: 0.78rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（#27272a）を設定します */
     color: #27272a;
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（6px）を設定します */
     gap: 6px;
 }
 
+/* セレクタ「.review-req」に対するスタイル定義を開始します */
 .review-req {
+    /* 文字サイズ（0.62rem）を設定します */
     font-size: 0.62rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 背景色またはグラデーション（#111111）を設定します */
     background: #111111;
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
+    /* 要素の内側余白（1px 6px）を設定します */
     padding: 1px 6px;
+    /* 角丸の半径（3px）を設定します */
     border-radius: 3px;
 }
 
+/* セレクタ「.review-star-picker」に対するスタイル定義を開始します */
 .review-star-picker {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（4px）を設定します */
     gap: 4px;
 }
 
+/* セレクタ「.review-star-btn」に対するスタイル定義を開始します */
 .review-star-btn {
+    /* 枠線の太さ・種類・色（none）を設定します */
     border: none;
+    /* 背景色またはグラデーション（transparent）を設定します */
     background: transparent;
+    /* 要素の内側余白（2px 3px）を設定します */
     padding: 2px 3px;
+    /* 文字サイズ（1.55rem）を設定します */
     font-size: 1.55rem;
+    /* 1行あたりの行間（1）を設定します */
     line-height: 1;
+    /* 文字色（#d4d4d8）を設定します */
     color: #d4d4d8;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
+    /* 状態変化時のなめらかなアニメーション設定（transform 0.12s ease, color 0.12s…）です */
     transition: transform 0.12s ease, color 0.12s ease;
 }
 
+/* セレクタ「.review-star-btn:hover」に対するスタイル定義を開始します */
 .review-star-btn:hover {
+    /* 移動・拡大縮小・回転などの変形（scale(1.14)）を適用します */
     transform: scale(1.14);
 }
 
+/* セレクタ「.review-star-btn.is-selected」に対するスタイル定義を開始します */
 .review-star-btn.is-selected {
+    /* 文字色（#f59e0b）を設定します */
     color: #f59e0b;
 }
 
+/* セレクタ「.review-star-picker-val」に対するスタイル定義を開始します */
 .review-star-picker-val {
+    /* 要素の左側の外側余白（8px）を設定します */
     margin-left: 8px;
+    /* 文字サイズ（0.82rem）を設定します */
     font-size: 0.82rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（#111111）を設定します */
     color: #111111;
 }
 
+/* セレクタ「.review-body-spec-row」に対するスタイル定義を開始します */
 .review-body-spec-row {
+    /* 要素のレイアウト方式（grid）を指定します */
     display: grid;
+    /* グリッドの横列（カラム）構成（1fr 1fr）を定義します */
     grid-template-columns: 1fr 1fr;
+    /* 子要素どうしの間隔（12px）を設定します */
     gap: 12px;
 }
 
+/* セレクタ「.review-body-input-wrap」に対するスタイル定義を開始します */
 .review-body-input-wrap {
+    /* 要素の配置基準モード（relative）を指定します */
     position: relative;
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
 }
 
+/* セレクタ「.review-body-num-input」に対するスタイル定義を開始します */
 .review-body-num-input {
+    /* 要素の右側の内側余白（36px）を設定します */
     padding-right: 36px;
+    /* Firefox標準UI装飾の制御（textfield）を指定します */
     -moz-appearance: textfield;
 }
 
+/* セレクタ「.review-body-num-input::-webkit-outer-spin-button」に対するスタイル定義を開始します */
 .review-body-num-input::-webkit-outer-spin-button,
+/* セレクタ「.review-body-num-input::-webkit-inner-spin-button」に対するスタイル定義を開始します */
 .review-body-num-input::-webkit-inner-spin-button {
+    /* ブラウザ標準UI装飾の制御（none）を指定します */
     -webkit-appearance: none;
+    /* 要素の外側余白（0）を設定します */
     margin: 0;
 }
 
+/* セレクタ「.review-body-unit」に対するスタイル定義を開始します */
 .review-body-unit {
+    /* 要素の配置基準モード（absolute）を指定します */
     position: absolute;
+    /* 基準位置の右端からの距離（11px）を指定します */
     right: 11px;
+    /* 文字サイズ（0.8rem）を設定します */
     font-size: 0.8rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（#71717a）を設定します */
     color: #71717a;
+    /* クリック・タッチイベントの受け付け可否（none）を設定します */
     pointer-events: none;
 }
 
+/* セレクタ「.review-form-input」に対するスタイル定義を開始します */
 .review-form-input,
 .review-form-textarea {
+    /* 要素の横幅（100%）を設定します */
     width: 100%;
+    /* 枠線の太さ・種類・色（1px solid #d4d4d8）を設定します */
     border: 1px solid #d4d4d8;
+    /* 角丸の半径（6px）を設定します */
     border-radius: 6px;
+    /* 要素の内側余白（9px 11px）を設定します */
     padding: 9px 11px;
+    /* 文字サイズ（0.86rem）を設定します */
     font-size: 0.86rem;
+    /* 背景色またはグラデーション（#ffffff）を設定します */
     background: #ffffff;
+    /* 幅・高さに余白と枠線を含める計算方式（border-box）を指定します */
     box-sizing: border-box;
 }
 
+/* セレクタ「.review-form-textarea」に対するスタイル定義を開始します */
 .review-form-textarea {
+    /* テキストエリアのリサイズ許可方向（vertical）を指定します */
     resize: vertical;
+    /* 要素の最小高さ（76px）を確保します */
     min-height: 76px;
+    /* 1行あたりの行間（1.55）を設定します */
     line-height: 1.55;
 }
 
+/* セレクタ「.review-modal-footer」に対するスタイル定義を開始します */
 .review-modal-footer {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 主軸方向の子要素の配置・間隔揃え（flex-end）を指定します */
     justify-content: flex-end;
+    /* 子要素どうしの間隔（10px）を設定します */
     gap: 10px;
+    /* 要素の上側の外側余白（18px）を設定します */
     margin-top: 18px;
+    /* 要素の上側の内側余白（14px）を設定します */
     padding-top: 14px;
+    /* 上辺の境界線（1px solid #e4e4e7）を設定します */
     border-top: 1px solid #e4e4e7;
 }
 
 /* 商品詳細ページ：商品画像の下に表示するレビューセクション */
 .detail-reviews-section {
+    /* 要素の上側の外側余白（24px）を設定します */
     margin-top: 24px;
+    /* 要素の内側余白（20px）を設定します */
     padding: 20px;
+    /* 枠線の太さ・種類・色（1px solid #e5e7eb）を設定します */
     border: 1px solid #e5e7eb;
+    /* 角丸の半径（10px）を設定します */
     border-radius: 10px;
+    /* 背景色またはグラデーション（#ffffff）を設定します */
     background: #ffffff;
 }
 
+/* セレクタ「.detail-reviews-loading」に対するスタイル定義を開始します */
 .detail-reviews-loading {
+    /* 文字サイズ（0.82rem）を設定します */
     font-size: 0.82rem;
+    /* 文字色（#6b7280）を設定します */
     color: #6b7280;
+    /* テキストの水平揃え位置（center）を指定します */
     text-align: center;
+    /* 要素の内側余白（18px 8px）を設定します */
     padding: 18px 8px;
 }
 
+/* セレクタ「.detail-reviews-header」に対するスタイル定義を開始します */
 .detail-reviews-header {
+    /* 要素の下側の内側余白（14px）を設定します */
     padding-bottom: 14px;
+    /* 下辺の境界線（1px solid #ececec）を設定します */
     border-bottom: 1px solid #ececec;
+    /* 要素の下側の外側余白（14px）を設定します */
     margin-bottom: 14px;
 }
 
+/* セレクタ「.detail-reviews-title-row」に対するスタイル定義を開始します */
 .detail-reviews-title-row {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（space-between）を指定します */
     justify-content: space-between;
+    /* 子要素どうしの間隔（8px）を設定します */
     gap: 8px;
+    /* 要素の下側の外側余白（10px）を設定します */
     margin-bottom: 10px;
 }
 
+/* セレクタ「.detail-reviews-heading」に対するスタイル定義を開始します */
 .detail-reviews-heading {
+    /* 文字サイズ（0.82rem）を設定します */
     font-size: 0.82rem;
+    /* 文字の太さ（800）を設定します */
     font-weight: 800;
+    /* 文字と文字の横間隔（0.08em）を調整します */
     letter-spacing: 0.08em;
+    /* 文字色（#111111）を設定します */
     color: #111111;
+    /* 要素の外側余白（0）を設定します */
     margin: 0;
 }
 
+/* セレクタ「.detail-reviews-count-pill」に対するスタイル定義を開始します */
 .detail-reviews-count-pill {
+    /* 文字サイズ（0.72rem）を設定します */
     font-size: 0.72rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 要素の内側余白（3px 9px）を設定します */
     padding: 3px 9px;
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
+    /* 背景色またはグラデーション（#f4f4f5）を設定します */
     background: #f4f4f5;
+    /* 文字色（#27272a）を設定します */
     color: #27272a;
 }
 
+/* セレクタ「.detail-reviews-summary-bar」に対するスタイル定義を開始します */
 .detail-reviews-summary-bar {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（14px）を設定します */
     gap: 14px;
+    /* 背景色またはグラデーション（#fafafa）を設定します */
     background: #fafafa;
+    /* 枠線の太さ・種類・色（1px solid #f0f0f2）を設定します */
     border: 1px solid #f0f0f2;
+    /* 角丸の半径（8px）を設定します */
     border-radius: 8px;
+    /* 要素の内側余白（12px 14px）を設定します */
     padding: 12px 14px;
 }
 
+/* セレクタ「.detail-reviews-avg-num」に対するスタイル定義を開始します */
 .detail-reviews-avg-num {
+    /* 文字サイズ（2rem）を設定します */
     font-size: 2rem;
+    /* 文字の太さ（800）を設定します */
     font-weight: 800;
+    /* 1行あたりの行間（1）を設定します */
     line-height: 1;
+    /* 文字色（#111111）を設定します */
     color: #111111;
+    /* 数字の幅揃え表示設定（tabular-nums）を指定します */
     font-variant-numeric: tabular-nums;
 }
 
+/* セレクタ「.detail-reviews-avg-meta」に対するスタイル定義を開始します */
 .detail-reviews-avg-meta {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 子要素どうしの間隔（4px）を設定します */
     gap: 4px;
 }
 
+/* セレクタ「.detail-reviews-avg-meta .review-star」に対するスタイル定義を開始します */
 .detail-reviews-avg-meta .review-star {
+    /* 文字サイズ（1.15rem）を設定します */
     font-size: 1.15rem;
 }
 
+/* セレクタ「.detail-reviews-avg-caption」に対するスタイル定義を開始します */
 .detail-reviews-avg-caption {
+    /* 文字サイズ（0.74rem）を設定します */
     font-size: 0.74rem;
+    /* 文字色（#6b7280）を設定します */
     color: #6b7280;
 }
 
+/* セレクタ「.detail-reviews-empty」に対するスタイル定義を開始します */
 .detail-reviews-empty {
+    /* テキストの水平揃え位置（center）を指定します */
     text-align: center;
+    /* 要素の内側余白（20px 12px）を設定します */
     padding: 20px 12px;
+    /* 背景色またはグラデーション（#fafafa）を設定します */
     background: #fafafa;
+    /* 角丸の半径（8px）を設定します */
     border-radius: 8px;
+    /* 枠線の太さ・種類・色（1px dashed #d4d4d8）を設定します */
     border: 1px dashed #d4d4d8;
 }
 
+/* セレクタ「.detail-reviews-empty-title」に対するスタイル定義を開始します */
 .detail-reviews-empty-title {
+    /* 文字サイズ（0.88rem）を設定します */
     font-size: 0.88rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（#3f3f46）を設定します */
     color: #3f3f46;
+    /* 要素の外側余白（0 0 4px）を設定します */
     margin: 0 0 4px;
 }
 
+/* セレクタ「.detail-reviews-empty-sub」に対するスタイル定義を開始します */
 .detail-reviews-empty-sub {
+    /* 文字サイズ（0.76rem）を設定します */
     font-size: 0.76rem;
+    /* 文字色（#71717a）を設定します */
     color: #71717a;
+    /* 要素の外側余白（0）を設定します */
     margin: 0;
 }
 
+/* セレクタ「.detail-reviews-list」に対するスタイル定義を開始します */
 .detail-reviews-list {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* フレックス子要素の並び方向（column）を指定します */
     flex-direction: column;
+    /* 子要素どうしの間隔（12px）を設定します */
     gap: 12px;
+    /* 要素の最大高さ（420px）を制限します */
     max-height: 420px;
+    /* 縦方向のはみ出し・スクロール制御（auto）を設定します */
     overflow-y: auto;
+    /* 要素の右側の内側余白（2px）を設定します */
     padding-right: 2px;
 }
 
+/* セレクタ「.detail-review-card」に対するスタイル定義を開始します */
 .detail-review-card {
+    /* 要素の内側余白（14px）を設定します */
     padding: 14px;
+    /* 枠線の太さ・種類・色（1px solid #ececec）を設定します */
     border: 1px solid #ececec;
+    /* 角丸の半径（8px）を設定します */
     border-radius: 8px;
+    /* 背景色またはグラデーション（#fcfcfc）を設定します */
     background: #fcfcfc;
 }
 
+/* セレクタ「.detail-review-card-top」に対するスタイル定義を開始します */
 .detail-review-card-top {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（6px）を設定します */
     gap: 6px;
+    /* 要素の下側の外側余白（6px）を設定します */
     margin-bottom: 6px;
 }
 
+/* セレクタ「.detail-review-rating-num」に対するスタイル定義を開始します */
 .detail-review-rating-num {
+    /* 文字サイズ（0.76rem）を設定します */
     font-size: 0.76rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（#111111）を設定します */
     color: #111111;
 }
 
+/* セレクタ「.detail-review-date」に対するスタイル定義を開始します */
 .detail-review-date {
+    /* 要素の左側の外側余白（auto）を設定します */
     margin-left: auto;
+    /* 文字サイズ（0.7rem）を設定します */
     font-size: 0.7rem;
+    /* 文字色（#9ca3af）を設定します */
     color: #9ca3af;
 }
 
+/* セレクタ「.detail-review-spec-row」に対するスタイル定義を開始します */
 .detail-review-spec-row,
 .studio-review-spec-row {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（space-between）を指定します */
     justify-content: space-between;
+    /* フレックス子要素の折り返し有無（wrap）を指定します */
     flex-wrap: wrap;
+    /* 子要素どうしの間隔（6px）を設定します */
     gap: 6px;
+    /* 要素の下側の外側余白（5px）を設定します */
     margin-bottom: 5px;
 }
 
+/* セレクタ「.detail-review-spec-row .detail-review-card-title」に対するスタイル定義を開始します */
 .detail-review-spec-row .detail-review-card-title,
 .studio-review-spec-row .studio-review-card-title {
+    /* 要素の外側余白（0）を設定します */
     margin: 0;
 }
 
+/* セレクタ「.review-purchased-size-pill」に対するスタイル定義を開始します */
 .review-purchased-size-pill {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 要素の内側余白（2px 8px）を設定します */
     padding: 2px 8px;
+    /* 角丸の半径（999px）を設定します */
     border-radius: 999px;
+    /* 背景色またはグラデーション（#f4f4f5）を設定します */
     background: #f4f4f5;
+    /* 枠線の太さ・種類・色（1px solid #e4e4e7）を設定します */
     border: 1px solid #e4e4e7;
+    /* 文字色（#27272a）を設定します */
     color: #27272a;
+    /* 文字サイズ（0.7rem）を設定します */
     font-size: 0.7rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 空白とテキスト折り返し制御（nowrap）を指定します */
     white-space: nowrap;
 }
 
-.detail-review-card-title {
-    font-size: 0.9rem;
+/* レビュー欄の1行サイズ絞り込みバー（ALL / S / M / L） */
+.review-size-filter-bar {
+    /* 要素のレイアウト方式（flex）を指定します */
+    display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
+    align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（space-between）を指定します */
+    justify-content: space-between;
+    /* 子要素どうしの間隔（8px）を設定します */
+    gap: 8px;
+    /* 要素の下側の外側余白（10px）を設定します */
+    margin-bottom: 10px;
+}
+
+/* セレクタ「.review-size-filter-label」に対するスタイル定義を開始します */
+.review-size-filter-label {
+    /* 文字サイズ（0.72rem）を設定します */
+    font-size: 0.72rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（#71717a）を設定します */
+    color: #71717a;
+    /* 空白とテキスト折り返し制御（nowrap）を指定します */
+    white-space: nowrap;
+}
+
+/* セレクタ「.review-size-filter-chips」に対するスタイル定義を開始します */
+.review-size-filter-chips {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
+    display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
+    align-items: center;
+    /* 子要素どうしの間隔（4px）を設定します */
+    gap: 4px;
+    /* フレックス子要素の折り返し有無（nowrap）を指定します */
+    flex-wrap: nowrap;
+}
+
+/* セレクタ「.review-size-filter-btn」に対するスタイル定義を開始します */
+.review-size-filter-btn {
+    /* 枠線の太さ・種類・色（1px solid #d4d4d8）を設定します */
+    border: 1px solid #d4d4d8;
+    /* 背景色またはグラデーション（#ffffff）を設定します */
+    background: #ffffff;
+    /* 文字色（#3f3f46）を設定します */
+    color: #3f3f46;
+    /* 文字サイズ（0.7rem）を設定します */
+    font-size: 0.7rem;
+    /* 文字の太さ（700）を設定します */
+    font-weight: 700;
+    /* 要素の内側余白（3px 10px）を設定します */
+    padding: 3px 10px;
+    /* 角丸の半径（999px）を設定します */
+    border-radius: 999px;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
+    cursor: pointer;
+    /* 1行あたりの行間（1.3）を設定します */
+    line-height: 1.3;
+    /* 状態変化時のなめらかなアニメーション設定（all 0.14s ease）です */
+    transition: all 0.14s ease;
+}
+
+/* セレクタ「.review-size-filter-btn:hover」に対するスタイル定義を開始します */
+.review-size-filter-btn:hover {
+    /* 枠線の色（#111111）を変更します */
+    border-color: #111111;
+    /* 文字色（#111111）を設定します */
     color: #111111;
+}
+
+/* セレクタ「.review-size-filter-btn.active」に対するスタイル定義を開始します */
+.review-size-filter-btn.active {
+    /* 背景色またはグラデーション（#111111）を設定します */
+    background: #111111;
+    /* 枠線の色（#111111）を変更します */
+    border-color: #111111;
+    /* 文字色（#ffffff）を設定します */
+    color: #ffffff;
+}
+
+/* セレクタ「.detail-review-card-title」に対するスタイル定義を開始します */
+.detail-review-card-title {
+    /* 文字サイズ（0.9rem）を設定します */
+    font-size: 0.9rem;
+    /* 文字の太さ（700）を設定します */
+    font-weight: 700;
+    /* 文字色（#111111）を設定します */
+    color: #111111;
+    /* 要素の外側余白（0 0 5px）を設定します */
     margin: 0 0 5px;
+    /* 1行あたりの行間（1.4）を設定します */
     line-height: 1.4;
 }
 
+/* セレクタ「.detail-review-card-comment」に対するスタイル定義を開始します */
 .detail-review-card-comment {
+    /* 文字サイズ（0.82rem）を設定します */
     font-size: 0.82rem;
+    /* 文字色（#3f3f46）を設定します */
     color: #3f3f46;
+    /* 要素の外側余白（0）を設定します */
     margin: 0;
+    /* 1行あたりの行間（1.6）を設定します */
     line-height: 1.6;
+    /* 長い単語・URLの折り返しルール（break-word）を指定します */
     word-break: break-word;
 }
 
@@ -3504,7 +3997,9 @@
     align-items: center;
     /* コンパクトな横幅（145px）に固定し、右側のボタンに重ならないようにします */
     width: 145px;
+    /* 要素の最大横幅（145px）を制限します */
     max-width: 145px;
+    /* フレックスアイテムの伸縮比率・基準サイズ（0 0 145px）を設定します */
     flex: 0 0 145px;
 }
 
@@ -3512,8 +4007,11 @@
 .point-num-input {
     /* 親枠（.point-input-group）の幅 100% にぴったり収め、はみ出しを防止します */
     width: 100% !important;
+    /* 要素の最大横幅（100% !important）を制限します */
     max-width: 100% !important;
+    /* 要素の最小横幅（0 !important）を設定します */
     min-width: 0 !important;
+    /* 幅・高さに余白と枠線を含める計算方式（border-box !important）を指定します */
     box-sizing: border-box !important;
     /* 上下 8px・右 52px（単位表示用）・左 10px の内側余白を設定します */
     padding: 8px 52px 8px 10px !important;
@@ -3527,11 +4025,16 @@
 
 /* 数値入力欄のスピンボタン（上下矢印）が単位「pt 利用」と重ならないよう非表示にします */
 .point-num-input::-webkit-outer-spin-button,
+/* セレクタ「.point-num-input::-webkit-inner-spin-button」に対するスタイル定義を開始します */
 .point-num-input::-webkit-inner-spin-button {
+    /* ブラウザ標準UI装飾の制御（none）を指定します */
     -webkit-appearance: none;
+    /* 要素の外側余白（0）を設定します */
     margin: 0;
 }
+/* セレクタ「.point-num-input[type=number]」に対するスタイル定義を開始します */
 .point-num-input[type=number] {
+    /* Firefox標準UI装飾の制御（textfield）を指定します */
     -moz-appearance: textfield;
 }
 
@@ -3695,243 +4198,437 @@
 /*  ログイン・ログアウト明確化 & 認証状態UIスタイル                           */
 /* ========================================================================== */
 .nav-user-greeting {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（6px）を設定します */
     gap: 6px;
+    /* 文字サイズ（0.84rem）を設定します */
     font-size: 0.84rem;
+    /* 文字の太さ（600）を設定します */
     font-weight: 600;
+    /* 文字色（#15803d）を設定します */
     color: #15803d;
+    /* 要素の内側余白（4px 12px）を設定します */
     padding: 4px 12px;
+    /* 背景色またはグラデーション（#f0fdf4）を設定します */
     background: #f0fdf4;
+    /* 枠線の太さ・種類・色（1px solid #bbf7d0）を設定します */
     border: 1px solid #bbf7d0;
+    /* 角丸の半径（9999px）を設定します */
     border-radius: 9999px;
+    /* 空白とテキスト折り返し制御（nowrap）を指定します */
     white-space: nowrap;
 }
+/* セレクタ「.user-status-dot」に対するスタイル定義を開始します */
 .user-status-dot {
+    /* 要素の横幅（8px）を設定します */
     width: 8px;
+    /* 要素の高さ（8px）を設定します */
     height: 8px;
+    /* 角丸の半径（50%）を設定します */
     border-radius: 50%;
+    /* 背景色またはグラデーション（#16a34a）を設定します */
     background: #16a34a;
+    /* 要素のレイアウト方式（inline-block）を指定します */
     display: inline-block;
 }
+/* セレクタ「.header-user-online-dot」に対するスタイル定義を開始します */
 .header-user-online-dot {
+    /* 要素の配置基準モード（absolute）を指定します */
     position: absolute;
+    /* 基準位置の上端からの距離（1px）を指定します */
     top: 1px;
+    /* 基準位置の右端からの距離（1px）を指定します */
     right: 1px;
+    /* 要素の横幅（10px）を設定します */
     width: 10px;
+    /* 要素の高さ（10px）を設定します */
     height: 10px;
+    /* 角丸の半径（50%）を設定します */
     border-radius: 50%;
+    /* 背景色またはグラデーション（#16a34a）を設定します */
     background: #16a34a;
+    /* 枠線の太さ・種類・色（2px solid #ffffff）を設定します */
     border: 2px solid #ffffff;
+    /* 立体感を出すドロップシャドウ（0 0 0 1px #bbf7d0）を付けます */
     box-shadow: 0 0 0 1px #bbf7d0;
+    /* 要素どうしの重なり順（手前・奥: 2）を指定します */
     z-index: 2;
 }
+/* セレクタ「.nav-logout-btn」に対するスタイル定義を開始します */
 .nav-logout-btn {
+    /* 文字色（#dc2626 !important）を設定します */
     color: #dc2626 !important;
+    /* 文字の太さ（600 !important）を設定します */
     font-weight: 600 !important;
+    /* 枠線の太さ・種類・色（1px solid #fecaca）を設定します */
     border: 1px solid #fecaca;
+    /* 角丸の半径（4px）を設定します */
     border-radius: 4px;
+    /* 要素の内側余白（4px 10px !important）を設定します */
     padding: 4px 10px !important;
+    /* 背景色またはグラデーション（#fff5f5）を設定します */
     background: #fff5f5;
+    /* 状態変化時のなめらかなアニメーション設定（all 0.2s ease）です */
     transition: all 0.2s ease;
 }
+/* セレクタ「.nav-logout-btn:hover」に対するスタイル定義を開始します */
 .nav-logout-btn:hover {
+    /* 背景色またはグラデーション（#fee2e2 !important）を設定します */
     background: #fee2e2 !important;
+    /* 文字色（#b91c1c !important）を設定します */
     color: #b91c1c !important;
+    /* 枠線の色（#fca5a5）を変更します */
     border-color: #fca5a5;
 }
+/* セレクタ「.nav-login-btn」に対するスタイル定義を開始します */
 .nav-login-btn {
+    /* 文字色（#111827 !important）を設定します */
     color: #111827 !important;
+    /* 文字の太さ（600 !important）を設定します */
     font-weight: 600 !important;
+    /* 枠線の太さ・種類・色（1px solid #d1d5db）を設定します */
     border: 1px solid #d1d5db;
+    /* 角丸の半径（4px）を設定します */
     border-radius: 4px;
+    /* 要素の内側余白（4px 12px !important）を設定します */
     padding: 4px 12px !important;
+    /* 背景色またはグラデーション（#f9fafb）を設定します */
     background: #f9fafb;
+    /* 状態変化時のなめらかなアニメーション設定（all 0.2s ease）です */
     transition: all 0.2s ease;
 }
+/* セレクタ「.nav-login-btn:hover」に対するスタイル定義を開始します */
 .nav-login-btn:hover {
+    /* 背景色またはグラデーション（#111827 !important）を設定します */
     background: #111827 !important;
+    /* 文字色（#ffffff !important）を設定します */
     color: #ffffff !important;
+    /* 枠線の色（#111827）を変更します */
     border-color: #111827;
 }
 
 /* モバイルドロワー内ユーザーカード */
 .drawer-user-card {
+    /* 要素の内側余白（12px 16px）を設定します */
     padding: 12px 16px;
+    /* 背景色またはグラデーション（#f9fafb）を設定します */
     background: #f9fafb;
+    /* 下辺の境界線（1px solid #e5e7eb）を設定します */
     border-bottom: 1px solid #e5e7eb;
 }
+/* セレクタ「.drawer-user-box」に対するスタイル定義を開始します */
 .drawer-user-box {
+    /* 角丸の半径（8px）を設定します */
     border-radius: 8px;
+    /* 要素の内側余白（12px）を設定します */
     padding: 12px;
 }
+/* セレクタ「.drawer-user-box.logged-in」に対するスタイル定義を開始します */
 .drawer-user-box.logged-in {
+    /* 背景色またはグラデーション（#f0fdf4）を設定します */
     background: #f0fdf4;
+    /* 枠線の太さ・種類・色（1px solid #bbf7d0）を設定します */
     border: 1px solid #bbf7d0;
 }
+/* セレクタ「.drawer-user-box.guest」に対するスタイル定義を開始します */
 .drawer-user-box.guest {
+    /* 背景色またはグラデーション（#f8fafc）を設定します */
     background: #f8fafc;
+    /* 枠線の太さ・種類・色（1px solid #e2e8f0）を設定します */
     border: 1px solid #e2e8f0;
 }
+/* セレクタ「.drawer-user-header」に対するスタイル定義を開始します */
 .drawer-user-header {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（12px）を設定します */
     gap: 12px;
+    /* 要素の下側の外側余白（10px）を設定します */
     margin-bottom: 10px;
 }
+/* セレクタ「.drawer-user-avatar」に対するスタイル定義を開始します */
 .drawer-user-avatar {
+    /* 要素の横幅（42px）を設定します */
     width: 42px;
+    /* 要素の高さ（42px）を設定します */
     height: 42px;
+    /* 角丸の半径（50%）を設定します */
     border-radius: 50%;
+    /* 背景色またはグラデーション（#16a34a）を設定します */
     background: #16a34a;
+    /* 文字色（#ffffff）を設定します */
     color: #ffffff;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字サイズ（1.15rem）を設定します */
     font-size: 1.15rem;
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（center）を指定します */
     justify-content: center;
+    /* スペース不足時の縮みやすさ（0）を設定します */
     flex-shrink: 0;
 }
+/* セレクタ「.drawer-user-avatar.guest-avatar」に対するスタイル定義を開始します */
 .drawer-user-avatar.guest-avatar {
+    /* 背景色またはグラデーション（#e2e8f0）を設定します */
     background: #e2e8f0;
+    /* 文字色（#64748b）を設定します */
     color: #64748b;
+    /* 文字サイズ（1.2rem）を設定します */
     font-size: 1.2rem;
 }
+/* セレクタ「.drawer-user-details」に対するスタイル定義を開始します */
 .drawer-user-details {
+    /* フレックスアイテムの伸縮比率・基準サイズ（1）を設定します */
     flex: 1;
+    /* 要素の最小横幅（0）を設定します */
     min-width: 0;
 }
+/* セレクタ「.drawer-status-badge」に対するスタイル定義を開始します */
 .drawer-status-badge {
+    /* 要素のレイアウト方式（inline-flex）を指定します */
     display: inline-flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（5px）を設定します */
     gap: 5px;
+    /* 文字サイズ（0.75rem）を設定します */
     font-size: 0.75rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（#15803d）を設定します */
     color: #15803d;
+    /* 要素の下側の外側余白（2px）を設定します */
     margin-bottom: 2px;
 }
+/* セレクタ「.drawer-status-badge.guest-badge」に対するスタイル定義を開始します */
 .drawer-status-badge.guest-badge {
+    /* 文字色（#64748b）を設定します */
     color: #64748b;
 }
+/* セレクタ「.badge-dot」に対するスタイル定義を開始します */
 .badge-dot {
+    /* 要素の横幅（7px）を設定します */
     width: 7px;
+    /* 要素の高さ（7px）を設定します */
     height: 7px;
+    /* 角丸の半径（50%）を設定します */
     border-radius: 50%;
+    /* 要素のレイアウト方式（inline-block）を指定します */
     display: inline-block;
 }
+/* セレクタ「.badge-dot.online」に対するスタイル定義を開始します */
 .badge-dot.online {
+    /* 背景色またはグラデーション（#16a34a）を設定します */
     background: #16a34a;
 }
+/* セレクタ「.badge-dot.offline」に対するスタイル定義を開始します */
 .badge-dot.offline {
+    /* 背景色またはグラデーション（#94a3b8）を設定します */
     background: #94a3b8;
 }
+/* セレクタ「.drawer-user-name」に対するスタイル定義を開始します */
 .drawer-user-name {
+    /* 要素のレイアウト方式（block）を指定します */
     display: block;
+    /* 文字サイズ（0.95rem）を設定します */
     font-size: 0.95rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（#111827）を設定します */
     color: #111827;
+    /* 領域外へのはみ出し表示制御（hidden）を設定します */
     overflow: hidden;
+    /* はみ出し文字の省略表示方式（ellipsis）を指定します */
     text-overflow: ellipsis;
+    /* 空白とテキスト折り返し制御（nowrap）を指定します */
     white-space: nowrap;
 }
+/* セレクタ「.drawer-user-desc」に対するスタイル定義を開始します */
 .drawer-user-desc {
+    /* 文字サイズ（0.78rem）を設定します */
     font-size: 0.78rem;
+    /* 文字色（#64748b）を設定します */
     color: #64748b;
 }
+/* セレクタ「.drawer-user-actions」に対するスタイル定義を開始します */
 .drawer-user-actions {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 子要素どうしの間隔（8px）を設定します */
     gap: 8px;
 }
+/* セレクタ「.drawer-user-actions .btn」に対するスタイル定義を開始します */
 .drawer-user-actions .btn {
+    /* フレックスアイテムの伸縮比率・基準サイズ（1）を設定します */
     flex: 1;
+    /* 主軸方向の子要素の配置・間隔揃え（center）を指定します */
     justify-content: center;
+    /* テキストの水平揃え位置（center）を指定します */
     text-align: center;
+    /* 要素の内側余白（6px 10px）を設定します */
     padding: 6px 10px;
+    /* 文字サイズ（0.82rem）を設定します */
     font-size: 0.82rem;
+    /* 角丸の半径（4px）を設定します */
     border-radius: 4px;
+    /* 下線などのテキスト装飾（none）を設定します */
     text-decoration: none;
 }
+/* セレクタ「.btn-outline-danger」に対するスタイル定義を開始します */
 .btn-outline-danger {
+    /* 背景色またはグラデーション（#ffffff）を設定します */
     background: #ffffff;
+    /* 枠線の太さ・種類・色（1px solid #ef4444）を設定します */
     border: 1px solid #ef4444;
+    /* 文字色（#dc2626）を設定します */
     color: #dc2626;
+    /* マウスホバー時のカーソル形状（pointer）を指定します */
     cursor: pointer;
+    /* 文字の太さ（600）を設定します */
     font-weight: 600;
+    /* 状態変化時のなめらかなアニメーション設定（all 0.2s）です */
     transition: all 0.2s;
 }
+/* セレクタ「.btn-outline-danger:hover」に対するスタイル定義を開始します */
 .btn-outline-danger:hover {
+    /* 背景色またはグラデーション（#fee2e2）を設定します */
     background: #fee2e2;
+    /* 文字色（#b91c1c）を設定します */
     color: #b91c1c;
 }
 
 /* 購入手続き画面の未ログイン通知バナー */
 .checkout-guest-notice {
+    /* 背景色またはグラデーション（#fffbe6）を設定します */
     background: #fffbe6;
+    /* 枠線の太さ・種類・色（1px solid #ffe58f）を設定します */
     border: 1px solid #ffe58f;
+    /* 角丸の半径（8px）を設定します */
     border-radius: 8px;
+    /* 要素の内側余白（16px 20px）を設定します */
     padding: 16px 20px;
+    /* 要素の下側の外側余白（24px）を設定します */
     margin-bottom: 24px;
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 主軸方向の子要素の配置・間隔揃え（space-between）を指定します */
     justify-content: space-between;
+    /* フレックス子要素の折り返し有無（wrap）を指定します */
     flex-wrap: wrap;
+    /* 子要素どうしの間隔（12px）を設定します */
     gap: 12px;
 }
+/* セレクタ「.checkout-guest-notice-content」に対するスタイル定義を開始します */
 .checkout-guest-notice-content {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 交差軸方向の子要素の揃え位置（center）を指定します */
     align-items: center;
+    /* 子要素どうしの間隔（12px）を設定します */
     gap: 12px;
+    /* フレックスアイテムの伸縮比率・基準サイズ（1）を設定します */
     flex: 1;
+    /* 要素の最小横幅（260px）を設定します */
     min-width: 260px;
 }
+/* セレクタ「.guest-notice-icon」に対するスタイル定義を開始します */
 .guest-notice-icon {
+    /* 文字サイズ（1.5rem）を設定します */
     font-size: 1.5rem;
+    /* 1行あたりの行間（1）を設定します */
     line-height: 1;
 }
+/* セレクタ「.guest-notice-text strong」に対するスタイル定義を開始します */
 .guest-notice-text strong {
+    /* 要素のレイアウト方式（block）を指定します */
     display: block;
+    /* 文字色（#d46b08）を設定します */
     color: #d46b08;
+    /* 文字サイズ（0.95rem）を設定します */
     font-size: 0.95rem;
+    /* 要素の下側の外側余白（2px）を設定します */
     margin-bottom: 2px;
 }
+/* セレクタ「.guest-notice-text p」に対するスタイル定義を開始します */
 .guest-notice-text p {
+    /* 要素の外側余白（0）を設定します */
     margin: 0;
+    /* 文字サイズ（0.85rem）を設定します */
     font-size: 0.85rem;
+    /* 文字色（#595959）を設定します */
     color: #595959;
+    /* 1行あたりの行間（1.4）を設定します */
     line-height: 1.4;
 }
+/* セレクタ「.checkout-guest-notice-actions」に対するスタイル定義を開始します */
 .checkout-guest-notice-actions {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 子要素どうしの間隔（8px）を設定します */
     gap: 8px;
 }
 
 /* ログイン画面の既存ログイン表示ボックス */
 .login-already-box {
+    /* 背景色またはグラデーション（#f0fdf4）を設定します */
     background: #f0fdf4;
+    /* 枠線の太さ・種類・色（1px solid #86efac）を設定します */
     border: 1px solid #86efac;
+    /* 角丸の半径（8px）を設定します */
     border-radius: 8px;
+    /* 要素の内側余白（18px 20px）を設定します */
     padding: 18px 20px;
+    /* 要素の下側の外側余白（20px）を設定します */
     margin-bottom: 20px;
+    /* テキストの水平揃え位置（center）を指定します */
     text-align: center;
 }
+/* セレクタ「.already-login-icon」に対するスタイル定義を開始します */
 .already-login-icon {
+    /* 文字サイズ（1.8rem）を設定します */
     font-size: 1.8rem;
+    /* 要素の下側の外側余白（6px）を設定します */
     margin-bottom: 6px;
 }
+/* セレクタ「.already-login-title」に対するスタイル定義を開始します */
 .already-login-title {
+    /* 文字サイズ（1.05rem）を設定します */
     font-size: 1.05rem;
+    /* 文字の太さ（700）を設定します */
     font-weight: 700;
+    /* 文字色（#15803d）を設定します */
     color: #15803d;
+    /* 要素の下側の外側余白（6px）を設定します */
     margin-bottom: 6px;
 }
+/* セレクタ「.already-login-desc」に対するスタイル定義を開始します */
 .already-login-desc {
+    /* 文字サイズ（0.88rem）を設定します */
     font-size: 0.88rem;
+    /* 文字色（#4b5563）を設定します */
     color: #4b5563;
+    /* 要素の下側の外側余白（14px）を設定します */
     margin-bottom: 14px;
+    /* 1行あたりの行間（1.5）を設定します */
     line-height: 1.5;
 }
+/* セレクタ「.already-login-actions」に対するスタイル定義を開始します */
 .already-login-actions {
+    /* 要素のレイアウト方式（flex）を指定します */
     display: flex;
+    /* 子要素どうしの間隔（10px）を設定します */
     gap: 10px;
+    /* 主軸方向の子要素の配置・間隔揃え（center）を指定します */
     justify-content: center;
 }

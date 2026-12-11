@@ -1,4 +1,5 @@
 @charset "UTF-8";
+/* CSSファイルの文字コードをUTF-8に指定します */
 /* ========================================================================== */
 /*  MANEKIN FASHION - 共通土台・ヘッダー・SPA表示制御スタイル (css/base.css) */
 /*  サイト共通カラー変数、リセット、上部固定ヘッダー、スマホメニュー、.page-view を定義します。 */
@@ -339,6 +340,7 @@ button {
 
 /* ナビゲーションメニューのマウスを乗せたとき(hover) / 選択中(.active) / 疑似要素の装飾パーツに対するスタイル定義を開始します（対象: .nav-link:hover::after, .nav-link.active::after） */
 .nav-link:hover::after,
+/* セレクタ「.nav-link.active::after」に対するスタイル定義を開始します */
 .nav-link.active::after {
     /* 横幅を 100%（親要素いっぱい） に設定します */
     width: 100%;
@@ -697,7 +699,9 @@ button {
 
 /* ハンバーガーメニュー内の MANEKIN AI リンクの表示位置調整（MANEKINとAIタグを隣同士にする） */
 .mobile-manekin-btn {
+    /* 主軸方向の子要素の配置・間隔揃え（flex-start）を指定します */
     justify-content: flex-start;
+    /* 子要素どうしの間隔（8px）を設定します */
     gap: 8px;
 }
 
